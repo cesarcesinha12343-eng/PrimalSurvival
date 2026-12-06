@@ -113,7 +113,7 @@
 | 99 | GERAL | O jogo inteiro IGUAL AO ARK (visual, interface, itens, sistemas) | 10% |  |
 | 100 | A | Comparar CADA dinossauro do jogo com as 71 fotos de `docs/referencias/fotos_dinos_ark_1-71.pdf` (forma, cor, marcas, penas, crista, chifres, asas, tamanho) e corrigir as diferenças | 50% | Relatório em `docs/COMPARACAO_FOTOS.md`: 18 espécies conferidas; faltam triceratops, stegosaurus, brontosaurus, diplodocus e as sem foto; correções ainda não feitas |
 | 102 | A | **SEMPRE COMPARAR O DINO QUE VOCÊ FEZ COM O DAS FOTOS** (`docs/referencias/fotos_dinos_ark_1-71.pdf`). Não basta engordar o modelo: formato da cabeça, bico, asas, crista, penas e cores têm que ficar parecidos com a foto. Regra para TODAS as IAs, em TODO dino. | 25% | Regra permanente. v1.7: voadores comparados com as fotos 45-48 (cores e formas corrigidas); falta comparar o resto dos dinos |
-| 103 | A | **FAZER TODAS AS CRIATURAS DAS FOTOS** que ainda não existem (lista em `docs/COMPARACAO_FOTOS.md` seção 2): wyverns (fogo, gelo, cristal), golems, grifo, morcego, Fjordhawk, mamíferos, répteis, aquáticos, inseto. Cada uma comparada com a foto (regra 102). | 0% | Pedido do usuário. Ordem: voadores/wyverns primeiro (já existe o gerador `smooth_flyer.gd`), depois quadrúpedes, aquáticos e o resto |
+| 103 | A | **FAZER TODAS AS CRIATURAS DAS FOTOS** que ainda não existem (lista em `docs/COMPARACAO_FOTOS.md` seção 2): wyverns (fogo, gelo, cristal), golems, grifo, morcego, Fjordhawk, mamíferos, répteis, aquáticos, inseto. Cada uma comparada com a foto (regra 102). | 25% | v1.7: 6 criaturas voadoras novas (wyvern de fogo/gelo/cristal, grifo, fjordhawk, morcego) em 1ª versão; faltam a forma de dragão e as outras ~40 criaturas |
 
 Legenda das tarefas: A = dinossauros | B = personagens, animação e mãos | C = mapa | D = texturas, gráficos e otimização | E = inteligência (Lúcia, Caio, bots) | F = online | G = itens, craftings e sistemas | H = interface (HUD e telas)
 
@@ -259,3 +259,8 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Ossos do braço mais finos nas asas.
 - Ainda diferente das fotos: as asas são placas lisas (no ARK a membrana mostra os dedos e ondula entre eles), a cabeça do argentavis e o formato do bico do tapejara. Não está igual ao ARK; só mais perto.
 - Ferramenta nova: `tools/shot_flyer1.gd` (foto de um voador em qualquer ângulo, para comparar com a foto: `-- /tmp/x.png especie yaw pitch`).
+
+### v1.7 (pendência 103: criaturas das fotos, 1ª leva)
+- Asa dos pterossauros refeita: 4 dedos de osso saindo do pulso e a membrana esticada em cada dedo e afundando entre eles (fotos 46 e 48).
+- Criei 6 voadores novos no gerador `smooth_flyer.gd` e na tabela `scripts/core/data.gd`: `wyvern_fire`, `wyvern_ice`, `wyvern_crystal` (cores das fotos 9, 10, 13, 14, 15, 70), `griffin` (foto 12), `fjordhawk` (foto 19) e `vampire_bat` (foto 17). Cristas novas: `horns` (chifres) e `ears` (orelhas). Os testes `smoke_main` e `test_all` passaram.
+- HONESTO: ainda é a 1ª versão e NÃO se parece com as fotos. As wyverns têm as cores certas mas ainda não têm a cabeça grande de dragão, o pescoço grosso nem a cauda com ponta; o grifo não tem o corpo de leão atrás. Pendência 103 em 25%: faltam essas formas e ~40 criaturas (golems, mamíferos, répteis, aquáticos, inseto).
