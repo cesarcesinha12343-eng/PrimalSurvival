@@ -168,5 +168,5 @@ B, D e H primeiro (o jogo fica bonito, leve e com a interface certa), depois A e
 | D | - | - | - |
 | E | - | - | - |
 | F | - | - | - |
-| G | - | - | - |
-| H | - | - | - |
+| G | Claude (chat do GitHub), EM ANDAMENTO | aviso ao bater, mais itens e receitas | ver quadro do README |
+| H | Claude (chat do GitHub), EM ANDAMENTO | Usar sempre visível, Pular maior, botões arredondados, barra de itens | ver quadro do README |
