@@ -74,7 +74,10 @@ static var _icons := {}
 static func icon_tex(id: String) -> Texture2D:
 	if _icons.has(id):
 		return _icons[id]
-	var path := "res://assets/icons/%s.png" % id
+	var src := id
+	if Data.items.has(id) and Data.items[id].has("icon"):
+		src = str(Data.items[id].icon)  # item novo reaproveita ícone parecido
+	var path := "res://assets/icons/%s.png" % src
 	var t: Texture2D = load(path) if ResourceLoader.exists(path) else null
 	_icons[id] = t
 	return t

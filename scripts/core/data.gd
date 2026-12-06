@@ -75,6 +75,17 @@ func _build() -> void:
 	_it("mapa", "Mapa da ilha", "ferramenta", 1, 0.2, Color(0.85, 0.75, 0.5), {"map": true})
 	_it("luneta", "Luneta", "ferramenta", 1, 1.0, Color(0.8, 0.62, 0.25), {"spy": true, "model": "tool_luneta"})
 	_it("sela_simples", "Sela simples", "sela", 1, 4.0, Color(0.62, 0.36, 0.2))
+	# --- v1.6 (tarefa G): mais comidas, munição e ferramentas (usam ícone de item parecido até ganharem ícone próprio)
+	_it("sopa_fruta", "Sopa de frutas", "comida", 20, 0.4, Color(0.95, 0.5, 0.15), {"food": 40.0, "water": 22.0, "icon": "fruta_assada"})
+	_it("suco_fruta", "Suco de fruta", "consumível", 10, 0.4, Color(0.98, 0.6, 0.2), {"food": 8.0, "water": 38.0, "icon": "cantil_agua"})
+	_it("racao_dino", "Ração de dino", "comida", 30, 0.5, Color(0.7, 0.4, 0.2), {"food": 60.0, "water": -2.0, "icon": "carne_seca"})
+	_it("ensopado_carne", "Ensopado de carne", "comida", 20, 0.5, Color(0.6, 0.3, 0.15), {"food": 55.0, "water": 10.0, "icon": "carne_assada"})
+	_it("flecha_fogo", "Flecha de fogo", "munição", 60, 0.15, Color(0.95, 0.45, 0.15), {"arrow": {"dmg": 30.0, "torpor": 0.0}, "icon": "flecha"})
+	_it("flecha_silex", "Flecha de sílex", "munição", 60, 0.12, Color(0.3, 0.34, 0.45), {"arrow": {"dmg": 32.0, "torpor": 1.0}, "icon": "flecha"})
+	_it("machado_silex", "Machado de sílex", "ferramenta", 1, 2.2, Color(0.4, 0.45, 0.6), {"tool": "axe", "power": 5, "dur": 160, "weapon": {"dmg": 14.0, "torpor": 2.0}, "model": "tool_axe", "icon": "silex"})
+	_it("picareta_silex", "Picareta de sílex", "ferramenta", 1, 2.2, Color(0.4, 0.45, 0.6), {"tool": "pick", "power": 5, "dur": 160, "weapon": {"dmg": 12.0, "torpor": 2.0}, "model": "tool_pick", "icon": "silex"})
+	_it("lanca_silex", "Lança de sílex", "arma", 1, 2.2, Color(0.4, 0.45, 0.6), {"dur": 120, "weapon": {"dmg": 40.0, "torpor": 2.0}, "model": "tool_spear", "icon": "silex"})
+	_it("clava_forte", "Clava reforçada", "arma", 1, 3.0, Color(0.5, 0.33, 0.18), {"dur": 130, "weapon": {"dmg": 6.0, "torpor": 32.0}, "model": "tool_club", "icon": "clava"})
 	var tiers := [["fibra", "Fibra", Color(0.62, 0.78, 0.3), 1.0], ["couro", "Couro", Color(0.62, 0.42, 0.28), 2.0]]
 	for t in tiers:
 		var q: float = t[3]
@@ -122,6 +133,19 @@ func _build() -> void:
 		"bau": {"name": "Caixa de armazenamento", "cost": {"madeira": 12, "fibra": 4}, "kind": "free", "station": "", "model": "chest", "size": Vector3(0.9, 0.6, 0.6), "level": 3, "container": 24},
 		"cama": {"name": "Cama de palha", "cost": {"fibra": 30, "madeira": 8}, "kind": "free", "station": "", "model": "bed", "size": Vector3(1.0, 0.4, 1.9), "level": 4},
 	}
+	# --- v1.6 receitas novas
+	for nr in [
+		{"id": "sopa_fruta", "in": {"fruta": 4, "fibra": 2}, "out": {"sopa_fruta": 1}, "station": "fogueira", "time": 8.0, "level": 2, "xp": 10},
+		{"id": "suco_fruta", "in": {"fruta": 3, "cantil_agua": 1}, "out": {"suco_fruta": 1}, "station": "", "time": 4.0, "level": 3, "xp": 8},
+		{"id": "racao_dino", "in": {"carne_assada": 2, "fruta": 2, "fibra": 2}, "out": {"racao_dino": 2}, "station": "fogueira", "time": 9.0, "level": 4, "xp": 14},
+		{"id": "ensopado_carne", "in": {"carne_assada": 2, "fruta": 1, "fibra": 1}, "out": {"ensopado_carne": 1}, "station": "fogueira", "time": 9.0, "level": 4, "xp": 14},
+		{"id": "flecha_fogo", "in": {"flecha": 2, "fibra": 3, "madeira": 1}, "out": {"flecha_fogo": 2}, "station": "fogueira", "time": 5.0, "level": 4, "xp": 12},
+		{"id": "flecha_silex", "in": {"madeira": 2, "silex": 2, "fibra": 2}, "out": {"flecha_silex": 4}, "station": "", "time": 5.0, "level": 4, "xp": 12},
+		{"id": "machado_silex", "in": {"madeira": 5, "silex": 6, "fibra": 4, "couro": 2}, "out": {"machado_silex": 1}, "station": "bancada", "time": 8.0, "level": 5, "xp": 28},
+		{"id": "picareta_silex", "in": {"madeira": 5, "silex": 6, "fibra": 4, "couro": 2}, "out": {"picareta_silex": 1}, "station": "bancada", "time": 8.0, "level": 5, "xp": 28},
+		{"id": "lanca_silex", "in": {"madeira": 5, "silex": 6, "fibra": 4}, "out": {"lanca_silex": 1}, "station": "bancada", "time": 8.0, "level": 5, "xp": 26},
+		{"id": "clava_forte", "in": {"madeira": 12, "fibra": 8, "pedra": 4}, "out": {"clava_forte": 1}, "station": "", "time": 7.0, "level": 4, "xp": 20}]:
+		recipes.append(nr)
 	for id in structures:
 		var d: Dictionary = structures[id]
 		_it(id, d.name, "estrutura", 20, 1.5, Color(0.6, 0.45, 0.28), {"struct": id})
@@ -135,6 +159,8 @@ func _build() -> void:
 		"bancada": {"kind": "struct", "lvl": 2, "cost": 4}, "teto": {"kind": "struct", "lvl": 3, "cost": 3}, "bau": {"kind": "struct", "lvl": 3, "cost": 3},
 		"sela_simples": {"kind": "recipe", "lvl": 3, "cost": 6}, "mapa": {"kind": "recipe", "lvl": 1, "cost": 0}, "corda": {"kind": "recipe", "lvl": 1, "cost": 0}, "tocha": {"kind": "recipe", "lvl": 1, "cost": 0}, "bandagem": {"kind": "recipe", "lvl": 2, "cost": 1}, "carne_seca": {"kind": "recipe", "lvl": 2, "cost": 1}, "cantil_agua": {"kind": "recipe", "lvl": 3, "cost": 2}, "narcotico": {"kind": "recipe", "lvl": 3, "cost": 3}, "arco": {"kind": "recipe", "lvl": 2, "cost": 3}, "flecha": {"kind": "recipe", "lvl": 2, "cost": 2}, "flecha_narc": {"kind": "recipe", "lvl": 3, "cost": 4}, "cerca": {"kind": "struct", "lvl": 2, "cost": 2}, "cama": {"kind": "struct", "lvl": 4, "cost": 4},
 	}
+	for ne in [["sopa_fruta", 2, 2], ["suco_fruta", 3, 2], ["racao_dino", 4, 4], ["ensopado_carne", 4, 4], ["flecha_fogo", 4, 3], ["flecha_silex", 4, 3], ["machado_silex", 5, 6], ["picareta_silex", 5, 6], ["lanca_silex", 5, 6], ["clava_forte", 4, 4]]:
+		engrams[ne[0]] = {"kind": "recipe", "lvl": ne[1], "cost": ne[2]}
 	for p in ["cap", "peito", "calca", "bota"]:
 		engrams["%s_fibra" % p] = {"kind": "recipe", "lvl": 1, "cost": 1}
 		engrams["%s_couro" % p] = {"kind": "recipe", "lvl": 3, "cost": 3}

@@ -12,7 +12,7 @@
 - As % iniciais são uma ESTIMATIVA feita ao montar este quadro (a partir do histórico das versões). Se achar que está errada, corrija e explique na Obs.
 - Detalhes de cada item: `HANDOFF.md` (tarefas A a H), `docs/FALTANDO_ARK.md` e `docs/PEDIDOS_DO_USUARIO.md`.
 
-**Progresso geral: ~24%** (média de 98 pendências; última atualização: v1.6)
+**Progresso geral: ~25%** (média de 98 pendências; última atualização: v1.6)
 
 | # | Tarefa | Pendência | % | Obs. |
 |---|---|---|---|---|
@@ -73,12 +73,12 @@
 | 56 | F | Sincronizar jogadores, dinos, bots, construções e inventários | 0% |  |
 | 57 | F | Ajuda na tela: Wi-Fi, Tailscale, playit.gg | 0% |  |
 | 58 | G | Recursos do ARK (sílex, couro, pele, metal, cristal, obsidiana, pérola, polímero, quitina, óleo...) | 25% |  |
-| 59 | G | Ferramentas (picareta/machado de pedra e metal, lança, besta, espada, estilingue, bússola, luneta, cantil...) | 25% |  |
+| 59 | G | Ferramentas (picareta/machado de pedra e metal, lança, besta, espada, estilingue, bússola, luneta, cantil...) | 50% | v1.6: machado, picareta e lança de sílex, clava reforçada; faltam metal, besta, espada, estilingue, bússola |
 | 60 | G | Armaduras (tecido, couro, fibra, pele, quitina, metal) | 25% |  |
 | 61 | G | Estruturas de palha, madeira, pedra e metal (fundação, parede, teto, porta, janela, portão, rampa, escada...) | 25% |  |
 | 62 | G | Móveis e estações (forja, mesa de ferreiro, almofariz, bancada de química, panela, fabricador, cama...) | 25% |  |
-| 63 | G | Consumíveis (sopas, sucos, ração, narcóticos, estimulantes) | 25% |  |
-| 64 | G | Munição (flecha de pedra, de metal, narcótica, de fogo, virotes, dardos) | 25% |  |
+| 63 | G | Consumíveis (sopas, sucos, ração, narcóticos, estimulantes) | 50% | v1.6: sopa de frutas, suco, ração de dino, ensopado; faltam estimulantes e poções |
+| 64 | G | Munição (flecha de pedra, de metal, narcótica, de fogo, virotes, dardos) | 50% | v1.6: flecha de fogo e de sílex; faltam metal, virotes, dardos |
 | 65 | G | Selas de cada dino montável | 0% |  |
 | 66 | G | Itens prioridade 2 (rifle, pistola, torretas, gerador, geladeira, incubadora) | 0% |  |
 | 67 | G | Itens prioridade 3 (Tek, artefatos, troféus, cosméticos, eventos) | 0% |  |
@@ -202,3 +202,4 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Animação dos dinos: novos estados `hurt` (leva o golpe: cabeça sobe, corpo treme), `swim` (nada com as patas remando) e `sleep` (respiração lenta, dino parado dorme à noite). Arquivos: `scripts/voxel/voxel_animator.gd` e `scripts/actors/creature.gd`. O teste `smoke_main` passou. Pendência 11 em 25%.
 - Interface (adiantei a tarefa H): botão USAR agora aparece sempre, PULAR bem maior (raio 58→86) e os botões viraram retângulos arredondados. Arquivos: `scripts/ui/touch_controls.gd` e `scripts/ui/hud.gd`. Testes `smoke_main` e `test_hud2` passaram. Pendências 79, 80 e 81 em 75% (falta você confirmar no celular).
 - Feedback ao bater (pedido esquecido): ao coletar de árvore, pedra ou arbusto aparece um número verde "+N" flutuando no ponto da batida, lascas/folhas voando e o aviso "+9 Madeira" agora fica à ESQUERDA da tela. Arquivos: `scripts/world/world.gd` (`_hit_fx`) e `scripts/ui/hud.gd`. Falta: a árvore balançar. Pendência 69 em 75%.
+- Itens novos (tarefa G): sopa de frutas, suco de fruta, ração de dino, ensopado de carne, flecha de fogo, flecha de sílex, machado/picareta/lança de sílex, clava reforçada (10 itens e 10 receitas, com engramas). Agora são 53 itens e 45 receitas. Eles usam o ícone de um item parecido (campo `icon` no `data.gd`) até ganharem ícone próprio, porque gerar ícones precisa de tela. Verifiquei por script que nenhuma receita tem item faltando.
