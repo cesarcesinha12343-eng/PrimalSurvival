@@ -461,9 +461,9 @@ func _build_target() -> void:
 func _build_toasts() -> void:
 	_toast_box = VBoxContainer.new()
 	_toast_box.anchor_top = 0.0
-	_toast_box.offset_left = 330
-	_toast_box.offset_top = 14
-	_toast_box.offset_right = 800
+	_toast_box.offset_left = 14  # avisos à esquerda, como no ARK
+	_toast_box.offset_top = 150
+	_toast_box.offset_right = 420
 	_toast_box.add_theme_constant_override("separation", 4)
 	_toast_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_toast_box)

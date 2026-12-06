@@ -966,6 +966,7 @@ func _harvest(i: int) -> void:
 				extra_txt += "  +1 %s" % Data.items[k].name
 	if got > 0:
 		toast.emit("+%d %s%s" % [got, Data.items[nd.item].name, extra_txt], "item")
+		_hit_fx(field.rpos[i] + Vector3(0, 1.4, 0), got, nt)
 	field.amount[i] -= units
 	if used_tool:
 		_wear_tool()
@@ -974,6 +975,47 @@ func _harvest(i: int) -> void:
 		field.set_alive(i, false)
 		field.regrow_at[i] = play_time + float(nd.regrow)
 	inventory_changed.emit()
+
+## Feedback ao bater (estilo ARK): número verde flutuante + lascas/folhas.
+func _hit_fx(at: Vector3, n: int, nt: String) -> void:
+	var lab := Label3D.new()
+	lab.text = "+%d" % n
+	lab.font_size = 96
+	lab.pixel_size = 0.006
+	lab.modulate = Color(0.45, 1.0, 0.4)
+	lab.outline_modulate = Color(0.0, 0.2, 0.0)
+	lab.outline_size = 14
+	lab.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lab.no_depth_test = true
+	lab.position = at
+	add_child(lab)
+	var tw := lab.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(lab, "position:y", at.y + 1.3, 0.9)
+	tw.tween_property(lab, "modulate:a", 0.0, 0.9).set_delay(0.3)
+	tw.chain().tween_callback(lab.queue_free)
+	var pr := CPUParticles3D.new()
+	pr.emitting = true
+	pr.one_shot = true
+	pr.amount = 12
+	pr.lifetime = 0.7
+	pr.explosiveness = 1.0
+	pr.direction = Vector3.UP
+	pr.spread = 70.0
+	pr.initial_velocity_min = 2.0
+	pr.initial_velocity_max = 4.5
+	pr.gravity = Vector3(0, -9.0, 0)
+	pr.scale_amount_min = 0.5
+	pr.scale_amount_max = 1.0
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.09, 0.09, 0.09)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.3, 0.65, 0.2) if nt == "bush" or nt == "reed" else (Color(0.62, 0.45, 0.28) if nt == "tree" else Color(0.6, 0.6, 0.6))
+	bm.material = mat
+	pr.mesh = bm
+	pr.position = at - Vector3(0, 0.5, 0)
+	add_child(pr)
+	get_tree().create_timer(1.2).timeout.connect(pr.queue_free)
 
 func _tick_regrow(dt: float) -> void:
 	_regrow_t += dt

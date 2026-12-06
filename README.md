@@ -12,7 +12,7 @@
 - As % iniciais são uma ESTIMATIVA feita ao montar este quadro (a partir do histórico das versões). Se achar que está errada, corrija e explique na Obs.
 - Detalhes de cada item: `HANDOFF.md` (tarefas A a H), `docs/FALTANDO_ARK.md` e `docs/PEDIDOS_DO_USUARIO.md`.
 
-**Progresso geral: ~23%** (média de 98 pendências; última atualização: v1.6)
+**Progresso geral: ~24%** (média de 98 pendências; última atualização: v1.6)
 
 | # | Tarefa | Pendência | % | Obs. |
 |---|---|---|---|---|
@@ -83,7 +83,7 @@
 | 66 | G | Itens prioridade 2 (rifle, pistola, torretas, gerador, geladeira, incubadora) | 0% |  |
 | 67 | G | Itens prioridade 3 (Tek, artefatos, troféus, cosméticos, eventos) | 0% |  |
 | 68 | G | Ícones realistas de TODOS os itens como nas referências | 50% |  |
-| 69 | G | Aviso ao bater na árvore/pedra/arbusto (+9 Madeira, números verdes, partículas, árvore balança) | 0% |  |
+| 69 | G | Aviso ao bater na árvore/pedra/arbusto (+9 Madeira, números verdes, partículas, árvore balança) | 75% | v1.6: número verde, lascas/folhas e aviso à esquerda prontos; falta a árvore balançar |
 | 70 | G | Pontos de engrama ao subir de nível (até 105) e engramas bloqueados | 0% |  |
 | 71 | G | Atributos do personagem e da criatura com pontos por nível | 25% |  |
 | 72 | G | Doma completa (efetividade, torpor, ração, narcótico, tempo) | 50% |  |
@@ -201,3 +201,4 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Cores mais naturais (como no ARK, menos cor de desenho) e modelos refeitos no Godot: rex, raptor, trike, stego, bronto, parasaur, dodo, allosaurus, giganotosaurus, megalosaurus, yutirano, deinonico, baryonyx, acrocantossauro. Conferir no celular. Pendências 3, 4 e 6 em 25% (só cor; a forma ainda falta).
 - Animação dos dinos: novos estados `hurt` (leva o golpe: cabeça sobe, corpo treme), `swim` (nada com as patas remando) e `sleep` (respiração lenta, dino parado dorme à noite). Arquivos: `scripts/voxel/voxel_animator.gd` e `scripts/actors/creature.gd`. O teste `smoke_main` passou. Pendência 11 em 25%.
 - Interface (adiantei a tarefa H): botão USAR agora aparece sempre, PULAR bem maior (raio 58→86) e os botões viraram retângulos arredondados. Arquivos: `scripts/ui/touch_controls.gd` e `scripts/ui/hud.gd`. Testes `smoke_main` e `test_hud2` passaram. Pendências 79, 80 e 81 em 75% (falta você confirmar no celular).
+- Feedback ao bater (pedido esquecido): ao coletar de árvore, pedra ou arbusto aparece um número verde "+N" flutuando no ponto da batida, lascas/folhas voando e o aviso "+9 Madeira" agora fica à ESQUERDA da tela. Arquivos: `scripts/world/world.gd` (`_hit_fx`) e `scripts/ui/hud.gd`. Falta: a árvore balançar. Pendência 69 em 75%.
