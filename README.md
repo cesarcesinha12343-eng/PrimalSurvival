@@ -16,11 +16,11 @@
 
 | # | Tarefa | Pendência | % | Obs. |
 |---|---|---|---|---|
-| 3 | A | Carnívoros (raptor, rex, carnotauro, alossauro, spino...) iguais ao ARK | 50% | v1.7: corpo, cabeça, pescoço e pernas mais robustos nas 29 espécies de terópodes (rex, raptor, allo, giga, spino...); v1.6: cores iguais ao ARK em rex, raptor, allo, giga, mega, yuty, deino, bary, acro;  falta a forma fina (marcas, penas, caudas) e comparar com as fotos do ARK |
+| 3 | A | Carnívoros (raptor, rex, carnotauro, alossauro, spino...) iguais ao ARK | 75% | v1.8: cabeça mais alta e funda, olhos menores (conferido em fotos com tools/shot_dinos.gd); v1.7: corpo e pernas mais robustos; v1.6: cores ARK. Falta: postura mais alta do rex |
 | 4 | A | Herbívoros (trike, stego, parassauro, diplodoco, bronto, titanossauro...) iguais ao ARK | 25% | v1.6: cores mais ARK em trike, stego, bronto, parasaur; falta a forma |
 | 5 | A | Dinos pequenos e restantes iguais ao ARK | 10% |  |
 | 6 | A | Cores, marcas, penas, cristas e chifres como no ARK | 25% | v1.6: cores principais ajustadas; faltam marcas, penas, cristas |
-| 7 | A | Dinos sem degraus de bloco (formas lisas, olhos, dentes) | 40% |  |
+| 7 | A | Dinos sem degraus de bloco (formas lisas, olhos, dentes) | 60% | v1.8: olhos 40% menores em TODAS as espécies (antes pareciam de desenho), 134 modelos rebakeados; faltam dentes e degraus restantes |
 | 8 | A | Animação: parado, andar e correr dos dinos | 25% |  |
 | 9 | A | Animação: atacar (morder, cauda, cabeçada) | 50% |  |
 | 11 | A | Animação: nadar, comer, dormir, nocaute, morrer, tomar dano | 25% | v1.6: tomar dano e nadar prontos; dormir à noite pronto |
@@ -232,3 +232,8 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Regerei os modelos (`bake_voxels` + `bake_smooth`) das 29 espécies nas 3 versões (normal, `_h`, `_p`): 148 arquivos em `assets/voxel`.
 - Conferi com capturas do Godot (`tools/shot_dinos.gd`): ficaram mais fortes e nenhum quebrou. Ainda NÃO estão iguais ao ARK: faltam marcas de pele, penas e crista melhores e eu não comparei com as fotos do PDF. Pendência 3 em 50%.
 - Ferramentas novas: `tools/shot_dinos.gd` (foto de qualquer espécie) e `tools/list_thero.gd` (lista os terópodes).
+
+## v1.8 (tarefa A, Claude do celular)
+- Cabeça dos terópodes (rex, allo, giga...) mais alta e funda, focinho menos de jacaré (`_theropod` em `voxel_species.gd`).
+- Olhos de TODAS as espécies ~40% menores e mais no alto da cabeça (`add_eyes` em `voxel_smooth.gd`); rebakeei os 134 `.vsm`.
+- Conferi com fotos usando `tools/shot_dinos.gd` (precisa de `xvfb-run`). O que ainda falta no rex: postura mais alta e braços.

@@ -162,7 +162,7 @@ B, D e H primeiro (o jogo fica bonito, leve e com a interface certa), depois A e
 ## 9. Andamento (cada IA atualiza a sua linha)
 | Letra | Quem/quando | Feito | Falta / próximo passo |
 |---|---|---|---|
-| A | Claude, v1.7 | ESPECIES.md; voadores 100% (asas, cabeça, animação) | Carnívoros, herbívoros e pequenos (pendências 3 a 6); animações de andar/correr |
+| A | Claude, v1.8 | ESPECIES.md; voadores 100%; cabeça dos carnívoros e olhos menores em todos | Carnívoros, herbívoros e pequenos (pendências 3 a 6); animações de andar/correr |
 | B | - | - | - |
 | C | - | - | - |
 | D | - | - | - |

@@ -343,7 +343,7 @@ func _theropod(P: Dictionary) -> void:
 		ns.append(ell(n1 * 0.5 + Vector3(0, 0.2, 0) * S, mn(Vector3(0.5, 0.42, 0.5) * S), "feather"))
 	part("neck", "body", Vector3(0, 0.9, 2.9) * S, ns, {"belly_y": hip_h + 0.75 * S})
 	var H := Vector3(hd, hd, hd) * S * 1.28
-	var hs: Array = [ell(Vector3(0, 0.1, 0.5) * H, Vector3(0.62, 0.66, 0.98) * H, "back")]
+	var hs: Array = [ell(Vector3(0, 0.12, 0.5) * H, Vector3(0.64, 0.78, 0.98) * H, "back")]
 	var snout := 2.1
 	if P.has("croc"):
 		hs.append(cap(Vector3(0, 0.0, 0.9) * H, Vector3(0, -0.05, 2.7) * H, 0.34 * hd * S, 0.26 * hd * S, "back", Vector3(1, 0.75, 1)))
@@ -352,10 +352,10 @@ func _theropod(P: Dictionary) -> void:
 		hs.append(cap(Vector3(0, 0.0, 0.9) * H, Vector3(0, -0.1, 1.65) * H, 0.38 * hd * S, 0.22 * hd * S, "beak"))
 		snout = 1.65
 	else:
-		hs.append(cap(Vector3(0, 0.0, 0.9) * H, Vector3(0, -0.1, 2.1) * H, 0.5 * hd * S * 0.82, 0.36 * hd * S * 0.82, "back", Vector3(1.15, 0.85, 1)))
+		hs.append(cap(Vector3(0, 0.0, 0.9) * H, Vector3(0, -0.1, 2.1) * H, 0.54 * hd * S * 0.82, 0.4 * hd * S * 0.82, "back", Vector3(1.1, 1.0, 1)))
 	hs.append_array([ell(Vector3(0.42, 0.52, 0.55) * H, mn(Vector3(0.24, 0.16, 0.34) * H), "back2"), ell(Vector3(-0.42, 0.52, 0.55) * H, mn(Vector3(0.2, 0.13, 0.32) * H), "back2"),
-		ell(Vector3(0.5, 0.33, 0.62) * H, mn(Vector3(0.1, 0.1, 0.1) * H * ey), "eye"), ell(Vector3(-0.5, 0.33, 0.62) * H, mn(Vector3(0.1, 0.1, 0.1) * H * ey), "eye"),
-		ell(Vector3(0.56, 0.33, 0.68) * H, mn(Vector3(0.05, 0.06, 0.06) * H * ey), "pupil"), ell(Vector3(-0.56, 0.33, 0.68) * H, mn(Vector3(0.05, 0.06, 0.06) * H * ey), "pupil"),
+		ell(Vector3(0.5, 0.33, 0.62) * H, mn(Vector3(0.062, 0.062, 0.062) * H * ey), "eye"), ell(Vector3(-0.5, 0.33, 0.62) * H, mn(Vector3(0.062, 0.062, 0.062) * H * ey), "eye"),
+		ell(Vector3(0.56, 0.33, 0.68) * H, mn(Vector3(0.033, 0.04, 0.04) * H * ey), "pupil"), ell(Vector3(-0.54, 0.33, 0.66) * H, mn(Vector3(0.033, 0.04, 0.04) * H * ey), "pupil"),
 		ell(Vector3(0.12, 0.12, snout - 0.03) * H, mn(Vector3(0.05, 0.05, 0.06) * H), "pupil"), ell(Vector3(-0.12, 0.12, snout - 0.03) * H, mn(Vector3(0.05, 0.05, 0.06) * H), "pupil")])
 	var cr: String = str(P.get("crest", ""))
 	if cr == "dilo":
