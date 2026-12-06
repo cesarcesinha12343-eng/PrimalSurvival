@@ -1,4 +1,6 @@
-# PRIMAL SURVIVAL — v0.8
+# PRIMAL SURVIVAL — v1.5
+
+> **DIÁRIO DAS IAs:** toda IA que mexer no jogo escreve aqui embaixo, no fim deste arquivo, uma seção nova (`## v1.6`, `## v1.7`...) contando o que fez. Veja também o `HANDOFF.md` (o que falta e quem faz o quê).
 Abrir no Godot 4.3+: extraia o zip > Importar `project.godot` > Executar. (Na primeira abertura o Godot importa os ícones e modelos: leva alguns segundos.)
 Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-recurso": `*.vxm,*.bin`.
 
