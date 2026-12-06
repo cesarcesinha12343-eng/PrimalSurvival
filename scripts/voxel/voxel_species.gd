@@ -325,8 +325,8 @@ func _theropod(P: Dictionary) -> void:
 			var zf := lerpf(-1.8, 3.0, float(i) / 13.0)
 			ex.append(ell(Vector3(0.3 if i % 2 == 0 else -0.3, topy * 0.85 + 0.1, zf) * S, mn(Vector3(0.3, 0.22, 0.28) * S), "feather"))
 	part("body", "", Vector3(0, hip_h, 0), [
-		ell(Vector3(0, 0.1, -0.6) * S, Vector3(0.9 * bw, 1.15 * bh, 1.5) * S, "back"),
-		ell(Vector3(0, 0.35, 1.2) * S, Vector3(0.95 * bw, 1.25 * bh, 1.9) * S, "back"),
+		ell(Vector3(0, 0.1, -0.6) * S, Vector3(1.0 * bw, 1.25 * bh, 1.55) * S, "back"),
+		ell(Vector3(0, 0.3, 1.2) * S, Vector3(1.1 * bw, 1.4 * bh, 1.95) * S, "back"),
 		ell(Vector3(0, 0.45, 2.4) * S, Vector3(0.8 * bw, 1.0 * bh, 0.9) * S, "back")] + ex, {"belly_y": hip_h - 0.2 * S * bh})
 	part("tail1", "body", Vector3(0, 0.2, -1.9) * S, [cap(Vector3.ZERO, Vector3(0, -0.05, -1.9 * tl) * S, 0.85 * S * bw, 0.6 * S, "back")], {"belly_y": hip_h - 0.15 * S})
 	part("tail2", "tail1", Vector3(0, -0.05, -1.9 * tl) * S, [cap(Vector3.ZERO, Vector3(0, -0.08, -1.9 * tl) * S, 0.6 * S, 0.38 * S, "back")], {"belly_y": hip_h - 0.05 * S})
@@ -336,14 +336,14 @@ func _theropod(P: Dictionary) -> void:
 			t3.append(ell(Vector3(0, 0.0, -0.4 - 0.4 * float(i)) * S, mn(Vector3(0.3 + 0.06 * float(i), 0.05, 0.3) * S), "feather"))
 	part("tail3", "tail2", Vector3(0, -0.08, -1.9 * tl) * S, t3, {"belly_y": hip_h + 0.02 * S})
 	var n1 := Vector3(0, 0.6 * nk, 1.0 * nk) * S
-	var ns: Array = [cap(Vector3.ZERO, n1, 0.7 * S * bw, 0.52 * S, "back")]
+	var ns: Array = [cap(Vector3.ZERO, n1, 0.82 * S * bw, 0.6 * S, "back")]
 	if P.has("frill"):
 		ns.append(ell(n1 + Vector3(0, 0.15, 0.1) * S, Vector3(0.95, 0.8, 0.06) * S, "accent"))
 	if P.has("feathers"):
 		ns.append(ell(n1 * 0.5 + Vector3(0, 0.2, 0) * S, mn(Vector3(0.5, 0.42, 0.5) * S), "feather"))
 	part("neck", "body", Vector3(0, 0.9, 2.9) * S, ns, {"belly_y": hip_h + 0.75 * S})
-	var H := Vector3(hd, hd, hd) * S
-	var hs: Array = [ell(Vector3(0, 0.1, 0.5) * H, Vector3(0.55, 0.6, 0.95) * H, "back")]
+	var H := Vector3(hd, hd, hd) * S * 1.28
+	var hs: Array = [ell(Vector3(0, 0.1, 0.5) * H, Vector3(0.62, 0.66, 0.98) * H, "back")]
 	var snout := 2.1
 	if P.has("croc"):
 		hs.append(cap(Vector3(0, 0.0, 0.9) * H, Vector3(0, -0.05, 2.7) * H, 0.34 * hd * S, 0.26 * hd * S, "back", Vector3(1, 0.75, 1)))
@@ -352,8 +352,8 @@ func _theropod(P: Dictionary) -> void:
 		hs.append(cap(Vector3(0, 0.0, 0.9) * H, Vector3(0, -0.1, 1.65) * H, 0.38 * hd * S, 0.22 * hd * S, "beak"))
 		snout = 1.65
 	else:
-		hs.append(cap(Vector3(0, 0.0, 0.9) * H, Vector3(0, -0.1, 2.1) * H, 0.5 * hd * S, 0.36 * hd * S, "back", Vector3(1, 0.8, 1)))
-	hs.append_array([ell(Vector3(0.42, 0.52, 0.55) * H, mn(Vector3(0.2, 0.13, 0.32) * H), "back2"), ell(Vector3(-0.42, 0.52, 0.55) * H, mn(Vector3(0.2, 0.13, 0.32) * H), "back2"),
+		hs.append(cap(Vector3(0, 0.0, 0.9) * H, Vector3(0, -0.1, 2.1) * H, 0.5 * hd * S * 0.82, 0.36 * hd * S * 0.82, "back", Vector3(1.15, 0.85, 1)))
+	hs.append_array([ell(Vector3(0.42, 0.52, 0.55) * H, mn(Vector3(0.24, 0.16, 0.34) * H), "back2"), ell(Vector3(-0.42, 0.52, 0.55) * H, mn(Vector3(0.2, 0.13, 0.32) * H), "back2"),
 		ell(Vector3(0.5, 0.33, 0.62) * H, mn(Vector3(0.1, 0.1, 0.1) * H * ey), "eye"), ell(Vector3(-0.5, 0.33, 0.62) * H, mn(Vector3(0.1, 0.1, 0.1) * H * ey), "eye"),
 		ell(Vector3(0.56, 0.33, 0.68) * H, mn(Vector3(0.05, 0.06, 0.06) * H * ey), "pupil"), ell(Vector3(-0.56, 0.33, 0.68) * H, mn(Vector3(0.05, 0.06, 0.06) * H * ey), "pupil"),
 		ell(Vector3(0.12, 0.12, snout - 0.03) * H, mn(Vector3(0.05, 0.05, 0.06) * H), "pupil"), ell(Vector3(-0.12, 0.12, snout - 0.03) * H, mn(Vector3(0.05, 0.05, 0.06) * H), "pupil")])
@@ -382,7 +382,7 @@ func _theropod(P: Dictionary) -> void:
 				hs.append(box(Vector3(0.3 * sx * (1.0 - (z - 0.8) * 0.18), -0.3 + (z - 0.8) * 0.03, z) * H, mn(Vector3(0.05, 0.1, 0.05) * H), "teeth"))
 			z += 0.17 * (1.0 if S > 0.6 else 1.6)
 	part("head", "neck", n1, hs, {"belly_y": -1000.0})
-	var js: Array = [cap(Vector3(0, -0.05, 0.0) * H, Vector3(0, -0.1, snout - 0.55) * H, 0.3 * hd * S, 0.2 * hd * S, "belly" if not P.has("beak") else "beak", Vector3(1.25, 0.7, 1))]
+	var js: Array = [cap(Vector3(0, -0.05, 0.0) * H, Vector3(0, -0.1, snout - 0.55) * H, 0.26 * hd * S, 0.17 * hd * S, "belly" if not P.has("beak") else "beak", Vector3(1.3, 0.75, 1))]
 	if not P.has("beak"):
 		var zj := 0.5
 		while zj < snout - 0.6:
@@ -403,12 +403,12 @@ func _theropod(P: Dictionary) -> void:
 		part("arm" + sn, "body", Vector3(0.8 * bw * side, -0.25, 2.5) * S, arm)
 		var hp := Vector3(0.95 * bw * side, -0.3, 0.1) * S
 		part("leg" + sn, "body", hp, [
-			cap(Vector3.ZERO, Vector3(0, -1.4 * lg, 0.35 * lg) * S, 0.66 * S * bw, 0.45 * S, "back"),
+			cap(Vector3.ZERO, Vector3(0, -1.4 * lg, 0.35 * lg) * S, 0.8 * S * bw, 0.52 * S, "back"),
 			ell(Vector3(0, -0.4 * lg, 0.1) * S, Vector3(0.5 * bw, 0.7 * lg, 0.55) * S, "back")] + ([ell(Vector3(0.3 * side, -0.6, 0.0) * S, mn(Vector3(0.45, 0.05, 0.3) * S), "feather")] if P.has("wings") else []))
-		var sh: Array = [cap(Vector3.ZERO, Vector3(0, -1.15 * lg, -0.5 * lg) * S, 0.4 * S, 0.26 * S, "leg"),
-			cap(Vector3(0, -1.15 * lg, -0.5 * lg) * S, Vector3(0, -1.3 * lg, 0.35) * S, 0.26 * S, 0.2 * S, "leg")]
+		var sh: Array = [cap(Vector3.ZERO, Vector3(0, -1.15 * lg, -0.5 * lg) * S, 0.46 * S, 0.3 * S, "leg"),
+			cap(Vector3(0, -1.15 * lg, -0.5 * lg) * S, Vector3(0, -1.3 * lg, 0.35) * S, 0.3 * S, 0.23 * S, "leg")]
 		for tx in [-0.3, 0.0, 0.3]:
-			sh.append(cap(Vector3(0, -1.3 * lg, 0.3) * S, Vector3(tx * 1.2, -1.34 * lg, 1.0) * S, 0.15 * S, 0.12 * S, "leg"))
+			sh.append(cap(Vector3(0, -1.3 * lg, 0.3) * S, Vector3(tx * 1.2, -1.34 * lg, 1.0) * S, 0.18 * S, 0.14 * S, "leg"))
 			sh.append(ell(Vector3(tx * 1.2, -1.34 * lg, 1.1) * S, mn(Vector3(0.07, 0.07, 0.13) * S), "claw"))
 		if P.get("sickle", false):
 			sh.append(cap(Vector3(0, -1.2 * lg, 0.4) * S, Vector3(0, -0.85 * lg, 1.0) * S, 0.1 * S, 0.03 * S, "claw"))
