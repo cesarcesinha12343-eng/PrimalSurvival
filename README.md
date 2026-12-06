@@ -16,7 +16,7 @@
 
 | # | Tarefa | Pendência | % | Obs. |
 |---|---|---|---|---|
-| 3 | A | Carnívoros (raptor, rex, carnotauro, alossauro, spino...) iguais ao ARK | 25% | v1.6: cores iguais ao ARK em rex, raptor, allo, giga, mega, yuty, deino, bary, acro; falta a forma |
+| 3 | A | Carnívoros (raptor, rex, carnotauro, alossauro, spino...) iguais ao ARK | 50% | v1.7: corpo, cabeça, pescoço e pernas mais robustos nas 29 espécies de terópodes (rex, raptor, allo, giga, spino...); v1.6: cores iguais ao ARK em rex, raptor, allo, giga, mega, yuty, deino, bary, acro;  falta a forma fina (marcas, penas, caudas) e comparar com as fotos do ARK |
 | 4 | A | Herbívoros (trike, stego, parassauro, diplodoco, bronto, titanossauro...) iguais ao ARK | 25% | v1.6: cores mais ARK em trike, stego, bronto, parasaur; falta a forma |
 | 5 | A | Dinos pequenos e restantes iguais ao ARK | 10% |  |
 | 6 | A | Cores, marcas, penas, cristas e chifres como no ARK | 25% | v1.6: cores principais ajustadas; faltam marcas, penas, cristas |
@@ -224,3 +224,9 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Cabeças refeitas seguindo a folha `docs/ESPECIES.md`: pteranodonte com crista longa para trás e papo de pelicano; quetzal com crista grande em leque vermelha; tapejara com crista de vela e garra no pulso; dimorphodon com bico de papagaio e dentes; argentavis com bico em gancho e colar de penas.
 - Animação: voando alterna rajadas de bater asa com planeio (asas quase paradas); ao pousar o corpo se inclina para trás e as asas dobram.
 - Conferi com capturas do Godot e o `smoke_main` passou. Pendências 2 e 10 chegaram a 100% e foram para ✅ CONCLUÍDO. Falta só você confirmar no celular. Próximo: pendência 3 (carnívoros).
+
+### v1.7 (parte 3: carnívoros)
+- Refiz o gerador dos terópodes (`_theropod` em `scripts/voxel/voxel_species.gd`): cabeça 28% maior com focinho e mandíbula mais grossos, peito e corpo mais largos, pescoço mais grosso, coxas e canelas mais grossas, olhos menores. Valeu para as 29 espécies (rex, raptor, carnotauro, alossauro, giganotossauro, spinossauro, utahraptor, dilofossauro, megaraptor, yutirano etc.).
+- Regerei os modelos (`bake_voxels` + `bake_smooth`) das 29 espécies nas 3 versões (normal, `_h`, `_p`): 148 arquivos em `assets/voxel`.
+- Conferi com capturas do Godot (`tools/shot_dinos.gd`): ficaram mais fortes e nenhum quebrou. Ainda NÃO estão iguais ao ARK: faltam marcas de pele, penas e crista melhores e eu não comparei com as fotos do PDF. Pendência 3 em 50%.
+- Ferramentas novas: `tools/shot_dinos.gd` (foto de qualquer espécie) e `tools/list_thero.gd` (lista os terópodes).
