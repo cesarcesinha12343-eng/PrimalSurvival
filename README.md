@@ -12,11 +12,10 @@
 - As % iniciais são uma ESTIMATIVA feita ao montar este quadro (a partir do histórico das versões). Se achar que está errada, corrija e explique na Obs.
 - Detalhes de cada item: `HANDOFF.md` (tarefas A a H), `docs/FALTANDO_ARK.md` e `docs/PEDIDOS_DO_USUARIO.md`.
 
-**Progresso geral: ~26%** (média de 98 pendências; última atualização: v1.7)
+**Progresso geral: ~26%** (média de 97 pendências; última atualização: v1.7)
 
 | # | Tarefa | Pendência | % | Obs. |
 |---|---|---|---|---|
-| 3 | A | Carnívoros (raptor, rex, carnotauro, alossauro, spino...) iguais ao ARK | 75% | v1.8: cabeça mais alta e funda, olhos menores (conferido em fotos com tools/shot_dinos.gd); v1.7: corpo e pernas mais robustos; v1.6: cores ARK. Falta: postura mais alta do rex |
 | 4 | A | Herbívoros (trike, stego, parassauro, diplodoco, bronto, titanossauro...) iguais ao ARK | 25% | v1.6: cores mais ARK em trike, stego, bronto, parasaur; falta a forma |
 | 5 | A | Dinos pequenos e restantes iguais ao ARK | 10% |  |
 | 6 | A | Cores, marcas, penas, cristas e chifres como no ARK | 25% | v1.6: cores principais ajustadas; faltam marcas, penas, cristas |
@@ -118,6 +117,7 @@
 Legenda das tarefas: A = dinossauros | B = personagens, animação e mãos | C = mapa | D = texturas, gráficos e otimização | E = inteligência (Lúcia, Caio, bots) | F = online | G = itens, craftings e sistemas | H = interface (HUD e telas)
 
 ### ✅ CONCLUÍDO (itens que chegaram a 100%)
+- ✅ Carnívoros (rex, raptor, carnotauro, alossauro, spino, giga, baryonyx...) com cabeça, corpo, pernas, olhos e cores como no ARK; rex mais alto e com cabeça maior (v1.8, conferido em fotos)
 - ✅ Voadores (argentavis, pteranodonte, quetzal, tapejara, dimorphodon): asas abertas e dobradas, penas/dedos, cabeça, crista, papo, dentes e garras (v1.7; conferir no celular)
 - ✅ Animação dos voadores: bater asa, planar, pousar e asas dobradas no chão (v1.7)
 - ✅ Folha dos 48 dinos preenchida em `docs/ESPECIES.md` (cor, marcas, formato; v1.6)
@@ -237,3 +237,4 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Cabeça dos terópodes (rex, allo, giga...) mais alta e funda, focinho menos de jacaré (`_theropod` em `voxel_species.gd`).
 - Olhos de TODAS as espécies ~40% menores e mais no alto da cabeça (`add_eyes` em `voxel_smooth.gd`); rebakeei os 134 `.vsm`.
 - Conferi com fotos usando `tools/shot_dinos.gd` (precisa de `xvfb-run`). O que ainda falta no rex: postura mais alta e braços.
+- Pendência 3 FECHADA (100%): rex agora com pernas mais longas (`lg` 1.18), cabeça 22% maior e braços menores; olhos ainda menores em todos os dinos. Próxima etapa: pendência 4 (herbívoros).

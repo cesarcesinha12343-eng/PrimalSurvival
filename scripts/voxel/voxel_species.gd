@@ -241,7 +241,7 @@ static func make(nm: String) -> VoxelSpecies:
 			s.vs = 0.17; s.pattern = "stripes"; s.stripe_f = 2.2
 			s.colors = {"back": Color(0.33, 0.4, 0.2), "belly": Color(0.8, 0.74, 0.55), "stripe": Color(0.18, 0.22, 0.1), "back2": Color(0.26, 0.31, 0.15),
 				"leg": Color(0.27, 0.33, 0.17), "eye": Color(0.98, 0.78, 0.1), "pupil": Color(0.05, 0.04, 0.03), "teeth": Color(0.95, 0.93, 0.82), "claw": Color(0.14, 0.12, 0.1)}
-			s._theropod({"S": 1.0, "bw": 1.0, "bh": 1.0})
+			s._theropod({"S": 1.0, "bw": 1.05, "bh": 1.12, "lg": 1.18, "nk": 1.15, "hd": 1.22, "ar": 0.65, "tl": 1.05})
 		"raptor":
 			s.vs = 0.06; s.pattern = "stripes"; s.stripe_f = 6.0
 			s.colors = {"back": Color(0.62, 0.36, 0.16), "belly": Color(0.9, 0.82, 0.62), "stripe": Color(0.2, 0.12, 0.07), "back2": Color(0.5, 0.28, 0.12),
