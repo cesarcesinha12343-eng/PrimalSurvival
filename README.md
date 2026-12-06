@@ -96,7 +96,7 @@
 | 79 | H | Botão USAR sempre visível | 75% | v1.6: Usar aparece SEMPRE; confirmar no celular |
 | 80 | H | Botão PULAR bem maior | 75% | v1.6: Pular de 58 para 86 de raio; confirmar no celular |
 | 81 | H | Botões de ação em retângulo arredondado (NÃO redondos) | 75% | v1.6: botões em retângulo arredondado (analógico continua redondo); confirmar no celular |
-| 82 | H | Barra de itens (atalhos) no lugar certo, embaixo no centro, sem ficar em cima dos botões | 0% |  |
+| 82 | H | Barra de itens (atalhos) no lugar certo, embaixo no centro, sem ficar em cima dos botões | 50% | v1.6: barra continua embaixo no centro e os botões Pular/Usar subiram para não ficarem em cima dela; confirmar no celular |
 | 83 | H | Ícones de ação (Inventário, Mapa, Grupo, Emotes, Opções) | 0% |  |
 | 84 | H | Barras de status à direita com ícones (saúde, estamina, comida, água, peso, frio, calor, veneno) | 50% |  |
 | 85 | H | Avisos na tela ("Você domou um Raptor!", "Nível aumentado!", "LEVEL-UP DISPONÍVEL") | 25% |  |

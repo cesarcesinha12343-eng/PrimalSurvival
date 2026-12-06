@@ -50,7 +50,7 @@ func _base() -> Vector2:
 func _centers() -> Dictionary:
 	var W := size.x
 	var H := size.y
-	var c := {"atk": Vector2(W - 150, H - 175), "jump": Vector2(W - 350, H - 112), "use": Vector2(W - 345, H - 285), "crouch": Vector2(W - 120, H - 345), "ammo": Vector2(W - 235, H - 365)}
+	var c := {"atk": Vector2(W - 150, H - 175), "jump": Vector2(W - 350, H - 152), "use": Vector2(W - 355, H - 305), "crouch": Vector2(W - 120, H - 345), "ammo": Vector2(W - 235, H - 365)}
 	for k in c:
 		c[k] += _off(k)
 	return c
