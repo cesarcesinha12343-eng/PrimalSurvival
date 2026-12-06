@@ -1,104 +1,150 @@
-# HANDOFF - PrimalSurvival (Godot, jogo estilo ARK para CELULAR)
+# HANDOFF - PrimalSurvival (jogo estilo ARK no Godot, para CELULAR)
 
-> LEIA ESTE ARQUIVO INTEIRO ANTES DE MEXER EM QUALQUER COISA.
-> Versão atual do jogo: **v1.5**. A próxima é a **v1.6**.
+Versão atual: **v1.5**. A próxima é a **v1.6**.
+Leia este arquivo INTEIRO e depois `docs/PEDIDOS_DO_USUARIO.md` (tudo que o usuário já pediu, com o status de cada pedido). Só então mexa em algo.
 
-## 1. Quem é o usuário e como trabalhar com ele
-- Joga e testa **no celular (Android)**, não no PC. Tudo precisa funcionar com toque.
-- Usa contas **grátis** do Claude e o limite acaba rápido. Por isso vocês são várias IAs, cada uma com UMA tarefa (seção 6).
-- Quer **respostas curtas**, "sem enrolação", e quer ver o resultado. Não gaste limite com testes gigantes nem com conversa.
-- Quer terminar o jogo **até a próxima semana**.
-- Pediu várias vezes "melhore MUITO, não pouco". Faça o trabalho completo da sua tarefa, não uma versão tímida.
-- NÃO desfaça nem troque coisas que já estão boas (veja "Regras de ouro").
+---
 
-## 2. Regras de ouro
-1. **Salve (commit + push) a cada etapa pequena.** O limite pode cortar você a qualquer momento. O que não foi enviado se perde.
-2. **Registre tudo no README.md.** Ao terminar cada etapa, adicione no FIM do `README.md` uma seção nova (`## v1.6`, `## v1.7`...) no mesmo estilo das anteriores, contando o que você fez, em português simples. O usuário lê o README para saber o que cada IA fez.
-3. **Atualize este HANDOFF.md** (seção 7 "Andamento") antes de parar ou quando sentir o limite chegando.
-4. **Mexa só nos arquivos da sua tarefa** (seção 6). Se precisar tocar num arquivo de outra tarefa, faça uma mudança mínima e avise no README. Antes de enviar, rode `git pull --rebase` para não apagar o trabalho dos outros.
-5. **NUNCA escreva o token (chave) do GitHub em nenhum arquivo do repositório.** O repositório é público; o GitHub apaga a chave sozinho se ela aparecer aqui. O usuário te passa o token na conversa.
-6. **Avatar do jogador:** o usuário vai mandar um modelo de personagem (veja seção 5). Use ESSE modelo. Não refaça, não troque por um modelo seu e não deforme. Não faça animações ruins em cima dele.
-7. **Mãos em 1ª pessoa:** têm que ser as mãos/braços **do personagem de verdade** (do mesmo modelo do avatar), não mãos separadas e esquisitas. Não volte para a mão antiga.
-8. **Dinossauros** têm que ficar **iguais aos do ARK** (cor, proporção, asas, bico, crista, tamanho). Sem blocos.
-9. Respostas ao usuário: curtas, em português, sem termos difíceis (ele não é programador).
-10. Só teste o que for necessário (um teste rápido da sua parte). Nada de rodar tudo toda hora.
+## 1. O que você precisa saber sobre o usuário
+- Joga no **celular Android**. Tudo tem que funcionar com toque e ficar leve.
+- Usa conta grátis: o limite dele acaba rápido. Respostas CURTAS, em português simples. Sem testes longos.
+- Quer o jogo pronto até a próxima semana.
+- Já pediu várias vezes "melhore MUITO, não pouco". Faça a sua tarefa por inteiro.
+- Já se irritou porque IAs anteriores esqueceram pedidos, trocaram coisas que estavam boas e fizeram animação ruim. Por isso: não desfaça o que funciona e não esqueça nada de `docs/PEDIDOS_DO_USUARIO.md`.
 
-## 3. Como começar (instalar, abrir, rodar)
-1. **Baixar o projeto:** `git clone https://github.com/cesarcesinha12343-eng/PrimalSurvival.git` (o usuário passa o token na conversa para você poder dar push).
-   - Para dar push: `git push https://x-access-token:TOKEN@github.com/cesarcesinha12343-eng/PrimalSurvival.git main` (troque TOKEN; não grave o token em arquivo).
-   - Configure: `git config user.name "Claude"` e `git config user.email "claude@users.noreply.github.com"`.
-2. **Instalar o Godot** (se tiver terminal e internet): baixe o Godot 4.3 ou 4.7.2 (versão linux x86_64) em `github.com/godotengine/godot-builds/releases`, descompacte e use em modo `--headless`.
-   - Importar: `godot --headless --path . --import`
-   - Testes rápidos que já existem (pasta `tests/`): `godot --headless --path . res://tests/smoke_main.tscn` e `res://tests/test_all.tscn`.
-3. **Se você não tem terminal:** edite os arquivos de texto (`.gd`, `.tscn`, `.md`) e entregue-os INTEIROS para o usuário subir. Diga exatamente em qual pasta cada arquivo vai.
-4. **O usuário abre assim:** baixa o zip do GitHub (Code > Download ZIP), extrai, no Godot clica em Importar > `project.godot` > Executar (F5). Na primeira vez o Godot demora importando as texturas.
-5. **Pesquise** quando precisar (se tiver busca na internet): ARK Wiki (`ark.wiki.gg`) para aparência dos dinos, mapas e lugares do ARK; documentação do Godot (`docs.godotengine.org`).
+## 2. Regras obrigatórias
+1. **Commit e push a cada etapa pequena.** O limite pode cortar você a qualquer hora e o que não foi enviado se perde.
+2. **Escreva o que fez no FIM do `README.md`**, numa seção nova (`## v1.6`, `## v1.7`...), em português simples, no mesmo estilo das anteriores. É o diário que o usuário lê.
+3. **Atualize sua linha na tabela da seção 9** deste arquivo antes de parar.
+4. **Mexa só nos arquivos da sua tarefa** (seção 6). Se precisar mexer em arquivo de outra tarefa, faça mudança mínima e escreva isso no README. Antes de enviar, `git pull --rebase`.
+5. **NUNCA escreva o token do GitHub em arquivo.** O repositório é público e o GitHub apaga o token se ele aparecer.
+6. **Personagens:** use SÓ os modelos de `assets/characters/` (seção 5). Não crie personagem próprio, não deforme, não substitua.
+7. **Mãos em 1ª pessoa:** são as mãos e braços do personagem de verdade (mesmo modelo, mesmo esqueleto). A mão antiga (blocos/dedos feitos à mão) NÃO volta.
+8. **Dinossauros:** iguais aos do ARK. Sem degraus de bloco.
+9. Não crie imagens de "especificação" para o usuário. Entregue o jogo funcionando.
 
-## 4. Estado atual do jogo (v1.5)
-Estrutura:
-- `scripts/core/` dados (`data.gd`: espécies, itens, receitas), sessão do jogo
-- `scripts/world/` terreno, geração da ilha, cavernas, céu, recursos
-- `scripts/actors/` jogador, criaturas, esqueleto humano
-- `scripts/bots/` sobreviventes (Lúcia, Caio e outros), animação humana
-- `scripts/voxel/` modelos e malhas suaves dos dinos/props (pré-calculados em `assets/voxel`)
-- `scripts/ui/` HUD, menu, controles de toque
-- `scripts/survival/` inventário e atributos
-- `scripts/save/` salvar, mundos e backups
-- `scripts/network/` rede (está só um esqueleto, sem multiplayer funcionando)
-- `tools/` geradores (ilha, ícones, malhas). `tests/` testes automáticos.
-- `assets/textures/` 30 materiais ambientCG 1K (cada pasta tem `.tres` pronto). **Ainda NÃO aplicados no jogo.**
-- `assets/extras/` água estilizada (shader) e texturas `ktx2`.
-- `docs/referencias/fotos_numeradas_1-130.pdf` fotos de referência do ARK. `docs/referencias/world/` é um mundo de Minecraft, não é usado pelo jogo.
+## 3. Como começar (passo a passo)
+1. Clonar: `git clone https://github.com/cesarcesinha12343-eng/PrimalSurvival.git` e `cd PrimalSurvival`.
+2. Configurar: `git config user.name "Claude"` e `git config user.email "claude@users.noreply.github.com"`.
+3. Instalar o Godot (se você tem terminal): baixe **Godot 4.3** ou **4.7.2** (linux x86_64) em `github.com/godotengine/godot-builds/releases`, descompacte, use `--headless`.
+4. Importar: `godot --headless --path . --import` (demora na primeira vez).
+5. Testes rápidos: `godot --headless --path . res://tests/smoke_main.tscn` e `res://tests/test_all.tscn`.
+6. Enviar: `git add -A && git commit -m "..." && git push https://x-access-token:TOKEN@github.com/cesarcesinha12343-eng/PrimalSurvival.git main` (o usuário te dá o TOKEN no chat).
+7. Se você NÃO tem terminal: edite os arquivos `.gd`/`.tscn`/`.md` e entregue-os INTEIROS ao usuário, dizendo a pasta de cada um.
+8. Pesquise na internet quando precisar: ARK Wiki `ark.wiki.gg`, docs do Godot `docs.godotengine.org`.
+9. O usuário abre o jogo assim: baixa o zip do GitHub, extrai, no Godot clica em Importar > `project.godot` > F5.
 
-Já existe (veja o README para o histórico completo): chão suave, árvores/pedras suaves, HUD com mochila e personalizar HUD, trocar itens de slot, mapa como item, arco/flecha/doma/cercado, 52 espécies, mãos com dedos, cavernas com sala subterrânea e 10 segredos, Lúcia (pensamentos, pesquisa, chat, histórico salvo), Caio, bots que constroem casas/fogem/caçam/sobem de nível, mundos e backups, resolução automática, voadores refeitos (v1.5), ícones realistas (v1.5).
+## 4. Onde fica cada coisa
+- `scripts/core/` dados e sessão. `data.gd` tem as espécies (lista `SP`), itens e receitas.
+- `scripts/world/` terreno, geração da ilha (`world_gen.gd`), cavernas (`caves.gd`), céu, recursos.
+- `scripts/actors/` jogador (`player.gd`), criaturas (`creature.gd`), esqueleto humano (`human_rig.gd`).
+- `scripts/bots/` sobreviventes: `bot_manager.gd` (Lúcia, Caio, outros), `human_animator.gd`.
+- `scripts/voxel/` e `assets/voxel/` modelos e malhas dos dinos e objetos (geradas por `tools/`).
+- `scripts/ui/` HUD, menu, controles. `scripts/survival/` inventário e atributos. `scripts/save/` saves e backups. `scripts/network/` rede (só esqueleto).
+- `tools/` geradores (ilha, ícones, malhas). `tests/` testes.
+- `assets/textures/` 30 materiais ambientCG 1K (cada pasta tem um `.tres` de material). **Ainda NÃO usados.**
+- `assets/characters/` os personagens (seção 5).
+- `docs/referencias/fotos_numeradas_1-130.pdf` fotos do ARK. `docs/ESPECIES.md` lista dos 48 dinos.
 
-## 5. O que FALTA (pedidos do usuário que ainda não ficaram bons)
-**Visual / animação**
-- Dinossauros ainda feios e "blocky". **Nunca foram comparados com o ARK**: fazer uma folha com cada espécie lado a lado com a referência e refazer. Voadores primeiro.
-- Animações dos dinos fracas (andar, correr, voar, nadar, atacar, dormir, comer). Animações do personagem fracas ("só mexe o braço"): precisa animação completa de corpo inteiro.
-- **Avatar novo:** o usuário vai enviar um modelo grátis (formato `.glb`, `.gltf` ou `.fbx`). Ele deve ficar em `assets/characters/` (se ainda não estiver lá, peça ao usuário). Usar o modelo como está, com animações reais (parado, andar, correr, nadar, pegar, bater, comer, arco, montar).
-- **Mãos em 1ª pessoa de verdade:** braços e mãos do mesmo modelo, segurando ferramentas direito (cabo na mão, lâmina para frente, arco na esquerda).
-- **Texturas do ambientCG** ainda não aplicadas (terreno, rochas, neve, madeira, folhas, etc.). Cuidado com o peso no celular: pode desligar AO/Displacement.
+## 5. PERSONAGENS (pacote Universal Base Characters, CC0)
+Pasta: `assets/characters/`. Veja também `assets/characters/LEIA-ME.md`.
 
-**Mapa**
-- O mapa NÃO foi refeito parecido com o ARK. O usuário quer lugares iguais aos das fotos: cachoeiras, floresta de sequoias, árvores rosa/cerejeira, lagos azuis, vulcão com lava, desfiladeiros de colunas de basalto, neve e gelo, desertos, castelos e torres de pedra, ruínas, cavernas (de cristal, de gelo, de lava, bioluminescentes, labirinto), as torres/obeliscos no céu.
-- Mais cavernas e lugares secretos de verdade (hoje são só uma sala + 10 tesouros).
-- Fotos de mapa: 54, 110 (Fjordur), 118 (Island), 121 (4 mapas), 122, 123 (Valguero). Cavernas: ~43-44, 47-50, 52, 55-61, 63-64, 85. Basalto/lava: ~43, 62-63, 74, 90. Cachoeiras: ~2, 6-7, 21, 29, 81, 93, 126. Castelos/torres: ~16, 35-36, 53, 92, 111. Neve: ~14, 23, 30, 39, 78, 94, 101, 106, 112, 119, 129. Deserto: ~88, 113. (Os números são aproximados: abra o PDF e confira.)
+**O que o pacote tem:**
+- 2 corpos: `corpos/Superhero_Male_FullBody.gltf` (masculino) e `corpos/Superhero_Female_FullBody.gltf` (feminino). Olhos e sobrancelhas já vêm no corpo.
+- Peles: a que vem nos arquivos é a escura (`T_Superhero_*_Dark`/`T_Superhero_Male_Dark`). A clara está em `pele_clara/`.
+- Cabelos (arquivos separados): `Hair_Beard`, `Hair_Buns`, `Hair_Buzzed`, `Hair_BuzzedFemale`, `Hair_Long`, `Hair_SimpleParted` e sobrancelhas `Eyebrows_Female`/`Eyebrows_Regular`.
+  - USE os de `cabelos_presos_na_cabeca/` (já presos ao osso da cabeça, seguem o personagem). Os de `cabelos_origem_zero/` ficam na origem e teriam que ser posicionados à mão.
+- Esqueleto de **65 ossos** estilo manequim da Unreal (`Head`, `neck_01`, `index_01_l`, dedos completos etc.). Tem dedos: dá para fechar a mão no cabo da ferramenta.
+- **O pacote NÃO tem NENHUMA animação.** Esse é o ponto mais importante da tarefa B (veja lá).
 
-**Jogabilidade**
-- Faltam MUITOS craftings (hoje: 32 itens, 24 receitas). Adicionar tudo que o ARK tem no começo/meio do jogo (armas, armaduras, estruturas, selas, comidas, poções, bancadas, fornalha, etc.) com ícones.
-- Confirmar no celular o que a v1.0 disse ter feito: trocar slots, personalizar HUD, ver através de objetos (corrigido?), chat da Lúcia (corrigido na v1.1).
+**Quem usa qual personagem:**
 
-**Inteligência (o usuário pediu "muito, muito mais inteligente")**
-- Lúcia e Caio hoje usam frases escritas à mão. Aumentar muito: mais variedade, memória, personalidade que evolui, reagir ao que o jogador diz, objetivos próprios, planejamento (domar voador, cercado, casa bonita, tribo).
-- **Caio:** NPC exclusivo, "muito muito inteligente", vem atrás do jogador para formar tribo. Os pensamentos dele **NÃO aparecem** (só os da Lúcia aparecem no Chat).
-- Bots em geral: casas bonitas, demolir quando não usar mais, subir nível e gastar pontos, fugir de agressivos, beber água, caçar para comer, fabricar muita coisa.
+| Quem | Corpo | Cabelo | Pele |
+|---|---|---|---|
+| Jogador | Masculino | `Hair_SimpleParted` + `Hair_Beard` + `Eyebrows_Regular` | a escolha do usuário no menu Perfil (escura ou clara) |
+| **Lúcia** | **FEMININO** | `Hair_Long` | clara |
+| **Caio** | Masculino | `Hair_Buzzed` | escura |
+| Outros sobreviventes | sorteio dos 2 corpos | feminino: `Hair_Buns` ou `Hair_BuzzedFemale` ou `Hair_Long`; masculino: `Hair_SimpleParted`, `Hair_Buzzed`, com ou sem `Hair_Beard` | sorteio escura/clara |
 
-**Online (nada feito ainda)**
-- Pedido: o usuário abre o jogo no **PC** (Godot), aperta **"Criar sala"**, e os amigos entram pelo **celular** com **"Entrar"**. O jogo no PC precisa ficar aberto para o mundo progredir. Sem host difícil.
-- Opções: mesma rede Wi-Fi (sem configurar); pela internet com Tailscale (grátis) ou playit.gg. Usar o multiplayer do Godot (ENet). Sincronizar jogadores, dinos e sobreviventes.
+Isso dá muitas combinações (2 corpos x 2 peles x vários cabelos). Cada sobrevivente deve ter uma aparência fixa, salva no jogo.
 
-**Técnico**
-- Desempenho no celular **nunca foi medido**. Otimizar mais (menos triângulos, menos luzes/sombras, LOD, culling, limitar quantidade de dinos por perto).
-- Backups de mundo ficam em `user://saves/backups` (somem se desinstalar o app).
-- Ao exportar APK, incluir `*.vxm,*.bin,*.vsm` nos filtros de arquivos não-recurso (veja README).
+## 6. TAREFAS (cada IA faz UMA letra)
 
-## 6. Divisão de tarefas (uma IA por letra)
-Cada IA pega UMA letra. Não misture.
+### A - Dinossauros iguais ao ARK
+Arquivos: `scripts/voxel/*`, `assets/voxel/*`, `tools/bake_smooth.gd`, `scripts/actors/creature.gd`, `docs/ESPECIES.md`.
+1. Abra `docs/ESPECIES.md`. Para CADA uma das 48 espécies, procure no ARK Wiki e nas fotos do PDF e preencha "Como é no ARK": cor principal e secundária, marcas (listras, penas, crista, chifres, espinhos), formato do corpo, cabeça, cauda.
+2. Refaça os modelos nesta ordem: (1) **voadores** (argentavis, pteranodon, quetzal, tapejara, dimorphodon): asas ABERTAS de verdade com membrana, bico, crista, cauda; (2) carnívoros comuns (raptor, carnotaurus, rex, allosaurus, spino...); (3) herbívoros (trike, stego, parasaur, diplo, bronto, titanosaur...); (4) o resto.
+3. Formas arredondadas, sem degraus. Olhos, narinas, dentes. Cores e marcas parecidas com o ARK.
+4. Animações de cada dino: parado respirando, andar, correr, atacar (morder, bater com cauda/cabeça), comer, dormir, tomar dano, nocaute, morrer. Voadores: bater asa, planar, pousar. Nadadores: nadar.
+5. Pronto quando: cada espécie é reconhecível ao lado da foto do ARK, `docs/ESPECIES.md` tem todas as linhas como REFEITO e o README conta quais ficaram prontas.
 
-| Letra | Tarefa | Arquivos principais |
-|---|---|---|
-| **A** | Dinossauros iguais ao ARK (forma, cor, olhos) + animações dos dinos | `scripts/voxel/*`, `assets/voxel/*`, `tools/bake_smooth.gd`, `scripts/actors/creature.gd` |
-| **B** | Avatar novo + animações do personagem + mãos de verdade em 1ª pessoa | `assets/characters/*`, `scripts/actors/human_rig.gd`, `scripts/actors/player.gd`, `scripts/bots/human_animator.gd` |
-| **C** | Mapa igual ao ARK: lugares das fotos, cavernas, segredos | `scripts/world/world_gen.gd`, `scripts/world/caves.gd`, `tools/bake_island.gd` |
-| **D** | Texturas ambientCG no jogo + desempenho/otimização no celular | `scripts/world/terrain.gd`, `world_sky.gd`, `resource_field.gd`, `assets/textures/*`, resolução automática |
-| **E** | Inteligência da Lúcia e do Caio e dos bots + chat | `scripts/bots/bot_manager.gd` (+ trecho do chat em `scripts/ui/hud.gd`) |
-| **F** | Multiplayer: "Criar sala" no PC, "Entrar" no celular | `scripts/network/*`, botões em `scripts/ui/menu.gd`, `scripts/core/game_session.gd` |
-| **G** | Muitos craftings/itens novos + ícones + UI da mochila | `scripts/core/data.gd` (itens e receitas), `scripts/survival/*`, `scripts/ui/hud.gd` |
+### B - Personagens, animações e mãos de verdade
+Arquivos: `assets/characters/*`, `scripts/actors/human_rig.gd`, `scripts/actors/player.gd`, `scripts/bots/human_animator.gd`.
+1. Troque o personagem do jogador, da Lúcia, do Caio e dos outros pelos modelos da seção 5, com a tabela de aparência. **Lúcia = corpo FEMININO.**
+2. Ligue os cabelos de `cabelos_presos_na_cabeca/` ao esqueleto (mesmo `Skeleton3D`). Troque a textura da pele quando for clara.
+3. **Animações (o pacote não traz nenhuma):**
+   - Primeira opção: o mesmo autor (Quaternius) tem o pacote grátis "Universal Animation Library", feito para este esqueleto de 65 ossos. Procure em `quaternius.com`. Se achar, peça ao usuário para enviar o zip e coloque em `assets/characters/animacoes/`.
+   - Se não for possível: crie as animações no Godot (`AnimationPlayer`/`AnimationLibrary`) girando os ossos do esqueleto, com curvas suaves, quadril e pernas acompanhando o braço (não só mover o braço).
+   - Animações obrigatórias: parado (respirando), andar, correr, agachar e andar agachado, pular/cair/aterrissar, nadar parado e nadando, bater com a mão (socar/coletar), balançar machado, balançar picareta, comer, beber, puxar e atirar o arco, tomar dano, dormir/nocaute, morrer, montar em dino, construir/martelar, conversar (gesto), acenar, sentar.
+   - O corpo inteiro se move junto (quadril, coluna, pernas, braços, cabeça).
+4. **Mãos em 1ª pessoa:** use os braços e mãos do MESMO modelo. Mostre só braços/mãos (esconda cabeça e tronco da câmera, por exemplo com camada de visibilidade) e use as mesmas animações com a ferramenta presa no osso da mão (`hand_r`/`hand_l` ou similar). Dedos fecham no cabo.
+5. Pronto quando: em 3ª pessoa o personagem anda/corre/nada/bate com animação completa; em 1ª pessoa aparecem as mãos do personagem segurando a ferramenta certa; Lúcia aparece feminina.
 
-Cuidado: `data.gd` é usado por A (espécies) e G (itens/receitas); `hud.gd` por E e G. Faça mudanças pequenas e rode `git pull --rebase` antes de cada push.
+### C - Mapa igual ao ARK
+Arquivos: `scripts/world/world_gen.gd`, `scripts/world/caves.gd`, `tools/bake_island.gd`.
+1. Abra o PDF de fotos e refaça a ilha com estes lugares (números de foto aproximados, confira no PDF): cachoeira grande com lago (2, 7, 21, 93, 126); sequoias vermelhas (13, 109, 130); bosque de árvores rosa/cerejeira (2, 7, 28, 31, 87); lagos azuis com rochas (19, 25, 99); vulcão com lava (32, 82, 116); desfiladeiros de colunas de basalto com rio de lava (43, 62, 63, 74, 90); planalto de rochas claras com cascatas e lago turquesa (22, 29, 120, 124); deserto de pedra laranja (88, 113); neve e gelo com cristais e costelas gigantes (14, 23, 94, 101, 112); castelos e pontes de pedra (35, 36, 53, 105, 111); torre de pedra no penhasco (16, 92, 114); ruínas cobertas de mato (95, 97, 98); aldeia de casas de madeira (40, 89); costa e praias (17, 20, 117).
+2. Mapas de referência: fotos 54, 110 (Fjordur), 118 (The Island), 121 (os 4 mapas), 122, 123 (Valguero). Faça o formato geral da ilha parecido.
+3. Cavernas de verdade (várias, com entrada visível e portal de volta): cristal azul de basalto (56, 61), gelo (52, 85), lava (43, 62), bioluminescente (34, 48, 55), labirinto de pedra (57 a 60), ninho de wyvern com ovos (65, 66), mina com trilhos (44).
+4. Lugares secretos: mais e melhores que os 10 atuais, com tesouro e dicas.
+5. Pronto quando: cada lugar da lista existe no mapa, dá para chegar andando/voando, e o README lista onde fica cada um.
 
-## 7. Andamento (cada IA atualiza a sua linha)
+### D - Texturas e otimização no celular
+Arquivos: `scripts/world/terrain.gd`, `scripts/world/world_sky.gd`, `scripts/world/resource_field.gd`, `assets/textures/*`.
+1. Aplique os materiais de `assets/textures/<Nome>/<Nome>_1K-JPG.tres` no jogo: Grass* no chão de grama; Ground*/Gravel* em terra e praia; Rock* nas rochas; Snow* na neve; Bark*/Wood* em troncos e madeira; Foliage*/LeafSet* nas folhas; PavingStones* em ruínas e estruturas; Moss* nas pedras úmidas; ScatteredLeaves* no chão da floresta.
+2. Para celular: use só Color + Normal + Roughness. **Desligue AO e Displacement.** Reduza para 512 se pesar. Ative mipmaps.
+3. Otimize (o usuário diz que está "muito mal otimizado"): menos triângulos, `MultiMesh` para mato e árvores, LOD por distância, sombras só na luz do sol e curtas, limite de dinossauros e bots por perto (os distantes "dormem"), menos luzes ao mesmo tempo, culling.
+4. Mantenha a resolução automática da v1.4 e dê opções Batata/Médio/Alto.
+5. Pronto quando: terreno, árvores e rochas usam as texturas e o README explica o que foi cortado para ficar leve.
+
+### E - Inteligência da Lúcia, do Caio e dos bots
+Arquivo: `scripts/bots/bot_manager.gd` (e a parte do chat em `scripts/ui/hud.gd`).
+1. **Lúcia:** consciência própria, nasce perdida e "burra" e evolui: pergunta onde está, descobre que está num jogo inspirado em ARK, pesquisa, aprende (machado, lança, casa, arco), doma um VOADOR (Pteranodonte ou Argentavis), faz cercado e SÓ DEPOIS vem procurar o jogador. Pensamentos muito variados (nunca iguais em sequência), ligados ao que acontece: fome, sede, vida, hora, chuva, bioma, dinos que vê. O chat salva TODOS os pensamentos com dia e hora. Só os pensamentos DELA aparecem.
+2. **Conversa:** responde a QUALQUER assunto (afeto, piada, medo, comida, planos, perguntas soltas, até "quero ter filhos com você" na brincadeira). Nunca "te ouvi mas não entendi". Memória do que o jogador disse, afeto que cresce. Comandos de longe: "vem aqui logo", "espera", "segue", "doma", "constrói casa", "pega madeira".
+3. **Caio:** igual em inteligência, mas os pensamentos NÃO aparecem. Ele vem atrás do jogador para formar TRIBO. Personalidade brincalhona.
+4. **Todos os bots:** construir casas BONITAS, demolir quando não usarem mais, subir de nível e gastar pontos de atributo, fugir de dinos agressivos, beber água, caçar para comer, cozinhar, fabricar muita coisa, medo e coragem.
+5. **Confirmar no celular:** o chat abre, mostra os pensamentos, dá para escrever e tocar nas mensagens prontas. O usuário disse que NÃO conseguia. Se falhar, descobra por quê (mundo antigo sem a Lúcia? campo de texto coberto? teclado do Android?).
+6. Pronto quando: o README mostra exemplos reais de 30 pensamentos diferentes e de 15 conversas diferentes, e o chat funciona no celular.
+
+### F - Online com amigos
+Arquivos: `scripts/network/*`, botões em `scripts/ui/menu.gd`, `scripts/core/game_session.gd`.
+1. Botão **"Criar sala"** (no PC, vira servidor e jogador) e **"Entrar"** (celular, digita o IP). Use o multiplayer do Godot (ENet, porta 7777).
+2. Mostrar o IP da sala e uma ajuda curta: mesma rede Wi-Fi funciona direto; pela internet use **Tailscale** (grátis) ou **playit.gg**.
+3. Sincronizar: jogadores (posição e animação), dinossauros, bots/Lúcia/Caio, construções, inventário de cada jogador. O mundo fica salvo no PC que criou a sala. O PC precisa ficar aberto para o mundo progredir.
+4. Até 8 jogadores. Sem configuração difícil.
+5. Pronto quando: dois jogos abertos (um criando, outro entrando) se enxergam e se movem juntos.
+
+### G - Craftings, itens, HUD e feedback ao bater (parte ESQUECIDA)
+Arquivos: `scripts/core/data.gd` (itens e receitas), `scripts/survival/*`, `scripts/ui/hud.gd`.
+1. **Craftings:** hoje 32 itens e 24 receitas. Adicione MUITO mais, como no ARK: ferramentas (machado e picareta de metal, foice, martelo, bússola, binóculo), armas (lança, espada, besta, funda), munição (flecha de pedra, de metal, narcótica), armaduras (couro, fibra, osso, metal), estruturas (fundação, parede, teto, porta, janela, escada, portão de madeira/pedra/metal), cercado, cama, baú, fornalha, forja, bancadas, selas por dino, comidas e poções (sopa, suco, ração, narcóticos). Cada um com ícone realista e custo.
+2. **Feedback ao bater (o usuário disse que foi esquecido):** ao bater em árvore, pedra ou arbusto:
+   - aviso à esquerda da tela, estilo ARK: "+9 Madeira" / "ADDED: 9x Flint" (foto 45 do PDF), que some em alguns segundos;
+   - números verdes flutuando no ponto da batida (foto 45);
+   - lascas, folhas ou poeira (partículas);
+   - a árvore balança a cada batida e some quando acaba;
+   - ao bater em dino: número de dano flutuante e barra de vida dele.
+3. HUD estilo ARK: barras de vida, comida, água, estamina, peso; ícones de status; aviso "LEVEL-UP DISPONÍVEL" (fotos 69, 71); bússola/coordenadas (fotos 42, 87); barra de atalhos. Confira o que já existe e complete.
+4. Pronto quando: bater numa árvore mostra o aviso, o número e as partículas, e há pelo menos o dobro de receitas.
+
+## 7. Ordem sugerida
+B e D primeiro (o jogo fica bonito e leve), depois A e C. E, F e G podem ir em paralelo.
+
+## 8. Problemas conhecidos
+- A pasta `{scenes,scripts` no zip antigo é lixo (não está no repositório).
+- `PrimalSurvival_v1.5.zip` na raiz é só cópia.
+- Nunca medido o desempenho num celular de verdade.
+- O usuário ainda não confirmou no celular: chat da Lúcia, ver através de objetos, trocar slots, personalizar HUD, analógico.
+
+## 9. Andamento (cada IA atualiza a sua linha)
 | Letra | Quem/quando | Feito | Falta / próximo passo |
 |---|---|---|---|
 | A | - | - | - |
@@ -108,8 +154,3 @@ Cuidado: `data.gd` é usado por A (espécies) e G (itens/receitas); `hud.gd` por
 | E | - | - | - |
 | F | - | - | - |
 | G | - | - | - |
-
-## 8. Problemas conhecidos
-- Tem uma pasta de lixo no zip antigo chamada `{scenes,scripts` (não está no repositório; ignore).
-- O arquivo `PrimalSurvival_v1.5.zip` na raiz do repositório é só uma cópia; pode ignorar.
-- O usuário ainda não confirmou no celular: chat da Lúcia, ver através de objetos, trocar slots, personalizar HUD.
