@@ -291,7 +291,7 @@ const OVR := {
 	"bronto": {"back": Color(0.36, 0.7, 0.5), "back2": Color(0.3, 0.6, 0.42), "belly": Color(0.95, 0.92, 0.7), "leg": Color(0.3, 0.58, 0.42)},
 	"parasaur": {"back": Color(0.95, 0.62, 0.2), "stripe": Color(0.55, 0.25, 0.12), "back2": Color(0.9, 0.5, 0.15), "accent": Color(0.9, 0.2, 0.28), "belly": Color(1.0, 0.92, 0.7), "leg": Color(0.85, 0.5, 0.17)},
 	"dodo": {"back": Color(0.42, 0.5, 0.68), "back2": Color(0.55, 0.65, 0.8), "belly": Color(0.92, 0.9, 0.82), "beak": Color(1.0, 0.8, 0.2), "leg": Color(0.95, 0.65, 0.2)},
-	"ptera": {"back": Color(0.85, 0.4, 0.25), "back2": Color(0.95, 0.55, 0.3), "belly": Color(1.0, 0.88, 0.65), "accent": Color(0.95, 0.2, 0.3), "wing": Color(0.95, 0.7, 0.4), "bone": Color(0.7, 0.5, 0.35)},
+	"ptera": {"back": Color(0.5, 0.42, 0.36), "back2": Color(0.4, 0.33, 0.28), "belly": Color(0.9, 0.85, 0.75), "accent": Color(0.7, 0.3, 0.22), "wing": Color(0.6, 0.5, 0.42), "bone": Color(0.55, 0.45, 0.35)},
 }
 
 # ---------------------------------------------------------------- terópode (v2, com características)

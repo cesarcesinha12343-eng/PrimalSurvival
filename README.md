@@ -16,7 +16,7 @@
 
 | # | Tarefa | Pendência | % | Obs. |
 |---|---|---|---|---|
-| 2 | A | Voadores (argentavis, pteranodon, quetzal, tapejara, dimorphodon) iguais ao ARK, asas abertas | 25% |  |
+| 2 | A | Voadores (argentavis, pteranodon, quetzal, tapejara, dimorphodon) iguais ao ARK, asas abertas | 40% | v1.6: cores iguais ao ARK e modelos refeitos; falta a forma |
 | 3 | A | Carnívoros (raptor, rex, carnotauro, alossauro, spino...) iguais ao ARK | 10% |  |
 | 4 | A | Herbívoros (trike, stego, parassauro, diplodoco, bronto, titanossauro...) iguais ao ARK | 10% |  |
 | 5 | A | Dinos pequenos e restantes iguais ao ARK | 10% |  |
@@ -195,6 +195,6 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 ## v1.6 (tarefa A, parte 1)
 - Preenchi a coluna "Como é no ARK" das 48 espécies em `docs/ESPECIES.md` (cor principal, marcas, crista, chifres, formato do corpo). Pendência 1 do quadro: 100%, passou para ✅ CONCLUÍDO.
 - Os modelos 3D ainda NÃO foram refeitos (status continua PENDENTE na folha). Próximo passo: pendência 2 (voadores com asas abertas).
-- Pendência 2 (voadores): só comecei. Mudei as CORES de quetzal (azul-turquesa com crista vermelha), argentavis (marrom escuro, colar claro), tapejara (crista vermelha) e dimorphodon (verde-azulado) em `scripts/voxel/voxel_species.gd` (nova função `palw`). NÃO testei no Godot (sem Godot neste ambiente) e os modelos prontos em `assets/voxel/*.vxm/.vsm` precisam ser REASSADOS (rodar `tools/bake_smooth.gd`) para a cor aparecer. Por isso a % da pendência 2 fica em 25%.
-- Falta nos voadores: asas bem abertas com membrana e penas (forma), pteranodon ajustado, e o rebake.
+- Pendência 2 (voadores): só comecei. Mudei as CORES de quetzal (azul-turquesa com crista vermelha), argentavis (marrom escuro, colar claro), tapejara (crista vermelha) e dimorphodon (verde-azulado) em `scripts/voxel/voxel_species.gd` (nova função `palw`). Depois consegui rodar o Godot 4.3 aqui, refiz os modelos (`bake_voxels` + `bake_smooth`) de quetzal, argentavis, tapejara, dimorphodon e pteranodonte (base `ptera`, agora cinza-marrom como no ARK) e o teste `chk_data` passou. Só não consegui VER o jogo (sem tela), então confira no celular. Pendência 2 sobe para 40%.
+- Falta nos voadores: melhorar a FORMA (asas com penas no argentavis, crista maior do pteranodonte, membrana mais fina).
 - CONFERE: próxima etapa = terminar a pendência 2 (forma das asas + rebake) e seguir para a 3.
