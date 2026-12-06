@@ -13,6 +13,18 @@ const SP := {
 		"back": Color(0.34, 0.25, 0.18), "belly": Color(0.7, 0.5, 0.3), "wing": Color(0.96, 0.6, 0.18), "wing2": Color(0.76, 0.34, 0.08), "beakc": Color(0.3, 0.22, 0.16), "crestc": Color(0.93, 0.58, 0.22), "head": Color(0.3, 0.22, 0.17)},
 	"dimorphodon": {"S": 0.45, "span": 1.1, "c0": 1.0, "c1": 0.4, "sweep": 0.6, "nk": 1.2, "body": Vector3(0.4, 0.34, 0.8), "beak": 0.7, "crest": "none", "tail": "diamond", "hook": true, "teeth": true, "scallop": true, "bighead": true,
 		"back": Color(0.5, 0.3, 0.65), "belly": Color(0.95, 0.8, 0.6), "wing": Color(0.62, 0.4, 0.7), "wing2": Color(0.3, 0.18, 0.4), "beakc": Color(0.95, 0.75, 0.4), "crestc": Color(0.9, 0.5, 0.3)},
+	"wyvern_fire": {"S": 2.6, "span": 7.4, "c0": 1.7, "c1": 0.5, "sweep": 0.75, "nk": 1.35, "body": Vector3(0.58, 0.52, 1.15), "beak": 1.0, "crest": "horns", "tail": "tube", "hook": false, "scallop": true, "teeth": true, "bighead": true,
+		"back": Color(0.62, 0.2, 0.1), "belly": Color(0.9, 0.6, 0.3), "wing": Color(0.95, 0.52, 0.22), "wing2": Color(0.7, 0.22, 0.1), "beakc": Color(0.3, 0.14, 0.1), "crestc": Color(0.25, 0.12, 0.09), "head": Color(0.5, 0.17, 0.1)},
+	"wyvern_ice": {"S": 2.6, "span": 7.4, "c0": 1.7, "c1": 0.5, "sweep": 0.75, "nk": 1.35, "body": Vector3(0.58, 0.52, 1.15), "beak": 1.0, "crest": "horns", "tail": "tube", "hook": false, "scallop": true, "teeth": true, "bighead": true,
+		"back": Color(0.86, 0.9, 0.95), "belly": Color(0.95, 0.97, 1.0), "wing": Color(0.78, 0.86, 0.95), "wing2": Color(0.5, 0.66, 0.86), "beakc": Color(0.55, 0.62, 0.7), "crestc": Color(0.55, 0.82, 0.92), "head": Color(0.88, 0.92, 0.96)},
+	"wyvern_crystal": {"S": 2.6, "span": 7.4, "c0": 1.7, "c1": 0.5, "sweep": 0.75, "nk": 1.35, "body": Vector3(0.58, 0.52, 1.15), "beak": 1.0, "crest": "horns", "tail": "tube", "hook": false, "scallop": true, "teeth": true, "bighead": true,
+		"back": Color(0.14, 0.24, 0.28), "belly": Color(0.2, 0.45, 0.48), "wing": Color(0.14, 0.62, 0.58), "wing2": Color(0.08, 0.36, 0.42), "beakc": Color(0.1, 0.18, 0.2), "crestc": Color(0.25, 0.9, 0.82), "head": Color(0.12, 0.22, 0.26)},
+	"griffin": {"S": 2.0, "span": 6.0, "c0": 1.7, "c1": 0.8, "sweep": 0.3, "nk": 1.5, "plume": 12, "pants": true, "body": Vector3(0.6, 0.54, 1.2), "beak": 0.6, "crest": "none", "tail": "fan", "hook": true, "scallop": false, "feathers": true, "ruff": true,
+		"back": Color(0.62, 0.38, 0.14), "belly": Color(0.85, 0.65, 0.35), "wing": Color(0.5, 0.3, 0.12), "wing2": Color(0.24, 0.14, 0.08), "beakc": Color(0.95, 0.8, 0.3), "crestc": Color(0.8, 0.55, 0.25), "head": Color(0.75, 0.55, 0.3)},
+	"fjordhawk": {"S": 1.0, "span": 3.6, "c0": 1.5, "c1": 0.75, "sweep": 0.3, "nk": 1.4, "plume": 10, "body": Vector3(0.5, 0.46, 0.95), "beak": 0.5, "crest": "small", "tail": "fan", "hook": true, "scallop": false, "feathers": true,
+		"back": Color(0.4, 0.3, 0.22), "belly": Color(0.92, 0.88, 0.8), "wing": Color(0.42, 0.32, 0.25), "wing2": Color(0.92, 0.88, 0.8), "beakc": Color(0.95, 0.75, 0.25), "crestc": Color(0.9, 0.85, 0.75), "head": Color(0.9, 0.86, 0.78)},
+	"vampire_bat": {"S": 1.5, "span": 4.4, "c0": 1.4, "c1": 0.35, "sweep": 1.0, "nk": 1.0, "body": Vector3(0.42, 0.4, 0.8), "beak": 0.35, "crest": "ears", "tail": "diamond", "hook": false, "scallop": true, "teeth": true, "bighead": true,
+		"back": Color(0.3, 0.1, 0.13), "belly": Color(0.45, 0.2, 0.22), "wing": Color(0.5, 0.14, 0.2), "wing2": Color(0.25, 0.07, 0.12), "beakc": Color(0.2, 0.08, 0.1), "crestc": Color(0.45, 0.14, 0.18), "head": Color(0.3, 0.1, 0.13)},
 }
 
 static func _mi(b: SmoothProps.B, shadows: bool) -> MeshInstance3D:
@@ -25,6 +37,7 @@ static func _eye(b: SmoothProps.B, c: Vector3, r: float) -> void:
 	SmoothProps.blob(b, c, Vector3(r, r, r), Color(1, 1, 0.95), Color(0.9, 0.9, 0.85), 8, 5, 0.0, 1)
 	SmoothProps.blob(b, c + Vector3(signf(c.x) * r * 0.35, 0, r * 0.55), Vector3(r, r, r) * 0.62, Color(0.05, 0.04, 0.06), Color(0.02, 0.02, 0.03), 7, 4, 0.0, 1)
 
+const FINGERS := [0.6, 0.74, 0.88, 1.0]
 const WRIST := 0.46   # onde a asa dobra (cotovelo/pulso), fração da envergadura
 
 ## borda de ataque da asa no espaço do pivô da asa (dobra para trás depois do pulso)
@@ -35,8 +48,12 @@ static func _lead(side: float, P: Dictionary, S: float, t: float) -> Vector3:
 static func _chord(P: Dictionary, S: float, t: float) -> float:
 	var ch: float = lerpf(P.c0, P.c1, t) * S
 	ch *= 1.0 - 0.55 * pow(t, 5.0)  # ponta afinando
-	if bool(P.get("scallop", false)):
-		ch *= 1.0 - 0.22 * absf(sin(t * PI * 3.0)) * smoothstep(0.1, 0.4, t)
+	if bool(P.get("scallop", false)) and t > 0.5:
+		# membrana esticada em cada dedo e afundando entre eles (como nas fotos 46 e 48)
+		var d := 1.0
+		for tf in FINGERS:
+			d = minf(d, absf(t - tf))
+		ch *= 1.0 - 0.34 * pow(clampf(d / 0.065, 0.0, 1.0), 1.3)
 	return ch
 
 ## faixa de asa com espessura de aerofólio (grossa no bordo de ataque, fina atrás)
@@ -84,10 +101,10 @@ static func _feathers(b: SmoothProps.B, side: float, P: Dictionary, S: float, t0
 ## ossos dos dedos (pterossauros): do pulso à borda de fuga, deixam a membrana com forma de asa de verdade
 static func _fingers(b: SmoothProps.B, side: float, P: Dictionary, S: float, origin: Vector3) -> void:
 	var wr := _lead(side, P, S, WRIST) - origin
-	for k in 3:
-		var t := lerpf(0.72, 1.0, float(k) / 2.0)
-		var tp := _lead(side, P, S, t) - origin + Vector3(0, -0.03 * S, -_chord(P, S, t) * 0.92)
-		SmoothProps.tube(b, wr + Vector3(0, 0.02 * S, -0.04 * S), tp, 0.028 * S, 0.012 * S, 5, (P.back as Color).darkened(0.1), (P.wing2 as Color), true)
+	for tf in FINGERS:
+		var tp := _lead(side, P, S, float(tf)) - origin + Vector3(0, -0.02 * S, -_chord(P, S, float(tf)) * 0.98)
+		var bone: Color = (P.beakc as Color).lerp(P.back as Color, 0.55)
+		SmoothProps.tube(b, wr + Vector3(0, 0.03 * S, -0.03 * S), tp, 0.04 * S, 0.016 * S, 5, bone, bone.darkened(0.3), true)
 
 static func _arm(b: SmoothProps.B, side: float, P: Dictionary, S: float, t0: float, t1: float, origin: Vector3, r0: float, r1: float) -> void:
 	SmoothProps.tube(b, _lead(side, P, S, t0) - origin, _lead(side, P, S, t1) - origin, r0 * S, r1 * S, 7, (P.back as Color), (P.back as Color).darkened(0.15), true)
@@ -176,6 +193,15 @@ static func build(sid: String, shadows: bool = false) -> Node3D:
 					hb.v.append(q + o); hb.n.append(Vector3(signf(sx4), 0, 0))
 				hb.c.append((P.crestc as Color).darkened(0.25)); hb.c.append((P.crestc as Color).darkened(0.1)); hb.c.append((P.crestc as Color).lightened(0.25)); hb.c.append(P.crestc)
 				hb.i.append_array([bi, bi + 2, bi + 1, bi, bi + 3, bi + 2, bi, bi + 2, bi + 3] if sx4 > 0.0 else [bi, bi + 1, bi + 2, bi, bi + 2, bi + 3])
+		"horns":
+			for sxh in [-1.0, 1.0]:
+				SmoothProps.tube(hb, Vector3(sxh * 0.14 * S, 0.1 * S, -0.1 * S), Vector3(sxh * 0.3 * S, 0.3 * S, -0.75 * S), 0.065 * S, 0.012 * S, 6, P.crestc, (P.crestc as Color).lightened(0.3), true)
+				SmoothProps.tube(hb, Vector3(sxh * 0.1 * S, 0.14 * S, 0.1 * S), Vector3(sxh * 0.18 * S, 0.34 * S, -0.2 * S), 0.04 * S, 0.01 * S, 5, P.crestc, (P.crestc as Color).lightened(0.3), true)
+			for k in 4:
+				SmoothProps.cone(hb, Vector3(0, 0.12 * S, -0.1 * S - 0.18 * S * float(k)), 0.04 * S, 0.2 * S, 4, P.crestc, (P.crestc as Color).lightened(0.3))
+		"ears":
+			for sxe in [-1.0, 1.0]:
+				SmoothProps.cone(hb, Vector3(sxe * 0.14 * S, 0.12 * S, -0.05 * S), 0.11 * S, 0.5 * S, 5, P.crestc, (P.crestc as Color).darkened(0.3))
 		"big":
 			for k in 5:
 				var ang := (float(k) - 2.0) * 0.22
