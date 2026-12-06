@@ -8,51 +8,51 @@ Status: `PENDENTE` / `REFEITO` / `OK (aprovado pelo usuário)`. Ordem de trabalh
 
 | id | Nome | Tipo | Dieta | Comprimento (m) | Como é no ARK (preencher) | Status |
 |---|---|---|---|---|---|---|
-| argentavis | Argentavis | VOADOR | herbívoro | 14.0 |  | PENDENTE |
-| pteranodon | Pteranodonte | VOADOR | come peixe | 6.0 |  | PENDENTE |
-| quetzal | Quetzal | VOADOR | carnívoro | 14.0 |  | PENDENTE |
-| tapejara | Tapejara | VOADOR | carnívoro | 5.0 |  | PENDENTE |
-| dimorphodon | Dimorphodon | VOADOR | carnívoro | 3.0 |  | PENDENTE |
-| dodo | Dodô | ave terrestre | herbívoro | 1.0 |  | PENDENTE |
-| compy | Compy | bípede | carnívoro | 0.9 |  | PENDENTE |
-| archaeopteryx | Archaeopteryx | bípede | carnívoro | 0.5 |  | PENDENTE |
-| pegomastax | Pegomastax | quadrúpede | herbívoro | 0.6 |  | PENDENTE |
-| microraptor | Microraptor | bípede | carnívoro | 0.8 |  | PENDENTE |
-| oviraptor | Oviraptor | bípede | carniça | 2.0 |  | PENDENTE |
-| parasaur | Parassauro | quadrúpede | herbívoro | 8.0 |  | PENDENTE |
-| gallimimus | Gallimimus | bípede | herbívoro | 4.0 |  | PENDENTE |
-| dilophosaur | Dilofossauro | bípede | carnívoro | 3.0 |  | PENDENTE |
-| raptor | Velociraptor | bípede | carnívoro | 3.0 |  | PENDENTE |
-| troodon | Troodonte | bípede | carnívoro | 2.0 |  | PENDENTE |
-| pachy | Paquicefalossauro | bípede | herbívoro | 2.5 |  | PENDENTE |
-| pachyrhinosaurus | Paquirrinossauro | quadrúpede | herbívoro | 6.0 |  | PENDENTE |
-| iguanodon | Iguanodonte | bípede | herbívoro | 8.0 |  | PENDENTE |
-| kentrosaurus | Kentrossauro | quadrúpede | herbívoro | 5.0 |  | PENDENTE |
-| stegosaurus | Estegossauro | quadrúpede | herbívoro | 9.0 |  | PENDENTE |
-| triceratops | Tricerátops | quadrúpede | herbívoro | 8.0 |  | PENDENTE |
-| ankylosaurus | Anquilossauro | quadrúpede | herbívoro | 6.0 |  | PENDENTE |
-| carnotaurus | Carnotauro | bípede | carnívoro | 7.5 |  | PENDENTE |
-| baryonyx | Baryonyx | bípede | come peixe | 7.0 |  | PENDENTE |
-| diplodocus | Diplodoco | quadrúpede | herbívoro | 24.0 |  | PENDENTE |
-| brontosaurus | Brontossauro | quadrúpede | herbívoro | 18.0 |  | PENDENTE |
-| allosaurus | Alossauro | bípede | carnívoro | 9.0 |  | PENDENTE |
-| spinosaurus | Espinossauro | bípede | carnívoro | 14.0 |  | PENDENTE |
-| therizinosaur | Terizinossauro | bípede | herbívoro | 9.0 |  | PENDENTE |
-| megalosaurus | Megalossauro | bípede | carnívoro | 8.0 |  | PENDENTE |
-| yutyrannus | Yutirano | bípede | carnívoro | 9.0 |  | PENDENTE |
-| rex | Tiranossauro | bípede | carnívoro | 12.0 |  | PENDENTE |
-| giganotosaurus | Giganotossauro | bípede | carnívoro | 14.0 |  | PENDENTE |
-| carcharodontosaurus | Carcarodontossauro | bípede | carnívoro | 13.0 |  | PENDENTE |
-| titanosaur | Titanossauro | quadrúpede | herbívoro | 33.0 |  | PENDENTE |
-| utahraptor | Utahraptor | bípede | carnívoro | 6.0 |  | PENDENTE |
-| deinonychus | Deinonico | bípede | carnívoro | 3.4 |  | PENDENTE |
-| velonasaur | Velonassauro | bípede | carnívoro | 5.0 |  | PENDENTE |
-| morellatops | Morellatops | quadrúpede | herbívoro | 5.5 |  | PENDENTE |
-| amargasaurus | Amargassauro | quadrúpede | herbívoro | 9.0 |  | PENDENTE |
-| ceratosaurus | Ceratossauro | bípede | carnívoro | 7.0 |  | PENDENTE |
-| gigantoraptor | Gigantoraptor | bípede | onívoro | 8.0 |  | PENDENTE |
-| dreadnoughtus | Dreadnoughtus | quadrúpede | herbívoro | 26.0 |  | PENDENTE |
-| concavenator | Concavenator | bípede | carnívoro | 6.5 |  | PENDENTE |
-| cryolophosaurus | Criolofossauro | bípede | carnívoro | 6.0 |  | PENDENTE |
-| megaraptor | Megaraptor | bípede | carnívoro | 8.0 |  | PENDENTE |
-| acrocanthosaurus | Acrocantossauro | bípede | carnívoro | 11.0 |  | PENDENTE |
+| argentavis | Argentavis | VOADOR | herbívoro | 14.0 | Ave gigante de ~14 m de envergadura. Corpo marrom-escuro, cabeça e pescoço cinza-azulados com 'colar' de penas claras, bico longo e curvo tipo condor, asas largas de penas compridas com pontas separadas, pernas curtas com garras, cauda curta de leque. | PENDENTE |
+| pteranodon | Pteranodonte | VOADOR | come peixe | 6.0 | Pterossauro marrom/cinza-claro com barriga clara. Crista longa e pontuda para trás, bico longo sem dentes, asas de membrana finas (listras escuras), cauda curtinha, papo de pelicano; fica de pé apoiado nas asas. | PENDENTE |
+| quetzal | Quetzal | VOADOR | carnívoro | 14.0 | Pterossauro enorme, plumagem azul-turquesa e vermelha. Crista grande vermelha/laranja, bico longo e fino, asas de membrana largas, corpo com penas, pescoço comprido; carrega plataforma de construção nas costas. | PENDENTE |
+| tapejara | Tapejara | VOADOR | carnívoro | 5.0 | Pterossauro de crista enorme em forma de vela, vermelha/laranja viva, bico curto e forte, corpo cor-de-areia/marrom, asas de membrana com garras nas pontas, cauda pequena, sela com pontas de alças. | PENDENTE |
+| dimorphodon | Dimorphodon | VOADOR | carnívoro | 3.0 | Pterossauro pequeno, verde/azulado com listras mais escuras no dorso, cabeça grande e alta com bico de papagaio dentado, asas de membrana, cauda longa com ponta em losango. | PENDENTE |
+| dodo | Dodô | ave terrestre | herbívoro | 1.0 | Ave redonda e gordinha, penas cinza-azuladas, bico grande e curvado amarelo/cinza, pernas curtas, asas minúsculas, cauda de poucas penas enroladas; olhar bobo. | PENDENTE |
+| compy | Compy | bípede | carnívoro | 0.9 | Dino minúsculo e verde-azulado/turquesa com manchas escuras, barriga clara, cabeça pequena com focinho pontudo, dois bracinhos, cauda longa; anda em bando. | PENDENTE |
+| archaeopteryx | Archaeopteryx | bípede | carnívoro | 0.5 | Pássaro-dino pequeno com penas marrom-avermelhadas e asas com penas compridas, dentes e garras nas asas, cabeça de lagarto, cauda longa com penas; planeja entre árvores. | PENDENTE |
+| pegomastax | Pegomastax | quadrúpede | herbívoro | 0.6 | Pequeno herbívoro de cerca de 60 cm coberto de penugem/cerdas marrom-avermelhadas, bico de papagaio, garras nas mãos, caninos pequenos, cauda curta; rouba itens. | PENDENTE |
+| microraptor | Microraptor | bípede | carnívoro | 0.8 | Raptor minúsculo com quatro asas de penas: azul-escuro/preto iridescente com barriga mais clara, cabeça pequena e dentada, cauda longa com penas em leque; planeja. | PENDENTE |
+| oviraptor | Oviraptor | bípede | carniça | 2.0 | Bípede emplumado, corpo marrom/bege com marcas em laranja e vermelho, crista alta e redonda no focinho, bico sem dentes, braços finos com garras, cauda comprida com penas. | PENDENTE |
+| parasaur | Parassauro | quadrúpede | herbívoro | 8.0 | Hadrossauro de crista longa curvada para trás. Corpo verde-oliva/marrom com listras escuras no dorso e barriga clara, bico de pato, quatro patas (anda também em duas), cauda grossa. | PENDENTE |
+| gallimimus | Gallimimus | bípede | herbívoro | 4.0 | Bípede magro tipo avestruz: pescoço longo, cabeça pequena com bico sem dentes, braços finos, pernas longas; cor marrom-avermelhada com listras claras e barriga creme. | PENDENTE |
+| dilophosaur | Dilofossauro | bípede | carnívoro | 3.0 | Pequeno carnívoro com duas cristas em forma de V na cabeça e babado/leque no pescoço; verde/amarelo com manchas e listras escuras, barriga clara; cospe veneno. | PENDENTE |
+| raptor | Velociraptor | bípede | carnívoro | 3.0 | Carnívoro ágil e esguio de ~3 m: verde-oliva/azulado com listras escuras no dorso, barriga clara, cabeça alongada dentada, garra grande curva em cada pé, cauda rígida e longa, braços curtos com 3 garras. | PENDENTE |
+| troodon | Troodonte | bípede | carnívoro | 2.0 | Pequeno bípede de olhos grandes: cinza/marrom com listras, penas na cabeça e braços, focinho comprido, garras curvas; mais ativo à noite. | PENDENTE |
+| pachy | Paquicefalossauro | bípede | herbívoro | 2.5 | Domo ósseo liso no alto da cabeça, rodeado de espinhos pequenos; marrom/cinza com manchas claras, bípede, braços curtos, cauda grossa e rígida. | PENDENTE |
+| pachyrhinosaurus | Paquirrinossauro | quadrúpede | herbívoro | 6.0 | Quadrúpede forte, cinza/marrom com listras, crista óssea larga e rugosa no nariz, folho curto atrás da cabeça com pequenos espinhos, corpo robusto. | PENDENTE |
+| iguanodon | Iguanodonte | bípede | herbívoro | 8.0 | Herbívoro de ~8 m: verde-oliva/marrom com listras escuras, polegares em espinho, bico de pato, corpo pesado, pode ficar em duas ou quatro patas, cauda longa. | PENDENTE |
+| kentrosaurus | Kentrossauro | quadrúpede | herbívoro | 5.0 | Pequeno estegossaurídeo: placas pontudas pequenas nas costas e longos espinhos no fim da cauda e ombros; marrom/verde com manchas, cabeça baixa e estreita. | PENDENTE |
+| stegosaurus | Estegossauro | quadrúpede | herbívoro | 9.0 | Placas grandes em forma de losango nas costas (marrom-alaranjadas/verdes), 4 espinhos longos na cauda, cabeça pequena e baixa, corpo largo marrom-esverdeado com manchas. | PENDENTE |
+| triceratops | Tricerátops | quadrúpede | herbívoro | 8.0 | Três chifres (dois longos acima dos olhos, um curto no nariz), grande folho ósseo atrás da cabeça, bico de papagaio, corpo marrom-acinzentado com listras, 4 patas robustas. | PENDENTE |
+| ankylosaurus | Anquilossauro | quadrúpede | herbívoro | 6.0 | Tanque achatado coberto de placas/espinhos ósseos marrom/cinza, grande clava óssea na ponta da cauda, cabeça larga e triangular, patas curtas. | PENDENTE |
+| carnotaurus | Carnotauro | bípede | carnívoro | 7.5 | Dois chifres curtos sobre os olhos, braços minúsculos, cabeça curta e larga; pele marrom/vermelha com listras escuras no dorso e barriga clara; corpo ágil e musculoso. | PENDENTE |
+| baryonyx | Baryonyx | bípede | come peixe | 7.0 | Focinho comprido de crocodilo com crista pequena, grande garra no polegar, corpo verde-azulado com listras, barriga clara; também nada e come peixe. | PENDENTE |
+| diplodocus | Diplodoco | quadrúpede | herbívoro | 24.0 | Pescoço e cauda extremamente longos e finos (cauda tipo chicote), cabeça pequena, corpo marrom/cinza-esverdeado, quatro patas de pilar, ~24 m. | PENDENTE |
+| brontosaurus | Brontossauro | quadrúpede | herbívoro | 18.0 | Pescoço longo e grosso, cabeça pequena, corpo enorme e pesado, pele marrom-acinzentada/ocre com manchas, quatro patas como pilares, cauda grossa. | PENDENTE |
+| allosaurus | Alossauro | bípede | carnívoro | 9.0 | Carnívoro de ~9 m com pequenas cristas sobre os olhos, cabeça grande, braços de 3 garras; pele marrom-alaranjada com listras escuras no dorso e barriga creme. | PENDENTE |
+| spinosaurus | Espinossauro | bípede | carnívoro | 14.0 | Vela alta nas costas (laranja/azul com listras), focinho de crocodilo, braços fortes com garras, corpo azul-esverdeado/laranja e barriga clara; também nada. | PENDENTE |
+| therizinosaur | Terizinossauro | bípede | herbívoro | 9.0 | Bípede de braços enormes com garras muito longas, corpo emplumado marrom/vermelho-escuro com crista de penas, bico pequeno, pescoço longo, barriga grande. | PENDENTE |
+| megalosaurus | Megalossauro | bípede | carnívoro | 8.0 | Carnívoro robusto, cabeça grande e pesada, braços curtos de 3 garras, pele cinza/marrom-esverdeada com listras fracas; postura inclinada. | PENDENTE |
+| yutyrannus | Yutirano | bípede | carnívoro | 9.0 | Tiranossauro emplumado: penas em corpo e cauda, cor laranja/vermelha forte e amarela com listras escuras, cabeça com crista pequena, braços curtos; ruge que arrepia. | PENDENTE |
+| rex | Tiranossauro | bípede | carnívoro | 12.0 | Cabeça enorme com mandíbulas fortes, braços minúsculos de 2 garras, corpo marrom-esverdeado com listras escuras no dorso e barriga clara, cauda grossa, ~12 m. | PENDENTE |
+| giganotosaurus | Giganotossauro | bípede | carnívoro | 14.0 | Maior carnívoro terrestre: cabeça longa com cristas sobre os olhos, braços curtos de 3 garras, corpo cinza/marrom-esverdeado com listras, ~14 m. | PENDENTE |
+| carcharodontosaurus | Carcarodontossauro | bípede | carnívoro | 13.0 | Carnívoro enorme com cabeça larga e dentes serrilhados, pele acinzentada/azul-escura com faixas mais claras, cristas sobre os olhos, braços curtos. | PENDENTE |
+| titanosaur | Titanossauro | quadrúpede | herbívoro | 33.0 | Gigante de ~33 m: pescoço e cauda muito longos, corpo enorme cinza-esverdeado/verde-musgo com manchas, cabeça pequena, quatro patas colossais. | PENDENTE |
+| utahraptor | Utahraptor | bípede | carnívoro | 6.0 | Raptor grande emplumado: cabeça longa, penas nas costas e braços, cor vermelho/laranja com listras escuras, garra enorme no pé, cauda longa. | PENDENTE |
+| deinonychus | Deinonico | bípede | carnívoro | 3.4 | Raptor menor e emplumado, azul/cinza com listras e penas vermelhas na cabeça e cauda, garra curva no pé, focinho comprido. | PENDENTE |
+| velonasaur | Velonassauro | bípede | carnívoro | 5.0 | Carnívoro bípede com leque de espinhos na cabeça e vela baixa ao longo das costas, pele cinza/marrom com padrões; ágil e rápido. | PENDENTE |
+| morellatops | Morellatops | quadrúpede | herbívoro | 5.5 | Herbívoro de cabeça com folho curto e chifrinhos, parecido com um tricerátops pequeno do deserto, pele marrom-areia/ocre. | PENDENTE |
+| amargasaurus | Amargassauro | quadrúpede | herbívoro | 9.0 | Saurópode de ~9 m com dupla fileira de espinhos longos no pescoço e dorso, corpo marrom/ocre com listras, cabeça pequena. | PENDENTE |
+| ceratosaurus | Ceratossauro | bípede | carnívoro | 7.0 | Carnívoro de chifre no nariz e cristas sobre os olhos, fileira de pequenas placas ósseas nas costas, braços curtos, pele marrom/vermelha com listras escuras. | PENDENTE |
+| gigantoraptor | Gigantoraptor | bípede | onívoro | 8.0 | Grande bípede emplumado, penas em braços e cauda, bico forte sem dentes, cor marrom-avermelhada/laranja com marcas, pescoço longo; onívoro. | PENDENTE |
+| dreadnoughtus | Dreadnoughtus | quadrúpede | herbívoro | 26.0 | Saurópode gigante (~26 m), corpo grosso e pesado, pescoço e cauda longos, pele cinza/oliva com manchas, cabeça pequena e quatro patas colunares. | PENDENTE |
+| concavenator | Concavenator | bípede | carnívoro | 6.5 | Carnívoro com corcunda/vela estreita sobre os quadris e penas nos braços, cristas sobre os olhos, pele laranja/marrom com listras. | PENDENTE |
+| cryolophosaurus | Criolofossauro | bípede | carnívoro | 6.0 | Carnívoro do gelo com crista transversal em leque sobre a cabeça, penugem azul/cinza, listras brancas e azuladas, corpo ágil. | PENDENTE |
+| megaraptor | Megaraptor | bípede | carnívoro | 8.0 | Carnívoro bípede de braços longos com garras grandes (foice), corpo emplumado marrom/laranja com listras, cabeça estreita, cauda longa. | PENDENTE |
+| acrocanthosaurus | Acrocantossauro | bípede | carnívoro | 11.0 | Carnívoro de ~11 m com crista de espinhos baixos nas costas, cabeça alongada com cristas sobre os olhos, pele marrom/vermelha com listras escuras. | PENDENTE |

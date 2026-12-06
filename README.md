@@ -12,11 +12,10 @@
 - As % iniciais são uma ESTIMATIVA feita ao montar este quadro (a partir do histórico das versões). Se achar que está errada, corrija e explique na Obs.
 - Detalhes de cada item: `HANDOFF.md` (tarefas A a H), `docs/FALTANDO_ARK.md` e `docs/PEDIDOS_DO_USUARIO.md`.
 
-**Progresso geral: ~20%** (média de 99 pendências; última atualização: v1.5)
+**Progresso geral: ~20%** (média de 98 pendências; última atualização: v1.6)
 
 | # | Tarefa | Pendência | % | Obs. |
 |---|---|---|---|---|
-| 1 | A | Folha dos 48 dinos preenchida (`docs/ESPECIES.md`: como cada um é no ARK) | 0% |  |
 | 2 | A | Voadores (argentavis, pteranodon, quetzal, tapejara, dimorphodon) iguais ao ARK, asas abertas | 25% |  |
 | 3 | A | Carnívoros (raptor, rex, carnotauro, alossauro, spino...) iguais ao ARK | 10% |  |
 | 4 | A | Herbívoros (trike, stego, parassauro, diplodoco, bronto, titanossauro...) iguais ao ARK | 10% |  |
@@ -119,6 +118,7 @@
 Legenda das tarefas: A = dinossauros | B = personagens, animação e mãos | C = mapa | D = texturas, gráficos e otimização | E = inteligência (Lúcia, Caio, bots) | F = online | G = itens, craftings e sistemas | H = interface (HUD e telas)
 
 ### ✅ CONCLUÍDO (itens que chegaram a 100%)
+- ✅ Folha dos 48 dinos preenchida em `docs/ESPECIES.md` (cor, marcas, formato; v1.6)
 - ✅ Chão suave sem blocos e montanhas arredondadas (v0.6)
 - ✅ Mapa virou ITEM (não botão) e só mostra a tribo (v0.6/v0.8)
 - ✅ Pedra grande exige machado/picareta; dinos comuns não entram na água (v0.6)
@@ -191,3 +191,8 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 ## v1.5
 - Ícones realistas (das suas imagens de referência) para estruturas, ferramentas, recursos, comida e armaduras.
 - Voadores refeitos do zero (Pteranodonte, Quetzal, Argentavis, Tapejara, Dimorphodon): asas largas, bico, crista, olhos.
+
+## v1.6 (tarefa A, parte 1)
+- Preenchi a coluna "Como é no ARK" das 48 espécies em `docs/ESPECIES.md` (cor principal, marcas, crista, chifres, formato do corpo). Pendência 1 do quadro: 100%, passou para ✅ CONCLUÍDO.
+- Os modelos 3D ainda NÃO foram refeitos (status continua PENDENTE na folha). Próximo passo: pendência 2 (voadores com asas abertas).
+- CONFERE: a próxima IA/etapa deve começar na pendência 2 do quadro.
