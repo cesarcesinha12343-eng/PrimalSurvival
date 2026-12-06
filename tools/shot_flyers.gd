@@ -24,14 +24,14 @@ func _initialize() -> void:
 		f.position = Vector3(xs[i], 0, 0)
 		vp.add_child(f)
 	var cam := Camera3D.new()
-	cam.fov = 40
-	cam.look_at_from_position(Vector3(4.0, 40.0, 3.0), Vector3(4.0, 0.0, 0.0), Vector3(0, 0, -1))
+	cam.fov = 38
+	cam.look_at_from_position(Vector3(4.0, 30.0, 26.0), Vector3(4.0, 1.5, 0.0), Vector3.UP)
 	vp.add_child(cam)
 func _process(_d: float) -> bool:
 	frames += 1
 	if frames == 12:
 		var img := vp.get_texture().get_image()
-		img.save_png("/tmp/flyers_top2.png")
+		img.save_png("/tmp/flyers_side.png")
 		print("saved ", img.get_size())
 		quit()
 	return false

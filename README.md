@@ -240,3 +240,8 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Pendência 3 FECHADA (100%): rex agora com pernas mais longas (`lg` 1.18), cabeça 22% maior e braços menores; olhos ainda menores em todos os dinos. Próxima etapa: pendência 4 (herbívoros).
 - Pendência 4 FECHADA (100%): trike com folho grosso; stego com placas grandes e separadas; parassauro com crista longa e pescoço mais grosso; olhos dos quadrúpedes ~45% menores e proporcionais ao crânio quando há folho. Todos os `.vxm`/`.vsm` rebakeados. Próxima etapa: pendência 5 (dinos pequenos e restantes).
 - Pendência 5 FECHADA: recolori troodon (cinza-marrom), oviraptor (marrom e laranja), kentrosaurus (marrom-oliva) e amargasaurus (ocre); os pequenos já tinham forma e olhos corrigidos. Próxima: pendência 6 (marcas, penas, cristas) e 7 (dentes).
+
+### v1.7 (voadores, 2ª rodada: pedido do usuário "mais corpo e penas")
+- Voadores estavam finos demais. Agora: corpo bem mais grosso (argentavis e quetzal os maiores), pescoço grosso, asas mais largas, coxas mais fortes.
+- Argentavis: corpo cheio de penas (5 fileiras no dorso e flancos), "calças" de penas nas pernas, cauda em leque com 11 penas e 15+11 penas por asa. Quetzal também ganhou plumagem. O pteranodonte continua fino como no ARK, só com corpo e asa um pouco maiores.
+- Olhos dos dinos (`add_eyes` em `voxel_smooth.gd`): menores e âmbar; regerei os `.vsm` dos terópodes.

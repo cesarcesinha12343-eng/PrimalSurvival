@@ -3,15 +3,15 @@ extends RefCounted
 ## Dinossauros voadores em malha suave (asas largas e grossas, bico, crista, olhos). Esqueleto de Node3D compatível com VoxelAnimator.
 
 const SP := {
-	"pteranodon": {"S": 1.0, "span": 3.2, "c0": 1.3, "c1": 0.35, "sweep": 0.9, "body": Vector3(0.34, 0.3, 0.8), "beak": 1.5, "crest": "long", "tail": "tube", "hook": false, "scallop": true, "pouch": true,
+	"pteranodon": {"S": 1.0, "span": 3.2, "c0": 1.45, "c1": 0.4, "sweep": 0.9, "body": Vector3(0.4, 0.36, 0.9), "beak": 1.6, "crest": "long", "tail": "tube", "hook": false, "scallop": true, "pouch": true,
 		"back": Color(0.45, 0.5, 0.52), "belly": Color(0.9, 0.84, 0.72), "wing": Color(0.6, 0.5, 0.42), "wing2": Color(0.35, 0.3, 0.3), "beakc": Color(0.92, 0.82, 0.55), "crestc": Color(0.9, 0.38, 0.25)},
-	"quetzal": {"S": 2.0, "span": 6.3, "c0": 1.0, "c1": 0.45, "sweep": 0.6, "body": Vector3(0.3, 0.28, 0.75), "beak": 2.1, "crest": "big", "tail": "fan", "hook": false, "scallop": false, "feathers": true,
+	"quetzal": {"S": 2.0, "span": 6.3, "c0": 1.5, "c1": 0.6, "sweep": 0.6, "nk": 1.5, "plume": 8, "body": Vector3(0.52, 0.48, 1.0), "beak": 2.1, "crest": "big", "tail": "fan", "hook": false, "scallop": false, "feathers": true,
 		"back": Color(0.2, 0.38, 0.58), "belly": Color(0.93, 0.88, 0.8), "wing": Color(0.22, 0.45, 0.65), "wing2": Color(0.85, 0.3, 0.5), "beakc": Color(0.95, 0.75, 0.3), "crestc": Color(0.9, 0.25, 0.55)},
-	"argentavis": {"S": 2.5, "span": 8.3, "c0": 1.1, "c1": 0.6, "sweep": 0.35, "body": Vector3(0.34, 0.32, 0.7), "beak": 0.55, "crest": "none", "tail": "fan", "hook": true, "scallop": false, "feathers": true, "ruff": true,
+	"argentavis": {"S": 2.5, "span": 8.3, "c0": 1.9, "c1": 0.9, "sweep": 0.3, "nk": 1.8, "plume": 16, "pants": true, "body": Vector3(0.66, 0.6, 1.05), "beak": 0.55, "crest": "none", "tail": "fan", "hook": true, "scallop": false, "feathers": true, "ruff": true,
 		"back": Color(0.42, 0.3, 0.2), "belly": Color(0.9, 0.85, 0.76), "wing": Color(0.4, 0.28, 0.18), "wing2": Color(0.18, 0.12, 0.09), "beakc": Color(0.96, 0.8, 0.25), "crestc": Color(0.8, 0.62, 0.58), "head": Color(0.82, 0.68, 0.62)},
-	"tapejara": {"S": 0.9, "span": 2.7, "c0": 1.2, "c1": 0.4, "sweep": 0.8, "body": Vector3(0.34, 0.3, 0.7), "beak": 0.55, "crest": "sail", "tail": "tube", "hook": false, "scallop": true, "claw": true,
+	"tapejara": {"S": 0.9, "span": 2.7, "c0": 1.3, "c1": 0.45, "sweep": 0.8, "nk": 1.2, "body": Vector3(0.42, 0.38, 0.8), "beak": 0.55, "crest": "sail", "tail": "tube", "hook": false, "scallop": true, "claw": true,
 		"back": Color(0.92, 0.5, 0.2), "belly": Color(1.0, 0.88, 0.55), "wing": Color(0.95, 0.62, 0.3), "wing2": Color(0.8, 0.25, 0.2), "beakc": Color(1.0, 0.85, 0.35), "crestc": Color(0.95, 0.25, 0.35)},
-	"dimorphodon": {"S": 0.45, "span": 1.1, "c0": 0.9, "c1": 0.35, "sweep": 0.6, "body": Vector3(0.3, 0.26, 0.7), "beak": 0.7, "crest": "none", "tail": "diamond", "hook": true, "teeth": true, "scallop": true, "bighead": true,
+	"dimorphodon": {"S": 0.45, "span": 1.1, "c0": 1.0, "c1": 0.4, "sweep": 0.6, "nk": 1.2, "body": Vector3(0.4, 0.34, 0.8), "beak": 0.7, "crest": "none", "tail": "diamond", "hook": true, "teeth": true, "scallop": true, "bighead": true,
 		"back": Color(0.5, 0.3, 0.65), "belly": Color(0.95, 0.8, 0.6), "wing": Color(0.62, 0.4, 0.7), "wing2": Color(0.3, 0.18, 0.4), "beakc": Color(0.95, 0.75, 0.4), "crestc": Color(0.9, 0.5, 0.3)},
 }
 
@@ -119,9 +119,24 @@ static func build(sid: String, shadows: bool = false) -> Node3D:
 			SmoothProps.tube(bb, Vector3(0, 0, -0.6 * S), Vector3(0, -0.05 * S, -1.9 * S), 0.12 * S, 0.03 * S, 7, (P.back as Color), (P.back as Color).darkened(0.1), true)
 			SmoothProps.blob(bb, Vector3(0, -0.05 * S, -2.0 * S), Vector3(0.22 * S, 0.04 * S, 0.3 * S), (P.crestc as Color), (P.crestc as Color).darkened(0.2), 8, 4, 0.0, 3)
 		"fan":
-			for k in 7:
-				var a := (float(k) - 3.0) * 0.18
-				SmoothProps.blade(bb, Vector3(0, 0, -0.55 * S), Vector3(sin(a), -0.05, -cos(a)), 1.0 * S, 0.22 * S, 0.1 * S, (P.wing as Color), (P.wing2 as Color), 3)
+			for k in 11:
+				var a := (float(k) - 5.0) * 0.14
+				SmoothProps.blade(bb, Vector3(0, 0, -0.6 * S), Vector3(sin(a), -0.05, -cos(a)), 1.35 * S, 0.3 * S, 0.1 * S, (P.wing as Color), (P.wing2 as Color), 3)
+	# plumagem: fileiras de penas cobrindo costas e flancos (aves grandes)
+	if P.has("plume"):
+		var rows := 5
+		for r in rows:
+			var zz := lerpf(0.55, -0.45, float(r) / float(rows - 1)) * S
+			for k in int(P.plume):
+				var ang := lerpf(-1.25, 1.25, float(k) / float(int(P.plume) - 1))
+				var rp := Vector3(sin(ang) * br.x * 0.95, cos(ang) * br.y * 0.9, zz)
+				var col: Color = (P.back as Color).lerp(P.wing2 as Color, 0.25 + 0.5 * float(r) / float(rows)).lightened(0.05 * float(k % 2))
+				SmoothProps.blade(bb, rp, Vector3(sin(ang) * 0.5, -0.15, -1.0), 0.55 * S, 0.2 * S, 0.12 * S, col, col.darkened(0.25), 2)
+	if bool(P.get("pants", false)):
+		for sx3 in [-1.0, 1.0]:
+			for k in 6:
+				var a3 := (float(k) - 2.5) * 0.25
+				SmoothProps.blade(bb, Vector3(0.28 * S * sx3, -0.3 * S, -0.1 * S + a3 * 0.2 * S), Vector3(sx3 * 0.25, -1.0, -0.2), 0.6 * S, 0.22 * S, 0.0, (P.wing as Color).lightened(0.1), (P.wing2 as Color), 2)
 	body.add_child(_mi(bb, shadows))
 	# pescoço
 	var neck: Node3D = mk.call("neck", body, Vector3(0, 0.12 * S, 0.62 * S))
@@ -129,7 +144,7 @@ static func build(sid: String, shadows: bool = false) -> Node3D:
 	var neck_dir := Vector3(0, 0.3 * S, 0.5 * S)
 	if sid == "quetzal":
 		neck_dir = Vector3(0, 0.45 * S, 0.7 * S)
-	SmoothProps.tube(nb, Vector3.ZERO, neck_dir, 0.16 * S, 0.11 * S, 8, (P.back as Color), (P.get("head", P.back) as Color) if sid == "argentavis" else (P.back as Color), false)
+	SmoothProps.tube(nb, Vector3.ZERO, neck_dir, 0.16 * S * float(P.get("nk", 1.0)), 0.11 * S * float(P.get("nk", 1.0)), 8, (P.back as Color), (P.get("head", P.back) as Color) if sid == "argentavis" else (P.back as Color), false)
 	if bool(P.get("ruff", false)):
 		SmoothProps.blob(nb, Vector3(0, 0.02 * S, 0.05 * S), Vector3(0.3 * S, 0.22 * S, 0.3 * S), Color(0.97, 0.95, 0.9), Color(0.85, 0.8, 0.72), 9, 5, 0.18, 7)
 	neck.add_child(_mi(nb, shadows))
@@ -176,9 +191,9 @@ static func build(sid: String, shadows: bool = false) -> Node3D:
 		var w: Node3D = mk.call("wing" + sn, body, Vector3(0.3 * S * side, 0.18 * S, 0.2 * S))
 		var wb := SmoothProps.B.new()
 		_foil(wb, side, P, S, 0.0, WRIST, 4, Vector3.ZERO)
-		_arm(wb, side, P, S, 0.0, WRIST, Vector3.ZERO, 0.085, 0.06)
+		_arm(wb, side, P, S, 0.0, WRIST, Vector3.ZERO, 0.12, 0.08)
 		if bool(P.get("feathers", false)):
-			_feathers(wb, side, P, S, 0.06, WRIST, 5, Vector3.ZERO)
+			_feathers(wb, side, P, S, 0.04, WRIST, 11, Vector3.ZERO)
 		w.add_child(_mi(wb, shadows))
 		var wrist := _lead(side, P, S, WRIST)
 		var tipn: Node3D = mk.call("tip" + sn, w, wrist)
@@ -186,7 +201,7 @@ static func build(sid: String, shadows: bool = false) -> Node3D:
 		_foil(tb, side, P, S, WRIST, 1.0, 6, wrist)
 		_arm(tb, side, P, S, WRIST, 1.0, wrist, 0.055, 0.02)
 		if bool(P.get("feathers", false)):
-			_feathers(tb, side, P, S, WRIST, 1.0, 9, wrist)
+			_feathers(tb, side, P, S, WRIST, 1.0, 15, wrist)
 		else:
 			_fingers(tb, side, P, S, wrist)
 		if bool(P.get("claw", false)):
@@ -197,7 +212,7 @@ static func build(sid: String, shadows: bool = false) -> Node3D:
 		# perna curta e dobrada para trás (coxa + canela), com pé de 3 garras
 		var knee := Vector3(0.02 * S * side, -0.22 * S, -0.16 * S)
 		var foot := knee + Vector3(0, -0.3 * S, 0.1 * S)
-		SmoothProps.tube(lb, Vector3.ZERO, knee, 0.085 * S, 0.06 * S, 6, (P.back as Color).darkened(0.1), (P.back as Color).darkened(0.2), false)
+		SmoothProps.tube(lb, Vector3.ZERO, knee, 0.11 * S, 0.075 * S, 6, (P.back as Color).darkened(0.1), (P.back as Color).darkened(0.2), false)
 		SmoothProps.tube(lb, knee, foot, 0.05 * S, 0.03 * S, 6, (P.beakc as Color).darkened(0.15), P.beakc, false)
 		for k in 3:
 			var a := (float(k) - 1.0) * 0.5
