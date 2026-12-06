@@ -1,0 +1,197 @@
+class_name UIKit
+extends RefCounted
+## Utilidades de interface com visual escuro translúcido (inspirado em HUDs de sobrevivência).
+
+const C_BG := Color(0.02, 0.08, 0.12, 0.9)
+const C_BG2 := Color(0.04, 0.13, 0.19, 0.92)
+const C_ACC := Color(0.45, 0.88, 1.0)
+const C_TXT := Color(0.92, 0.98, 1.0)
+const C_DIM := Color(0.58, 0.78, 0.86)
+const C_GOOD := Color(0.5, 0.9, 0.5)
+const C_BAD := Color(1.0, 0.45, 0.4)
+
+static func sb(bg: Color, radius: int = 8, border: Color = Color(0.35, 0.82, 1.0, 0.4), bw: int = 2) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = bg
+	s.set_corner_radius_all(radius)
+	s.border_color = border
+	s.set_border_width_all(bw)
+	s.content_margin_left = 12
+	s.content_margin_right = 12
+	s.content_margin_top = 8
+	s.content_margin_bottom = 8
+	return s
+
+static func panel(bg: Color = C_BG) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", sb(bg, 12))
+	return p
+
+static func label(text: String, size: int = 22, col: Color = C_TXT, align: int = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", col)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	l.add_theme_constant_override("outline_size", 4)
+	l.horizontal_alignment = align as HorizontalAlignment
+	return l
+
+static func button(text: String, cb: Callable, min_size: Vector2 = Vector2(0, 58), size: int = 22, accent: bool = false) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = min_size
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_size_override("font_size", size)
+	var base := Color(0.05, 0.19, 0.29, 0.95) if not accent else Color(0.08, 0.46, 0.68, 0.97)
+	b.add_theme_stylebox_override("normal", sb(base, 10))
+	b.add_theme_stylebox_override("hover", sb(base.lightened(0.12), 10, C_ACC))
+	b.add_theme_stylebox_override("pressed", sb(base.lightened(0.25), 10, C_ACC))
+	b.add_theme_stylebox_override("disabled", sb(Color(0.04, 0.09, 0.12, 0.8), 10, Color(0.35, 0.82, 1.0, 0.1)))
+	b.add_theme_color_override("font_color", C_TXT)
+	b.add_theme_color_override("font_disabled_color", Color(0.4, 0.52, 0.58))
+	b.pressed.connect(cb)
+	return b
+
+static func bar(col: Color, min_size: Vector2 = Vector2(220, 16)) -> ProgressBar:
+	var b := ProgressBar.new()
+	b.custom_minimum_size = min_size
+	b.show_percentage = false
+	b.min_value = 0.0
+	b.max_value = 100.0
+	b.add_theme_stylebox_override("background", sb(Color(0, 0.04, 0.08, 0.65), 4, Color(0.35, 0.82, 1.0, 0.25), 1))
+	b.add_theme_stylebox_override("fill", sb(col, 4, Color(1, 1, 1, 0.0), 0))
+	return b
+
+static func item_text(id: String, n: int, dur: int) -> String:
+	var d: Dictionary = Data.items[id]
+	var ab := str(d.name).substr(0, 3)
+	var line2 := "x%d" % n if int(d.stack) > 1 else ("%d%%" % int(100.0 * float(dur) / float(d.get("dur", 1))) if d.has("dur") else "")
+	return "%s\n%s" % [ab, line2]
+
+static var _icons := {}
+
+static func icon_tex(id: String) -> Texture2D:
+	if _icons.has(id):
+		return _icons[id]
+	var path := "res://assets/icons/%s.png" % id
+	var t: Texture2D = load(path) if ResourceLoader.exists(path) else null
+	_icons[id] = t
+	return t
+
+static func icon_rect(id: String, size: float) -> TextureRect:
+	var tr := TextureRect.new()
+	tr.texture = icon_tex(id)
+	tr.custom_minimum_size = Vector2(size, size)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return tr
+
+static func slot_button(s: Dictionary, size: float, selected: bool, cb: Callable) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(size, size)
+	b.focus_mode = Control.FOCUS_NONE
+	var col := Color(0.04, 0.13, 0.19, 0.92)
+	var border := C_ACC if selected else Color(0.35, 0.82, 1.0, 0.28)
+	b.add_theme_stylebox_override("normal", sb(col, 8, border, 3 if selected else 2))
+	b.add_theme_stylebox_override("hover", sb(col.lightened(0.1), 8, C_ACC, 3))
+	b.add_theme_stylebox_override("pressed", sb(col.lightened(0.2), 8, C_ACC, 3))
+	b.pressed.connect(cb)
+	if s.is_empty():
+		return b
+	var it: Dictionary = Data.items[s.id]
+	var tex := icon_tex(str(s.id))
+	if tex != null:
+		var tr := TextureRect.new()
+		tr.texture = tex
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 4)
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(tr)
+	else:
+		var ic: Color = it.color
+		b.add_theme_stylebox_override("normal", sb(Color(ic.r * 0.55, ic.g * 0.55, ic.b * 0.55, 0.97), 8, border, 2))
+		b.text = str(it.name).substr(0, 3)
+	if int(it.stack) > 1:
+		var n := label("x%d" % int(s.n), int(maxf(13.0, size * 0.2)), C_TXT, HORIZONTAL_ALIGNMENT_RIGHT)
+		n.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		n.offset_left = -size + 6
+		n.offset_right = -6
+		n.offset_top = -size * 0.3
+		n.offset_bottom = -2
+		n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(n)
+	elif it.has("dur") and int(s.d) > 0:
+		var pb := bar(Color(0.5, 0.9, 0.5) if float(s.d) / float(it.dur) > 0.3 else C_BAD, Vector2(size - 14, 5))
+		pb.value = 100.0 * float(s.d) / float(it.dur)
+		pb.position = Vector2(7, size - 11)
+		pb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(pb)
+	return b
+
+static func settings_box(on_change: Callable) -> VBoxContainer:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	v.add_child(label("Qualidade gráfica", 22, C_ACC))
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 8)
+	for q in [["muito_leve", "Muito leve"], ["leve", "Leve"], ["medio", "Médio"], ["alto", "Alto"]]:
+		var qq: String = q[0]
+		var b := button(q[1], func():
+			GameSession.apply_preset(qq)
+			GameSession.apply_settings(v.get_viewport())
+			on_change.call(), Vector2(150, 56), 20, GameSession.settings.quality == qq)
+		hb.add_child(b)
+	v.add_child(hb)
+	v.add_child(label("Sensibilidade da câmera", 20))
+	var sl := HSlider.new()
+	sl.min_value = 0.1
+	sl.max_value = 1.2
+	sl.step = 0.05
+	sl.value = float(GameSession.settings.sens)
+	sl.custom_minimum_size = Vector2(320, 36)
+	sl.value_changed.connect(func(x):
+		GameSession.settings.sens = x
+		GameSession.save_settings())
+	v.add_child(sl)
+	v.add_child(label("Tamanho da interface", 20))
+	var sl2 := HSlider.new()
+	sl2.min_value = 0.8
+	sl2.max_value = 1.5
+	sl2.step = 0.05
+	sl2.value = float(GameSession.settings.ui_scale)
+	sl2.custom_minimum_size = Vector2(320, 36)
+	sl2.drag_ended.connect(func(_c):
+		GameSession.settings.ui_scale = sl2.value
+		GameSession.save_settings()
+		GameSession.apply_settings(v.get_viewport()))
+	v.add_child(sl2)
+	var cb1 := CheckButton.new()
+	cb1.text = "Sombras (mais pesado)"
+	cb1.button_pressed = bool(GameSession.settings.shadows)
+	cb1.add_theme_font_size_override("font_size", 20)
+	cb1.toggled.connect(func(x):
+		GameSession.settings.shadows = x
+		GameSession.save_settings()
+		on_change.call())
+	v.add_child(cb1)
+	var cb2 := CheckButton.new()
+	cb2.text = "Inverter eixo Y da câmera"
+	cb2.button_pressed = bool(GameSession.settings.invert_y)
+	cb2.add_theme_font_size_override("font_size", 20)
+	cb2.toggled.connect(func(x):
+		GameSession.settings.invert_y = x
+		GameSession.save_settings())
+	v.add_child(cb2)
+	var cb3 := CheckButton.new()
+	cb3.text = "Forçar controles de toque"
+	cb3.button_pressed = bool(GameSession.settings.touch)
+	cb3.add_theme_font_size_override("font_size", 20)
+	cb3.toggled.connect(func(x):
+		GameSession.settings.touch = x
+		GameSession.save_settings())
+	v.add_child(cb3)
+	v.add_child(label("Alguns itens só mudam ao iniciar/continuar o mundo.", 16, C_DIM))
+	return v

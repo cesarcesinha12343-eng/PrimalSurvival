@@ -1,0 +1,13 @@
+# Godot 4
+.godot/
+*.translation
+
+# Exportações
+export/
+*.apk
+*.exe
+*.pck
+
+# Sistema
+.DS_Store
+Thumbs.db

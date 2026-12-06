@@ -1,0 +1,236 @@
+class_name SmoothProps
+extends RefCounted
+## Árvores, pedras, arbustos e mato em malha suave de poucos triângulos (estilo cartoon), no lugar dos blocos.
+## Origem no pé do objeto, Y para cima. Cores por vértice (sRGB), sem texturas.
+
+class B:
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var c := PackedColorArray()
+	var i := PackedInt32Array()
+
+	func tri_fan_ready() -> int:
+		return v.size()
+
+	func quad(a: int, b: int, c2: int, d: int) -> void:
+		i.append_array([a, b, c2, a, c2, d])
+
+static var _cache := {}
+static var _mat: StandardMaterial3D
+
+static func material() -> StandardMaterial3D:
+	if _mat == null:
+		_mat = StandardMaterial3D.new()
+		_mat.vertex_color_use_as_albedo = true
+		_mat.vertex_color_is_srgb = true
+		_mat.roughness = 0.95
+		_mat.metallic_specular = 0.1
+		_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return _mat
+
+static func _h(a: int, b: int, s: int) -> float:
+	return Util.hash2(a, b, s)
+
+## elipsoide com ruído radial. seg x rings.
+static func blob(b: B, ctr: Vector3, r: Vector3, col_top: Color, col_bot: Color, seg: int, rings: int, noise: float, seed: int) -> void:
+	var base := b.v.size()
+	for j in rings + 1:
+		var ph := PI * float(j) / float(rings)
+		for k in seg:
+			var th := TAU * float(k) / float(seg)
+			var nz := 1.0 + noise * (_h(k, j, seed) - 0.5) * 2.0
+			var dir := Vector3(sin(ph) * cos(th), cos(ph), sin(ph) * sin(th))
+			if j == 0 or j == rings:
+				nz = 1.0
+			b.v.append(ctr + Vector3(dir.x * r.x, dir.y * r.y, dir.z * r.z) * nz)
+			b.n.append(Vector3(dir.x / r.x, dir.y / r.y, dir.z / r.z).normalized())
+			b.c.append(col_bot.lerp(col_top, clampf(dir.y * 0.5 + 0.5, 0.0, 1.0)))
+	for j in rings:
+		for k in seg:
+			var a := base + j * seg + k
+			var a2 := base + j * seg + (k + 1) % seg
+			var d := base + (j + 1) * seg + k
+			var d2 := base + (j + 1) * seg + (k + 1) % seg
+			b.i.append_array([a, a2, d2, a, d2, d])
+
+## tronco/galho cônico entre p0 e p1
+static func tube(b: B, p0: Vector3, p1: Vector3, r0: float, r1: float, sides: int, c0: Color, c1: Color, cap: bool = true) -> void:
+	var axis := (p1 - p0)
+	var up := axis.normalized()
+	var side := up.cross(Vector3.RIGHT if absf(up.dot(Vector3.RIGHT)) < 0.9 else Vector3.FORWARD).normalized()
+	var fwd := up.cross(side).normalized()
+	var base := b.v.size()
+	for ring in 2:
+		var p := p0 if ring == 0 else p1
+		var r := r0 if ring == 0 else r1
+		var col := c0 if ring == 0 else c1
+		for k in sides:
+			var th := TAU * float(k) / float(sides)
+			var d := side * cos(th) + fwd * sin(th)
+			b.v.append(p + d * r)
+			b.n.append(d)
+			b.c.append(col)
+	for k in sides:
+		var a := base + k
+		var a2 := base + (k + 1) % sides
+		b.i.append_array([a, a + sides, a2 + sides, a, a2 + sides, a2])
+	if cap:
+		var ci := b.v.size()
+		b.v.append(p1)
+		b.n.append(up)
+		b.c.append(c1)
+		for k in sides:
+			b.i.append_array([ci, base + sides + (k + 1) % sides, base + sides + k])
+
+static func cone(b: B, base_c: Vector3, radius: float, height: float, sides: int, c_base: Color, c_tip: Color) -> void:
+	var base := b.v.size()
+	var slope := radius / maxf(height, 0.01)
+	for k in sides:
+		var th := TAU * float(k) / float(sides)
+		var d := Vector3(cos(th), 0, sin(th))
+		b.v.append(base_c + d * radius)
+		b.n.append((d + Vector3(0, slope, 0)).normalized())
+		b.c.append(c_base)
+	var tip := b.v.size()
+	b.v.append(base_c + Vector3(0, height, 0))
+	b.n.append(Vector3.UP)
+	b.c.append(c_tip)
+	for k in sides:
+		b.i.append_array([base + k, tip, base + (k + 1) % sides])
+	# fundo
+	var ci := b.v.size()
+	b.v.append(base_c)
+	b.n.append(Vector3.DOWN)
+	b.c.append(c_base.darkened(0.3))
+	for k in sides:
+		b.i.append_array([ci, base + (k + 1) % sides, base + k])
+
+## folha/lâmina arqueada (dupla face)
+static func blade(b: B, root: Vector3, dir: Vector3, length: float, width: float, droop: float, c0: Color, c1: Color, segs: int = 3) -> void:
+	var d := Vector3(dir.x, 0, dir.z).normalized()
+	var side := d.cross(Vector3.UP).normalized() * width * 0.5
+	var base := b.v.size()
+	for s in segs + 1:
+		var t := float(s) / float(segs)
+		var p := root + d * (length * t) + Vector3(0, dir.y * length * t - droop * t * t * length, 0)
+		var w := side * (1.0 - t * 0.85)
+		b.v.append(p - w)
+		b.v.append(p + w)
+		b.c.append(c0.lerp(c1, t))
+		b.c.append(c0.lerp(c1, t))
+		b.n.append(Vector3.UP)
+		b.n.append(Vector3.UP)
+	for s in segs:
+		var a := base + s * 2
+		b.i.append_array([a, a + 1, a + 3, a, a + 3, a + 2])
+		b.i.append_array([a, a + 3, a + 1, a, a + 2, a + 3])
+
+static func _finish(b: B) -> ArrayMesh:
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = b.v
+	arr[Mesh.ARRAY_NORMAL] = b.n
+	arr[Mesh.ARRAY_COLOR] = b.c
+	arr[Mesh.ARRAY_INDEX] = b.i
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	m.surface_set_material(0, material())
+	return m
+
+static func mesh(model: String) -> Mesh:
+	if _cache.has(model):
+		return _cache[model]
+	var lod := model.ends_with("_l") or model.ends_with("_f")
+	var base := model.trim_suffix("_l").trim_suffix("_f")
+	var m: Mesh = null
+	var seg := 6 if lod else 9
+	var rings := 4 if lod else 6
+	var b := B.new()
+	var bark := Color(0.46, 0.31, 0.18)
+	var bark2 := Color(0.32, 0.21, 0.12)
+	if base.begins_with("tree_a"):
+		var v := int(base.right(1))
+		var greens := [Color(0.38, 0.74, 0.22), Color(0.58, 0.78, 0.2), Color(0.25, 0.6, 0.28), Color(0.2, 0.66, 0.5), Color(0.5, 0.65, 0.2)]
+		var g: Color = greens[v % 5]
+		var h := 5.2 + 0.5 * float(v % 3)
+		tube(b, Vector3(0, -0.4, 0), Vector3(0.1 * float(v - 2), h, 0), 0.62, 0.34, 6 if lod else 8, bark2, bark)
+		for k in 5:
+			var a := TAU * float(k) / 5.0 + float(v)
+			var rr := 2.0 if k < 4 else 0.0
+			var ctr := Vector3(cos(a) * rr, h + 1.2 + 0.7 * float(k % 2) + (1.6 if k == 4 else 0.0), sin(a) * rr)
+			blob(b, ctr, Vector3(3.0, 2.5, 3.0) * (1.0 - 0.06 * float(k % 3)), g.lightened(0.18), g.darkened(0.3), seg, rings, 0.12, v * 7 + k)
+		m = _finish(b)
+	elif base.begins_with("tree_c"):
+		var v2 := int(base.right(1))
+		var dg := Color(0.14, 0.45, 0.25) if v2 == 0 else Color(0.2, 0.5, 0.3)
+		var th := 4.0 if v2 == 0 else 3.4
+		tube(b, Vector3(0, -0.4, 0), Vector3(0, th + 2.0, 0), 0.55, 0.22, 6, bark2, bark)
+		var layers := 5 if v2 == 0 else 4
+		for k in layers:
+			var t := float(k) / float(layers)
+			cone(b, Vector3(0, 1.8 + t * (th + 1.5), 0), 4.0 * (1.0 - t * 0.7), 3.4, 7 if lod else 10, dg.darkened(0.15), dg.lightened(0.2))
+		m = _finish(b)
+	elif base.begins_with("palm"):
+		var v3 := int(base.right(1))
+		var hh := 7.5 if v3 == 0 else 6.0
+		var prev := Vector3(0, -0.3, 0)
+		for k in 4:
+			var t := float(k + 1) / 4.0
+			var nxt := Vector3(sin(t * 1.4) * 1.2 * (1.0 if v3 == 0 else -1.0), hh * t, 0)
+			tube(b, prev, nxt, 0.42 - 0.07 * float(k), 0.42 - 0.07 * float(k + 1), 6, bark2.lerp(bark, t), bark.lerp(bark2, t), k == 3)
+			prev = nxt
+		for k in 7:
+			var a := TAU * float(k) / 7.0
+			blade(b, prev, Vector3(cos(a), 0.45, sin(a)), 4.6, 1.5, 3.2, Color(0.2, 0.55, 0.2), Color(0.5, 0.75, 0.25), 3)
+		blob(b, prev + Vector3(0, 0.1, 0), Vector3(0.35, 0.3, 0.35), Color(0.45, 0.3, 0.15), Color(0.3, 0.2, 0.1), 6, 4, 0.0, 3)
+		m = _finish(b)
+	elif base.begins_with("tree_s"):
+		var v4 := int(base.right(1))
+		var th2 := 28.0 if v4 == 0 else 24.0
+		tube(b, Vector3(0, -2.2, 0), Vector3(0, th2, 0), 2.2, 0.8, 8 if lod else 10, Color(0.5, 0.26, 0.15), Color(0.42, 0.22, 0.14))
+		var gc := Color(0.14, 0.42, 0.22)
+		for k in 4:
+			var t := float(k) / 4.0
+			cone(b, Vector3(0, th2 * (0.55 + 0.4 * t) - 3.0, 0), 6.5 * (1.0 - t * 0.6), 9.0, 8 if lod else 11, gc.darkened(0.15), gc.lightened(0.15))
+		for k in 3:
+			var a := TAU * float(k) / 3.0
+			tube(b, Vector3(0, th2 * 0.5, 0), Vector3(cos(a) * 3.0, th2 * 0.5 + 3.0, sin(a) * 3.0), 0.5, 0.2, 5, Color(0.42, 0.22, 0.14), Color(0.42, 0.22, 0.14), false)
+		m = _finish(b)
+	elif base == "tree_d0":
+		var dead := Color(0.5, 0.45, 0.4)
+		tube(b, Vector3(0, -0.5, 0), Vector3(0.2, 6.5, 0), 0.5, 0.2, 6, dead.darkened(0.2), dead)
+		for k in 3:
+			var a := TAU * float(k) / 3.0
+			tube(b, Vector3(0.1, 3.5 + float(k), 0), Vector3(cos(a) * 1.8, 5.0 + float(k) * 1.1, sin(a) * 1.8), 0.22, 0.07, 5, dead, dead.lightened(0.15))
+		m = _finish(b)
+	elif base.begins_with("rock"):
+		var v5 := int(base.right(1))
+		var sz: Vector3 = [Vector3(1.6, 0.95, 1.55), Vector3(2.3, 1.1, 2.1), Vector3(1.95, 1.2, 2.8)][v5 % 3]
+		var gray := Color(0.62, 0.62, 0.66)
+		blob(b, Vector3(0, 0.55, 0), sz, gray.lightened(0.15), gray.darkened(0.35), 8 if lod else 11, 5 if lod else 6, 0.2, 40 + v5)
+		blob(b, Vector3(sz.x * 0.45, 0.3, sz.z * 0.2), sz * 0.55, gray.lightened(0.05), gray.darkened(0.4), 7, 4, 0.2, 44 + v5)
+		m = _finish(b)
+	elif base.begins_with("bush"):
+		var v6 := int(base.right(1))
+		var leaf := Color(0.3, 0.68, 0.2)
+		for k in 3:
+			var a := TAU * float(k) / 3.0 + 0.5
+			blob(b, Vector3(cos(a) * 0.55, 0.45, sin(a) * 0.5), Vector3(0.8, 0.62, 0.78), leaf.lightened(0.2), leaf.darkened(0.3), 7, 4, 0.15, 60 + k + v6)
+		var fruit: Color = [Color(0.85, 0.15, 0.15), Color(0.6, 0.2, 0.8), Color(0.98, 0.6, 0.12), Color(0.95, 0.85, 0.2)][v6 % 4]
+		for k in 6:
+			var a2 := TAU * float(k) / 6.0 + float(v6)
+			blob(b, Vector3(cos(a2) * 0.85, 0.5 + 0.25 * float(k % 2), sin(a2) * 0.8), Vector3(0.11, 0.11, 0.11), fruit.lightened(0.15), fruit.darkened(0.2), 5, 3, 0.0, 1)
+		m = _finish(b)
+	elif base.begins_with("fern"):
+		var v7 := int(base.right(1))
+		var n := 7 if v7 == 0 else 9
+		for k in n:
+			var a := TAU * float(k) / float(n) + 0.3
+			blade(b, Vector3(0, 0.05, 0), Vector3(cos(a), 0.9, sin(a)), 2.6 + 0.4 * float(k % 3), 0.55, 1.5, Color(0.2, 0.5, 0.15), Color(0.5, 0.8, 0.25), 3)
+		m = _finish(b)
+	elif base == "stump":
+		tube(b, Vector3(0, -0.5, 0), Vector3(0, 0.9, 0), 0.7, 0.55, 7, bark2, bark)
+		_finish(b)
+		m = _finish(b)
+	_cache[model] = m
+	return m

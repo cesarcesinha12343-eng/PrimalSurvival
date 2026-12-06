@@ -1,0 +1,658 @@
+class_name Creature
+extends Node3D
+## Criatura voxel: IA por temperamento (ARK-like), caça, fuga de predadores, nocaute, doma, sela e montaria. LOD de modelo e de animação.
+
+enum S { IDLE, WANDER, EAT, ALERT, FLEE, THREAT, CHASE, ATTACK, RECOVER, FOLLOW, STAY, KO, DEAD, MOUNTED }
+
+var world: World
+var rec: Dictionary = {}
+var cid := 0
+var sid := ""
+var def := {}
+var level := 1
+var bonus := 0
+var hp := 100.0
+var hp_max := 100.0
+var torpor := 0.0
+var torpor_max := 100.0
+var state: int = S.IDLE
+var yaw := 0.0
+var speed := 0.0
+var home := Vector3.ZERO
+var dest := Vector3.ZERO
+var timer := 1.0
+var blocked := 0.0
+var ground_y := 0.0
+var alt := 0.0
+var atk_t := 0.0
+var atk_done := false
+var calm := 0.0
+var pts := {"hp": 0, "stam": 0, "food": 0, "weight": 0, "melee": 0, "speed": 0}
+var tamed := false
+var cname := ""
+var owner_id := -2
+var mode_follow := true
+var saddled := false
+var tame_fed := 0
+var tame_need := 5
+var te := 1.0
+var feed_cd := 0.0
+var rider: Player = null
+var visual: Node3D
+var anim := VoxelAnimator.new()
+var label: Label3D
+var dead_t := 0.0
+var prey: Creature = null
+var hunt_cd := 0.0
+var spit_cd := 0.0
+var stolen := {}
+var cat := "passive"
+var _flying := false
+var _label_dirty := true
+var _anim_acc := 0.0
+var _scan_t := 0.0
+
+func setup(w: World, p_cid: int, p_sid: String, p_level: int, pos: Vector3, rng: RandomNumberGenerator) -> void:
+	world = w
+	cid = p_cid
+	sid = p_sid
+	def = Data.species[sid]
+	level = p_level
+	_flying = bool(def.flying)
+	match str(def.temper):
+		"aggressive", "extreme", "night": cat = "aggr"
+		"territorial", "hot": cat = "terr"
+		"curious": cat = "curious"
+		"wary", "skittish", "evasive": cat = "flee"
+		_: cat = "passive"
+	for i in maxi(0, level - 1):
+		var k: String = ["hp", "hp", "stam", "food", "weight", "melee", "melee", "speed"][rng.randi() % 8]
+		pts[k] += 1
+	_recompute()
+	hp = hp_max
+	home = pos
+	position = pos
+	ground_y = pos.y
+	yaw = rng.randf() * TAU
+	tame_need = mini(70, 3 + int(level * 0.8 * (float(def.hp) / 150.0 + 0.4)))
+	var model: String = def.model
+	var near_m := model
+	var far_m := ""
+	var lod_d := 0.0
+	match str(GameSession.settings.quality):
+		"batata": near_m = model + "_p"
+		"muito_leve":
+			far_m = model + "_p"
+			lod_d = 26.0
+		"leve":
+			far_m = model + "_p"
+			lod_d = 40.0
+		"medio":
+			far_m = model + "_p"
+			lod_d = 45.0
+		"alto":
+			far_m = model + "_p"
+			lod_d = 70.0
+	if str(def.kind) == "ptera" and SmoothFlyer.SP.has(str(def.id)):
+		visual = SmoothFlyer.build(str(def.id), bool(GameSession.settings.shadows))
+	else:
+		visual = VoxelModel.instantiate_skinned(near_m, bool(GameSession.settings.shadows), far_m, lod_d, def.get("tint", Color.WHITE))
+	visual.scale = Vector3.ONE * float(def.get("scale", 1.0))
+	add_child(visual)
+	anim.setup(visual, "theropod" if str(def.kind) == "thero" else str(def.kind), float(def.stride), float(def.run))
+	timer = rng.randf_range(0.5, 4.0)
+
+func _ensure_label(show: bool) -> void:
+	if show and label == null and str(GameSession.settings.quality) != "batata":
+		label = Label3D.new()
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.no_depth_test = true
+		label.pixel_size = 0.0085
+		label.font_size = 48
+		label.outline_size = 12
+		label.position = Vector3(0, float(def.height) * float(def.get("scale", 1.0)) + 0.9, 0)
+		add_child(label)
+		_label_dirty = true
+	if label != null and label.visible != show:
+		label.visible = show
+
+func _recompute() -> void:
+	var sc := 1.0 + (level - 1) * 0.055
+	var hp_r := hp / maxf(hp_max, 1.0) if hp_max > 0.0 else 1.0
+	hp_max = float(def.hp) * sc * (1.0 + 0.03 * pts.hp)
+	torpor_max = float(def.torpor) * (1.0 + (level - 1) * 0.04)
+	hp = hp_max * hp_r if hp > 0.0 else hp_max
+
+func dmg() -> float:
+	return float(def.dmg) * (1.0 + (level - 1) * 0.03 + 0.017 * pts.melee)
+
+func carry() -> float:
+	return float(def.carry) * (1.0 + 0.02 * pts.weight)
+
+func is_predator() -> bool:
+	return cat == "aggr" and str(def.diet) != "H"
+
+func _update_label() -> void:
+	if label == null:
+		return
+	var nm := cname if tamed and cname != "" else str(def.name)
+	label.text = "%s  Nv %d%s" % [nm, level, " (+%d)" % bonus if bonus > 0 else ""]
+	label.modulate = Color(0.55, 1.0, 0.55) if tamed else (Color(1.0, 0.55, 0.45) if is_predator() else Color(1, 1, 1))
+
+func state_name() -> String:
+	return ["Parado", "Passeando", "Comendo", "Alerta", "Fugindo", "Ameaçando", "Perseguindo", "Atacando", "Recuperando", "Seguindo", "Esperando", "Nocauteado", "Morto", "Montado"][state]
+
+func _to(s: int, t: float = 2.0) -> void:
+	state = s
+	timer = t
+	atk_t = 0.0
+	atk_done = false
+	blocked = 0.0
+	if s == S.CHASE and def.pack and not tamed:
+		world.alert_pack(self)
+
+# ------------------------------------------------------------------ ciclo
+func tick(dt: float, pl: Player, dp: float) -> void:
+	feed_cd = maxf(0.0, feed_cd - dt)
+	calm = maxf(0.0, calm - dt)
+	hunt_cd = maxf(0.0, hunt_cd - dt)
+	spit_cd = maxf(0.0, spit_cd - dt)
+	_ensure_label(dp < 24.0 and state != S.DEAD)
+	if _label_dirty and label != null:
+		_update_label()
+		_label_dirty = false
+	match state:
+		S.KO: _ko(dt)
+		S.DEAD: dead_t += dt
+		S.MOUNTED: pass
+		_: _ai(dt, pl, dp)
+	_ground(dt)
+	_anim_acc += dt
+	var step := 0.0 if dp < 32.0 else (0.05 if dp < 60.0 else (0.12 if dp < 100.0 else 0.3))
+	if _anim_acc >= step:
+		_animate(_anim_acc)
+		_anim_acc = 0.0
+
+func _ko(dt: float) -> void:
+	speed = 0.0
+	torpor -= dt * (0.5 + torpor_max * 0.004)
+	if torpor <= 0.0:
+		torpor = 0.0
+		if not tamed:
+			tame_fed = 0
+			te = 1.0
+			world.toast.emit("%s acordou! A domesticação foi reiniciada." % str(def.name), "bad")
+		_to(S.IDLE, 2.0)
+		if not tamed and (cat == "aggr" or cat == "terr"):
+			_to(S.CHASE, 8.0)
+
+func _ai(dt: float, pl: Player, dp: float) -> void:
+	timer -= dt
+	var pp := pl.global_position
+	if tamed:
+		_tamed_ai(dt, pl, dp)
+		return
+	_scan_t -= dt
+	if state in [S.IDLE, S.WANDER, S.EAT, S.ALERT]:
+		_perceive(pl, dp)
+		if _scan_t <= 0.0:
+			_scan_t = 1.2 + randf() * 0.6
+			_scan_others()
+	var walk := float(def.walk)
+	var run := float(def.run)
+	match state:
+		S.IDLE:
+			speed = move_toward(speed, 0.0, dt * 6.0)
+			if timer <= 0.0:
+				_next_idle()
+		S.WANDER:
+			if _walk_to(dest, walk, dt, 0.8):
+				_to(S.IDLE, world.rng.randf_range(2.0, 6.0))
+			elif timer <= 0.0:
+				_to(S.IDLE, 2.0)
+		S.EAT:
+			speed = 0.0
+			if timer <= 0.0:
+				_to(S.IDLE, world.rng.randf_range(1.0, 3.0))
+		S.ALERT:
+			speed = 0.0
+			_face(pp, dt)
+			if timer <= 0.0:
+				_to(S.IDLE, 2.0)
+		S.FLEE:
+			if _walk_to(dest, run, dt, 1.0) or timer <= 0.0:
+				_to(S.IDLE, 3.0)
+		S.THREAT:
+			speed = 0.0
+			_face(pp, dt)
+			if timer <= 0.0:
+				var near := dp < float(def.comfort) * 1.25
+				_to(S.CHASE if near else S.IDLE, 8.0 if near else 2.0)
+		S.CHASE:
+			_chase(dt, pl, dp, run)
+		S.ATTACK:
+			speed = 0.0
+			var tp := prey.position if prey != null and is_instance_valid(prey) else pp
+			_face(tp, dt)
+			atk_t += dt
+			var atk2 := float(def.atk) + float(def.radius) * 0.7
+			if not atk_done and atk_t >= 0.45:
+				atk_done = true
+				if prey != null and is_instance_valid(prey):
+					if position.distance_to(prey.position) < atk2 * 1.4:
+						prey.on_hit(position, dmg() * 0.7, 0.0)
+				elif dp < atk2 * 1.35:
+					if bool(def.steals):
+						world.steal_from_player(self)
+						_flee(pp)
+					else:
+						world.hurt_player(dmg(), self)
+			if atk_t >= 0.95 and state == S.ATTACK:
+				_to(S.RECOVER, 1.0)
+		S.RECOVER:
+			speed = 0.0
+			if timer <= 0.0:
+				_to(S.CHASE if (prey == null or not is_instance_valid(prey)) else S.IDLE, 6.0)
+				if prey != null and (not is_instance_valid(prey) or prey.state == S.DEAD):
+					prey = null
+					hunt_cd = 30.0
+					_to(S.EAT, 6.0)
+
+func _chase(dt: float, pl: Player, dp: float, run: float) -> void:
+	var has_prey := prey != null and is_instance_valid(prey) and prey.state != S.DEAD
+	var tpos := prey.position if has_prey else pl.global_position
+	var d := Vector2(tpos.x - position.x, tpos.z - position.z).length()
+	var atk := float(def.atk) + float(def.radius) * 0.7
+	if has_prey and d > 40.0:
+		prey = null
+		_to(S.IDLE, 3.0)
+		return
+	if d < atk:
+		_to(S.ATTACK, 1.0)
+		return
+	if bool(def.venom) and not has_prey and d > 4.0 and d < 14.0 and spit_cd <= 0.0:
+		spit_cd = 6.0
+		world.spit_at_player(self)
+	_walk_to(Vector3(tpos.x, position.y, tpos.z), run, dt, atk * 0.8)
+	if timer <= 0.0 or (not has_prey and dp > float(def.perception) * 2.2 and str(def.temper) != "extreme"):
+		prey = null
+		hunt_cd = 12.0
+		_to(S.IDLE, 3.0)
+
+func _perceive(pl: Player, dp: float) -> void:
+	var pp := pl.global_position
+	var noise := 0.2 if pl.speed_h < 0.5 else (0.38 if pl.crouching else (1.0 if pl.sprinting or pl.mount != null else 0.62))
+	var r := float(def.perception) * noise
+	if calm > 0.0 and cat != "aggr":
+		r *= 0.45
+	match cat:
+		"aggr":
+			if str(def.temper) == "night" and not world.sky.is_night():
+				return
+			if str(def.temper) == "extreme":
+				r = maxf(r, float(def.perception) * 0.75)
+			if dp < r and not (pl.crouching and dp > r * 0.5):
+				_to(S.CHASE, 16.0 if str(def.temper) == "extreme" else 10.0)
+		"terr":
+			var cr := float(def.comfort) * (0.55 if pl.crouching else 1.0) * (0.5 if calm > 0.0 else 1.0)
+			if dp < cr:
+				if str(def.temper) == "hot":
+					_to(S.CHASE, 9.0)
+				else:
+					_to(S.THREAT, 1.6)
+			elif dp < r and state != S.ALERT:
+				_to(S.ALERT, 2.0)
+		"curious":
+			if dp < r and dp > 3.5 and state != S.ALERT:
+				dest = Vector3(pp.x, position.y, pp.z)
+				_to(S.WANDER, 3.0)
+			elif dp <= 3.5 and world.pack_size(self) >= 2:
+				_to(S.CHASE, 8.0)
+		_:
+			if dp < 10.0 and state != S.ALERT and state != S.EAT:
+				_to(S.ALERT, 2.0)
+
+## Fuga de predadores (herbívoros "arisco") e caça de presas (predadores).
+func _scan_others() -> void:
+	if cat == "flee" or (cat == "passive" and not bool(def.fight)):
+		var th := world.nearest_threat(self, float(def.perception) * 0.9)
+		if th != null:
+			_flee(th.position)
+		return
+	if is_predator() and hunt_cd <= 0.0 and prey == null and world.rng.randf() < 0.35:
+		var pr := world.nearest_prey(self, float(def.perception) * 0.8)
+		if pr != null:
+			prey = pr
+			_to(S.CHASE, 14.0)
+
+func _flee(from: Vector3) -> void:
+	var away := (position - from)
+	away.y = 0.0
+	if away.length() < 0.1:
+		away = Vector3(sin(yaw), 0, cos(yaw))
+	dest = position + away.normalized() * world.rng.randf_range(35.0, 60.0)
+	dest.x = clampf(dest.x, 4.0, WorldGen.WORLD - 4.0)
+	dest.z = clampf(dest.z, 4.0, WorldGen.WORLD - 4.0)
+	_to(S.FLEE, 7.0)
+
+func _next_idle() -> void:
+	var r := world.rng.randf()
+	if r < 0.5 or (_flying and r < 0.8):
+		for k in 8:
+			var a := world.rng.randf() * TAU
+			var d := world.rng.randf_range(6.0, 26.0 if not _flying else 60.0)
+			var p := home + Vector3(cos(a) * d, 0, sin(a) * d)
+			if world.gen.height_at(p.x, p.z) > 0.3 or _flying or bool(def.swims):
+				dest = p
+				_to(S.WANDER, 16.0)
+				return
+		_to(S.IDLE, 3.0)
+	elif r < 0.78 and str(def.diet) != "C":
+		_to(S.EAT, world.rng.randf_range(3.0, 7.0))
+	else:
+		_to(S.IDLE, world.rng.randf_range(2.0, 6.0))
+
+func _tamed_ai(dt: float, pl: Player, dp: float) -> void:
+	if mode_follow and pl.mount == null and owner_id == -1:
+		var stop := 3.5 + float(def.radius)
+		if dp > stop + 1.5:
+			var pp := pl.global_position
+			var sp := float(def.run) if dp > 16.0 else float(def.walk) * 1.3
+			_walk_to(Vector3(pp.x, position.y, pp.z), sp, dt, stop)
+			if state != S.FOLLOW:
+				state = S.FOLLOW
+		else:
+			speed = move_toward(speed, 0.0, dt * 6.0)
+			state = S.IDLE
+			if dp < stop:
+				_face(pl.global_position, dt * 0.3)
+	elif mode_follow and owner_id >= 0:
+		var op := world.bot_pos(owner_id)
+		var d2 := Vector2(op.x - position.x, op.z - position.z).length()
+		if d2 > 6.0:
+			_walk_to(Vector3(op.x, position.y, op.z), float(def.run) if d2 > 18.0 else float(def.walk) * 1.4, dt, 4.0)
+			state = S.FOLLOW
+		else:
+			speed = move_toward(speed, 0.0, dt * 6.0)
+			state = S.IDLE
+	else:
+		speed = move_toward(speed, 0.0, dt * 6.0)
+		state = S.STAY
+
+func _face(target: Vector3, dt: float) -> void:
+	var d := target - position
+	yaw = lerp_angle(yaw, atan2(d.x, d.z), clampf(dt * 5.0, 0.0, 1.0))
+
+func _walk_to(target: Vector3, spd: float, dt: float, stop: float) -> bool:
+	var d := target - position
+	d.y = 0.0
+	var dist := d.length()
+	if dist <= stop:
+		speed = move_toward(speed, 0.0, dt * 8.0)
+		return true
+	var want := atan2(d.x, d.z)
+	yaw = lerp_angle(yaw, want, clampf(dt * 5.0 / (1.0 + float(def.radius) * 0.25), 0.0, 1.0))
+	speed = move_toward(speed, spd, dt * 5.0)
+	var fwd := Vector3(sin(yaw), 0, cos(yaw))
+	var np := position + fwd * speed * dt
+	var nh := world.gen.height_at(np.x, np.z)
+	var here := world.gen.height_at(position.x, position.z)
+	var ok := _flying or ((nh > 0.3 or (nh > 0.0 and nh >= here - 0.02)) and nh - ground_y < 1.3) or (bool(def.swims) and nh - ground_y < 1.3)
+	if np.x < 3.0 or np.z < 3.0 or np.x > WorldGen.WORLD - 3.0 or np.z > WorldGen.WORLD - 3.0:
+		ok = false
+	if not ok:
+		# desvia em vez de parar: testa outras direções
+		for a in [0.6, -0.6, 1.2, -1.2, 2.0, -2.0, 2.8]:
+			var f2 := Vector3(sin(yaw + a), 0, cos(yaw + a))
+			var p2 := position + f2 * maxf(speed, spd * 0.6) * dt
+			var h2 := world.gen.height_at(p2.x, p2.z)
+			if p2.x > 3.0 and p2.z > 3.0 and p2.x < WorldGen.WORLD - 3.0 and p2.z < WorldGen.WORLD - 3.0 and (h2 > 0.3 or (bool(def.swims) and h2 > -3.0)) and h2 - ground_y < 1.3:
+				position.x = p2.x
+				position.z = p2.z
+				yaw += a * 0.45
+				speed = maxf(speed, spd * 0.6)
+				blocked = 0.0
+				return false
+		blocked += dt
+		speed = 0.0
+		return blocked > 1.6
+	blocked = 0.0
+	position.x = np.x
+	position.z = np.z
+	return false
+
+func _ground(dt: float) -> void:
+	var gh := maxf(world.gen.smooth_height(position.x, position.z), WorldGen.WATER_Y - 0.4 if bool(def.swims) else -99.0)
+	if _flying:
+		var target_alt := 0.0
+		match state:
+			S.FLEE: target_alt = 18.0
+			S.WANDER: target_alt = 9.0
+			S.CHASE, S.ATTACK: target_alt = clampf(world.player.global_position.y - gh + 1.5, 1.0, 12.0)
+			S.MOUNTED: target_alt = alt
+		alt = move_toward(alt, target_alt, dt * (8.0 if state != S.MOUNTED else 0.0))
+	ground_y = lerpf(ground_y, maxf(gh, WorldGen.WATER_Y + 0.05) if _flying else gh, clampf(dt * 8.0, 0.0, 1.0))
+	position.y = ground_y + alt
+
+func _animate(dt: float) -> void:
+	var st := "idle"
+	match state:
+		S.WANDER, S.FOLLOW: st = "walk"
+		S.EAT: st = "eat"
+		S.ALERT: st = "alert"
+		S.FLEE, S.CHASE: st = "run"
+		S.THREAT: st = "roar" if cat != "flee" else "alert"
+		S.ATTACK: st = "attack"
+		S.KO: st = "ko"
+		S.DEAD: st = "dead"
+		S.MOUNTED: st = "walk" if speed > 0.1 else "idle"
+	if _flying and alt > 1.0:
+		st = "fly"
+	elif speed > float(def.walk) * 1.4 and st == "walk":
+		st = "run"
+	anim.attack_t = atk_t if state == S.ATTACK else 0.0
+	if state == S.ATTACK:
+		var u := clampf((atk_t - 0.4) / 0.4, 0.0, 1.0)
+		visual.position.z = lerpf(visual.position.z, sin(u * PI) * (0.5 + float(def.radius) * 0.9), clampf(dt * 18.0, 0.0, 1.0))
+	else:
+		visual.position.z = lerpf(visual.position.z, 0.0, clampf(dt * 8.0, 0.0, 1.0))
+	anim.update(dt, st, speed)
+	rotation.y = yaw
+	var lie := state == S.KO or state == S.DEAD
+	rotation.z = lerp_angle(rotation.z, PI * 0.5 if lie else 0.0, clampf(dt * 3.0, 0.0, 1.0))
+	visual.position.y = lerpf(visual.position.y, float(def.radius) * 0.55 if lie else 0.0, clampf(dt * 3.0, 0.0, 1.0))
+
+# ------------------------------------------------------------------ combate e doma
+func on_hit(from: Vector3, damage: float, tor: float) -> void:
+	if state == S.DEAD:
+		return
+	hp -= damage
+	if state == S.KO and not tamed:
+		te = maxf(0.0, te - 0.015)
+	torpor = minf(torpor + tor, torpor_max)
+	_label_dirty = true
+	if hp <= 0.0:
+		die()
+		return
+	if torpor >= torpor_max and state != S.KO:
+		state = S.KO
+		speed = 0.0
+		world.toast.emit("%s foi nocauteado!" % str(def.name), "good")
+		return
+	if state == S.KO or state == S.MOUNTED or tamed:
+		return
+	if cat == "aggr" or cat == "terr" or bool(def.fight):
+		_to(S.CHASE, 10.0)
+	else:
+		_flee(from)
+
+func die() -> void:
+	if state == S.DEAD:
+		return
+	state = S.DEAD
+	speed = 0.0
+	hp = 0.0
+	if rider != null:
+		world.dismount()
+	if label != null:
+		label.visible = false
+	world.creature_died(self)
+
+func try_feed(item_id: String) -> Dictionary:
+	if tamed:
+		if def.food.has(item_id):
+			hp = minf(hp_max, hp + hp_max * 0.15)
+			return {"ok": true, "msg": "%s comeu e recuperou vida." % cname, "used": true}
+		return {"ok": false, "msg": "Ela não come isso."}
+	if state == S.KO:
+		if item_id == "narcobaga":
+			torpor = minf(torpor_max, torpor + float(Data.items.narcobaga.torpor))
+			return {"ok": true, "msg": "Torpor aumentado (%d/%d)." % [torpor, torpor_max], "used": true}
+		if not def.food.has(item_id):
+			return {"ok": false, "msg": "%s não aceita isso." % str(def.name)}
+		if feed_cd > 0.0:
+			return {"ok": false, "msg": ""}
+		tame_fed += 1
+		te = maxf(0.0, te - 0.01)
+		feed_cd = 0.8
+		_label_dirty = true
+		if tame_fed >= tame_need:
+			return {"ok": true, "msg": "", "used": true, "done": true}
+		return {"ok": true, "msg": "Alimentando... %d/%d" % [tame_fed, tame_need], "used": true}
+	if not def.food.has(item_id):
+		return {"ok": false, "msg": "%s não aceita isso." % str(def.name)}
+	if not bool(def.passive):
+		return {"ok": false, "msg": "Precisa estar nocauteada. Use uma clava para acumular torpor."}
+	if state in [S.CHASE, S.ATTACK, S.THREAT]:
+		return {"ok": false, "msg": "Ela está te atacando!"}
+	if state == S.FLEE:
+		return {"ok": false, "msg": "Ela fugiu. Alcance-a."}
+	if feed_cd > 0.0:
+		te = maxf(0.0, te - 0.02)
+		return {"ok": false, "msg": "Ela ainda está mastigando."}
+	tame_fed += 1
+	te = maxf(0.0, te - 0.012)
+	feed_cd = float(def.interval)
+	calm = 30.0
+	_to(S.EAT, 3.0)
+	_label_dirty = true
+	if tame_fed >= tame_need:
+		return {"ok": true, "msg": "", "used": true, "done": true}
+	return {"ok": true, "msg": "%s confia mais em você (%d/%d)." % [str(def.name), tame_fed, tame_need], "used": true}
+
+func complete_tame(owner_name: String, p_owner: int = -1) -> void:
+	tamed = true
+	owner_id = p_owner
+	bonus = int(level * te * 0.5)
+	level += bonus
+	pts.hp += bonus
+	cname = str(def.name)
+	_recompute()
+	hp = hp_max
+	mode_follow = true
+	state = S.FOLLOW
+	_label_dirty = true
+
+func rename(n: String) -> void:
+	cname = n.strip_edges().substr(0, 18)
+	_label_dirty = true
+
+func set_follow(f: bool) -> void:
+	mode_follow = f
+	if not f:
+		state = S.STAY
+
+## Estimativa (s) até concluir a doma, para a luneta.
+func tame_time_left() -> float:
+	var left := maxf(0.0, float(tame_need - tame_fed))
+	if state == S.KO:
+		return left * 0.8
+	return left * float(def.interval)
+
+# ------------------------------------------------------------------ montaria
+func seat_global() -> Vector3:
+	return global_transform * ((def.seat as Vector3) * float(def.get("scale", 1.0)))
+
+func can_mount() -> bool:
+	return tamed and bool(def.mount) and saddled and rider == null and state != S.KO and state != S.DEAD
+
+func start_ride(p: Player) -> void:
+	rider = p
+	state = S.MOUNTED
+	speed = 0.0
+
+func end_ride() -> void:
+	rider = null
+	state = S.STAY
+	speed = 0.0
+	mode_follow = false
+
+func ride(dir: Vector3, sprint: bool, up: float, dt: float) -> void:
+	var rs: Array = def.ride
+	var spd: float = float(rs[1]) if sprint else float(rs[0])
+	var moving := dir.length() > 0.1
+	if moving:
+		yaw = lerp_angle(yaw, atan2(dir.x, dir.z), clampf(dt * 4.5, 0.0, 1.0))
+		speed = move_toward(speed, spd, dt * 6.0)
+	else:
+		speed = move_toward(speed, 0.0, dt * 8.0)
+	var fwd := Vector3(sin(yaw), 0, cos(yaw))
+	var np := position + fwd * speed * dt
+	var nh := world.gen.height_at(np.x, np.z)
+	if _flying:
+		alt = clampf(alt + up * dt * 9.0, 0.0, 70.0)
+		if alt > 2.0 or sprint:
+			speed = move_toward(speed, float(rs[1]) if moving else 0.0, dt * 4.0)
+		position.x = clampf(np.x, 3.0, WorldGen.WORLD - 3.0)
+		position.z = clampf(np.z, 3.0, WorldGen.WORLD - 3.0)
+	elif (nh > 0.3 or bool(def.swims)) and nh - ground_y < 1.4:
+		position.x = clampf(np.x, 3.0, WorldGen.WORLD - 3.0)
+		position.z = clampf(np.z, 3.0, WorldGen.WORLD - 3.0)
+	else:
+		speed = 0.0
+
+# ------------------------------------------------------------------ registro (rec)
+func sync_rec() -> void:
+	if rec.is_empty():
+		return
+	rec.pos = Vector3(position.x, position.y - alt, position.z)
+	rec.hp = hp
+	rec.tor = torpor
+	rec.lvl = level
+	rec.bonus = bonus
+	rec.tamed = tamed
+	rec.name = cname
+	rec.owner = owner_id
+	rec.follow = mode_follow
+	rec.saddle = saddled
+	rec.fed = tame_fed
+	rec.te = te
+	rec.pts = pts.duplicate()
+	rec.yaw = yaw
+	rec.ko = state == S.KO
+	rec.home = home
+
+func apply_rec(r: Dictionary) -> void:
+	rec = r
+	level = int(r.lvl)
+	bonus = int(r.get("bonus", 0))
+	yaw = float(r.get("yaw", yaw))
+	for k in r.get("pts", {}):
+		pts[k] = int(r.pts[k])
+	_recompute()
+	hp = float(r.get("hp", -1.0)) if float(r.get("hp", -1.0)) > 0.0 else hp_max
+	torpor = float(r.get("tor", 0.0))
+	tamed = bool(r.get("tamed", false))
+	cname = str(r.get("name", ""))
+	owner_id = int(r.get("owner", -2))
+	mode_follow = bool(r.get("follow", true))
+	saddled = bool(r.get("saddle", false))
+	tame_fed = int(r.get("fed", 0))
+	te = float(r.get("te", 1.0))
+	tame_need = mini(70, 3 + int(maxi(1, level - bonus) * 0.8 * (float(def.hp) / 150.0 + 0.4)))
+	home = r.get("home", position)
+	if bool(r.get("ko", false)) and torpor > 0.0:
+		state = S.KO
+	elif tamed:
+		state = S.FOLLOW if mode_follow else S.STAY
+	_label_dirty = true
