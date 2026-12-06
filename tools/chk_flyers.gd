@@ -11,5 +11,5 @@ func _initialize() -> void:
 					tv += n.mesh.surface_get_array_len(s)
 			for c in n.get_children():
 				stack.append(c)
-		print(sid, " verts=", tv, " pivots=", (r.get_meta("pivots") as Dictionary).keys())
+		print(sid, " verts=", tv)
 	quit()
