@@ -12,7 +12,7 @@
 - As % iniciais são uma ESTIMATIVA feita ao montar este quadro (a partir do histórico das versões). Se achar que está errada, corrija e explique na Obs.
 - Detalhes de cada item: `HANDOFF.md` (tarefas A a H), `docs/FALTANDO_ARK.md` e `docs/PEDIDOS_DO_USUARIO.md`.
 
-**Progresso geral: ~26%** (média de 95 pendências; última atualização: v1.7)
+**Progresso geral: ~27%** (média de 95 pendências; última atualização: v1.7)
 
 | # | Tarefa | Pendência | % | Obs. |
 |---|---|---|---|---|
@@ -109,12 +109,12 @@
 | 97 | H | Personalizar HUD e trocar itens de slot CONFIRMADOS no celular | 75% |  |
 | 98 | H | Analógico (anel parado, só a bolinha mexe) CONFIRMADO no celular | 75% |  |
 | 99 | GERAL | O jogo inteiro IGUAL AO ARK (visual, interface, itens, sistemas) | 10% |  |
-| 100 | A | Comparar CADA dinossauro do jogo com as 71 fotos de `docs/referencias/fotos_dinos_ark_1-71.pdf` (forma, cor, marcas, penas, crista, chifres, asas, tamanho) e corrigir as diferenças | 0% |  |
-| 101 | A | Listar quais criaturas das fotos AINDA NÃO existem no jogo (ex.: wyverns, golems, grifo, mamute, mosassauro, megalodonte, mantis, castor, preguiça gigante, ornitorrinco...) comparando com `docs/ESPECIES.md`, e adicionar as que faltam | 0% |  |
+| 100 | A | Comparar CADA dinossauro do jogo com as 71 fotos de `docs/referencias/fotos_dinos_ark_1-71.pdf` (forma, cor, marcas, penas, crista, chifres, asas, tamanho) e corrigir as diferenças | 50% | Relatório em `docs/COMPARACAO_FOTOS.md`: 18 espécies conferidas; faltam triceratops, stegosaurus, brontosaurus, diplodocus e as sem foto; correções ainda não feitas |
 
 Legenda das tarefas: A = dinossauros | B = personagens, animação e mãos | C = mapa | D = texturas, gráficos e otimização | E = inteligência (Lúcia, Caio, bots) | F = online | G = itens, craftings e sistemas | H = interface (HUD e telas)
 
 ### ✅ CONCLUÍDO (itens que chegaram a 100%)
+- ✅ Lista das criaturas das fotos que ainda não existem no jogo (wyverns, golems, grifo, mamíferos, aquáticos, insetos...): `docs/COMPARACAO_FOTOS.md` seção 2 (v1.7)
 - ✅ Dinos pequenos e restantes (dodo, compy, oviraptor, troodon, kentrosaurus, amargasaurus, pachy...) com cores e olhos como no ARK (v1.8)
 - ✅ Herbívoros (trike, stego, parasaur, bronto, diplodoco, titanossauro, anquilossauro, iguanodonte...) com folho grosso, placas separadas e grandes, crista longa do parassauro e olhos proporcionais (v1.8, conferido em fotos)
 - ✅ Carnívoros (rex, raptor, carnotauro, alossauro, spino, giga, baryonyx...) com cabeça, corpo, pernas, olhos e cores como no ARK; rex mais alto e com cabeça maior (v1.8, conferido em fotos)
@@ -244,4 +244,8 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 ### v1.7 (voadores, 2ª rodada: pedido do usuário "mais corpo e penas")
 - Voadores estavam finos demais. Agora: corpo bem mais grosso (argentavis e quetzal os maiores), pescoço grosso, asas mais largas, coxas mais fortes.
 - Argentavis: corpo cheio de penas (5 fileiras no dorso e flancos), "calças" de penas nas pernas, cauda em leque com 11 penas e 15+11 penas por asa. Quetzal também ganhou plumagem. O pteranodonte continua fino como no ARK, só com corpo e asa um pouco maiores.
-- Olhos dos dinos (`add_eyes` em `voxel_smooth.gd`): menores e âmbar; regerei os `.vsm` dos terópodes.
+
+### v1.7 (pendências 100 e 101: comparação com as 71 fotos)
+- Olhei as 71 fotos e escrevi `docs/COMPARACAO_FOTOS.md`: quem aparece em cada foto, o que já existe no jogo, a lista do que NÃO existe (pendência 101, 100%) e as diferenças de 18 espécies que conferi com capturas (pendência 100, 50%).
+- Resultado: o jogo só tem os 48 dinos; faltam wyverns, golems, grifo, mamíferos, aquáticos e insetos. Dos que existem, os mais longe do ARK são: rex e giganotossauro (cabeça), terizinossauro (garras), raptor/yutirano (sem penas), parassauro (crista) e dodô (tamanho e cauda).
+- Cuidado entre IAs: busquei os arquivos mais novos antes de mexer; um envio meu anterior sobrescreveu por engano arquivos do v1.8 e eu restaurei logo depois (commit "Restaura arquivos do v1.8").
