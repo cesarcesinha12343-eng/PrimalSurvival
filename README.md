@@ -112,7 +112,7 @@
 | 98 | H | Analógico (anel parado, só a bolinha mexe) CONFIRMADO no celular | 75% |  |
 | 99 | GERAL | O jogo inteiro IGUAL AO ARK (visual, interface, itens, sistemas) | 10% |  |
 | 100 | A | Comparar CADA dinossauro do jogo com as 71 fotos de `docs/referencias/fotos_dinos_ark_1-71.pdf` (forma, cor, marcas, penas, crista, chifres, asas, tamanho) e corrigir as diferenças | 50% | Relatório em `docs/COMPARACAO_FOTOS.md`: 18 espécies conferidas; faltam triceratops, stegosaurus, brontosaurus, diplodocus e as sem foto; correções ainda não feitas |
-| 102 | A | **SEMPRE COMPARAR O DINO QUE VOCÊ FEZ COM O DAS FOTOS** (`docs/referencias/fotos_dinos_ark_1-71.pdf`). Não basta engordar o modelo: formato da cabeça, bico, asas, crista, penas e cores têm que ficar parecidos com a foto. Regra para TODAS as IAs, em TODO dino. | 0% | Regra permanente; a % sobe conforme cada dino é comparado e corrigido (v1.7: voadores em andamento) |
+| 102 | A | **SEMPRE COMPARAR O DINO QUE VOCÊ FEZ COM O DAS FOTOS** (`docs/referencias/fotos_dinos_ark_1-71.pdf`). Não basta engordar o modelo: formato da cabeça, bico, asas, crista, penas e cores têm que ficar parecidos com a foto. Regra para TODAS as IAs, em TODO dino. | 25% | Regra permanente. v1.7: voadores comparados com as fotos 45-48 (cores e formas corrigidas); falta comparar o resto dos dinos |
 
 Legenda das tarefas: A = dinossauros | B = personagens, animação e mãos | C = mapa | D = texturas, gráficos e otimização | E = inteligência (Lúcia, Caio, bots) | F = online | G = itens, craftings e sistemas | H = interface (HUD e telas)
 
@@ -252,3 +252,9 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Olhei as 71 fotos e escrevi `docs/COMPARACAO_FOTOS.md`: quem aparece em cada foto, o que já existe no jogo, a lista do que NÃO existe (pendência 101, 100%) e as diferenças de 18 espécies que conferi com capturas (pendência 100, 50%).
 - Resultado: o jogo só tem os 48 dinos; faltam wyverns, golems, grifo, mamíferos, aquáticos e insetos. Dos que existem, os mais longe do ARK são: rex e giganotossauro (cabeça), terizinossauro (garras), raptor/yutirano (sem penas), parassauro (crista) e dodô (tamanho e cauda).
 - Cuidado entre IAs: busquei os arquivos mais novos antes de mexer; um envio meu anterior sobrescreveu por engano arquivos do v1.8 e eu restaurei logo depois (commit "Restaura arquivos do v1.8").
+
+### v1.7 (pendência 102: voadores comparados de verdade com as fotos 45 a 48)
+- Eu só tinha engordado os voadores, sem comparar. Comparei com as fotos e corrigi: o QUETZAL do ARK é um pterossauro (pescoço e bico longos, cabeça clara, dorso verde-oliva, membrana rosada), não uma ave de penas; refiz como pterossauro. Pteranodonte com membrana rosada. Argentavis cinza com penas brancas nas pontas e cabeça rosada. Tapejara com cabeça marrom-escura, asas laranja e crista de vela alta e pontuda (triângulo).
+- Ossos do braço mais finos nas asas.
+- Ainda diferente das fotos: as asas são placas lisas (no ARK a membrana mostra os dedos e ondula entre eles), a cabeça do argentavis e o formato do bico do tapejara. Não está igual ao ARK; só mais perto.
+- Ferramenta nova: `tools/shot_flyer1.gd` (foto de um voador em qualquer ângulo, para comparar com a foto: `-- /tmp/x.png especie yaw pitch`).
