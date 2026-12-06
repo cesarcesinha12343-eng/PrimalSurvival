@@ -124,6 +124,8 @@ static func add_eyes(sm: Dictionary, species_color: Color) -> void:
 		mx = Vector3(maxf(mx.x, p.x), maxf(mx.y, p.y), maxf(mx.z, p.z))
 	var sz := mx - mn
 	var r := clampf(minf(sz.x, sz.y) * 0.08, 0.02, 0.3)
+	if sz.x > sz.z * 0.85:
+		r *= 0.5  # cabeça com folho/chifres largos: olho proporcional ao crânio
 	var ctr := (mn + mx) * 0.5
 	for sx in [-1.0, 1.0]:
 		var ex: float = ctr.x + sx * sz.x * 0.5 * 0.80

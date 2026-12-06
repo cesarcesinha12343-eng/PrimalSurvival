@@ -266,7 +266,7 @@ static func make(nm: String) -> VoxelSpecies:
 			s.vs = 0.14; s.pattern = "stripes"; s.stripe_f = 3.0
 			s.colors = {"back": Color(0.7, 0.5, 0.25), "belly": Color(0.9, 0.82, 0.6), "stripe": Color(0.4, 0.26, 0.12), "back2": Color(0.6, 0.42, 0.2), "leg": Color(0.55, 0.38, 0.2), "accent": Color(0.82, 0.3, 0.2),
 				"eye": Color(0.15, 0.1, 0.05), "pupil": Color(0.0, 0.0, 0.0), "claw": Color(0.2, 0.15, 0.1), "teeth": Color(0.9, 0.88, 0.8), "horn": Color(0.9, 0.85, 0.7)}
-			s._quad({"S": 1.0, "bw": 0.9, "bh": 1.05, "bl": 2.1, "by": 2.6, "lr": 0.34, "front_lr": 0.24, "rear_up": 0.45, "neck": [[1.0, 0.9], [0.9, 0.7], [0.5, 0.7]], "nr": [0.55, 0.28], "tail": [1.8, 1.8, 1.8], "tr": [0.6, 0.1], "head": "parasaur"})
+			s._quad({"S": 1.0, "bw": 0.9, "bh": 1.05, "bl": 2.1, "by": 2.6, "lr": 0.34, "front_lr": 0.24, "rear_up": 0.45, "neck": [[1.0, 0.9], [0.9, 0.7], [0.5, 0.7]], "nr": [0.72, 0.38], "tail": [1.8, 1.8, 1.8], "tr": [0.6, 0.1], "head": "parasaur"})
 		"dodo":
 			s.vs = 0.045; s.pattern = "none"
 			s.colors = {"back": Color(0.5, 0.45, 0.4), "back2": Color(0.62, 0.58, 0.52), "belly": Color(0.78, 0.74, 0.66), "beak": Color(0.9, 0.75, 0.25), "leg": Color(0.78, 0.6, 0.25),
@@ -426,10 +426,10 @@ func _quad(P: Dictionary) -> void:
 		for i in 9:
 			var zz := lerpf(br.z * 0.8, -br.z * 0.85, float(i) / 8.0)
 			var yt := br.y * sqrt(maxf(0.0, 1.0 - pow(zz / br.z, 2.0))) + tilt * (0.4 * (-zz / br.z))
-			var hgt := (0.5 + 0.75 * sin(PI * float(i) / 8.0)) * S
-			var xo := 0.22 * S * (1.0 if i % 2 == 0 else -1.0)
-			bex.append(ell(Vector3(xo, yt + hgt * 0.55, zz), mn(Vector3(0.09 * S, hgt * 0.6, 0.42 * S)), "accent"))
-			bex.append(ell(Vector3(xo, yt + hgt * 1.0, zz), mn(Vector3(0.1 * S, 0.12 * S, 0.3 * S)), "back2"))
+			var hgt := (0.85 + 1.05 * sin(PI * float(i) / 8.0)) * S
+			var xo := 0.2 * S * (1.0 if i % 2 == 0 else -1.0)
+			bex.append(ell(Vector3(xo, yt + hgt * 0.55, zz), mn(Vector3(0.1 * S, hgt * 0.62, 0.36 * S)), "accent"))
+			bex.append(ell(Vector3(xo, yt + hgt * 1.0, zz), mn(Vector3(0.11 * S, 0.13 * S, 0.3 * S)), "back2"))
 	if feat.has("spikes"):
 		for i in 9:
 			var zz2 := lerpf(br.z * 0.75, -br.z * 0.8, float(i) / 8.0)
@@ -510,43 +510,43 @@ func _head_quad(kind: String, parent: String, pivot: Vector3, S: float) -> void:
 		"trike":
 			hs = [ell(Vector3(0, 0, 0.9) * S, Vector3(0.55, 0.6, 1.0) * S, "back"), cap(Vector3(0, -0.1, 1.6) * S, Vector3(0, -0.25, 2.15) * S, 0.32 * S, 0.17 * S, "horn"),
 				cap(Vector3(0, 0.25, 1.7) * S, Vector3(0, 0.7, 2.25) * S, 0.18 * S, 0.05 * S, "horn"), cap(Vector3(0.4, 0.5, 1.0) * S, Vector3(0.6, 1.05, 2.5) * S, 0.17 * S, 0.05 * S, "horn"),
-				cap(Vector3(-0.4, 0.5, 1.0) * S, Vector3(-0.6, 1.05, 2.5) * S, 0.17 * S, 0.05 * S, "horn"), ell(Vector3(0, 0.85, 0.05) * S, Vector3(1.2, 1.0, 0.14) * S, "accent")]
-			for i in 9:
-				var a := PI * float(i) / 8.0
-				hs.append(ell(Vector3(cos(a) * 1.18, 0.85 + sin(a) * 0.98 - 0.05, 0.08) * S, mn(Vector3(0.13, 0.13, 0.17) * S), "back2"))
-			ey.call(0.5, 0.3, 0.95, 0.1)
+				cap(Vector3(-0.4, 0.5, 1.0) * S, Vector3(-0.6, 1.05, 2.5) * S, 0.17 * S, 0.05 * S, "horn"), ell(Vector3(0, 0.85, -0.1) * S, Vector3(1.3, 1.1, 0.32) * S, "accent")]
+			for i in 11:
+				var a := PI * float(i) / 10.0
+				hs.append(ell(Vector3(cos(a) * 1.3, 0.85 + sin(a) * 1.1 - 0.05, -0.05) * S, mn(Vector3(0.15, 0.15, 0.3) * S), "back2"))
+			ey.call(0.5, 0.3, 0.95, 0.055)
 		"pachyrhino":
 			hs = [ell(Vector3(0, 0, 0.9) * S, Vector3(0.55, 0.6, 1.0) * S, "back"), cap(Vector3(0, -0.1, 1.5) * S, Vector3(0, -0.25, 2.05) * S, 0.3 * S, 0.16 * S, "horn"),
 				ell(Vector3(0, 0.38, 1.55) * S, Vector3(0.38, 0.32, 0.5) * S, "horn"), ell(Vector3(0, 0.7, 0.05) * S, Vector3(0.85, 0.75, 0.12) * S, "accent")]
 			for sx in [-1.0, 1.0]:
 				hs.append(cap(Vector3(0.7 * sx, 1.1, 0.0) * S, Vector3(0.95 * sx, 1.5, -0.3) * S, 0.12 * S, 0.03 * S, "horn"))
-			ey.call(0.5, 0.3, 0.95, 0.1)
+			ey.call(0.5, 0.3, 0.95, 0.055)
 		"morella":
 			hs = [ell(Vector3(0, 0, 0.8) * S, Vector3(0.5, 0.55, 0.95) * S, "back"), cap(Vector3(0, -0.05, 1.3) * S, Vector3(0, -0.2, 1.95) * S, 0.34 * S, 0.2 * S, "horn"),
 				ell(Vector3(0, 0.4, 1.4) * S, Vector3(0.28, 0.32, 0.45) * S, "back2"), ell(Vector3(0, 0.6, 0.1) * S, Vector3(0.55, 0.5, 0.1) * S, "accent")]
-			ey.call(0.46, 0.25, 0.85, 0.09)
+			ey.call(0.46, 0.25, 0.85, 0.05)
 		"ankylo":
 			hs = [ell(Vector3(0, 0, 0.55) * S, Vector3(0.6, 0.33, 0.75) * S, "back"), cap(Vector3(0, -0.05, 0.9) * S, Vector3(0, -0.12, 1.3) * S, 0.38 * S, 0.3 * S, "horn")]
 			for sx in [-1.0, 1.0]:
 				hs.append(cap(Vector3(0.5 * sx, 0.1, 0.1) * S, Vector3(0.9 * sx, 0.2, -0.3) * S, 0.14 * S, 0.03 * S, "horn"))
-			ey.call(0.5, 0.18, 0.7, 0.09)
+			ey.call(0.5, 0.18, 0.7, 0.05)
 		"diplo":
 			hs = [ell(Vector3(0, 0, 0.3) * S, Vector3(0.26, 0.24, 0.48) * S, "back"), cap(Vector3(0, -0.04, 0.55) * S, Vector3(0, -0.1, 0.95) * S, 0.22 * S, 0.17 * S, "back"), ell(Vector3(0.08, 0.28, 0.7) * S, mn(Vector3(0.06, 0.06, 0.08) * S), "back2")]
-			ey.call(0.24, 0.12, 0.45, 0.06)
+			ey.call(0.24, 0.12, 0.45, 0.033)
 		"pego":
 			hs = [ell(Vector3(0, 0, 0.4) * S, Vector3(0.45, 0.45, 0.6) * S, "back"), cap(Vector3(0, -0.05, 0.7) * S, Vector3(0, -0.12, 1.1) * S, 0.3 * S, 0.14 * S, "horn")]
-			ey.call(0.36, 0.2, 0.55, 0.1)
+			ey.call(0.36, 0.2, 0.55, 0.055)
 		"stego", "kentro":
 			hs = [ell(Vector3(0, 0, 0.45) * S, Vector3(0.3, 0.3, 0.55) * S, "back"), cap(Vector3(0, -0.05, 0.8) * S, Vector3(0, -0.08, 1.35) * S, 0.24 * S, 0.14 * S, "back"), cap(Vector3(0, -0.2, 1.3) * S, Vector3(0, -0.24, 1.45) * S, 0.12 * S, 0.1 * S, "horn")]
-			ey.call(0.28, 0.12, 0.65, 0.07)
+			ey.call(0.28, 0.12, 0.65, 0.039)
 		"bronto":
 			hs = [ell(Vector3(0, 0, 0.4) * S, Vector3(0.38, 0.4, 0.62) * S, "back"), cap(Vector3(0, -0.05, 0.7) * S, Vector3(0, -0.12, 1.15) * S, 0.3 * S, 0.22 * S, "back"),
 				ell(Vector3(0.1, 0.35, 0.9) * S, mn(Vector3(0.07, 0.08, 0.1) * S), "back2"), ell(Vector3(-0.1, 0.35, 0.9) * S, mn(Vector3(0.07, 0.08, 0.1) * S), "back2")]
-			ey.call(0.34, 0.15, 0.55, 0.09)
+			ey.call(0.34, 0.15, 0.55, 0.05)
 		"parasaur":
 			hs = [ell(Vector3(0, 0, 0.5) * S, Vector3(0.4, 0.42, 0.72) * S, "back"), cap(Vector3(0, -0.08, 0.9) * S, Vector3(0, -0.12, 1.75) * S, 0.36 * S, 0.3 * S, "back", Vector3(1.35, 0.6, 1)),
-				cap(Vector3(0, 0.38, 0.35) * S, Vector3(0, 0.62, -1.3) * S, 0.16 * S, 0.1 * S, "accent"), cap(Vector3(0, 0.4, 0.3) * S, Vector3(0, 0.15, 0.9) * S, 0.12 * S, 0.1 * S, "accent")]
-			ey.call(0.36, 0.22, 0.55, 0.09)
+				cap(Vector3(0, 0.38, 0.35) * S, Vector3(0, 0.75, -2.0) * S, 0.2 * S, 0.12 * S, "accent"), cap(Vector3(0, 0.4, 0.3) * S, Vector3(0, 0.15, 0.9) * S, 0.12 * S, 0.1 * S, "accent")]
+			ey.call(0.36, 0.22, 0.55, 0.05)
 	part("head", parent, pivot, hs)
 
 # ---------------------------------------------------------------- pterossauro (v2)
