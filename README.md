@@ -195,4 +195,6 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 ## v1.6 (tarefa A, parte 1)
 - Preenchi a coluna "Como é no ARK" das 48 espécies em `docs/ESPECIES.md` (cor principal, marcas, crista, chifres, formato do corpo). Pendência 1 do quadro: 100%, passou para ✅ CONCLUÍDO.
 - Os modelos 3D ainda NÃO foram refeitos (status continua PENDENTE na folha). Próximo passo: pendência 2 (voadores com asas abertas).
-- CONFERE: a próxima IA/etapa deve começar na pendência 2 do quadro.
+- Pendência 2 (voadores): só comecei. Mudei as CORES de quetzal (azul-turquesa com crista vermelha), argentavis (marrom escuro, colar claro), tapejara (crista vermelha) e dimorphodon (verde-azulado) em `scripts/voxel/voxel_species.gd` (nova função `palw`). NÃO testei no Godot (sem Godot neste ambiente) e os modelos prontos em `assets/voxel/*.vxm/.vsm` precisam ser REASSADOS (rodar `tools/bake_smooth.gd`) para a cor aparecer. Por isso a % da pendência 2 fica em 25%.
+- Falta nos voadores: asas bem abertas com membrana e penas (forma), pteranodon ajustado, e o rebake.
+- CONFERE: próxima etapa = terminar a pendência 2 (forma das asas + rebake) e seguir para a 3.

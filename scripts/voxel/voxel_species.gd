@@ -132,6 +132,12 @@ func bake(path: String) -> Dictionary:
 	return {"parts": parts.size(), "faces": total, "bytes": FileAccess.get_file_as_bytes(path).size()}
 
 # ---------------------------------------------------------------- catálogo
+static func palw(back: Color, belly: Color, accent: Color, wing: Color, beak: Color) -> Dictionary:
+	var d: Dictionary = pal(back, belly, accent)
+	d["wing"] = wing
+	d["beak"] = beak
+	return d
+
 static func pal(back: Color, belly: Color, accent: Color) -> Dictionary:
 	return {"back": back, "back2": back.darkened(0.18), "belly": belly, "leg": back.darkened(0.28), "accent": accent, "stripe": back.darkened(0.5), "spot": back.darkened(0.3),
 		"eye": Color(1.0, 0.85, 0.15), "pupil": Color(0.05, 0.04, 0.03), "teeth": Color(0.95, 0.93, 0.85), "claw": Color(0.15, 0.13, 0.12), "horn": Color(0.95, 0.92, 0.78),
@@ -175,10 +181,10 @@ static func catalog() -> Dictionary:
 	c["amargasaurus"] = ["quad", 0.8, {"bw": 0.95, "bh": 1.05, "bl": 2.2, "by": 2.4, "lr": 0.4, "neck": [[0.9, 0.7], [1.0, 0.5], [0.9, 0.5]], "nr": [0.55, 0.28], "tail": [1.8, 1.8, 1.8], "tr": [0.6, 0.1], "head": "diplo", "feat": ["neck_spines"]}, pal(Color(0.7, 0.45, 0.35), Color(0.95, 0.88, 0.7), Color(0.9, 0.3, 0.25)), "stripes"]
 	c["morellatops"] = ["quad", 0.85, {"bw": 0.95, "bh": 1.05, "bl": 2.1, "by": 2.5, "lr": 0.34, "neck": [[0.2, 0.8]], "nr": [0.6, 0.4], "tail": [1.3, 1.3, 1.3], "tr": [0.5, 0.1], "head": "morella", "feat": ["hump"]}, pal(Color(0.8, 0.65, 0.4), Color(0.95, 0.9, 0.75), Color(0.85, 0.5, 0.25)), "blotch"]
 	c["pegomastax"] = ["quad", 0.08, {"bw": 0.9, "bh": 0.8, "bl": 1.4, "by": 0.5, "lr": 0.2, "neck": [[0.0, 0.5]], "nr": [0.4, 0.3], "tail": [0.9, 0.9, 0.9], "tr": [0.4, 0.1], "head": "pego", "feat": ["spikes"]}, pal(Color(0.75, 0.35, 0.25), Color(0.95, 0.85, 0.6), Color(0.35, 0.2, 0.15)), "stripes"]
-	c["quetzal"] = ["ptera", 2.0, {"crest": 0.6}, pal(Color(0.3, 0.55, 0.4), Color(0.9, 0.9, 0.8), Color(0.9, 0.2, 0.3)), "none"]
-	c["argentavis"] = ["ptera", 2.6, {"crest": 0.1, "beak": 1.3}, pal(Color(0.45, 0.33, 0.22), Color(0.96, 0.93, 0.86), Color(0.92, 0.62, 0.2)), "none"]
-	c["tapejara"] = ["ptera", 0.9, {"crest": 2.4, "beak": 0.8}, pal(Color(0.85, 0.55, 0.3), Color(0.95, 0.9, 0.75), Color(0.2, 0.7, 0.85)), "none"]
-	c["dimorphodon"] = ["ptera", 0.45, {"crest": 0.3, "beak": 0.5}, pal(Color(0.5, 0.4, 0.6), Color(0.9, 0.85, 0.8), Color(0.95, 0.6, 0.3)), "none"]
+	c["quetzal"] = ["ptera", 2.0, {"crest": 0.6}, palw(Color(0.2, 0.55, 0.6), Color(0.92, 0.9, 0.8), Color(0.85, 0.15, 0.2), Color(0.25, 0.6, 0.7), Color(0.85, 0.7, 0.35)), "none"]
+	c["argentavis"] = ["ptera", 2.6, {"crest": 0.1, "beak": 1.3}, palw(Color(0.38, 0.27, 0.18), Color(0.95, 0.92, 0.85), Color(0.9, 0.9, 0.85), Color(0.3, 0.22, 0.15), Color(0.82, 0.78, 0.65)), "none"]
+	c["tapejara"] = ["ptera", 0.9, {"crest": 2.4, "beak": 0.8}, palw(Color(0.8, 0.6, 0.38), Color(0.95, 0.9, 0.78), Color(0.85, 0.2, 0.15), Color(0.9, 0.5, 0.25), Color(0.9, 0.8, 0.5)), "none"]
+	c["dimorphodon"] = ["ptera", 0.45, {"crest": 0.3, "beak": 0.5}, palw(Color(0.3, 0.5, 0.45), Color(0.9, 0.88, 0.75), Color(0.2, 0.3, 0.35), Color(0.35, 0.5, 0.5), Color(0.75, 0.7, 0.55)), "none"]
 	return c
 
 static func creature_ids() -> Array:
