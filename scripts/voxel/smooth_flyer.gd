@@ -25,37 +25,72 @@ static func _eye(b: SmoothProps.B, c: Vector3, r: float) -> void:
 	SmoothProps.blob(b, c, Vector3(r, r, r), Color(1, 1, 0.95), Color(0.9, 0.9, 0.85), 8, 5, 0.0, 1)
 	SmoothProps.blob(b, c + Vector3(signf(c.x) * r * 0.35, 0, r * 0.55), Vector3(r, r, r) * 0.62, Color(0.05, 0.04, 0.06), Color(0.02, 0.02, 0.03), 7, 4, 0.0, 1)
 
-## asa: membrana larga dupla-face com borda de fuga (recortada) e, nas aves, penas na ponta
-static func _wing(b: SmoothProps.B, side: float, P: Dictionary, S: float) -> void:
-	var span: float = P.span
-	var n := 7
+const WRIST := 0.46   # onde a asa dobra (cotovelo/pulso), fração da envergadura
+
+## borda de ataque da asa no espaço do pivô da asa (dobra para trás depois do pulso)
+static func _lead(side: float, P: Dictionary, S: float, t: float) -> Vector3:
+	var back: float = P.sweep * S * (0.22 * t + 2.2 * pow(maxf(t - WRIST, 0.0), 1.5))
+	return Vector3(side * float(P.span) * t, 0.10 * S * sin(t * PI) - 0.20 * S * t * t, -back)
+
+static func _chord(P: Dictionary, S: float, t: float) -> float:
+	var ch: float = lerpf(P.c0, P.c1, t) * S
+	ch *= 1.0 - 0.55 * pow(t, 5.0)  # ponta afinando
+	if bool(P.get("scallop", false)):
+		ch *= 1.0 - 0.22 * absf(sin(t * PI * 3.0)) * smoothstep(0.1, 0.4, t)
+	return ch
+
+## faixa de asa com espessura de aerofólio (grossa no bordo de ataque, fina atrás)
+static func _foil(b: SmoothProps.B, side: float, P: Dictionary, S: float, t0: float, t1: float, n: int, origin: Vector3) -> void:
+	var rows := [0.0, 0.18, 0.5, 1.0]
+	var thick := [0.045, 0.05, 0.026, 0.0]
 	var base := b.v.size()
 	for i in n + 1:
-		var t := float(i) / float(n)
-		var lead := Vector3(side * span * t, 0.12 * S * sin(t * PI) - 0.28 * S * t * t, -P.sweep * S * t * t)
-		var chord: float = lerpf(P.c0, P.c1, t) * S
-		if bool(P.get("scallop", false)):
-			chord *= 1.0 - 0.22 * absf(sin(t * PI * 3.0))
-		var trail := lead + Vector3(0, -0.02 * S, -chord)
-		var col_a: Color = (P.wing as Color).lerp(P.wing2, t * 0.6)
-		b.v.append(lead)
-		b.v.append(trail)
-		b.n.append(Vector3.UP)
-		b.n.append(Vector3.UP)
-		b.c.append(col_a.lightened(0.1))
-		b.c.append(col_a.darkened(0.15))
+		var t := lerpf(t0, t1, float(i) / float(n))
+		var lead := _lead(side, P, S, t) - origin
+		var trail := lead + Vector3(0, -0.03 * S, -_chord(P, S, t))
+		var col_a: Color = (P.wing as Color).lerp(P.wing2, t * 0.65)
+		for r in 4:
+			var pos: Vector3 = lead.lerp(trail, rows[r])
+			var th: float = thick[r] * S * (1.0 - 0.5 * t)
+			var cc: Color = col_a.lightened(0.14 - 0.3 * rows[r])
+			b.v.append(pos + Vector3(0, th, 0)); b.n.append(Vector3.UP); b.c.append(cc)
+			b.v.append(pos - Vector3(0, th, 0)); b.n.append(Vector3.DOWN); b.c.append(cc.darkened(0.12))
 	for i in n:
-		var a := base + i * 2
-		b.i.append_array([a, a + 2, a + 3, a, a + 3, a + 1])
-		b.i.append_array([a, a + 3, a + 2, a, a + 1, a + 3])
-	# braço (osso do bordo de ataque), grosso e redondo
-	var tip := Vector3(side * span, 0.12 * S * sin(PI) - 0.28 * S, -P.sweep * S)
-	SmoothProps.tube(b, Vector3.ZERO, tip * 0.93, 0.07 * S, 0.035 * S, 6, (P.back as Color), (P.wing as Color).darkened(0.2), true)
-	if bool(P.get("feathers", false)):
-		for k in 6:
-			var t2 := 0.72 + 0.05 * float(k)
-			var lead2 := Vector3(side * span * t2, 0.12 * S * sin(t2 * PI) - 0.28 * S * t2 * t2, -P.sweep * S * t2 * t2)
-			SmoothProps.blade(b, lead2 + Vector3(0, 0, -0.1 * S), Vector3(side * 0.35, 0.0, -1.0), 0.95 * S, 0.22 * S, 0.12 * S, (P.wing as Color), (P.wing2 as Color), 3)
+		for r in 3:
+			var a := base + (i * 4 + r) * 2
+			var a2 := base + ((i + 1) * 4 + r) * 2
+			# cima
+			b.i.append_array([a, a2, a2 + 2, a, a2 + 2, a + 2])
+			# baixo
+			b.i.append_array([a + 1, a2 + 3, a2 + 1, a + 1, a + 3, a2 + 3])
+		# bordo de ataque redondo (liga cima e baixo)
+		var l0 := base + (i * 4) * 2
+		var l1 := base + ((i + 1) * 4) * 2
+		b.i.append_array([l0, l1, l1 + 1, l0, l1 + 1, l0 + 1])
+
+## penas: fileira ao longo da borda de fuga (aves) com as primárias abertas em leque na ponta
+static func _feathers(b: SmoothProps.B, side: float, P: Dictionary, S: float, t0: float, t1: float, count: int, origin: Vector3) -> void:
+	for k in count:
+		var t := lerpf(t0, t1, float(k) / float(maxf(count - 1, 1)))
+		var lead := _lead(side, P, S, t) - origin
+		var root := lead + Vector3(0, -0.04 * S, -_chord(P, S, t) * 0.78)
+		var fan: float = smoothstep(0.62, 1.0, t)
+		var dir := Vector3(side * (0.18 + 0.9 * fan), -0.02, -1.0).normalized()
+		var ln: float = (0.5 + 0.55 * fan) * S * float(P.get("fl", 1.0))
+		var w: float = 0.26 * S
+		var c0: Color = (P.wing as Color).lerp(P.wing2, 0.3 + 0.6 * t)
+		SmoothProps.blade(b, root, dir, ln, w, 0.1 * S, c0, (P.wing2 as Color), 3)
+
+## ossos dos dedos (pterossauros): do pulso à borda de fuga, deixam a membrana com forma de asa de verdade
+static func _fingers(b: SmoothProps.B, side: float, P: Dictionary, S: float, origin: Vector3) -> void:
+	var wr := _lead(side, P, S, WRIST) - origin
+	for k in 3:
+		var t := lerpf(0.72, 1.0, float(k) / 2.0)
+		var tp := _lead(side, P, S, t) - origin + Vector3(0, -0.03 * S, -_chord(P, S, t) * 0.92)
+		SmoothProps.tube(b, wr + Vector3(0, 0.02 * S, -0.04 * S), tp, 0.028 * S, 0.012 * S, 5, (P.back as Color).darkened(0.1), (P.wing2 as Color), true)
+
+static func _arm(b: SmoothProps.B, side: float, P: Dictionary, S: float, t0: float, t1: float, origin: Vector3, r0: float, r1: float) -> void:
+	SmoothProps.tube(b, _lead(side, P, S, t0) - origin, _lead(side, P, S, t1) - origin, r0 * S, r1 * S, 7, (P.back as Color), (P.back as Color).darkened(0.15), true)
 
 static func build(sid: String, shadows: bool = false) -> Node3D:
 	var P: Dictionary = SP.get(sid, SP["pteranodon"])
@@ -124,13 +159,26 @@ static func build(sid: String, shadows: bool = false) -> Node3D:
 	var jb := SmoothProps.B.new()
 	SmoothProps.tube(jb, Vector3.ZERO, Vector3(0, -0.03 * S, bl * S * 0.88), 0.07 * S * hk, 0.012 * S, 7, (P.beakc as Color).darkened(0.1), (P.beakc as Color), true)
 	jaw.add_child(_mi(jb, shadows))
-	# asas
+	# asas (parte de dentro + parte de fora presa ao pulso, para dobrar ao bater)
 	for side in [1.0, -1.0]:
 		var sn := "L" if side > 0.0 else "R"
 		var w: Node3D = mk.call("wing" + sn, body, Vector3(0.3 * S * side, 0.18 * S, 0.2 * S))
 		var wb := SmoothProps.B.new()
-		_wing(wb, side, P, S)
+		_foil(wb, side, P, S, 0.0, WRIST, 4, Vector3.ZERO)
+		_arm(wb, side, P, S, 0.0, WRIST, Vector3.ZERO, 0.085, 0.06)
+		if bool(P.get("feathers", false)):
+			_feathers(wb, side, P, S, 0.06, WRIST, 5, Vector3.ZERO)
 		w.add_child(_mi(wb, shadows))
+		var wrist := _lead(side, P, S, WRIST)
+		var tipn: Node3D = mk.call("tip" + sn, w, wrist)
+		var tb := SmoothProps.B.new()
+		_foil(tb, side, P, S, WRIST, 1.0, 6, wrist)
+		_arm(tb, side, P, S, WRIST, 1.0, wrist, 0.055, 0.02)
+		if bool(P.get("feathers", false)):
+			_feathers(tb, side, P, S, WRIST, 1.0, 9, wrist)
+		else:
+			_fingers(tb, side, P, S, wrist)
+		tipn.add_child(_mi(tb, shadows))
 		var leg: Node3D = mk.call("leg" + sn, body, Vector3(0.15 * S * side, -0.2 * S, -0.3 * S))
 		var lb := SmoothProps.B.new()
 		SmoothProps.tube(lb, Vector3.ZERO, Vector3(0, -0.95 * S, 0.05 * S), 0.065 * S, 0.04 * S, 6, (P.back as Color).darkened(0.1), P.beakc, false)
