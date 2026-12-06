@@ -73,6 +73,7 @@ Isso dá muitas combinações (2 corpos x 2 peles x vários cabelos). Cada sobre
 
 ### A - Dinossauros iguais ao ARK
 Arquivos: `scripts/voxel/*`, `assets/voxel/*`, `tools/bake_smooth.gd`, `scripts/actors/creature.gd`, `docs/ESPECIES.md`.
+0. **Referência principal dos dinos:** `docs/referencias/fotos_dinos_ark_1-71.pdf` (71 fotos do ARK mandadas pelo usuário: raptores, rex, carnotauro, wyverns, grifo, mamute, golems, aquáticos, voadores, etc.). Compare CADA dino do jogo com a foto dele (pendência 100 do quadro). Várias criaturas das fotos podem não existir no jogo ainda (pendência 101).
 1. Abra `docs/ESPECIES.md`. Para CADA uma das 48 espécies, procure no ARK Wiki e nas fotos do PDF e preencha "Como é no ARK": cor principal e secundária, marcas (listras, penas, crista, chifres, espinhos), formato do corpo, cabeça, cauda.
 2. Refaça os modelos nesta ordem: (1) **voadores** (argentavis, pteranodon, quetzal, tapejara, dimorphodon): asas ABERTAS de verdade com membrana, bico, crista, cauda; (2) carnívoros comuns (raptor, carnotaurus, rex, allosaurus, spino...); (3) herbívoros (trike, stego, parasaur, diplo, bronto, titanosaur...); (4) o resto.
 3. Formas arredondadas, sem degraus. Olhos, narinas, dentes. Cores e marcas parecidas com o ARK.

@@ -12,7 +12,7 @@
 - As % iniciais são uma ESTIMATIVA feita ao montar este quadro (a partir do histórico das versões). Se achar que está errada, corrija e explique na Obs.
 - Detalhes de cada item: `HANDOFF.md` (tarefas A a H), `docs/FALTANDO_ARK.md` e `docs/PEDIDOS_DO_USUARIO.md`.
 
-**Progresso geral: ~26%** (média de 96 pendências; última atualização: v1.7)
+**Progresso geral: ~26%** (média de 98 pendências; última atualização: v1.7)
 
 | # | Tarefa | Pendência | % | Obs. |
 |---|---|---|---|---|
@@ -112,6 +112,8 @@
 | 97 | H | Personalizar HUD e trocar itens de slot CONFIRMADOS no celular | 75% |  |
 | 98 | H | Analógico (anel parado, só a bolinha mexe) CONFIRMADO no celular | 75% |  |
 | 99 | GERAL | O jogo inteiro IGUAL AO ARK (visual, interface, itens, sistemas) | 10% |  |
+| 100 | A | Comparar CADA dinossauro do jogo com as 71 fotos de `docs/referencias/fotos_dinos_ark_1-71.pdf` (forma, cor, marcas, penas, crista, chifres, asas, tamanho) e corrigir as diferenças | 0% |  |
+| 101 | A | Listar quais criaturas das fotos AINDA NÃO existem no jogo (ex.: wyverns, golems, grifo, mamute, mosassauro, megalodonte, mantis, castor, preguiça gigante, ornitorrinco...) comparando com `docs/ESPECIES.md`, e adicionar as que faltam | 0% |  |
 
 Legenda das tarefas: A = dinossauros | B = personagens, animação e mãos | C = mapa | D = texturas, gráficos e otimização | E = inteligência (Lúcia, Caio, bots) | F = online | G = itens, craftings e sistemas | H = interface (HUD e telas)
 

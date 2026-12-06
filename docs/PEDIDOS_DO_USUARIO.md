@@ -102,3 +102,5 @@ Legenda: ✅ feito (segundo o README) | ⚠️ feito mas o usuário NÃO confirm
 64. "Os botões do ARK mobile não são redondos." — ❌ tarefa H (hoje usam `draw_circle`)
 65. "A barra dos itens não fica ali (no lugar certo)." — ❌ tarefa H
 66. Mais craftings: "essas fotos só têm alguns craftings, mas faltam muitos outros". — ❌ tarefa G
+67. O usuário mandou 71 fotos de dinossauros e criaturas do ARK (juntadas em `docs/referencias/fotos_dinos_ark_1-71.pdf`) para **comparar com os dinos do jogo e deixar IGUAL**. — ❌ pendência 100 do quadro do README (tarefa A)
+68. Várias criaturas dessas fotos podem não existir no jogo (wyvern, golem, grifo, mamute, aquáticos...). Conferir e adicionar. — ❌ pendência 101 (tarefa A)
