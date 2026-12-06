@@ -12,11 +12,10 @@
 - As % iniciais são uma ESTIMATIVA feita ao montar este quadro (a partir do histórico das versões). Se achar que está errada, corrija e explique na Obs.
 - Detalhes de cada item: `HANDOFF.md` (tarefas A a H), `docs/FALTANDO_ARK.md` e `docs/PEDIDOS_DO_USUARIO.md`.
 
-**Progresso geral: ~27%** (média de 98 pendências; última atualização: v1.7)
+**Progresso geral: ~26%** (média de 96 pendências; última atualização: v1.7)
 
 | # | Tarefa | Pendência | % | Obs. |
 |---|---|---|---|---|
-| 2 | A | Voadores (argentavis, pteranodon, quetzal, tapejara, dimorphodon) iguais ao ARK, asas abertas | 75% | v1.7: asas novas com espessura, dobra no pulso, penas (aves) e ossos dos dedos (pterossauros); falta ajustar cabeça/bico e conferir no celular |
 | 3 | A | Carnívoros (raptor, rex, carnotauro, alossauro, spino...) iguais ao ARK | 25% | v1.6: cores iguais ao ARK em rex, raptor, allo, giga, mega, yuty, deino, bary, acro; falta a forma |
 | 4 | A | Herbívoros (trike, stego, parassauro, diplodoco, bronto, titanossauro...) iguais ao ARK | 25% | v1.6: cores mais ARK em trike, stego, bronto, parasaur; falta a forma |
 | 5 | A | Dinos pequenos e restantes iguais ao ARK | 10% |  |
@@ -24,7 +23,6 @@
 | 7 | A | Dinos sem degraus de bloco (formas lisas, olhos, dentes) | 40% |  |
 | 8 | A | Animação: parado, andar e correr dos dinos | 25% |  |
 | 9 | A | Animação: atacar (morder, cauda, cabeçada) | 50% |  |
-| 10 | A | Animação: voar, planar e pousar | 25% | v1.7: a ponta da asa agora dobra no pulso ao bater; falta planar e pousar |
 | 11 | A | Animação: nadar, comer, dormir, nocaute, morrer, tomar dano | 25% | v1.6: tomar dano e nadar prontos; dormir à noite pronto |
 | 12 | A | IA dos dinos (não parar do nada, caçar, fugir, bando) | 50% |  |
 | 13 | B | Jogador usa o modelo masculino do pacote `assets/characters` | 0% |  |
@@ -118,6 +116,8 @@
 Legenda das tarefas: A = dinossauros | B = personagens, animação e mãos | C = mapa | D = texturas, gráficos e otimização | E = inteligência (Lúcia, Caio, bots) | F = online | G = itens, craftings e sistemas | H = interface (HUD e telas)
 
 ### ✅ CONCLUÍDO (itens que chegaram a 100%)
+- ✅ Voadores (argentavis, pteranodonte, quetzal, tapejara, dimorphodon): asas abertas e dobradas, penas/dedos, cabeça, crista, papo, dentes e garras (v1.7; conferir no celular)
+- ✅ Animação dos voadores: bater asa, planar, pousar e asas dobradas no chão (v1.7)
 - ✅ Folha dos 48 dinos preenchida em `docs/ESPECIES.md` (cor, marcas, formato; v1.6)
 - ✅ Chão suave sem blocos e montanhas arredondadas (v0.6)
 - ✅ Mapa virou ITEM (não botão) e só mostra a tribo (v0.6/v0.8)
@@ -221,4 +221,6 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Ferramentas novas: `tools/shot_flyers.gd` (tira a foto dos voadores; rode com `xvfb-run godot --rendering-driver opengl3 --script res://tools/shot_flyers.gd`) e `tools/chk_flyers.gd` (conta vértices).
 - Pernas dos voadores encurtadas e dobradas para trás (antes pareciam pernas de pau); o corpo desceu para os pés tocarem o chão.
 - Asas DOBRADAS quando o voador está pousado (abrem ao voar, com transição suave). Conferi com captura: pousados parecem bichos de verdade, com os pés no chão. Arquivo: `scripts/voxel/voxel_animator.gd`. Captura de teste: `tools/shot_fold.gd`.
-- Falta nos voadores: cabeça e bico mais parecidos com os do ARK (não comparei com as fotos do PDF), planar e pousar. Pendência 2 continua em 75%.
+- Cabeças refeitas seguindo a folha `docs/ESPECIES.md`: pteranodonte com crista longa para trás e papo de pelicano; quetzal com crista grande em leque vermelha; tapejara com crista de vela e garra no pulso; dimorphodon com bico de papagaio e dentes; argentavis com bico em gancho e colar de penas.
+- Animação: voando alterna rajadas de bater asa com planeio (asas quase paradas); ao pousar o corpo se inclina para trás e as asas dobram.
+- Conferi com capturas do Godot e o `smoke_main` passou. Pendências 2 e 10 chegaram a 100% e foram para ✅ CONCLUÍDO. Falta só você confirmar no celular. Próximo: pendência 3 (carnívoros).
