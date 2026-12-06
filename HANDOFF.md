@@ -1,7 +1,7 @@
 # HANDOFF - PrimalSurvival (jogo estilo ARK no Godot, para CELULAR)
 
 Versão atual: **v1.5**. A próxima é a **v1.6**.
-Leia este arquivo INTEIRO e depois `docs/PEDIDOS_DO_USUARIO.md` (tudo que o usuário já pediu, com o status de cada pedido). Só então mexa em algo.
+Leia este arquivo INTEIRO. Depois leia **`docs/CONVERSA_COMPLETA_COM_CLAUDE_PRINCIPAL.md`** (a conversa inteira do usuário com o Claude que criou o jogo, sem resumo: é lá que estão todos os pedidos e o que ficou pendente) e `docs/PEDIDOS_DO_USUARIO.md` (a lista dos pedidos com o status de cada um). Só então mexa em algo.
 
 ---
 
