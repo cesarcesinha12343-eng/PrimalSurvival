@@ -1,5 +1,7 @@
 # PRIMAL SURVIVAL — v1.5
 
+> **REGRA 102 (TODAS AS IAS): SEMPRE COMPARAR O DINO QUE VOCÊ FEZ COM O DAS FOTOS antes de dizer que está pronto. Engordar não é parecer com o ARK.**
+>
 > **DIÁRIO DAS IAs:** toda IA que mexer no jogo escreve aqui embaixo, no fim deste arquivo, uma seção nova (`## v1.6`, `## v1.7`...) contando o que fez. Veja também o `HANDOFF.md` (o que falta e quem faz o quê).
 
 ## QUADRO DE PENDÊNCIAS (o que falta no jogo, com % de progresso)
@@ -110,6 +112,7 @@
 | 98 | H | Analógico (anel parado, só a bolinha mexe) CONFIRMADO no celular | 75% |  |
 | 99 | GERAL | O jogo inteiro IGUAL AO ARK (visual, interface, itens, sistemas) | 10% |  |
 | 100 | A | Comparar CADA dinossauro do jogo com as 71 fotos de `docs/referencias/fotos_dinos_ark_1-71.pdf` (forma, cor, marcas, penas, crista, chifres, asas, tamanho) e corrigir as diferenças | 50% | Relatório em `docs/COMPARACAO_FOTOS.md`: 18 espécies conferidas; faltam triceratops, stegosaurus, brontosaurus, diplodocus e as sem foto; correções ainda não feitas |
+| 102 | A | **SEMPRE COMPARAR O DINO QUE VOCÊ FEZ COM O DAS FOTOS** (`docs/referencias/fotos_dinos_ark_1-71.pdf`). Não basta engordar o modelo: formato da cabeça, bico, asas, crista, penas e cores têm que ficar parecidos com a foto. Regra para TODAS as IAs, em TODO dino. | 0% | Regra permanente; a % sobe conforme cada dino é comparado e corrigido (v1.7: voadores em andamento) |
 
 Legenda das tarefas: A = dinossauros | B = personagens, animação e mãos | C = mapa | D = texturas, gráficos e otimização | E = inteligência (Lúcia, Caio, bots) | F = online | G = itens, craftings e sistemas | H = interface (HUD e telas)
 
