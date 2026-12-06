@@ -217,6 +217,12 @@ const SP := [
 	["quetzal", "Quetzal", "quetzal", "ptera", "C", "wary", 4, 14.0, 6.0, 14.0, "fr", "LITORAL*,CAMPO*,SEQUOIA*,PANTANO*,MONTANHA*,VULCAO*,NEVE*"],
 	["tapejara", "Tapejara", "tapejara", "ptera", "C", "wary", 2, 5.0, 2.0, 10.0, "fr", "LITORAL,CAMPO,PANTANO,MONTANHA"],
 	["dimorphodon", "Dimorphodon", "dimorphodon", "ptera", "C", "aggressive", 1, 3.0, 1.2, 9.0, "pf", "LITORAL,CAMPO,SEQUOIA,PANTANO,MONTANHA,VULCAO,NEVE"],
+	["wyvern_fire", "Wyvern de Fogo", "wyvern_fire", "ptera", "C", "extreme", 5, 12.0, 5.0, 15.0, "pf", "VULCAO*,CAVERNA*"],
+	["wyvern_ice", "Wyvern de Gelo", "wyvern_ice", "ptera", "C", "extreme", 5, 12.0, 5.0, 15.0, "pf", "NEVE*,PICOS*"],
+	["wyvern_crystal", "Wyvern de Cristal", "wyvern_crystal", "ptera", "C", "extreme", 5, 12.0, 5.0, 15.0, "pf", "MONTANHA*,PICOS*"],
+	["griffin", "Grifo", "griffin", "ptera", "H", "wary", 4, 9.0, 3.5, 14.0, "fr", "MONTANHA?,PICOS?"],
+	["fjordhawk", "Fjordhawk", "fjordhawk", "ptera", "C", "wary", 2, 4.0, 1.6, 11.0, "pf", "NEVE,MONTANHA,LITORAL"],
+	["vampire_bat", "Morcego Gigante", "vampire_bat", "ptera", "C", "night", 3, 5.5, 2.2, 12.0, "pf", "CAVERNA,CAVERNA_TEK"],
 ]
 
 func _build_species() -> void:
