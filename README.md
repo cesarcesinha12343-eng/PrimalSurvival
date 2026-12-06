@@ -12,7 +12,7 @@
 - As % iniciais são uma ESTIMATIVA feita ao montar este quadro (a partir do histórico das versões). Se achar que está errada, corrija e explique na Obs.
 - Detalhes de cada item: `HANDOFF.md` (tarefas A a H), `docs/FALTANDO_ARK.md` e `docs/PEDIDOS_DO_USUARIO.md`.
 
-**Progresso geral: ~25%** (média de 98 pendências; última atualização: v1.6)
+**Progresso geral: ~26%** (média de 98 pendências; última atualização: v1.6)
 
 | # | Tarefa | Pendência | % | Obs. |
 |---|---|---|---|---|
@@ -51,8 +51,8 @@
 | 34 | C | Lugares secretos (mais e melhores que os 10 atuais) | 25% |  |
 | 35 | D | Texturas ambientCG 1K aplicadas (terreno, rochas, neve, madeira, folhas...) | 0% |  |
 | 36 | D | Modo BATATA: leve (1 GB de RAM) e ainda bonito | 25% |  |
-| 37 | D | Modo ALTO: realmente bonito (sombras, névoa, céu, água, vegetação) | 25% |  |
-| 38 | D | 3 a 4 níveis gráficos com números exatos escritos no README | 0% |  |
+| 37 | D | Modo ALTO: realmente bonito (sombras, névoa, céu, água, vegetação) | 50% | v1.6: Alto ganhou brilho suave, tom de cor filmico, sombras macias e mais longas; falta texturas e água |
+| 38 | D | 3 a 4 níveis gráficos com números exatos escritos no README | 75% | v1.6: tabela dos 5 níveis escrita abaixo (números reais do código); falta testar no celular |
 | 39 | D | Água com o shader de `assets/extras/stylized-water` | 0% |  |
 | 40 | D | Otimização (MultiMesh, LOD, culling, limite de dinos e bots por perto) | 50% |  |
 | 41 | D | Corrigido e CONFIRMADO: ver através de pedras, folhas, arbustos e árvores | 50% |  |
@@ -203,3 +203,13 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Interface (adiantei a tarefa H): botão USAR agora aparece sempre, PULAR bem maior (raio 58→86) e os botões viraram retângulos arredondados. Arquivos: `scripts/ui/touch_controls.gd` e `scripts/ui/hud.gd`. Testes `smoke_main` e `test_hud2` passaram. Pendências 79, 80 e 81 em 75% (falta você confirmar no celular).
 - Feedback ao bater (pedido esquecido): ao coletar de árvore, pedra ou arbusto aparece um número verde "+N" flutuando no ponto da batida, lascas/folhas voando e o aviso "+9 Madeira" agora fica à ESQUERDA da tela. Arquivos: `scripts/world/world.gd` (`_hit_fx`) e `scripts/ui/hud.gd`. Falta: a árvore balançar. Pendência 69 em 75%.
 - Itens novos (tarefa G): sopa de frutas, suco de fruta, ração de dino, ensopado de carne, flecha de fogo, flecha de sílex, machado/picareta/lança de sílex, clava reforçada (10 itens e 10 receitas, com engramas). Agora são 53 itens e 45 receitas. Eles usam o ícone de um item parecido (campo `icon` no `data.gd`) até ganharem ícone próprio, porque gerar ícones precisa de tela. Verifiquei por script que nenhuma receita tem item faltando.
+
+### Níveis gráficos (números reais, v1.6)
+| Nível | Resolução | Mato | Distância de visão | Sombras | Partículas | Dinos/bots ativos | Raio de atividade |
+|---|---|---|---|---|---|---|---|
+| Batata | 45% | nenhum | 60 m | não | não | 10 | 70 m |
+| Muito leve | 55% | 20% | 85 m | não | não | 16 | 90 m |
+| Leve | 70% | 45% | 115 m | não | sim | 24 | 110 m |
+| Médio | 80% | 80% | 165 m | sim | sim | 34 | 140 m |
+| Alto | 90% | 100% | 240 m | sim, macias, até 140 m | sim | 46 | 170 m |
+- O que é cortado para ficar leve: mato, sombras, partículas, nomes sobre os dinos (Batata) e dinos longe "dormem" fora do raio de atividade. Médio e Alto ganharam brilho suave (glow) e cores mais ricas na v1.6. Confira no celular e me diga como ficou.

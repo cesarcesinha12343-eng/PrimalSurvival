@@ -31,6 +31,15 @@ func _ready() -> void:
 	env.adjustment_enabled = true
 	env.adjustment_saturation = 1.28
 	env.adjustment_contrast = 1.08
+	# v1.6: modos Médio/Alto mais bonitos (brilho suave, cores mais ricas, sombras macias)
+	var q := str(GameSession.settings.quality)
+	if q == "alto" or q == "medio":
+		env.glow_enabled = true
+		env.glow_intensity = 0.5 if q == "alto" else 0.3
+		env.glow_bloom = 0.04
+		env.glow_hdr_threshold = 1.0
+		env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+		env.adjustment_saturation = 1.2
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -39,6 +48,9 @@ func _ready() -> void:
 	sun.directional_shadow_max_distance = 90.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.shadow_bias = 0.08
+	if q == "alto":
+		sun.shadow_blur = 1.6
+		sun.directional_shadow_max_distance = 140.0
 	add_child(sun)
 	_build_clouds()
 	_build_stars()
