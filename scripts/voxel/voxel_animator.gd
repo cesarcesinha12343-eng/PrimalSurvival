@@ -14,6 +14,7 @@ var attack_t := 0.0
 var _blend := 0.0
 var leg_h := 1.0
 var hurt_t := 0.0
+var wing_fold := 0.0   # 0 = asa aberta (voando), 1 = asa dobrada (pousado)
 
 func setup(root: Node3D, p_kind: String, p_stride: float, p_run_ref: float) -> void:
 	piv = root.get_meta("pivots")
@@ -120,12 +121,14 @@ func update(dt: float, st: String, spd: float) -> void:
 			var flying := st == "fly"
 			var fl := sin(t * (7.0 if flying else 1.5)) * (0.9 if flying else 0.12)
 			_r("body", body_pitch + (0.1 if flying else 0.0))
-			_r("wingL", 0.0, 0.1 * fl, 0.15 + fl)
-			_r("wingR", 0.0, -0.1 * fl, -0.15 - fl)
-			# ponta da asa dobra no pulso (atrasada em relação ao braço, como bater asa de verdade)
+			wing_fold = move_toward(wing_fold, 0.0 if flying else 1.0, dt * 2.5)
+			var wf := wing_fold
+			_r("wingL", 0.0, 0.1 * fl + wf * 1.0, (0.15 + fl) * (1.0 - wf * 0.8))
+			_r("wingR", 0.0, -0.1 * fl - wf * 1.0, -(0.15 + fl) * (1.0 - wf * 0.8))
+			# ponta da asa dobra no pulso (atrasada em relação ao braço); pousado, dobra para trás junto ao corpo
 			var ft := sin(t * (7.0 if flying else 1.5) - 0.9) * (0.7 if flying else 0.1)
-			_r("tipL", 0.0, 0.0, 0.2 + ft)
-			_r("tipR", 0.0, 0.0, -0.2 - ft)
+			_r("tipL", 0.0, wf * 2.3, (0.2 + ft) * (1.0 - wf * 0.7))
+			_r("tipR", 0.0, -wf * 2.3, -(0.2 + ft) * (1.0 - wf * 0.7))
 			_r("neck", -neck_up * 0.4 + 0.05 * sin(t * 1.4))
 			_r("head", head_pitch * 0.7 + 0.04 * sin(t * 2.0))
 			_r("jaw", jaw)
