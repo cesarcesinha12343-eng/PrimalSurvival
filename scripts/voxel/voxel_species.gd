@@ -151,20 +151,20 @@ static func catalog() -> Dictionary:
 	c["oviraptor"] = ["thero", 0.32, {"bw": 0.55, "bh": 0.65, "nk": 1.2, "hd": 0.85, "lg": 1.1, "ar": 1.3, "beak": 1, "crest": "cass", "feathers": 1}, pal(Color(0.85, 0.35, 0.25), Color(0.98, 0.9, 0.75), Color(0.3, 0.6, 0.9)), "stripes"]
 	c["gallimimus"] = ["thero", 0.42, {"bw": 0.6, "bh": 0.7, "nk": 1.9, "hd": 0.6, "tl": 1.3, "lg": 1.5, "ar": 0.7, "beak": 1, "feathers": 1}, pal(Color(0.7, 0.55, 0.35), Color(0.95, 0.9, 0.75), Color(0.85, 0.6, 0.3)), "stripes"]
 	c["utahraptor"] = ["thero", 0.55, {"bw": 0.7, "bh": 0.8, "hd": 0.9, "tl": 1.2, "lg": 1.15, "ar": 1.6, "sickle": true, "feathers": 1}, pal(Color(0.6, 0.3, 0.2), Color(0.95, 0.85, 0.7), Color(0.9, 0.6, 0.2)), "stripes"]
-	c["deinonychus"] = ["thero", 0.33, {"bw": 0.6, "bh": 0.7, "hd": 0.85, "tl": 1.25, "lg": 1.15, "ar": 1.5, "sickle": true}, pal(Color(0.5, 0.55, 0.25), Color(0.95, 0.9, 0.6), Color(0.9, 0.7, 0.15)), "stripes"]
+	c["deinonychus"] = ["thero", 0.33, {"bw": 0.6, "bh": 0.7, "hd": 0.85, "tl": 1.25, "lg": 1.15, "ar": 1.5, "sickle": true}, pal(Color(0.4, 0.5, 0.6), Color(0.9, 0.88, 0.75), Color(0.8, 0.2, 0.2)), "stripes"]
 	c["megaraptor"] = ["thero", 0.55, {"bw": 0.7, "bh": 0.8, "nk": 1.2, "hd": 0.8, "tl": 1.2, "lg": 1.2, "ar": 2.3, "claws": 1}, pal(Color(0.35, 0.28, 0.25), Color(0.85, 0.75, 0.6), Color(0.9, 0.5, 0.15)), "stripes"]
 	c["ceratosaurus"] = ["thero", 0.6, {"bw": 0.85, "bh": 0.95, "hd": 1.05, "nose": 1, "crest": "ridge"}, pal(Color(0.6, 0.3, 0.25), Color(0.95, 0.85, 0.65), Color(0.85, 0.2, 0.2)), "stripes"]
 	c["concavenator"] = ["thero", 0.6, {"bw": 0.85, "hump": 1}, pal(Color(0.75, 0.6, 0.35), Color(0.95, 0.9, 0.75), Color(0.85, 0.4, 0.2)), "blotch"]
 	c["velonasaur"] = ["thero", 0.42, {"bw": 0.6, "bh": 0.7, "spikes": 1}, pal(Color(0.25, 0.5, 0.6), Color(0.9, 0.9, 0.7), Color(0.95, 0.35, 0.3)), "stripes"]
-	c["acrocanthosaurus"] = ["thero", 0.9, {"bw": 1.0, "bh": 1.05, "sail": 0.35, "crest": "ridge"}, pal(Color(0.55, 0.4, 0.25), Color(0.92, 0.82, 0.6), Color(0.8, 0.3, 0.2)), "stripes"]
+	c["acrocanthosaurus"] = ["thero", 0.9, {"bw": 1.0, "bh": 1.05, "sail": 0.35, "crest": "ridge"}, pal(Color(0.55, 0.35, 0.22), Color(0.88, 0.78, 0.58), Color(0.3, 0.15, 0.1)), "stripes"]
 	c["spinosaurus"] = ["thero", 1.0, {"bw": 0.9, "bh": 1.0, "tl": 1.1, "lg": 0.85, "ar": 1.4, "croc": 1, "sail": 1.0}, pal(Color(0.2, 0.5, 0.55), Color(0.9, 0.85, 0.6), Color(0.95, 0.4, 0.2)), "stripes"]
-	c["baryonyx"] = ["thero", 0.62, {"lg": 0.95, "ar": 1.4, "croc": 1}, pal(Color(0.3, 0.5, 0.3), Color(0.9, 0.85, 0.6), Color(0.8, 0.5, 0.15)), "stripes"]
-	c["megalosaurus"] = ["thero", 0.7, {"bw": 0.95, "bh": 1.0}, pal(Color(0.35, 0.35, 0.4), Color(0.8, 0.78, 0.72), Color(0.6, 0.3, 0.3)), "stripes"]
-	c["giganotosaurus"] = ["thero", 1.15, {"bw": 1.05, "bh": 1.05, "hd": 1.15, "tl": 1.05, "crest": "ridge"}, pal(Color(0.35, 0.35, 0.42), Color(0.85, 0.8, 0.7), Color(0.8, 0.2, 0.2)), "stripes"]
+	c["baryonyx"] = ["thero", 0.62, {"lg": 0.95, "ar": 1.4, "croc": 1}, pal(Color(0.25, 0.5, 0.45), Color(0.88, 0.85, 0.65), Color(0.7, 0.45, 0.15)), "stripes"]
+	c["megalosaurus"] = ["thero", 0.7, {"bw": 0.95, "bh": 1.0}, pal(Color(0.4, 0.42, 0.35), Color(0.8, 0.78, 0.68), Color(0.5, 0.3, 0.25)), "stripes"]
+	c["giganotosaurus"] = ["thero", 1.15, {"bw": 1.05, "bh": 1.05, "hd": 1.15, "tl": 1.05, "crest": "ridge"}, pal(Color(0.45, 0.45, 0.38), Color(0.82, 0.78, 0.66), Color(0.55, 0.25, 0.2)), "stripes"]
 	c["carcharodontosaurus"] = ["thero", 1.1, {"hd": 1.2, "crest": "ridge"}, pal(Color(0.3, 0.4, 0.55), Color(0.88, 0.88, 0.82), Color(0.4, 0.8, 0.95)), "stripes"]
 	c["carnotaurus"] = ["thero", 0.72, {"bw": 0.95, "hd": 0.85, "ar": 0.35, "horns": 1}, pal(Color(0.7, 0.2, 0.18), Color(0.95, 0.85, 0.7), Color(0.15, 0.12, 0.12)), "stripes"]
-	c["allosaurus"] = ["thero", 0.8, {"ar": 1.4, "crest": "ridge"}, pal(Color(0.5, 0.55, 0.25), Color(0.92, 0.85, 0.6), Color(0.9, 0.45, 0.15)), "stripes"]
-	c["yutyrannus"] = ["thero", 0.75, {"bw": 1.0, "bh": 1.05, "feathers": 1}, pal(Color(0.85, 0.88, 0.92), Color(1.0, 0.98, 0.95), Color(0.5, 0.65, 0.85)), "blotch"]
+	c["allosaurus"] = ["thero", 0.8, {"ar": 1.4, "crest": "ridge"}, pal(Color(0.62, 0.4, 0.2), Color(0.9, 0.82, 0.62), Color(0.25, 0.15, 0.1)), "stripes"]
+	c["yutyrannus"] = ["thero", 0.75, {"bw": 1.0, "bh": 1.05, "feathers": 1}, pal(Color(0.85, 0.45, 0.2), Color(0.95, 0.85, 0.55), Color(0.95, 0.75, 0.2)), "blotch"]
 	c["cryolophosaurus"] = ["thero", 0.45, {"hd": 0.95, "lg": 1.1, "crest": "cryo"}, pal(Color(0.6, 0.75, 0.85), Color(0.97, 0.98, 1.0), Color(0.9, 0.3, 0.4)), "stripes"]
 	c["therizinosaur"] = ["thero", 0.8, {"bw": 1.15, "bh": 1.35, "nk": 1.3, "hd": 0.6, "lg": 0.95, "ar": 1.7, "tl": 0.8, "claws": 1, "beak": 1, "feathers": 1}, pal(Color(0.5, 0.35, 0.25), Color(0.92, 0.85, 0.7), Color(0.95, 0.6, 0.25)), "stripes"]
 	c["gigantoraptor"] = ["thero", 0.7, {"bw": 0.8, "bh": 0.9, "nk": 1.4, "hd": 0.8, "lg": 1.3, "ar": 1.8, "beak": 1, "feathers": 1, "claws": 1}, pal(Color(0.8, 0.3, 0.25), Color(0.98, 0.95, 0.9), Color(0.3, 0.5, 0.85)), "stripes"]
@@ -284,13 +284,13 @@ static func make(nm: String) -> VoxelSpecies:
 	return s
 
 const OVR := {
-	"rex": {"back": Color(0.27, 0.58, 0.26), "back2": Color(0.2, 0.46, 0.22), "belly": Color(0.96, 0.9, 0.62), "stripe": Color(0.1, 0.28, 0.2), "leg": Color(0.22, 0.5, 0.24), "eye": Color(1.0, 0.85, 0.1)},
-	"raptor": {"back": Color(0.95, 0.5, 0.14), "back2": Color(0.85, 0.38, 0.1), "belly": Color(1.0, 0.9, 0.65), "stripe": Color(0.12, 0.12, 0.28), "leg": Color(0.8, 0.4, 0.12)},
-	"trike": {"back": Color(0.28, 0.62, 0.66), "back2": Color(0.2, 0.5, 0.55), "belly": Color(0.92, 0.86, 0.6), "leg": Color(0.22, 0.52, 0.56), "accent": Color(0.92, 0.25, 0.3), "horn": Color(0.98, 0.95, 0.8)},
-	"stego": {"back": Color(0.5, 0.44, 0.82), "spot": Color(0.38, 0.32, 0.7), "belly": Color(0.92, 0.86, 0.7), "leg": Color(0.4, 0.36, 0.7), "accent": Color(1.0, 0.55, 0.15), "back2": Color(0.95, 0.35, 0.15)},
-	"bronto": {"back": Color(0.36, 0.7, 0.5), "back2": Color(0.3, 0.6, 0.42), "belly": Color(0.95, 0.92, 0.7), "leg": Color(0.3, 0.58, 0.42)},
-	"parasaur": {"back": Color(0.95, 0.62, 0.2), "stripe": Color(0.55, 0.25, 0.12), "back2": Color(0.9, 0.5, 0.15), "accent": Color(0.9, 0.2, 0.28), "belly": Color(1.0, 0.92, 0.7), "leg": Color(0.85, 0.5, 0.17)},
-	"dodo": {"back": Color(0.42, 0.5, 0.68), "back2": Color(0.55, 0.65, 0.8), "belly": Color(0.92, 0.9, 0.82), "beak": Color(1.0, 0.8, 0.2), "leg": Color(0.95, 0.65, 0.2)},
+	"rex": {"back": Color(0.36, 0.4, 0.22), "back2": Color(0.28, 0.32, 0.18), "belly": Color(0.82, 0.76, 0.55), "stripe": Color(0.14, 0.17, 0.1), "leg": Color(0.3, 0.34, 0.2), "eye": Color(1.0, 0.85, 0.1)},
+	"raptor": {"back": Color(0.38, 0.46, 0.22), "back2": Color(0.3, 0.38, 0.18), "belly": Color(0.85, 0.8, 0.58), "stripe": Color(0.12, 0.14, 0.1), "leg": Color(0.3, 0.36, 0.18)},
+	"trike": {"back": Color(0.5, 0.52, 0.42), "back2": Color(0.4, 0.42, 0.34), "belly": Color(0.85, 0.8, 0.62), "leg": Color(0.42, 0.44, 0.36), "accent": Color(0.7, 0.3, 0.25), "horn": Color(0.92, 0.88, 0.72)},
+	"stego": {"back": Color(0.45, 0.4, 0.3), "spot": Color(0.3, 0.27, 0.2), "belly": Color(0.82, 0.76, 0.6), "leg": Color(0.38, 0.34, 0.26), "accent": Color(0.85, 0.5, 0.2), "back2": Color(0.75, 0.4, 0.18)},
+	"bronto": {"back": Color(0.5, 0.48, 0.38), "back2": Color(0.42, 0.4, 0.32), "belly": Color(0.85, 0.8, 0.65), "leg": Color(0.42, 0.4, 0.32)},
+	"parasaur": {"back": Color(0.45, 0.5, 0.28), "stripe": Color(0.2, 0.22, 0.12), "back2": Color(0.38, 0.42, 0.24), "accent": Color(0.7, 0.35, 0.2), "belly": Color(0.88, 0.84, 0.65), "leg": Color(0.36, 0.4, 0.22)},
+	"dodo": {"back": Color(0.5, 0.55, 0.62), "back2": Color(0.6, 0.65, 0.72), "belly": Color(0.9, 0.88, 0.8), "beak": Color(0.9, 0.8, 0.35), "leg": Color(0.85, 0.65, 0.3)},
 	"ptera": {"back": Color(0.5, 0.42, 0.36), "back2": Color(0.4, 0.33, 0.28), "belly": Color(0.9, 0.85, 0.75), "accent": Color(0.7, 0.3, 0.22), "wing": Color(0.6, 0.5, 0.42), "bone": Color(0.55, 0.45, 0.35)},
 }
 
