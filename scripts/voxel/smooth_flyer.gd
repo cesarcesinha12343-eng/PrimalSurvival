@@ -106,7 +106,7 @@ static func build(sid: String, shadows: bool = false) -> Node3D:
 		piv[nm] = n
 		rest[nm] = pos
 		return n
-	var body: Node3D = mk.call("body", root, Vector3(0, 1.25 * S, 0))
+	var body: Node3D = mk.call("body", root, Vector3(0, 0.78 * S, 0))
 	var bb := SmoothProps.B.new()
 	var br: Vector3 = (P.body as Vector3) * S
 	SmoothProps.blob(bb, Vector3.ZERO, br, (P.back as Color).lightened(0.12), (P.belly as Color), 12, 8, 0.0, 1)
@@ -181,11 +181,14 @@ static func build(sid: String, shadows: bool = false) -> Node3D:
 		tipn.add_child(_mi(tb, shadows))
 		var leg: Node3D = mk.call("leg" + sn, body, Vector3(0.15 * S * side, -0.2 * S, -0.3 * S))
 		var lb := SmoothProps.B.new()
-		SmoothProps.tube(lb, Vector3.ZERO, Vector3(0, -0.95 * S, 0.05 * S), 0.065 * S, 0.04 * S, 6, (P.back as Color).darkened(0.1), P.beakc, false)
+		# perna curta e dobrada para trás (coxa + canela), com pé de 3 garras
+		var knee := Vector3(0.02 * S * side, -0.22 * S, -0.16 * S)
+		var foot := knee + Vector3(0, -0.3 * S, 0.1 * S)
+		SmoothProps.tube(lb, Vector3.ZERO, knee, 0.085 * S, 0.06 * S, 6, (P.back as Color).darkened(0.1), (P.back as Color).darkened(0.2), false)
+		SmoothProps.tube(lb, knee, foot, 0.05 * S, 0.03 * S, 6, (P.beakc as Color).darkened(0.15), P.beakc, false)
 		for k in 3:
-			var a := (float(k) - 1.0) * 0.45
-			SmoothProps.cone(lb, Vector3(0, -0.95 * S, 0.05 * S), 0.035 * S, 0.22 * S, 5, P.beakc, (P.beakc as Color).darkened(0.4))
-			lb.v[lb.v.size() - 1] += Vector3(sin(a) * 0.2 * S, -0.0, cos(a) * 0.0)
+			var a := (float(k) - 1.0) * 0.5
+			SmoothProps.tube(lb, foot, foot + Vector3(sin(a) * 0.12 * S, -0.03 * S, 0.2 * S), 0.025 * S, 0.008 * S, 4, P.beakc, (P.beakc as Color).darkened(0.4), true)
 		leg.add_child(_mi(lb, shadows))
 	root.set_meta("pivots", piv)
 	root.set_meta("rest", rest)
