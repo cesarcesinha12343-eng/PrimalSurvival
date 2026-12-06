@@ -113,6 +113,7 @@
 | 99 | GERAL | O jogo inteiro IGUAL AO ARK (visual, interface, itens, sistemas) | 10% |  |
 | 100 | A | Comparar CADA dinossauro do jogo com as 71 fotos de `docs/referencias/fotos_dinos_ark_1-71.pdf` (forma, cor, marcas, penas, crista, chifres, asas, tamanho) e corrigir as diferenças | 50% | Relatório em `docs/COMPARACAO_FOTOS.md`: 18 espécies conferidas; faltam triceratops, stegosaurus, brontosaurus, diplodocus e as sem foto; correções ainda não feitas |
 | 102 | A | **SEMPRE COMPARAR O DINO QUE VOCÊ FEZ COM O DAS FOTOS** (`docs/referencias/fotos_dinos_ark_1-71.pdf`). Não basta engordar o modelo: formato da cabeça, bico, asas, crista, penas e cores têm que ficar parecidos com a foto. Regra para TODAS as IAs, em TODO dino. | 25% | Regra permanente. v1.7: voadores comparados com as fotos 45-48 (cores e formas corrigidas); falta comparar o resto dos dinos |
+| 103 | A | **FAZER TODAS AS CRIATURAS DAS FOTOS** que ainda não existem (lista em `docs/COMPARACAO_FOTOS.md` seção 2): wyverns (fogo, gelo, cristal), golems, grifo, morcego, Fjordhawk, mamíferos, répteis, aquáticos, inseto. Cada uma comparada com a foto (regra 102). | 0% | Pedido do usuário. Ordem: voadores/wyverns primeiro (já existe o gerador `smooth_flyer.gd`), depois quadrúpedes, aquáticos e o resto |
 
 Legenda das tarefas: A = dinossauros | B = personagens, animação e mãos | C = mapa | D = texturas, gráficos e otimização | E = inteligência (Lúcia, Caio, bots) | F = online | G = itens, craftings e sistemas | H = interface (HUD e telas)
 
