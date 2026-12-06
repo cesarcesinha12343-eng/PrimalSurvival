@@ -123,14 +123,16 @@ static func add_eyes(sm: Dictionary, species_color: Color) -> void:
 		mn = Vector3(minf(mn.x, p.x), minf(mn.y, p.y), minf(mn.z, p.z))
 		mx = Vector3(maxf(mx.x, p.x), maxf(mx.y, p.y), maxf(mx.z, p.z))
 	var sz := mx - mn
-	var r := clampf(minf(sz.x, sz.y) * 0.115, 0.018, 0.5)
+	var r := clampf(minf(sz.x, sz.y) * 0.08, 0.02, 0.3)
+	if sz.x > sz.z * 0.85:
+		r *= 0.5  # cabeça com folho/chifres largos: olho proporcional ao crânio
 	var ctr := (mn + mx) * 0.5
 	for sx in [-1.0, 1.0]:
 		var ex: float = ctr.x + sx * sz.x * 0.5 * 0.80
-		var ey: float = ctr.y + sz.y * 0.16
+		var ey: float = ctr.y + sz.y * 0.2
 		var ez: float = mx.z - sz.z * 0.40
-		_sphere(sm, Vector3(ex, ey, ez), r, Color(0.88, 0.66, 0.14))
-		_sphere(sm, Vector3(ex + sx * r * 0.28, ey, ez + r * 0.3), r * 0.5, Color(0.04, 0.03, 0.05))
+		_sphere(sm, Vector3(ex, ey, ez), r, Color(0.97, 0.97, 0.9))
+		_sphere(sm, Vector3(ex + sx * r * 0.28, ey, ez + r * 0.3), r * 0.62, Color(0.04, 0.03, 0.05))
 		_sphere(sm, Vector3(ex + sx * r * 0.38, ey + r * 0.2, ez + r * 0.62), r * 0.2, Color(1, 1, 1))
 		# narina
 		_sphere(sm, Vector3(ctr.x + sx * sz.x * 0.16, ctr.y + sz.y * 0.05, mx.z - sz.z * 0.04), r * 0.3, species_color.darkened(0.55))
