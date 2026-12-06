@@ -12,11 +12,10 @@
 - As % iniciais são uma ESTIMATIVA feita ao montar este quadro (a partir do histórico das versões). Se achar que está errada, corrija e explique na Obs.
 - Detalhes de cada item: `HANDOFF.md` (tarefas A a H), `docs/FALTANDO_ARK.md` e `docs/PEDIDOS_DO_USUARIO.md`.
 
-**Progresso geral: ~26%** (média de 96 pendências; última atualização: v1.7)
+**Progresso geral: ~26%** (média de 95 pendências; última atualização: v1.7)
 
 | # | Tarefa | Pendência | % | Obs. |
 |---|---|---|---|---|
-| 5 | A | Dinos pequenos e restantes iguais ao ARK | 10% |  |
 | 6 | A | Cores, marcas, penas, cristas e chifres como no ARK | 25% | v1.6: cores principais ajustadas; faltam marcas, penas, cristas |
 | 7 | A | Dinos sem degraus de bloco (formas lisas, olhos, dentes) | 60% | v1.8: olhos 40% menores em TODAS as espécies (antes pareciam de desenho), 134 modelos rebakeados; faltam dentes e degraus restantes |
 | 8 | A | Animação: parado, andar e correr dos dinos | 25% |  |
@@ -116,6 +115,7 @@
 Legenda das tarefas: A = dinossauros | B = personagens, animação e mãos | C = mapa | D = texturas, gráficos e otimização | E = inteligência (Lúcia, Caio, bots) | F = online | G = itens, craftings e sistemas | H = interface (HUD e telas)
 
 ### ✅ CONCLUÍDO (itens que chegaram a 100%)
+- ✅ Dinos pequenos e restantes (dodo, compy, oviraptor, troodon, kentrosaurus, amargasaurus, pachy...) com cores e olhos como no ARK (v1.8)
 - ✅ Herbívoros (trike, stego, parasaur, bronto, diplodoco, titanossauro, anquilossauro, iguanodonte...) com folho grosso, placas separadas e grandes, crista longa do parassauro e olhos proporcionais (v1.8, conferido em fotos)
 - ✅ Carnívoros (rex, raptor, carnotauro, alossauro, spino, giga, baryonyx...) com cabeça, corpo, pernas, olhos e cores como no ARK; rex mais alto e com cabeça maior (v1.8, conferido em fotos)
 - ✅ Voadores (argentavis, pteranodonte, quetzal, tapejara, dimorphodon): asas abertas e dobradas, penas/dedos, cabeça, crista, papo, dentes e garras (v1.7; conferir no celular)
@@ -239,3 +239,4 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Conferi com fotos usando `tools/shot_dinos.gd` (precisa de `xvfb-run`). O que ainda falta no rex: postura mais alta e braços.
 - Pendência 3 FECHADA (100%): rex agora com pernas mais longas (`lg` 1.18), cabeça 22% maior e braços menores; olhos ainda menores em todos os dinos. Próxima etapa: pendência 4 (herbívoros).
 - Pendência 4 FECHADA (100%): trike com folho grosso; stego com placas grandes e separadas; parassauro com crista longa e pescoço mais grosso; olhos dos quadrúpedes ~45% menores e proporcionais ao crânio quando há folho. Todos os `.vxm`/`.vsm` rebakeados. Próxima etapa: pendência 5 (dinos pequenos e restantes).
+- Pendência 5 FECHADA: recolori troodon (cinza-marrom), oviraptor (marrom e laranja), kentrosaurus (marrom-oliva) e amargasaurus (ocre); os pequenos já tinham forma e olhos corrigidos. Próxima: pendência 6 (marcas, penas, cristas) e 7 (dentes).
