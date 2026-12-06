@@ -1,6 +1,135 @@
 # PRIMAL SURVIVAL — v1.5
 
 > **DIÁRIO DAS IAs:** toda IA que mexer no jogo escreve aqui embaixo, no fim deste arquivo, uma seção nova (`## v1.6`, `## v1.7`...) contando o que fez. Veja também o `HANDOFF.md` (o que falta e quem faz o quê).
+
+## QUADRO DE PENDÊNCIAS (o que falta no jogo, com % de progresso)
+
+**Como usar (todas as IAs):**
+- Ao mexer num item, atualize a coluna **%** (use 0, 25, 50, 75 ou 100) e escreva na coluna **Obs.** quem fez e em qual versão.
+- Quando chegar em **100%**, **tire a linha daqui** e coloque na lista **✅ CONCLUÍDO** logo abaixo.
+- Se descobrir uma pendência nova (ou o usuário pedir algo novo), **adicione uma linha** com 0%.
+- Atualize também a linha **Progresso geral** (média das %).
+- As % iniciais são uma ESTIMATIVA feita ao montar este quadro (a partir do histórico das versões). Se achar que está errada, corrija e explique na Obs.
+- Detalhes de cada item: `HANDOFF.md` (tarefas A a H), `docs/FALTANDO_ARK.md` e `docs/PEDIDOS_DO_USUARIO.md`.
+
+**Progresso geral: ~20%** (média de 99 pendências; última atualização: v1.5)
+
+| # | Tarefa | Pendência | % | Obs. |
+|---|---|---|---|---|
+| 1 | A | Folha dos 48 dinos preenchida (`docs/ESPECIES.md`: como cada um é no ARK) | 0% |  |
+| 2 | A | Voadores (argentavis, pteranodon, quetzal, tapejara, dimorphodon) iguais ao ARK, asas abertas | 25% |  |
+| 3 | A | Carnívoros (raptor, rex, carnotauro, alossauro, spino...) iguais ao ARK | 10% |  |
+| 4 | A | Herbívoros (trike, stego, parassauro, diplodoco, bronto, titanossauro...) iguais ao ARK | 10% |  |
+| 5 | A | Dinos pequenos e restantes iguais ao ARK | 10% |  |
+| 6 | A | Cores, marcas, penas, cristas e chifres como no ARK | 0% |  |
+| 7 | A | Dinos sem degraus de bloco (formas lisas, olhos, dentes) | 40% |  |
+| 8 | A | Animação: parado, andar e correr dos dinos | 25% |  |
+| 9 | A | Animação: atacar (morder, cauda, cabeçada) | 50% |  |
+| 10 | A | Animação: voar, planar e pousar | 10% |  |
+| 11 | A | Animação: nadar, comer, dormir, nocaute, morrer, tomar dano | 0% |  |
+| 12 | A | IA dos dinos (não parar do nada, caçar, fugir, bando) | 50% |  |
+| 13 | B | Jogador usa o modelo masculino do pacote `assets/characters` | 0% |  |
+| 14 | B | Lúcia usa o modelo FEMININO do pacote | 0% |  |
+| 15 | B | Caio e os outros sobreviventes com aparência sorteada e fixa (corpo, pele, cabelo) | 0% |  |
+| 16 | B | Cabelos presos à cabeça ligados ao esqueleto | 0% |  |
+| 17 | B | Personagens VESTIDOS como no ARK (cáqui, barba, rabo de cavalo, armaduras) | 0% |  |
+| 18 | B | Escolha de pele clara/escura no menu Perfil | 0% |  |
+| 19 | B | Animações do corpo inteiro: parado, andar, correr, agachar, pular/cair, nadar | 10% |  |
+| 20 | B | Animações de ação: bater, machado, picareta, comer, beber, arco, dano, dormir, morrer | 10% |  |
+| 21 | B | Animações de montar, construir, conversar, acenar, sentar | 0% |  |
+| 22 | B | Mãos e braços de VERDADE em 1ª pessoa (do mesmo modelo do personagem) | 0% |  |
+| 23 | B | Ferramentas na mão do jeito certo (lâmina para frente, arco na esquerda) | 50% |  |
+| 24 | C | Ilha com as 4 regiões (Island, Fjordur, Valguero, Ragnarok) como na ref_08 | 0% |  |
+| 25 | C | Cachoeiras grandes com lago | 0% |  |
+| 26 | C | Floresta de sequoias vermelhas e bosque de árvores rosa | 0% |  |
+| 27 | C | Vulcão com lava e desfiladeiros de basalto | 0% |  |
+| 28 | C | Planalto de rochas claras com cascatas e lago turquesa | 0% |  |
+| 29 | C | Deserto de pedra laranja | 0% |  |
+| 30 | C | Neve e gelo com cristais e costelas gigantes | 0% |  |
+| 31 | C | Castelos, pontes, torres de pedra e ruínas | 0% |  |
+| 32 | C | Aldeia de casas de madeira, costas e praias | 0% |  |
+| 33 | C | Cavernas variadas (cristal, gelo, lava, bioluminescente, labirinto, ninho de wyvern, mina) | 25% |  |
+| 34 | C | Lugares secretos (mais e melhores que os 10 atuais) | 25% |  |
+| 35 | D | Texturas ambientCG 1K aplicadas (terreno, rochas, neve, madeira, folhas...) | 0% |  |
+| 36 | D | Modo BATATA: leve (1 GB de RAM) e ainda bonito | 25% |  |
+| 37 | D | Modo ALTO: realmente bonito (sombras, névoa, céu, água, vegetação) | 25% |  |
+| 38 | D | 3 a 4 níveis gráficos com números exatos escritos no README | 0% |  |
+| 39 | D | Água com o shader de `assets/extras/stylized-water` | 0% |  |
+| 40 | D | Otimização (MultiMesh, LOD, culling, limite de dinos e bots por perto) | 50% |  |
+| 41 | D | Corrigido e CONFIRMADO: ver através de pedras, folhas, arbustos e árvores | 50% |  |
+| 42 | E | Chat da Lúcia funcionando no celular (ver pensamentos, escrever, mensagens prontas) CONFIRMADO | 50% |  |
+| 43 | E | Lúcia: pensamentos muito variados, ligados ao que acontece | 50% |  |
+| 44 | E | Lúcia: responde QUALQUER assunto, sem "te ouvi mas não entendi" | 50% |  |
+| 45 | E | Lúcia: evolução (nasce perdida, pesquisa, descobre o jogo, aprende, doma voador, cercado) | 50% |  |
+| 46 | E | Lúcia: vem procurar o jogador só depois de domar voador | 75% |  |
+| 47 | E | Comandos de longe ("vem aqui logo", espera, segue, doma, constrói casa, pega madeira) | 50% |  |
+| 48 | E | Caio muito inteligente, vem formar tribo (pensamentos escondidos) | 25% |  |
+| 49 | E | Bots: casas bonitas | 25% |  |
+| 50 | E | Bots: demolir o que não usam mais | 25% |  |
+| 51 | E | Bots: subir de nível e gastar pontos de atributo | 25% |  |
+| 52 | E | Bots: fugir de dinos agressivos, beber água, caçar para comer | 50% |  |
+| 53 | E | Bots: fabricar muitas coisas e cozinhar | 25% |  |
+| 54 | F | Botão "Criar sala" no PC (servidor + jogador) | 0% |  |
+| 55 | F | Botão "Entrar" no celular (digitar o IP) | 0% |  |
+| 56 | F | Sincronizar jogadores, dinos, bots, construções e inventários | 0% |  |
+| 57 | F | Ajuda na tela: Wi-Fi, Tailscale, playit.gg | 0% |  |
+| 58 | G | Recursos do ARK (sílex, couro, pele, metal, cristal, obsidiana, pérola, polímero, quitina, óleo...) | 25% |  |
+| 59 | G | Ferramentas (picareta/machado de pedra e metal, lança, besta, espada, estilingue, bússola, luneta, cantil...) | 25% |  |
+| 60 | G | Armaduras (tecido, couro, fibra, pele, quitina, metal) | 25% |  |
+| 61 | G | Estruturas de palha, madeira, pedra e metal (fundação, parede, teto, porta, janela, portão, rampa, escada...) | 25% |  |
+| 62 | G | Móveis e estações (forja, mesa de ferreiro, almofariz, bancada de química, panela, fabricador, cama...) | 25% |  |
+| 63 | G | Consumíveis (sopas, sucos, ração, narcóticos, estimulantes) | 25% |  |
+| 64 | G | Munição (flecha de pedra, de metal, narcótica, de fogo, virotes, dardos) | 25% |  |
+| 65 | G | Selas de cada dino montável | 0% |  |
+| 66 | G | Itens prioridade 2 (rifle, pistola, torretas, gerador, geladeira, incubadora) | 0% |  |
+| 67 | G | Itens prioridade 3 (Tek, artefatos, troféus, cosméticos, eventos) | 0% |  |
+| 68 | G | Ícones realistas de TODOS os itens como nas referências | 50% |  |
+| 69 | G | Aviso ao bater na árvore/pedra/arbusto (+9 Madeira, números verdes, partículas, árvore balança) | 0% |  |
+| 70 | G | Pontos de engrama ao subir de nível (até 105) e engramas bloqueados | 0% |  |
+| 71 | G | Atributos do personagem e da criatura com pontos por nível | 25% |  |
+| 72 | G | Doma completa (efetividade, torpor, ração, narcótico, tempo) | 50% |  |
+| 73 | G | Reprodução: ovos, chocar, cruzar, imprint | 0% |  |
+| 74 | G | Montaria com sela (andar, correr, atacar, voar, descer) | 25% |  |
+| 75 | G | Tribo (membros, cargos, proteção das estruturas) | 50% |  |
+| 76 | G | Construção com encaixe (snap) e estruturas com vida e dono | 25% |  |
+| 77 | G | Temperatura (calor e frio), peso, fome, sede, estamina | 25% |  |
+| 78 | H | HUD bonito (visual das referências) | 25% |  |
+| 79 | H | Botão USAR sempre visível | 0% |  |
+| 80 | H | Botão PULAR bem maior | 0% |  |
+| 81 | H | Botões de ação em retângulo arredondado (NÃO redondos) | 0% |  |
+| 82 | H | Barra de itens (atalhos) no lugar certo, embaixo no centro, sem ficar em cima dos botões | 0% |  |
+| 83 | H | Ícones de ação (Inventário, Mapa, Grupo, Emotes, Opções) | 0% |  |
+| 84 | H | Barras de status à direita com ícones (saúde, estamina, comida, água, peso, frio, calor, veneno) | 50% |  |
+| 85 | H | Avisos na tela ("Você domou um Raptor!", "Nível aumentado!", "LEVEL-UP DISPONÍVEL") | 25% |  |
+| 86 | H | Roda de emotes | 0% |  |
+| 87 | H | Tela Inventário (grade, busca, filtros, peso, Soltar tudo) | 50% |  |
+| 88 | H | Tela Fabricação (categorias, descrição, ingredientes, fila, Criar) | 25% |  |
+| 89 | H | Tela Você (nível, XP, pontos de atributo com botões "+") | 25% |  |
+| 90 | H | Tela Engramas | 0% |  |
+| 91 | H | Painel da Estrutura (fogueira: ligar/desligar, dono, vida) | 0% |  |
+| 92 | H | Tela Domar (Efetividade, Domesticação, nome do dino) | 25% |  |
+| 93 | H | Inventário da criatura (nível, atributos "+", itens, sela) | 0% |  |
+| 94 | H | Tela Tribo, Chat de tribo, Missões, Estatísticas | 25% |  |
+| 95 | H | Mapa com latitude/longitude e sua seta | 50% |  |
+| 96 | H | Menu principal (Jogar, Criar mundo, Opções, Guia, Sair), Pausa e Opções (Áudio, Gráficos, Controles, Jogo) | 50% |  |
+| 97 | H | Personalizar HUD e trocar itens de slot CONFIRMADOS no celular | 75% |  |
+| 98 | H | Analógico (anel parado, só a bolinha mexe) CONFIRMADO no celular | 75% |  |
+| 99 | GERAL | O jogo inteiro IGUAL AO ARK (visual, interface, itens, sistemas) | 10% |  |
+
+Legenda das tarefas: A = dinossauros | B = personagens, animação e mãos | C = mapa | D = texturas, gráficos e otimização | E = inteligência (Lúcia, Caio, bots) | F = online | G = itens, craftings e sistemas | H = interface (HUD e telas)
+
+### ✅ CONCLUÍDO (itens que chegaram a 100%)
+- ✅ Chão suave sem blocos e montanhas arredondadas (v0.6)
+- ✅ Mapa virou ITEM (não botão) e só mostra a tribo (v0.6/v0.8)
+- ✅ Pedra grande exige machado/picareta; dinos comuns não entram na água (v0.6)
+- ✅ Mini-teleporte nas rampas corrigido (v0.8)
+- ✅ Fibra vem do mato, não da árvore (v0.8)
+- ✅ Recolher estrutura devolve o item (v0.8)
+- ✅ Mundos separados e 10 backups por mundo (v0.8)
+- ✅ Nome Lúcia e reset dela do zero (v0.8)
+- ✅ Argentavis adicionado (v0.9); tocha acende luz (v0.9)
+- ✅ Botão de Câmera 1ª/3ª pessoa
+
 Abrir no Godot 4.3+: extraia o zip > Importar `project.godot` > Executar. (Na primeira abertura o Godot importa os ícones e modelos: leva alguns segundos.)
 Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-recurso": `*.vxm,*.bin`.
 

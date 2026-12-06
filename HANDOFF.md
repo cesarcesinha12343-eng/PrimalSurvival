@@ -15,7 +15,7 @@ Leia este arquivo INTEIRO. Depois leia **`docs/CONVERSA_COMPLETA_COM_CLAUDE_PRIN
 ## 2. Regras obrigatórias
 1. **Commit e push a cada etapa pequena.** O limite pode cortar você a qualquer hora e o que não foi enviado se perde.
 2. **Escreva o que fez no FIM do `README.md`**, numa seção nova (`## v1.6`, `## v1.7`...), em português simples, no mesmo estilo das anteriores. É o diário que o usuário lê.
-3. **Atualize sua linha na tabela da seção 9** deste arquivo antes de parar.
+3. **Atualize o QUADRO DE PENDÊNCIAS no topo do `README.md`** (a % de cada item que você mexeu; ao chegar em 100% mova para ✅ CONCLUÍDO; pendência nova = linha nova com 0%). Atualize também sua linha na tabela da seção 9 deste arquivo antes de parar.
 4. **Mexa só nos arquivos da sua tarefa** (seção 6). Se precisar mexer em arquivo de outra tarefa, faça mudança mínima e escreva isso no README. Antes de enviar, `git pull --rebase`.
 5. **NUNCA escreva o token do GitHub em arquivo.** O repositório é público e o GitHub apaga o token se ele aparecer.
 6. **Personagens:** use SÓ os modelos de `assets/characters/` (seção 5). Não crie personagem próprio, não deforme, não substitua.
