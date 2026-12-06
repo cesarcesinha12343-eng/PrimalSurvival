@@ -119,8 +119,11 @@ func update(dt: float, st: String, spd: float) -> void:
 			_r("wingR", 0.0, 0.0, -0.1 - 0.5 * maxf(0.0, sin(t * 18.0)) * (1.0 if st == "run" else 0.0))
 		"ptera":
 			var flying := st == "fly"
-			var fl := sin(t * (7.0 if flying else 1.5)) * (0.9 if flying else 0.12)
-			_r("body", body_pitch + (0.1 if flying else 0.0))
+			# rajadas de bater asa alternando com planeio (asas quase paradas)
+			var burst := smoothstep(-0.2, 0.5, sin(t * 0.45)) if flying else 0.0
+			var fl := sin(t * (7.0 if flying else 1.5)) * ((0.18 + 0.72 * burst) if flying else 0.12)
+			# ao pousar/decolar o corpo se inclina para trás (freada com as asas)
+			_r("body", body_pitch + (0.1 if flying else 0.0) - 0.45 * sin(clampf(wing_fold, 0.0, 1.0) * PI))
 			wing_fold = move_toward(wing_fold, 0.0 if flying else 1.0, dt * 2.5)
 			var wf := wing_fold
 			_r("wingL", 0.0, 0.1 * fl + wf * 1.0, (0.15 + fl) * (1.0 - wf * 0.8))
