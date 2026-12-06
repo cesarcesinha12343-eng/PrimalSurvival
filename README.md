@@ -12,11 +12,11 @@
 - As % iniciais são uma ESTIMATIVA feita ao montar este quadro (a partir do histórico das versões). Se achar que está errada, corrija e explique na Obs.
 - Detalhes de cada item: `HANDOFF.md` (tarefas A a H), `docs/FALTANDO_ARK.md` e `docs/PEDIDOS_DO_USUARIO.md`.
 
-**Progresso geral: ~26%** (média de 98 pendências; última atualização: v1.6)
+**Progresso geral: ~27%** (média de 98 pendências; última atualização: v1.7)
 
 | # | Tarefa | Pendência | % | Obs. |
 |---|---|---|---|---|
-| 2 | A | Voadores (argentavis, pteranodon, quetzal, tapejara, dimorphodon) iguais ao ARK, asas abertas | 40% | v1.6: cores iguais ao ARK e modelos refeitos; falta a forma |
+| 2 | A | Voadores (argentavis, pteranodon, quetzal, tapejara, dimorphodon) iguais ao ARK, asas abertas | 75% | v1.7: asas novas com espessura, dobra no pulso, penas (aves) e ossos dos dedos (pterossauros); falta ajustar cabeça/bico e conferir no celular |
 | 3 | A | Carnívoros (raptor, rex, carnotauro, alossauro, spino...) iguais ao ARK | 25% | v1.6: cores iguais ao ARK em rex, raptor, allo, giga, mega, yuty, deino, bary, acro; falta a forma |
 | 4 | A | Herbívoros (trike, stego, parassauro, diplodoco, bronto, titanossauro...) iguais ao ARK | 25% | v1.6: cores mais ARK em trike, stego, bronto, parasaur; falta a forma |
 | 5 | A | Dinos pequenos e restantes iguais ao ARK | 10% |  |
@@ -24,7 +24,7 @@
 | 7 | A | Dinos sem degraus de bloco (formas lisas, olhos, dentes) | 40% |  |
 | 8 | A | Animação: parado, andar e correr dos dinos | 25% |  |
 | 9 | A | Animação: atacar (morder, cauda, cabeçada) | 50% |  |
-| 10 | A | Animação: voar, planar e pousar | 10% |  |
+| 10 | A | Animação: voar, planar e pousar | 25% | v1.7: a ponta da asa agora dobra no pulso ao bater; falta planar e pousar |
 | 11 | A | Animação: nadar, comer, dormir, nocaute, morrer, tomar dano | 25% | v1.6: tomar dano e nadar prontos; dormir à noite pronto |
 | 12 | A | IA dos dinos (não parar do nada, caçar, fugir, bando) | 50% |  |
 | 13 | B | Jogador usa o modelo masculino do pacote `assets/characters` | 0% |  |
@@ -213,3 +213,10 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 | Médio | 80% | 80% | 165 m | sim | sim | 34 | 140 m |
 | Alto | 90% | 100% | 240 m | sim, macias, até 140 m | sim | 46 | 170 m |
 - O que é cortado para ficar leve: mato, sombras, partículas, nomes sobre os dinos (Batata) e dinos longe "dormem" fora do raio de atividade. Médio e Alto ganharam brilho suave (glow) e cores mais ricas na v1.6. Confira no celular e me diga como ficou.
+
+## v1.7 (tarefa A, parte 2: voadores)
+- Refiz as ASAS dos 5 voadores (`scripts/voxel/smooth_flyer.gd`): agora têm espessura (grossa na frente, fina atrás), dobram para trás depois do pulso e a ponta afina. Pterossauros (pteranodonte, tapejara, dimorphodon) ganharam os ossos dos dedos esticando a membrana. Aves (argentavis, quetzal) ganharam penas ao longo da borda e penas primárias abertas em leque na ponta.
+- Cada asa agora tem 2 partes (`wingL/R` e `tipL/R`), então a ponta dobra no pulso ao bater (`scripts/voxel/voxel_animator.gd`, estado `fly`).
+- Testei de verdade: montei os 5 voadores numa cena, tirei capturas (de cima e de frente) com o Godot 4.3 e conferi o formato. O `smoke_main` passou. Não testei no celular.
+- Ferramentas novas: `tools/shot_flyers.gd` (tira a foto dos voadores; rode com `xvfb-run godot --rendering-driver opengl3 --script res://tools/shot_flyers.gd`) e `tools/chk_flyers.gd` (conta vértices).
+- Falta nos voadores: cabeça e bico mais parecidos com os do ARK, pernas dobradas ao voar, asas dobradas quando pousado, planar e pousar. Pendência 2 em 75%.
