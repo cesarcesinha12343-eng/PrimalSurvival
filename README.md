@@ -220,4 +220,5 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Testei de verdade: montei os 5 voadores numa cena, tirei capturas (de cima e de frente) com o Godot 4.3 e conferi o formato. O `smoke_main` passou. Não testei no celular.
 - Ferramentas novas: `tools/shot_flyers.gd` (tira a foto dos voadores; rode com `xvfb-run godot --rendering-driver opengl3 --script res://tools/shot_flyers.gd`) e `tools/chk_flyers.gd` (conta vértices).
 - Pernas dos voadores encurtadas e dobradas para trás (antes pareciam pernas de pau); o corpo desceu para os pés tocarem o chão.
-- Falta nos voadores: cabeça e bico mais parecidos com os do ARK, asas dobradas quando pousado, planar e pousar. Pendência 2 em 75%.
+- Asas DOBRADAS quando o voador está pousado (abrem ao voar, com transição suave). Conferi com captura: pousados parecem bichos de verdade, com os pés no chão. Arquivo: `scripts/voxel/voxel_animator.gd`. Captura de teste: `tools/shot_fold.gd`.
+- Falta nos voadores: cabeça e bico mais parecidos com os do ARK (não comparei com as fotos do PDF), planar e pousar. Pendência 2 continua em 75%.
