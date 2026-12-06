@@ -161,7 +161,7 @@ B, D e H primeiro (o jogo fica bonito, leve e com a interface certa), depois A e
 ## 9. Andamento (cada IA atualiza a sua linha)
 | Letra | Quem/quando | Feito | Falta / próximo passo |
 |---|---|---|---|
-| A | Claude, v1.6 | Folha ESPECIES.md dos 48 dinos preenchida | Refazer modelos: voadores, carnívoros, herbívoros; animações |
+| A | Claude, v1.7 | ESPECIES.md preenchida; voadores com asas novas (pulso, penas, dedos) | Cabeça/bico dos voadores; carnívoros, herbívoros e pequenos; animações de planar/pousar |
 | B | - | - | - |
 | C | - | - | - |
 | D | - | - | - |
