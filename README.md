@@ -17,10 +17,10 @@
 | # | Tarefa | Pendência | % | Obs. |
 |---|---|---|---|---|
 | 2 | A | Voadores (argentavis, pteranodon, quetzal, tapejara, dimorphodon) iguais ao ARK, asas abertas | 40% | v1.6: cores iguais ao ARK e modelos refeitos; falta a forma |
-| 3 | A | Carnívoros (raptor, rex, carnotauro, alossauro, spino...) iguais ao ARK | 10% |  |
-| 4 | A | Herbívoros (trike, stego, parassauro, diplodoco, bronto, titanossauro...) iguais ao ARK | 10% |  |
+| 3 | A | Carnívoros (raptor, rex, carnotauro, alossauro, spino...) iguais ao ARK | 25% | v1.6: cores iguais ao ARK em rex, raptor, allo, giga, mega, yuty, deino, bary, acro; falta a forma |
+| 4 | A | Herbívoros (trike, stego, parassauro, diplodoco, bronto, titanossauro...) iguais ao ARK | 25% | v1.6: cores mais ARK em trike, stego, bronto, parasaur; falta a forma |
 | 5 | A | Dinos pequenos e restantes iguais ao ARK | 10% |  |
-| 6 | A | Cores, marcas, penas, cristas e chifres como no ARK | 0% |  |
+| 6 | A | Cores, marcas, penas, cristas e chifres como no ARK | 25% | v1.6: cores principais ajustadas; faltam marcas, penas, cristas |
 | 7 | A | Dinos sem degraus de bloco (formas lisas, olhos, dentes) | 40% |  |
 | 8 | A | Animação: parado, andar e correr dos dinos | 25% |  |
 | 9 | A | Animação: atacar (morder, cauda, cabeçada) | 50% |  |
@@ -198,3 +198,4 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Pendência 2 (voadores): só comecei. Mudei as CORES de quetzal (azul-turquesa com crista vermelha), argentavis (marrom escuro, colar claro), tapejara (crista vermelha) e dimorphodon (verde-azulado) em `scripts/voxel/voxel_species.gd` (nova função `palw`). Depois consegui rodar o Godot 4.3 aqui, refiz os modelos (`bake_voxels` + `bake_smooth`) de quetzal, argentavis, tapejara, dimorphodon e pteranodonte (base `ptera`, agora cinza-marrom como no ARK) e o teste `chk_data` passou. Só não consegui VER o jogo (sem tela), então confira no celular. Pendência 2 sobe para 40%.
 - Falta nos voadores: melhorar a FORMA (asas com penas no argentavis, crista maior do pteranodonte, membrana mais fina).
 - CONFERE: próxima etapa = terminar a pendência 2 (forma das asas + rebake) e seguir para a 3.
+- Cores mais naturais (como no ARK, menos cor de desenho) e modelos refeitos no Godot: rex, raptor, trike, stego, bronto, parasaur, dodo, allosaurus, giganotosaurus, megalosaurus, yutirano, deinonico, baryonyx, acrocantossauro. Conferir no celular. Pendências 3, 4 e 6 em 25% (só cor; a forma ainda falta).
