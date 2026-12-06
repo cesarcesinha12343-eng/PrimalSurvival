@@ -12,7 +12,7 @@
 - As % iniciais são uma ESTIMATIVA feita ao montar este quadro (a partir do histórico das versões). Se achar que está errada, corrija e explique na Obs.
 - Detalhes de cada item: `HANDOFF.md` (tarefas A a H), `docs/FALTANDO_ARK.md` e `docs/PEDIDOS_DO_USUARIO.md`.
 
-**Progresso geral: ~21%** (média de 98 pendências; última atualização: v1.6)
+**Progresso geral: ~23%** (média de 98 pendências; última atualização: v1.6)
 
 | # | Tarefa | Pendência | % | Obs. |
 |---|---|---|---|---|
@@ -93,9 +93,9 @@
 | 76 | G | Construção com encaixe (snap) e estruturas com vida e dono | 25% |  |
 | 77 | G | Temperatura (calor e frio), peso, fome, sede, estamina | 25% |  |
 | 78 | H | HUD bonito (visual das referências) | 25% |  |
-| 79 | H | Botão USAR sempre visível | 0% |  |
-| 80 | H | Botão PULAR bem maior | 0% |  |
-| 81 | H | Botões de ação em retângulo arredondado (NÃO redondos) | 0% |  |
+| 79 | H | Botão USAR sempre visível | 75% | v1.6: Usar aparece SEMPRE; confirmar no celular |
+| 80 | H | Botão PULAR bem maior | 75% | v1.6: Pular de 58 para 86 de raio; confirmar no celular |
+| 81 | H | Botões de ação em retângulo arredondado (NÃO redondos) | 75% | v1.6: botões em retângulo arredondado (analógico continua redondo); confirmar no celular |
 | 82 | H | Barra de itens (atalhos) no lugar certo, embaixo no centro, sem ficar em cima dos botões | 0% |  |
 | 83 | H | Ícones de ação (Inventário, Mapa, Grupo, Emotes, Opções) | 0% |  |
 | 84 | H | Barras de status à direita com ícones (saúde, estamina, comida, água, peso, frio, calor, veneno) | 50% |  |
@@ -200,3 +200,4 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - CONFERE: próxima etapa = terminar a pendência 2 (forma das asas + rebake) e seguir para a 3.
 - Cores mais naturais (como no ARK, menos cor de desenho) e modelos refeitos no Godot: rex, raptor, trike, stego, bronto, parasaur, dodo, allosaurus, giganotosaurus, megalosaurus, yutirano, deinonico, baryonyx, acrocantossauro. Conferir no celular. Pendências 3, 4 e 6 em 25% (só cor; a forma ainda falta).
 - Animação dos dinos: novos estados `hurt` (leva o golpe: cabeça sobe, corpo treme), `swim` (nada com as patas remando) e `sleep` (respiração lenta, dino parado dorme à noite). Arquivos: `scripts/voxel/voxel_animator.gd` e `scripts/actors/creature.gd`. O teste `smoke_main` passou. Pendência 11 em 25%.
+- Interface (adiantei a tarefa H): botão USAR agora aparece sempre, PULAR bem maior (raio 58→86) e os botões viraram retângulos arredondados. Arquivos: `scripts/ui/touch_controls.gd` e `scripts/ui/hud.gd`. Testes `smoke_main` e `test_hud2` passaram. Pendências 79, 80 e 81 em 75% (falta você confirmar no celular).

@@ -26,9 +26,9 @@ func setup(w: World) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_btn = {
-		"jump": {"label": "Pular", "r": 58.0, "id": -1, "toggle": false, "on": false},
+		"jump": {"label": "Pular", "r": 86.0, "id": -1, "toggle": false, "on": false},
 		"atk": {"label": "Atacar", "r": 80.0, "id": -1, "toggle": false, "on": false},
-		"use": {"label": "Usar", "r": 60.0, "id": -1, "toggle": false, "on": false},
+		"use": {"label": "Usar", "r": 66.0, "id": -1, "toggle": false, "on": false},
 		"crouch": {"label": "Agachar", "r": 46.0, "id": -1, "toggle": true, "on": false},
 		"ammo": {"label": "Munição", "r": 42.0, "id": -1, "toggle": false, "on": false},
 	}
@@ -50,7 +50,7 @@ func _base() -> Vector2:
 func _centers() -> Dictionary:
 	var W := size.x
 	var H := size.y
-	var c := {"atk": Vector2(W - 150, H - 175), "jump": Vector2(W - 335, H - 105), "use": Vector2(W - 320, H - 250), "crouch": Vector2(W - 120, H - 345), "ammo": Vector2(W - 235, H - 365)}
+	var c := {"atk": Vector2(W - 150, H - 175), "jump": Vector2(W - 350, H - 112), "use": Vector2(W - 345, H - 285), "crouch": Vector2(W - 120, H - 345), "ammo": Vector2(W - 235, H - 365)}
 	for k in c:
 		c[k] += _off(k)
 	return c
@@ -187,8 +187,13 @@ func _draw() -> void:
 		var b: Dictionary = _btn[k]
 		var on: bool = b.id >= 0 or (b.toggle and b.on)
 		var rr := _rad(k)
-		draw_circle(c[k], rr, Color(0.3, 0.8, 1.0, 0.6) if on else Color(0.03, 0.14, 0.22, 0.55))
-		draw_arc(c[k], rr, 0, TAU, 40, Color(0.45, 0.88, 1.0, 0.8), 3.0)
+		# ARK mobile: botões em retângulo arredondado (não redondos)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.3, 0.8, 1.0, 0.6) if on else Color(0.03, 0.14, 0.22, 0.55)
+		sb.border_color = Color(0.45, 0.88, 1.0, 0.85)
+		sb.set_border_width_all(3)
+		sb.set_corner_radius_all(int(rr * 0.32))
+		draw_style_box(sb, Rect2(c[k] - Vector2(rr, rr * 0.8), Vector2(rr * 2.0, rr * 1.6)))
 		var fs := int((22 if b.r > 50.0 else 16) * _scl(k))
 		var w := f.get_string_size(b.label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		draw_string(f, c[k] + Vector2(-w * 0.5, fs * 0.35), b.label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 1, 1, 0.95))

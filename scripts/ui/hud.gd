@@ -1425,7 +1425,7 @@ func _hud_tick() -> void:
 	for n in [_hotbar, _bag_btn, _chat_btn, _cam_btn, _build_bar, _status_panel, _info_box]:
 		if n != null and (n as Control).visible:
 			ex.append(_srect(n).grow(8))
-	touch.use_visible = not world.target.is_empty() and world.build_type == "" and world.prompt_text() != "" and str(world.target.kind) != "resource"
+	touch.use_visible = true  # botão USAR sempre visível (ARK mobile)
 	var hid := pd.held_id()
 	touch.ammo_visible = hid != "" and bool(Data.items[hid].get("ranged", false))
 	if world.bots != null and cur_panel == "":
