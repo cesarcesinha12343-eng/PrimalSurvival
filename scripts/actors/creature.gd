@@ -452,6 +452,8 @@ func _animate(dt: float) -> void:
 		if st != "ko" and st != "dead" and st != "attack":
 			st = "hurt"
 	anim.hurt_t = hurt_t
+	if state == S.IDLE and speed < 0.1 and not _flying and (world.tod < 5.5 or world.tod > 19.0):
+		st = "sleep"
 	if bool(def.swims) and not _flying and world.gen.smooth_height(position.x, position.z) < WorldGen.WATER_Y - 0.3 and st != "ko" and st != "dead":
 		st = "swim"
 	if _flying and alt > 1.0:
