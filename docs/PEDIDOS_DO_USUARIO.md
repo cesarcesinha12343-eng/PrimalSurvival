@@ -91,3 +91,14 @@ Legenda: ✅ feito (segundo o README) | ⚠️ feito mas o usuário NÃO confirm
 - Nada de "melhorar pouco": é para melhorar MUITO.
 - Não gastar o limite dele com testes demorados nem conversa.
 - Tudo que uma IA fizer deve ser escrito no README.md (diário) para ele ver.
+
+## Pedidos novos (depois que o usuário mandou as imagens de referência de UI)
+58. O jogo NÃO está igual ao ARK; "falta muita coisa do ARK". O usuário mandou 8 imagens (em `docs/referencias/ui_e_personagens/`) mostrando como quer **personagens, interface/UI, itens e mapa**. Ele ainda vai mandar mais fotos. — ❌ Veja `docs/FALTANDO_ARK.md`
+59. "O modo ALTO não está muito bonito." — ❌ tarefa D
+60. "O modo POTATO deixa o jogo muito feio; preciso rodar com 1 GB de RAM." — ❌ tarefa D
+61. "O HUD está feio." — ❌ tarefa H
+62. "O botão de USAR só aparece em algumas ocasiões, mas tem que aparecer sempre." — ❌ tarefa H
+63. "O botão de PULAR tem que ser maior." — ❌ tarefa H
+64. "Os botões do ARK mobile não são redondos." — ❌ tarefa H (hoje usam `draw_circle`)
+65. "A barra dos itens não fica ali (no lugar certo)." — ❌ tarefa H
+66. Mais craftings: "essas fotos só têm alguns craftings, mas faltam muitos outros". — ❌ tarefa G

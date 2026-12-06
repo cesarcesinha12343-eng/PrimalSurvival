@@ -1,7 +1,7 @@
 # HANDOFF - PrimalSurvival (jogo estilo ARK no Godot, para CELULAR)
 
 Versão atual: **v1.5**. A próxima é a **v1.6**.
-Leia este arquivo INTEIRO. Depois leia **`docs/CONVERSA_COMPLETA_COM_CLAUDE_PRINCIPAL.md`** (a conversa inteira do usuário com o Claude que criou o jogo, sem resumo: é lá que estão todos os pedidos e o que ficou pendente) e `docs/PEDIDOS_DO_USUARIO.md` (a lista dos pedidos com o status de cada um). Só então mexa em algo.
+Leia este arquivo INTEIRO. Depois leia **`docs/CONVERSA_COMPLETA_COM_CLAUDE_PRINCIPAL.md`** (a conversa inteira do usuário com o Claude que criou o jogo, sem resumo: é lá que estão todos os pedidos e o que ficou pendente) e `docs/PEDIDOS_DO_USUARIO.md` (a lista dos pedidos com o status de cada um). Depois leia **`docs/FALTANDO_ARK.md`** (o que falta no jogo comparado ao ARK, bem detalhado) e OLHE as imagens de `docs/referencias/ui_e_personagens/` (como o usuário quer a interface, os itens e os personagens; veja o `LEIA-ME.md` de lá; podem chegar fotos novas nessa pasta). Leia também o `README.md` (histórico do que cada versão fez). Só então mexa em algo.
 
 ---
 
@@ -22,6 +22,7 @@ Leia este arquivo INTEIRO. Depois leia **`docs/CONVERSA_COMPLETA_COM_CLAUDE_PRIN
 7. **Mãos em 1ª pessoa:** são as mãos e braços do personagem de verdade (mesmo modelo, mesmo esqueleto). A mão antiga (blocos/dedos feitos à mão) NÃO volta.
 8. **Dinossauros:** iguais aos do ARK. Sem degraus de bloco.
 9. Não crie imagens de "especificação" para o usuário. Entregue o jogo funcionando.
+10. O jogo tem que ficar **IGUAL AO ARK** (visual, interface, itens, sistemas). O usuário disse que ainda não está. Use as imagens de referência e o ARK Wiki.
 
 ## 3. Como começar (passo a passo)
 1. Clonar: `git clone https://github.com/cesarcesinha12343-eng/PrimalSurvival.git` e `cd PrimalSurvival`.
@@ -88,7 +89,8 @@ Arquivos: `assets/characters/*`, `scripts/actors/human_rig.gd`, `scripts/actors/
    - Animações obrigatórias: parado (respirando), andar, correr, agachar e andar agachado, pular/cair/aterrissar, nadar parado e nadando, bater com a mão (socar/coletar), balançar machado, balançar picareta, comer, beber, puxar e atirar o arco, tomar dano, dormir/nocaute, morrer, montar em dino, construir/martelar, conversar (gesto), acenar, sentar.
    - O corpo inteiro se move junto (quadril, coluna, pernas, braços, cabeça).
 4. **Mãos em 1ª pessoa:** use os braços e mãos do MESMO modelo. Mostre só braços/mãos (esconda cabeça e tronco da câmera, por exemplo com camada de visibilidade) e use as mesmas animações com a ferramenta presa no osso da mão (`hand_r`/`hand_l` ou similar). Dedos fecham no cabo.
-5. Pronto quando: em 3ª pessoa o personagem anda/corre/nada/bate com animação completa; em 1ª pessoa aparecem as mãos do personagem segurando a ferramenta certa; Lúcia aparece feminina.
+5. **Vestir os personagens como no ARK** (imagens ref_01, ref_02, ref_05, ref_06, ref_07 e `docs/FALTANDO_ARK.md` seção 6): masculino com barba e roupa cáqui, feminino (Lúcia) com rabo de cavalo, top bege, calça cargo, botas; outros sobreviventes com armadura. O corpo do pacote vem com textura de super-herói: crie nova textura de corpo e/ou peças de roupa.
+6. Pronto quando: em 3ª pessoa o personagem anda/corre/nada/bate com animação completa; em 1ª pessoa aparecem as mãos do personagem segurando a ferramenta certa; Lúcia aparece feminina.
 
 ### C - Mapa igual ao ARK
 Arquivos: `scripts/world/world_gen.gd`, `scripts/world/caves.gd`, `tools/bake_island.gd`.
@@ -103,7 +105,7 @@ Arquivos: `scripts/world/terrain.gd`, `scripts/world/world_sky.gd`, `scripts/wor
 1. Aplique os materiais de `assets/textures/<Nome>/<Nome>_1K-JPG.tres` no jogo: Grass* no chão de grama; Ground*/Gravel* em terra e praia; Rock* nas rochas; Snow* na neve; Bark*/Wood* em troncos e madeira; Foliage*/LeafSet* nas folhas; PavingStones* em ruínas e estruturas; Moss* nas pedras úmidas; ScatteredLeaves* no chão da floresta.
 2. Para celular: use só Color + Normal + Roughness. **Desligue AO e Displacement.** Reduza para 512 se pesar. Ative mipmaps.
 3. Otimize (o usuário diz que está "muito mal otimizado"): menos triângulos, `MultiMesh` para mato e árvores, LOD por distância, sombras só na luz do sol e curtas, limite de dinossauros e bots por perto (os distantes "dormem"), menos luzes ao mesmo tempo, culling.
-4. Mantenha a resolução automática da v1.4 e dê opções Batata/Médio/Alto.
+4. Mantenha a resolução automática da v1.4 e crie 3 a 4 níveis (Batata, Baixo, Médio, Alto) com números exatos no README. O usuário disse que o **Alto não está bonito** e que a **Batata deixa o jogo muito feio** e ela precisa rodar em celular com **1 GB de RAM**: a Batata tem que ser leve MAS ainda bonita (cores boas, silhuetas boas, névoa, luz simples). O Alto tem que ficar realmente bonito (texturas 1K, sombras suaves, névoa, céu, água com `assets/extras/stylized-water`, mais vegetação). Detalhes em `docs/FALTANDO_ARK.md` seção 3.
 5. Pronto quando: terreno, árvores e rochas usam as texturas e o README explica o que foi cortado para ficar leve.
 
 ### E - Inteligência da Lúcia, do Caio e dos bots
@@ -125,7 +127,7 @@ Arquivos: `scripts/network/*`, botões em `scripts/ui/menu.gd`, `scripts/core/ga
 
 ### G - Craftings, itens, HUD e feedback ao bater (parte ESQUECIDA)
 Arquivos: `scripts/core/data.gd` (itens e receitas), `scripts/survival/*`, `scripts/ui/hud.gd`.
-1. **Craftings:** hoje 32 itens e 24 receitas. Adicione MUITO mais, como no ARK: ferramentas (machado e picareta de metal, foice, martelo, bússola, binóculo), armas (lança, espada, besta, funda), munição (flecha de pedra, de metal, narcótica), armaduras (couro, fibra, osso, metal), estruturas (fundação, parede, teto, porta, janela, escada, portão de madeira/pedra/metal), cercado, cama, baú, fornalha, forja, bancadas, selas por dino, comidas e poções (sopa, suco, ração, narcóticos). Cada um com ícone realista e custo.
+1. **Craftings:** a lista completa por prioridade está em `docs/FALTANDO_ARK.md` seção 4 e os ícones nas imagens de referência. Hoje 32 itens e 24 receitas. Adicione MUITO mais, como no ARK: ferramentas (machado e picareta de metal, foice, martelo, bússola, binóculo), armas (lança, espada, besta, funda), munição (flecha de pedra, de metal, narcótica), armaduras (couro, fibra, osso, metal), estruturas (fundação, parede, teto, porta, janela, escada, portão de madeira/pedra/metal), cercado, cama, baú, fornalha, forja, bancadas, selas por dino, comidas e poções (sopa, suco, ração, narcóticos). Cada um com ícone realista e custo.
 2. **Feedback ao bater (o usuário disse que foi esquecido):** ao bater em árvore, pedra ou arbusto:
    - aviso à esquerda da tela, estilo ARK: "+9 Madeira" / "ADDED: 9x Flint" (foto 45 do PDF), que some em alguns segundos;
    - números verdes flutuando no ponto da batida (foto 45);
@@ -135,8 +137,20 @@ Arquivos: `scripts/core/data.gd` (itens e receitas), `scripts/survival/*`, `scri
 3. HUD estilo ARK: barras de vida, comida, água, estamina, peso; ícones de status; aviso "LEVEL-UP DISPONÍVEL" (fotos 69, 71); bússola/coordenadas (fotos 42, 87); barra de atalhos. Confira o que já existe e complete.
 4. Pronto quando: bater numa árvore mostra o aviso, o número e as partículas, e há pelo menos o dobro de receitas.
 
+### H - Interface (HUD e telas) igual ao ARK mobile
+Arquivos: `scripts/ui/touch_controls.gd`, `scripts/ui/hud.gd`, `scripts/ui/menu.gd`, `scripts/ui/ui_kit.gd`. Referência: imagens de `docs/referencias/ui_e_personagens/` (a ref_07 é a mais limpa e boa para celular) e `docs/FALTANDO_ARK.md` seções 1 e 2.
+Problemas que o usuário relatou (corrigir TODOS):
+1. O HUD está **feio**: refazer no visual das imagens (painéis azul-escuros translúcidos, bordas finas azul-claras, ícones nítidos).
+2. O botão **Usar** só aparece em algumas ocasiões: tem que aparecer **sempre**.
+3. O botão **Pular** tem que ser **maior** (hoje raio 58; deixe bem grande e fácil para o polegar).
+4. Os botões do ARK mobile **não são redondos**: trocar os botões de ação por retângulos arredondados com ícone (o analógico pode ficar redondo).
+5. A **barra de itens** (atalhos) está no lugar errado: colocar embaixo no centro como nas referências, 10 slots numerados, sem ficar em cima do analógico nem dos botões, e editável no "Personalizar HUD".
+6. Completar as telas do `docs/FALTANDO_ARK.md` seção 2 (inventário, fabricação com fila, "Você" com pontos de atributo, engramas, estrutura, domar, inventário da criatura, tribo, chat, missões, mapa, menus, roda de emotes, avisos). **Conferir antes** o que já existe.
+7. Tudo tem que continuar funcionando com toque e leve no celular.
+Pronto quando: o HUD no celular horizontal tem Usar sempre visível, Pular grande, botões arredondados (não circulares), barra de itens bem posicionada, e as telas principais parecem as das imagens.
+
 ## 7. Ordem sugerida
-B e D primeiro (o jogo fica bonito e leve), depois A e C. E, F e G podem ir em paralelo.
+B, D e H primeiro (o jogo fica bonito, leve e com a interface certa), depois A e C. E, F e G podem ir em paralelo.
 
 ## 8. Problemas conhecidos
 - A pasta `{scenes,scripts` no zip antigo é lixo (não está no repositório).
@@ -154,3 +168,4 @@ B e D primeiro (o jogo fica bonito e leve), depois A e C. E, F e G podem ir em p
 | E | - | - | - |
 | F | - | - | - |
 | G | - | - | - |
+| H | - | - | - |
