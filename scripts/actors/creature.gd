@@ -2,6 +2,7 @@ class_name Creature
 extends Node3D
 ## Criatura voxel: IA por temperamento (ARK-like), caça, fuga de predadores, nocaute, doma, sela e montaria. LOD de modelo e de animação.
 
+var hurt_t := 0.0
 enum S { IDLE, WANDER, EAT, ALERT, FLEE, THREAT, CHASE, ATTACK, RECOVER, FOLLOW, STAY, KO, DEAD, MOUNTED }
 
 var world: World
@@ -446,6 +447,13 @@ func _animate(dt: float) -> void:
 		S.KO: st = "ko"
 		S.DEAD: st = "dead"
 		S.MOUNTED: st = "walk" if speed > 0.1 else "idle"
+	if hurt_t > 0.0:
+		hurt_t = maxf(0.0, hurt_t - dt)
+		if st != "ko" and st != "dead" and st != "attack":
+			st = "hurt"
+	anim.hurt_t = hurt_t
+	if bool(def.swims) and not _flying and world.gen.smooth_height(position.x, position.z) < WorldGen.WATER_Y - 0.3 and st != "ko" and st != "dead":
+		st = "swim"
 	if _flying and alt > 1.0:
 		st = "fly"
 	elif speed > float(def.walk) * 1.4 and st == "walk":
@@ -466,6 +474,7 @@ func _animate(dt: float) -> void:
 func on_hit(from: Vector3, damage: float, tor: float) -> void:
 	if state == S.DEAD:
 		return
+	hurt_t = 0.35
 	hp -= damage
 	if state == S.KO and not tamed:
 		te = maxf(0.0, te - 0.015)

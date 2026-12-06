@@ -12,7 +12,7 @@
 - As % iniciais são uma ESTIMATIVA feita ao montar este quadro (a partir do histórico das versões). Se achar que está errada, corrija e explique na Obs.
 - Detalhes de cada item: `HANDOFF.md` (tarefas A a H), `docs/FALTANDO_ARK.md` e `docs/PEDIDOS_DO_USUARIO.md`.
 
-**Progresso geral: ~20%** (média de 98 pendências; última atualização: v1.6)
+**Progresso geral: ~21%** (média de 98 pendências; última atualização: v1.6)
 
 | # | Tarefa | Pendência | % | Obs. |
 |---|---|---|---|---|
@@ -25,7 +25,7 @@
 | 8 | A | Animação: parado, andar e correr dos dinos | 25% |  |
 | 9 | A | Animação: atacar (morder, cauda, cabeçada) | 50% |  |
 | 10 | A | Animação: voar, planar e pousar | 10% |  |
-| 11 | A | Animação: nadar, comer, dormir, nocaute, morrer, tomar dano | 0% |  |
+| 11 | A | Animação: nadar, comer, dormir, nocaute, morrer, tomar dano | 25% | v1.6: tomar dano e nadar prontos; sono/comer ainda a melhorar |
 | 12 | A | IA dos dinos (não parar do nada, caçar, fugir, bando) | 50% |  |
 | 13 | B | Jogador usa o modelo masculino do pacote `assets/characters` | 0% |  |
 | 14 | B | Lúcia usa o modelo FEMININO do pacote | 0% |  |
@@ -199,3 +199,4 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Falta nos voadores: melhorar a FORMA (asas com penas no argentavis, crista maior do pteranodonte, membrana mais fina).
 - CONFERE: próxima etapa = terminar a pendência 2 (forma das asas + rebake) e seguir para a 3.
 - Cores mais naturais (como no ARK, menos cor de desenho) e modelos refeitos no Godot: rex, raptor, trike, stego, bronto, parasaur, dodo, allosaurus, giganotosaurus, megalosaurus, yutirano, deinonico, baryonyx, acrocantossauro. Conferir no celular. Pendências 3, 4 e 6 em 25% (só cor; a forma ainda falta).
+- Animação dos dinos: novos estados `hurt` (leva o golpe: cabeça sobe, corpo treme), `swim` (nada com as patas remando) e `sleep` (respiração lenta; falta ligar à noite). Arquivos: `scripts/voxel/voxel_animator.gd` e `scripts/actors/creature.gd`. O teste `smoke_main` passou. Pendência 11 em 25%.

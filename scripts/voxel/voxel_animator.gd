@@ -13,6 +13,7 @@ var phase := 0.0
 var attack_t := 0.0
 var _blend := 0.0
 var leg_h := 1.0
+var hurt_t := 0.0
 
 func setup(root: Node3D, p_kind: String, p_stride: float, p_run_ref: float) -> void:
 	piv = root.get_meta("pivots")
@@ -34,7 +35,9 @@ func update(dt: float, st: String, spd: float) -> void:
 	if spd > 0.12:
 		phase += dt * spd * stride
 	var amp := clampf(spd / maxf(run_ref, 0.1), 0.0, 1.0)
-	var moving := spd > 0.12
+	var moving := spd > 0.12 or st == "swim"
+	if st == "swim":
+		phase += dt * 5.0
 	var a := (0.28 + 0.45 * amp) if moving else 0.0
 	var sw := sin(phase)
 	var head_pitch := 0.0
@@ -63,8 +66,22 @@ func update(dt: float, st: String, spd: float) -> void:
 				body_pitch = 0.38 * sin(u * PI)
 				tail_up = 0.1
 		"rest", "ko", "dead": head_pitch = 0.6; neck_up = -0.3
+		"hurt":
+			# leva um golpe: cabeça sobe, corpo recua e treme
+			var hp_k := clampf(hurt_t / 0.35, 0.0, 1.0)
+			head_pitch = -0.35 * hp_k
+			neck_up = 0.4 * hp_k
+			body_pitch = -0.16 * hp_k + 0.03 * sin(t * 40.0) * hp_k
+			tail_up = 0.3 * hp_k
+			jaw = 0.4 * hp_k
+		"swim": body_pitch = -0.05; neck_up = 0.15
+		"sleep": head_pitch = 0.7; neck_up = -0.35
 	_blend = lerpf(_blend, 1.0 if moving else 0.0, clampf(dt * 8.0, 0.0, 1.0))
 	var breathe := 0.012 * sin(t * 1.8)
+	if st == "sleep":
+		breathe = 0.03 * sin(t * 1.1)
+	if st == "ko" or st == "dead" or st == "sleep":
+		a = 0.0
 	match kind:
 		"theropod":
 			_r("body", body_pitch + breathe)
