@@ -1,0 +1,1 @@
+Mundo de referência (formato de mundo do Minecraft: level.dat + pasta db). Não é usado pelo jogo Godot diretamente.
