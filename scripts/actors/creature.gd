@@ -99,6 +99,7 @@ func setup(w: World, p_cid: int, p_sid: String, p_level: int, pos: Vector3, rng:
 		glb_vis = GlbModel.build(str(def.id), float(def.length), bool(GameSession.settings.shadows))
 	if glb_vis != null:
 		visual = glb_vis
+		GlbModel.configure(glb_vis, def)
 	elif str(def.kind) == "ptera" and SmoothFlyer.SP.has(str(def.id)):
 		visual = SmoothFlyer.build(str(def.id), bool(GameSession.settings.shadows))
 	else:

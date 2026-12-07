@@ -1,0 +1,255 @@
+class_name GlbAnim
+extends RefCounted
+## Animação SEM OSSOS para os modelos .glb dos dinos (pendências 107, 108, 111, 112).
+## Troca o material por um shader que deforma os vértices:
+##  - pernas: balançam à frente e atrás, em pares (quadrúpede: diagonais), levantando o pé;
+##  - cauda: ondula de um lado para o outro;
+##  - cabeça e pescoço: balançam ao andar, olham em volta parado, baixam para comer, avançam ao atacar;
+##  - nadar/cobra: o corpo inteiro ondula;
+##  - voar: as pontas das asas batem para cima e para baixo;
+##  - dormir: o corpo abaixa; tomar dano: treme.
+## Quando existirem ossos de verdade (pendência 105), este arquivo pode ser aposentado.
+## Funciona no renderizador de compatibilidade (celular): só usa uniforms comuns, sem instance uniform.
+
+const SHADER_CODE := """
+shader_type spatial;
+//RENDER_MODE//
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D orm_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform vec4 albedo_color : source_color = vec4(1.0);
+uniform float use_albedo = 0.0;
+uniform float use_normal = 0.0;
+uniform float use_orm = 0.0;
+uniform float roughness_v = 0.8;
+uniform float metallic_v = 0.0;
+uniform mat4 to_model;
+uniform mat4 to_local;
+uniform vec3 center = vec3(0.0);
+uniform vec3 fwd = vec3(0.0, 0.0, -1.0);
+uniform vec3 lat = vec3(1.0, 0.0, 0.0);
+uniform float body_len = 1.0;
+uniform float body_h = 1.0;
+uniform float half_w = 0.5;
+uniform float min_y = 0.0;
+uniform float t = 0.0;
+uniform float phase = 0.0;
+uniform float walk = 0.0;
+uniform float quad = 0.0;
+uniform float legs = 1.0;
+uniform float swim = 0.0;
+uniform float flap = 0.0;
+uniform float flap_ph = 0.0;
+uniform float eat = 0.0;
+uniform float atk = 0.0;
+uniform float hurt = 0.0;
+uniform float sleepv = 0.0;
+
+void vertex() {
+	vec3 p = (to_model * vec4(VERTEX, 1.0)).xyz;
+	vec3 q = p - center;
+	float u = dot(q, fwd) / body_len;
+	float sn = clamp(dot(q, lat) / half_w, -1.0, 1.0);
+	float y = (p.y - min_y) / body_h;
+	vec3 d = vec3(0.0);
+	// pernas
+	float lw = (1.0 - smoothstep(0.0, 0.46, y)) * smoothstep(0.10, 0.30, abs(sn)) * legs;
+	float ph = phase + (sn > 0.0 ? 0.0 : 3.14159) + ((quad > 0.5 && u < 0.0) ? 3.14159 : 0.0);
+	d += fwd * (sin(ph) * walk * 0.11 * body_h * lw);
+	d.y += max(0.0, cos(ph)) * walk * 0.07 * body_h * lw * (1.0 - y);
+	// cauda
+	float tw = clamp((-u - 0.12) / 0.38, 0.0, 1.0);
+	d += lat * sin(t * 2.4 - u * 7.0 + phase * 0.5) * tw * tw * body_len * (0.018 + 0.05 * walk);
+	// cabeça e pescoço
+	float hw = clamp((u - 0.20) / 0.30, 0.0, 1.0) * smoothstep(0.30, 0.65, y);
+	d.y += (sin(phase * 2.0 + 0.7) * walk * 0.02 + sin(t * 0.9) * 0.008 - eat * 0.22 - atk * 0.05) * body_h * hw;
+	d += fwd * (eat * 0.05 + atk * 0.13) * body_len * hw;
+	d += lat * sin(t * 0.55 + 1.0) * 0.03 * body_len * hw * (1.0 - walk);
+	// nadar / cobra
+	float sw = swim * (0.35 + 0.65 * clamp(0.5 - u, 0.0, 1.0));
+	d += lat * sin(t * 3.2 - u * 7.5 + phase) * sw * body_len * 0.045;
+	// asas
+	float ww = smoothstep(0.12, 0.9, abs(sn));
+	d.y += sin(flap_ph) * flap * ww * ww * half_w * 0.55;
+	d.y -= sin(flap_ph) * flap * 0.02 * body_h * (1.0 - ww);
+	// dano e sono
+	d += lat * sin(t * 50.0 + y * 6.0) * hurt * 0.012 * body_len;
+	d.y -= sleepv * 0.22 * max(p.y - min_y, 0.0);
+	p += d;
+	VERTEX = (to_local * vec4(p, 1.0)).xyz;
+}
+
+void fragment() {
+	vec4 a = vec4(1.0);
+	if (use_albedo > 0.5) {
+		a = texture(albedo_tex, UV);
+	}
+	a *= albedo_color;
+	ALBEDO = a.rgb;
+	//ALPHA//
+	if (use_orm > 0.5) {
+		vec4 o = texture(orm_tex, UV);
+		ROUGHNESS = clamp(o.g * roughness_v, 0.04, 1.0);
+		METALLIC = o.b * metallic_v;
+	} else {
+		ROUGHNESS = roughness_v;
+		METALLIC = metallic_v;
+	}
+	if (use_normal > 0.5) {
+		NORMAL_MAP = texture(normal_tex, UV).rgb;
+	}
+}
+"""
+
+static var _shaders := {}
+
+static func _shader(alpha_mode: int, double_sided: bool) -> Shader:
+	var key := "%d_%s" % [alpha_mode, double_sided]
+	if _shaders.has(key):
+		return _shaders[key]
+	var code: String = SHADER_CODE
+	var rm := "render_mode cull_disabled;" if double_sided else "render_mode cull_back;"
+	code = code.replace("//RENDER_MODE//", rm)
+	match alpha_mode:
+		1: code = code.replace("//ALPHA//", "ALPHA = a.a;")
+		2: code = code.replace("//ALPHA//", "ALPHA = a.a; ALPHA_SCISSOR_THRESHOLD = 0.5;")
+		_: code = code.replace("//ALPHA//", "")
+	var sh := Shader.new()
+	sh.code = code
+	_shaders[key] = sh
+	return sh
+
+static func _to_shader_material(base: Material) -> ShaderMaterial:
+	if not (base is BaseMaterial3D):
+		return null
+	var b := base as BaseMaterial3D
+	var am := 0
+	if b.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA or b.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS:
+		am = 1
+	elif b.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
+		am = 2
+	var sm := ShaderMaterial.new()
+	sm.shader = _shader(am, b.cull_mode == BaseMaterial3D.CULL_DISABLED)
+	sm.set_shader_parameter("albedo_color", b.albedo_color)
+	if b.albedo_texture != null:
+		sm.set_shader_parameter("albedo_tex", b.albedo_texture)
+		sm.set_shader_parameter("use_albedo", 1.0)
+	if b.normal_enabled and b.normal_texture != null:
+		sm.set_shader_parameter("normal_tex", b.normal_texture)
+		sm.set_shader_parameter("use_normal", 1.0)
+	if b.roughness_texture != null:
+		sm.set_shader_parameter("orm_tex", b.roughness_texture)
+		sm.set_shader_parameter("use_orm", 1.0)
+	sm.set_shader_parameter("roughness_v", b.roughness)
+	sm.set_shader_parameter("metallic_v", b.metallic)
+	return sm
+
+## Caminha pela árvore do modelo guardando a matriz de cada malha em relação ao nó raiz do modelo (m).
+static func _collect(n: Node, xf: Transform3D, out: Array) -> void:
+	if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+		out.append([n, xf])
+	for c in n.get_children():
+		var t := xf
+		if c is Node3D:
+			t = xf * (c as Node3D).transform
+		_collect(c, t, out)
+
+## Largura do corpo (metade) medida de lado a lado, uma vez por espécie.
+static func _half_width(m: Node3D, center: Vector3, lat: Vector3) -> float:
+	var vs := PackedVector3Array()
+	GlbModel._verts(m, Transform3D.IDENTITY, vs)
+	var w := 0.0
+	for v in vs:
+		w = maxf(w, absf((v - center).dot(lat)))
+	return maxf(w, 0.01)
+
+## Liga a animação por vértices. def = linha da espécie (data.gd). m = nó do modelo; info = _measure.
+static func apply(root: Node3D, m: Node3D, info: Dictionary, def: Dictionary) -> void:
+	if not info.has("hw"):
+		var yaw0: float = float(info.yaw)
+		var f0 := Vector3(sin(yaw0), 0.0, -cos(yaw0)).normalized()
+		var l0 := Vector3.UP.cross(f0).normalized()
+		info["fwd"] = f0
+		info["lat"] = l0
+		info["hw"] = _half_width(m, info.center, l0)
+	var kind := str(def.get("kind", "quad"))
+	var id := str(def.get("id", ""))
+	var snake := id == "titanoboa"
+	var water := bool(def.get("swims", false)) and (kind == "water")
+	var list: Array = []
+	_collect(m, Transform3D.IDENTITY, list)
+	var mats: Array = []
+	var margin: float = float(info.long) * 0.3
+	for e in list:
+		var mi: MeshInstance3D = e[0]
+		var xf: Transform3D = e[1]
+		var mesh: Mesh = mi.mesh
+		var done := false
+		for s in mesh.get_surface_count():
+			var base: Material = mi.get_surface_override_material(s)
+			if base == null:
+				base = mesh.surface_get_material(s)
+			var sm := _to_shader_material(base)
+			if sm == null:
+				continue
+			sm.set_shader_parameter("to_model", Projection(xf))
+			sm.set_shader_parameter("to_local", Projection(xf.affine_inverse()))
+			sm.set_shader_parameter("center", info.center)
+			sm.set_shader_parameter("fwd", info.fwd)
+			sm.set_shader_parameter("lat", info.lat)
+			sm.set_shader_parameter("body_len", maxf(float(info.long), 0.01))
+			sm.set_shader_parameter("body_h", maxf(float(info.height), 0.01))
+			sm.set_shader_parameter("half_w", float(info.hw))
+			sm.set_shader_parameter("min_y", float(info.min_y))
+			sm.set_shader_parameter("quad", 1.0 if kind == "quad" else 0.0)
+			sm.set_shader_parameter("legs", 0.0 if (snake or water) else 1.0)
+			mi.set_surface_override_material(s, sm)
+			mats.append(sm)
+			done = true
+		if done:
+			mi.extra_cull_margin = margin
+	root.set_meta("glb_mats", mats)
+	root.set_meta("glb_cfg", {"snake": snake, "water": water, "flyer": kind == "ptera", "run": maxf(float(def.get("run", 6.0)), 1.0)})
+	root.set_meta("glb_st", {"walk": 0.0, "eat": 0.0, "atk": 0.0, "hurt": 0.0, "sleep": 0.0, "swim": 0.0, "flap": 0.0})
+
+static func _tgt(cur: float, target: float, k: float) -> float:
+	return lerpf(cur, target, k)
+
+## Chamada todo quadro (pelo GlbModel.animate). st = estado do creature.gd.
+static func update(root: Node3D, st: String, spd: float, t: float, phase: float) -> void:
+	var mats: Array = root.get_meta("glb_mats", [])
+	if mats.is_empty():
+		return
+	var cfg: Dictionary = root.get_meta("glb_cfg", {})
+	var cur: Dictionary = root.get_meta("glb_st", {})
+	var run: float = float(cfg.get("run", 6.0))
+	var walk_t := clampf(spd / maxf(run * 0.55, 1.0), 0.0, 1.0) if spd > 0.1 else 0.0
+	var swim_t := 0.0
+	if bool(cfg.get("snake", false)):
+		swim_t = clampf(0.25 + walk_t, 0.0, 1.0)
+	elif st == "swim" or bool(cfg.get("water", false)):
+		swim_t = clampf(0.45 + walk_t * 0.55, 0.0, 1.0)
+	var flap_t := 0.0
+	if st == "fly":
+		flap_t = clampf(0.55 + walk_t * 0.45, 0.0, 1.0)
+	cur.walk = _tgt(float(cur.walk), walk_t if st != "swim" else 0.0, 0.18)
+	cur.eat = _tgt(float(cur.eat), 1.0 if st == "eat" else 0.0, 0.12)
+	cur.atk = _tgt(float(cur.atk), 1.0 if st == "attack" else (0.45 if st == "roar" else 0.0), 0.3)
+	cur.hurt = _tgt(float(cur.hurt), 1.0 if st == "hurt" else 0.0, 0.4)
+	cur.sleep = _tgt(float(cur.sleep), 1.0 if st == "sleep" else 0.0, 0.05)
+	cur.swim = _tgt(float(cur.swim), swim_t, 0.1)
+	cur.flap = _tgt(float(cur.flap), flap_t, 0.1)
+	root.set_meta("glb_st", cur)
+	var flap_ph := t * (6.0 if st == "fly" else 2.0)
+	for sm in mats:
+		var m := sm as ShaderMaterial
+		m.set_shader_parameter("t", t)
+		m.set_shader_parameter("phase", phase)
+		m.set_shader_parameter("walk", float(cur.walk))
+		m.set_shader_parameter("eat", float(cur.eat))
+		m.set_shader_parameter("atk", float(cur.atk))
+		m.set_shader_parameter("hurt", float(cur.hurt))
+		m.set_shader_parameter("sleepv", float(cur.sleep))
+		m.set_shader_parameter("swim", float(cur.swim))
+		m.set_shader_parameter("flap", float(cur.flap))
+		m.set_shader_parameter("flap_ph", flap_ph)

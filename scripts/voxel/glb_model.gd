@@ -145,6 +145,19 @@ static func _shadows(n: Node, on: bool) -> void:
 	for c in n.get_children():
 		_shadows(c, on)
 
+## Liga a animação por vértices (pernas, cauda, cabeça, asas...). Chame logo depois do build, com a linha da espécie.
+static func configure(root: Node3D, def: Dictionary) -> void:
+	if root == null or not root.has_meta("glb_inner"):
+		return
+	var inner: Node3D = root.get_meta("glb_inner")
+	if inner.get_child_count() == 0:
+		return
+	var m := inner.get_child(0) as Node3D
+	var info: Dictionary = _cache.get(str(def.get("id", "")), {})
+	if m == null or info.is_empty():
+		return
+	GlbAnim.apply(root, m, info, def)
+
 ## Movimento simples do corpo inteiro enquanto não há ossos: balança ao andar, respira parado.
 static func animate(root: Node3D, st: String, spd: float, t: float, phase: float) -> void:
 	if not root.has_meta("glb_inner"):
@@ -172,3 +185,4 @@ static func animate(root: Node3D, st: String, spd: float, t: float, phase: float
 	inner.rotation.x = pitch
 	inner.rotation.z = roll
 	inner.position.y = bob
+	GlbAnim.update(root, st, spd, t, phase)
