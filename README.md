@@ -298,3 +298,11 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - CONFERE: próxima etapa = terminar de conferir a orientação dos 51 modelos restantes (preencher `YAW_FIX`), cortar a base do alossauro, depois pendência 105 (ossos).
 - Pendência 104 FECHADA (100%): orientação conferida em fotos para os 67 (corrigi stegosaurus, spinosaurus e tylosaurus com 180°); base do alossauro cortada por `CUT_BASE`; o carregador também funciona sem importar (lê o .glb direto no editor), útil porque importar os 67 no Godot travou em 16 na minha máquina. Se algum dino aparecer de costas no celular, some o ângulo em `YAW_FIX` (`scripts/voxel/glb_model.gd`).
 - CONFERE: próxima etapa = pendência 105 (ossos com os mesmos nomes em todos os modelos).
+
+## v2.0 (limpeza: projeto mais leve para abrir no Godot)
+- Problema: o projeto passava de 600 MB e o Godot demorava demais (ou não abria) porque tentava importar tudo.
+- Solução: criei a pasta `_guardado/` com um `.gdignore` (o Godot ignora). Moveu para lá, SEM apagar: `assets/textures` (157 MB, ainda não usadas no jogo), 38 modelos `.glb` de criaturas que ainda não existem no `data.gd` (94 MB) e o `PrimalSurvival_v1.5.zip` (19 MB). Também pus `docs/.gdignore` (fotos de referência, 85 MB). Veja `_guardado/LEIA-ME.md` para trazer de volta.
+- Ficou para o Godot importar só ~180 MB (modelos usados 67 MB, personagens 62 MB, voxels 46 MB). O teste `smoke_main` continua passando.
+- Quem for ligar uma criatura nova (pendência 113) ou textura nova (pendência 35): traga SÓ aquele arquivo de volta de `_guardado/`.
+- AVISO sobre o tamanho do repositório: a pasta `.git` tem ~528 MB por causa do histórico (cada rebake dos `.vxm/.vsm` guardou uma cópia nova). Isso só pesa ao baixar o repositório pela primeira vez; limpar exige reescrever o histórico e precisa de autorização do dono.
+- Obs. de outro trabalho: o gerador automático de ossos (pendência 105) ainda NÃO foi enviado; falta gerar os arquivos de ossos prontos para o jogo não calcular na hora.
