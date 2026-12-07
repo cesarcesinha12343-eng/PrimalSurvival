@@ -98,6 +98,7 @@ func build() -> void:
 			body = StaticBody3D.new()
 			body.collision_layer = 1
 			body.collision_mask = 0
+			body.set_meta("solid", true)   # dinos contornam árvores e pedras
 			add_child(body)
 		var mm := _mmi(mesh, idxs.size(), 0.0, near_d if t == 0 else far_d)
 		var mm_far: MultiMesh = null

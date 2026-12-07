@@ -410,8 +410,9 @@ func _walk_to(target: Vector3, spd: float, dt: float, stop: float) -> bool:
 		return false
 	var nh := world.gen.height_at(np.x, np.z)
 	var here := world.gen.height_at(position.x, position.z)
+	var solid_blocked := not _flying and speed > 0.2 and _solid_ahead(fwd) != null
 	var ok := _flying or ((nh > 0.3 or (nh > 0.0 and nh >= here - 0.02)) and nh - ground_y < 1.3) or (bool(def.swims) and nh - ground_y < 1.3)
-	if np.x < 3.0 or np.z < 3.0 or np.x > WorldGen.WORLD - 3.0 or np.z > WorldGen.WORLD - 3.0:
+	if np.x < 3.0 or np.z < 3.0 or np.x > WorldGen.WORLD - 3.0 or np.z > WorldGen.WORLD - 3.0 or solid_blocked:
 		ok = false
 	if not ok:
 		# desvia em vez de parar: testa outras direções
@@ -435,15 +436,34 @@ func _walk_to(target: Vector3, spd: float, dt: float, stop: float) -> bool:
 	return false
 
 ## Corre e bate a cabeça numa construção: fica tonto 3 a 5 segundos (parado e vulnerável).
-func _hit_wall(fwd: Vector3) -> bool:
-	if _bonk_cd > 0.0 or not is_inside_tree():
-		return false
+var _ray_t := 0.0
+var _ray_col: Node = null
+
+## Raio curto na altura do peito: devolve o objeto sólido à frente (construção, árvore, pedra) ou null.
+func _solid_ahead(fwd: Vector3) -> Node:
+	if _ray_t > 0.0:
+		return _ray_col
+	_ray_t = 0.1
+	_ray_col = null
+	if not is_inside_tree():
+		return null
 	var h := maxf(0.8, float(def.height) * 0.6)
 	var from := position + Vector3(0, h, 0)
 	var to := from + fwd * (float(def.radius) + 0.7 + speed * 0.12)
 	var q := PhysicsRayQueryParameters3D.create(from, to, 1)
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
-	if hit.is_empty() or not (hit.collider is Node) or not (hit.collider as Node).has_meta("struct"):
+	if not hit.is_empty() and hit.collider is Node:
+		var n := hit.collider as Node
+		if n.has_meta("struct") or n.has_meta("solid"):
+			_ray_col = n
+	return _ray_col
+
+## Corre e bate a cabeça numa construção: fica tonto 3 a 5 segundos (parado e vulnerável).
+func _hit_wall(fwd: Vector3) -> bool:
+	if _bonk_cd > 0.0:
+		return false
+	var col := _solid_ahead(fwd)
+	if col == null or not col.has_meta("struct"):
 		return false
 	state = S.STUN
 	stun_t = world.rng.randf_range(3.0, 5.0)
@@ -514,6 +534,7 @@ func _animate(dt: float) -> void:
 		GlbModel.animate(visual, st, speed, anim.t, anim.phase)
 	rotation.y = yaw
 	_bonk_cd = maxf(0.0, _bonk_cd - dt)
+	_ray_t = maxf(0.0, _ray_t - dt)
 	if state == S.STUN:
 		visual.rotation = Vector3(0.05 * sin(anim.t * 3.1), 0.12 * sin(anim.t * 2.0), 0.10 * sin(anim.t * 4.3))
 	elif visual.rotation != Vector3.ZERO:

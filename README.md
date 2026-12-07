@@ -106,7 +106,7 @@
 | 98 | H | Analógico (anel parado, só a bolinha mexe) CONFIRMADO no celular | 75% |  |
 | 99 | GERAL | O jogo inteiro IGUAL AO ARK (visual, interface, itens, sistemas) | 10% |  |
 | 105 | A | OSSOS: esqueleto (Skeleton3D) em TODOS os modelos, com os mesmos nomes de ossos em todos | 0% | Ver "O QUE FAZER" |
-| 106 | A | COLISÕES de cada dino (corpo, cabeça e cauda; não atravessar casa, árvore, pedra) | 0% | Ver "O QUE FAZER" |
+| 106 | A | COLISÕES de cada dino (corpo, cabeça e cauda; não atravessar casa, árvore, pedra) | 50% | v2.2: dino não atravessa mais casa, árvore e pedra: um raio na frente do peito (`_solid_ahead` em creature.gd) faz ele contornar; construção + correndo = fica tonto. Falta: caixas de colisão por dino (corpo/cabeça/cauda) para o JOGADOR também não atravessar o dino |
 | 107 | A | Animações base: parado (respirar, olhar), andar, correr, deitar, dormir, nadar | 0% | Pé não pode deslizar |
 | 108 | A | Animações de combate: morder, cauda, cabeçada, pisão, rugir, tomar dano, nocaute, morrer | 0% | |
 | 109 | A | Comportamento REALISTA: dino correndo atrás do jogador BATE A CABEÇA na casa e fica tonto; derrapa ao frear; olha em volta; fareja; dorme à noite; bando; foge | 25% | v2.2: dino que corre (perseguindo ou fugindo) e bate numa construção (parede, porta, fundação) fica TONTO 3 a 5 s, parado e balançando, e quica para trás. Faltam: derrapar ao frear, farejar, olhar em volta, bando |
@@ -313,3 +313,4 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Teste `smoke_main` passou, mas não vi o tombo acontecendo no jogo: confira perto de uma casa.
 - CONFERE: próxima etapa = pendência 106 (colisões: dino grande não atravessa casa/árvore) e o resto da 109.
 - Aviso: `scripts/voxel/glb_rig.gd` e `rig_data.gd` (esqueleto automático) ficaram só no meu ambiente, não enviados (a outra sessão fez a animação por vértices, que dispensa ossos por enquanto).
+- v2.2 (colisões, pendência 106): dinos contornam construções (corpo com `meta struct`), árvores e pedras (`meta solid`, em `resource_field.gd`). Teste `tests/test_bonk.tscn` passa. Falta o jogador não atravessar o dino.
