@@ -105,7 +105,7 @@
 | 97 | H | Personalizar HUD e trocar itens de slot CONFIRMADOS no celular | 75% |  |
 | 98 | H | Analógico (anel parado, só a bolinha mexe) CONFIRMADO no celular | 75% |  |
 | 99 | GERAL | O jogo inteiro IGUAL AO ARK (visual, interface, itens, sistemas) | 10% |  |
-| 104 | A | Ligar os 67 modelos de `assets/modelos/*.glb` no jogo no lugar dos dinos de blocos (virar para -Z, pés no chão, escala pelo tamanho da espécie, cortar a base redonda do alossauro) | 25% | v1.9: modelos já estão no repositório e renomeados; falta o carregador em `creature.gd`. Ver "O QUE FAZER" abaixo |
+| 104 | A | Ligar os 67 modelos de `assets/modelos/*.glb` no jogo no lugar dos dinos de blocos (virar para -Z, pés no chão, escala pelo tamanho da espécie, cortar a base redonda do alossauro) | 75% | v2.0: carregador `scripts/voxel/glb_model.gd` pronto e ligado em `creature.gd` (vira para -Z, pés no chão, escala pelo `length`; sem .glb usa o dino antigo). Conferi por foto 16 modelos (stego precisou girar 180°); FALTA conferir os outros 51 (use `tools/shot_glb.gd`) e cortar a base redonda do alossauro |
 | 105 | A | OSSOS: esqueleto (Skeleton3D) em TODOS os modelos, com os mesmos nomes de ossos em todos | 0% | Ver "O QUE FAZER" |
 | 106 | A | COLISÕES de cada dino (corpo, cabeça e cauda; não atravessar casa, árvore, pedra) | 0% | Ver "O QUE FAZER" |
 | 107 | A | Animações base: parado (respirar, olhar), andar, correr, deitar, dormir, nadar | 0% | Pé não pode deslizar |
@@ -289,3 +289,10 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Apaguei as pendências de CRIAR dinos (6, 7, 8, 9, 11, 12, 100, 102, 103; as antigas animações de bloco ficam sem uso) e criei 104 a 114: ligar modelos, ossos, colisões, animações, comportamento realista (bater a cabeça na casa e ficar tonto), cores novas, voadores, aquáticos, cadastro das criaturas novas e versões leves. As instruções estão em "O QUE FAZER NA TAREFA A".
 - Ainda NÃO está ligado no jogo: o jogo continua usando os dinos antigos até a pendência 104.
 - Ferramentas: `tools/glb_audit.gd` e `tools/glb_orient.gd`.
+
+## v2.0 (tarefa A, passo 1: pendência 104)
+- Novo `scripts/voxel/glb_model.gd` (`GlbModel`): `build(id, length, sombras)` carrega `assets/modelos/<id>.glb`, descobre sozinho para onde a cabeça aponta (pontos mais altos), gira para -Z, põe os pés em y=0 e escala pelo comprimento da espécie. Tabela `YAW_FIX` para corrigir a mão (hoje só `stegosaurus` = 180°).
+- `creature.gd`: usa o modelo novo se existir; senão usa o antigo. Movimento provisório do corpo inteiro (balanço ao andar, respirar, bote) até haver ossos (pendência 105).
+- Ferramenta `tools/shot_glb.gd`: foto de lado dos modelos já ligados (cabeça à direita). Conferidos: stegosaurus, triceratops, utahraptor, yutyrannus, tarbosaurus, titanosaur, terror_bird, therizinosaur, wyvern_ice.
+- DICA: importar os 67 modelos no Godot leva ~5 min por rodada (`godot --headless --path . --import`, repetir até terminar; na minha máquina cada rodada importa uns 16). Só 16 estavam importados quando conferi.
+- CONFERE: próxima etapa = terminar de conferir a orientação dos 51 modelos restantes (preencher `YAW_FIX`), cortar a base do alossauro, depois pendência 105 (ossos).

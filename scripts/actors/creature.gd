@@ -94,11 +94,17 @@ func setup(w: World, p_cid: int, p_sid: String, p_level: int, pos: Vector3, rng:
 		"alto":
 			far_m = model + "_p"
 			lod_d = 70.0
-	if str(def.kind) == "ptera" and SmoothFlyer.SP.has(str(def.id)):
+	var glb_vis: Node3D = null
+	if str(def.kind) != "ptera":
+		glb_vis = GlbModel.build(str(def.id), float(def.length), bool(GameSession.settings.shadows))
+	if glb_vis != null:
+		visual = glb_vis
+	elif str(def.kind) == "ptera" and SmoothFlyer.SP.has(str(def.id)):
 		visual = SmoothFlyer.build(str(def.id), bool(GameSession.settings.shadows))
 	else:
 		visual = VoxelModel.instantiate_skinned(near_m, bool(GameSession.settings.shadows), far_m, lod_d, def.get("tint", Color.WHITE))
-	visual.scale = Vector3.ONE * float(def.get("scale", 1.0))
+	if not visual.has_meta("glb"):
+		visual.scale = Vector3.ONE * float(def.get("scale", 1.0))
 	add_child(visual)
 	anim.setup(visual, "theropod" if str(def.kind) == "thero" else str(def.kind), float(def.stride), float(def.run))
 	timer = rng.randf_range(0.5, 4.0)
@@ -467,6 +473,8 @@ func _animate(dt: float) -> void:
 	else:
 		visual.position.z = lerpf(visual.position.z, 0.0, clampf(dt * 8.0, 0.0, 1.0))
 	anim.update(dt, st, speed)
+	if visual != null and visual.has_meta("glb"):
+		GlbModel.animate(visual, st, speed, anim.t, anim.phase)
 	rotation.y = yaw
 	var lie := state == S.KO or state == S.DEAD
 	rotation.z = lerp_angle(rotation.z, PI * 0.5 if lie else 0.0, clampf(dt * 3.0, 0.0, 1.0))
