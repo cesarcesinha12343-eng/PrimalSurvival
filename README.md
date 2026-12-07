@@ -14,16 +14,10 @@
 - As % iniciais são uma ESTIMATIVA feita ao montar este quadro (a partir do histórico das versões). Se achar que está errada, corrija e explique na Obs.
 - Detalhes de cada item: `HANDOFF.md` (tarefas A a H), `docs/FALTANDO_ARK.md` e `docs/PEDIDOS_DO_USUARIO.md`.
 
-**Progresso geral: ~27%** (média de 95 pendências; última atualização: v1.7)
+**Progresso geral: ~23%** (média de 98 pendências; última atualização: v1.9)
 
 | # | Tarefa | Pendência | % | Obs. |
 |---|---|---|---|---|
-| 6 | A | Cores, marcas, penas, cristas e chifres como no ARK | 25% | v1.6: cores principais ajustadas; faltam marcas, penas, cristas |
-| 7 | A | Dinos sem degraus de bloco (formas lisas, olhos, dentes) | 60% | v1.8: olhos 40% menores em TODAS as espécies (antes pareciam de desenho), 134 modelos rebakeados; faltam dentes e degraus restantes |
-| 8 | A | Animação: parado, andar e correr dos dinos | 25% |  |
-| 9 | A | Animação: atacar (morder, cauda, cabeçada) | 50% |  |
-| 11 | A | Animação: nadar, comer, dormir, nocaute, morrer, tomar dano | 25% | v1.6: tomar dano e nadar prontos; dormir à noite pronto |
-| 12 | A | IA dos dinos (não parar do nada, caçar, fugir, bando) | 50% |  |
 | 13 | B | Jogador usa o modelo masculino do pacote `assets/characters` | 0% |  |
 | 14 | B | Lúcia usa o modelo FEMININO do pacote | 0% |  |
 | 15 | B | Caio e os outros sobreviventes com aparência sorteada e fixa (corpo, pele, cabelo) | 0% |  |
@@ -111,13 +105,37 @@
 | 97 | H | Personalizar HUD e trocar itens de slot CONFIRMADOS no celular | 75% |  |
 | 98 | H | Analógico (anel parado, só a bolinha mexe) CONFIRMADO no celular | 75% |  |
 | 99 | GERAL | O jogo inteiro IGUAL AO ARK (visual, interface, itens, sistemas) | 10% |  |
-| 100 | A | Comparar CADA dinossauro do jogo com as 71 fotos de `docs/referencias/fotos_dinos_ark_1-71.pdf` (forma, cor, marcas, penas, crista, chifres, asas, tamanho) e corrigir as diferenças | 50% | Relatório em `docs/COMPARACAO_FOTOS.md`: 18 espécies conferidas; faltam triceratops, stegosaurus, brontosaurus, diplodocus e as sem foto; correções ainda não feitas |
-| 102 | A | **SEMPRE COMPARAR O DINO QUE VOCÊ FEZ COM O DAS FOTOS** (`docs/referencias/fotos_dinos_ark_1-71.pdf`). Não basta engordar o modelo: formato da cabeça, bico, asas, crista, penas e cores têm que ficar parecidos com a foto. Regra para TODAS as IAs, em TODO dino. | 25% | Regra permanente. v1.7: voadores comparados com as fotos 45-48 (cores e formas corrigidas); falta comparar o resto dos dinos |
-| 103 | A | **FAZER TODAS AS CRIATURAS DAS FOTOS** que ainda não existem (lista em `docs/COMPARACAO_FOTOS.md` seção 2): wyverns (fogo, gelo, cristal), golems, grifo, morcego, Fjordhawk, mamíferos, répteis, aquáticos, inseto. Cada uma comparada com a foto (regra 102). | 25% | v1.7: 6 criaturas voadoras novas (wyvern de fogo/gelo/cristal, grifo, fjordhawk, morcego) em 1ª versão; faltam a forma de dragão e as outras ~40 criaturas |
+| 104 | A | Ligar os 67 modelos de `assets/modelos/*.glb` no jogo no lugar dos dinos de blocos (virar para -Z, pés no chão, escala pelo tamanho da espécie, cortar a base redonda do alossauro) | 25% | v1.9: modelos já estão no repositório e renomeados; falta o carregador em `creature.gd`. Ver "O QUE FAZER" abaixo |
+| 105 | A | OSSOS: esqueleto (Skeleton3D) em TODOS os modelos, com os mesmos nomes de ossos em todos | 0% | Ver "O QUE FAZER" |
+| 106 | A | COLISÕES de cada dino (corpo, cabeça e cauda; não atravessar casa, árvore, pedra) | 0% | Ver "O QUE FAZER" |
+| 107 | A | Animações base: parado (respirar, olhar), andar, correr, deitar, dormir, nadar | 0% | Pé não pode deslizar |
+| 108 | A | Animações de combate: morder, cauda, cabeçada, pisão, rugir, tomar dano, nocaute, morrer | 0% | |
+| 109 | A | Comportamento REALISTA: dino correndo atrás do jogador BATE A CABEÇA na casa e fica tonto; derrapa ao frear; olha em volta; fareja; dorme à noite; bando; foge | 0% | Ver "O QUE FAZER" |
+| 110 | A | CORES NOVAS: 3 ou mais paletas por espécie, sorteadas ao nascer, e raras (albino, escuro, dourado) | 0% | Trocar a textura de cor do modelo |
+| 111 | A | Voadores e wyverns nos modelos novos: bater asa, planar, pousar, asas dobradas no chão | 0% | `pteranodon`, `tapejara`, `pterodactyl`, `wyvern_ice`, `wyvern_poison`, `wyvern_light`, `meganeura` |
+| 112 | A | Bichos de ÁGUA (10 modelos): nascer na água, nadar, morder, respirar, não sair da água | 0% | Lista em `docs/MODELOS_3D.md` |
+| 113 | A | Cadastrar as criaturas NOVAS em `scripts/core/data.gd` (vida, dano, doma, comida, onde nascem) | 0% | Lista em `docs/MODELOS_3D.md` (situação "criatura NOVA") |
+| 114 | A | Versões LEVES de cada modelo (3 mil e 6 mil triângulos, textura 512) e LOD, para o celular não travar | 0% | Cada modelo tem ~19 mil triângulos |
 
 Legenda das tarefas: A = dinossauros | B = personagens, animação e mãos | C = mapa | D = texturas, gráficos e otimização | E = inteligência (Lúcia, Caio, bots) | F = online | G = itens, craftings e sistemas | H = interface (HUD e telas)
 
+### O QUE FAZER NA TAREFA A (MUDOU na v1.9: LEIA ANTES DE MEXER)
+O usuário conseguiu **67 modelos 3D prontos** (pasta `assets/modelos/`, tabela em `docs/MODELOS_3D.md`). Por isso **NÃO crie mais dinos do zero** e **não refaça formas**: as pendências de "fazer o dino" foram APAGADAS. Sobrou o que os modelos não têm: ossos, animações, colisões, cores e comportamento. Tudo tem que ficar **realista e completo**.
+
+1. **Pendência 104 (ligar os modelos):** em `scripts/actors/creature.gd` (onde monta `visual`, perto da linha 97), se existir `res://assets/modelos/<id>.glb`, carregue com `load()`, instancie, gire para a frente ser **-Z**, centralize, ponha os pés em y=0 e escale para o `length` da espécie em `data.gd`. Se o arquivo não existir, continue usando o modelo antigo (o jogo nunca pode quebrar). Confira para onde cada modelo olha com `tools/glb_orient.gd` e anote a tabela de giro em `docs/MODELOS_3D.md`. Corte a base redonda do `allosaurus`. `smoke_main` e `test_all` têm que passar.
+2. **Pendência 105 (ossos):** crie esqueleto em cada modelo (Blender ou script) com **os mesmos nomes de ossos em todos**: `root, hips, spine1..3, neck1..3, head, jaw, tail1..5`; bípedes: `thigh_L/R, shin_L/R, foot_L/R, arm_L/R`; quadrúpedes: 4 patas com 3 ossos; voadores: `shoulder, elbow, wrist, fingers`. Assim a mesma animação serve para vários dinos.
+3. **Pendência 106 (colisões):** formas simples (cápsulas/caixas) para corpo, cabeça e cauda. Nada de usar a malha inteira (pesa). Dino grande não atravessa casa, árvore ou pedra e não fica preso no chão.
+4. **Pendências 107, 108, 111, 112 (animações):** super completas e sem pé deslizando (passada ligada à velocidade). Parado respirando e olhando, andar, correr, deitar, dormir, atacar (morder, cauda, cabeçada, pisão), rugir, tomar dano, nocaute, morrer; voar, planar, pousar; nadar.
+5. **Pendência 109 (comportamento realista):** exemplo que o usuário pediu: o dino corre atrás do jogador, o jogador entra na casa, o dino **bate a cabeça na parede**, balança a cabeça, fica **tonto uns 3 a 5 segundos** (parado, cambaleando, vulnerável) e depois volta a procurar. Também: derrapar ao frear, contornar obstáculos, farejar, olhar em volta, comer, beber, dormir à noite, andar em bando, fugir quando ferido, voltar para o território. Use as colisões da 106 (a CABEÇA é a parte que bate).
+6. **Pendência 110 (cores):** ao menos 3 paletas por espécie (trocar a textura de cor ou aplicar matiz), sorteadas ao nascer e gravadas no save, mais raras: albino, escuro, dourado. Compare com `docs/referencias/fotos_dinos_ark_1-71.pdf`.
+7. **Pendência 113:** cada criatura NOVA da tabela precisa de linha em `scripts/core/data.gd`. Copie a de uma espécie parecida e mude nome, tamanho, vida, dano, doma e onde nasce.
+8. **Pendência 114:** celular fraco não aguenta dezenas de modelos de 19 mil triângulos. Faça versões leves e LOD (perto: normal; longe: leve). Modo BATATA usa a mais leve.
+9. **Regra 102 continua:** depois de ligar, compare o dino no jogo com a foto. Se um modelo não parecer com o ARK, avise o usuário em vez de dizer que está pronto.
+10. **Dino NOVO:** se for preciso criar algum, ele tem que ficar **igual a estes modelos** (mesmo estilo, textura colorida, ~19 mil triângulos).
+11. **Antes de mexer em qualquer arquivo, baixe a versão mais nova do repositório** (outra IA pode ter mexido). Nunca sobrescreva arquivo de outra tarefa.
+
 ### ✅ CONCLUÍDO (itens que chegaram a 100%)
+- ✅ 67 modelos 3D de dinos recebidos do usuário, renomeados para os IDs do jogo e colocados em `assets/modelos/` com a tabela em `docs/MODELOS_3D.md` (v1.9)
 - ✅ Lista das criaturas das fotos que ainda não existem no jogo (wyverns, golems, grifo, mamíferos, aquáticos, insetos...): `docs/COMPARACAO_FOTOS.md` seção 2 (v1.7)
 - ✅ Dinos pequenos e restantes (dodo, compy, oviraptor, troodon, kentrosaurus, amargasaurus, pachy...) com cores e olhos como no ARK (v1.8)
 - ✅ Herbívoros (trike, stego, parasaur, bronto, diplodoco, titanossauro, anquilossauro, iguanodonte...) com folho grosso, placas separadas e grandes, crista longa do parassauro e olhos proporcionais (v1.8, conferido em fotos)
@@ -264,3 +282,10 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Asa dos pterossauros refeita: 4 dedos de osso saindo do pulso e a membrana esticada em cada dedo e afundando entre eles (fotos 46 e 48).
 - Criei 6 voadores novos no gerador `smooth_flyer.gd` e na tabela `scripts/core/data.gd`: `wyvern_fire`, `wyvern_ice`, `wyvern_crystal` (cores das fotos 9, 10, 13, 14, 15, 70), `griffin` (foto 12), `fjordhawk` (foto 19) e `vampire_bat` (foto 17). Cristas novas: `horns` (chifres) e `ears` (orelhas). Os testes `smoke_main` e `test_all` passaram.
 - HONESTO: ainda é a 1ª versão e NÃO se parece com as fotos. As wyverns têm as cores certas mas ainda não têm a cabeça grande de dragão, o pescoço grosso nem a cauda com ponta; o grifo não tem o corpo de leão atrás. Pendência 103 em 25%: faltam essas formas e ~40 criaturas (golems, mamíferos, répteis, aquáticos, inseto).
+
+## v1.9 (modelos 3D prontos do usuário; quadro da tarefa A reescrito)
+- O usuário mandou 67 modelos `.glb` de dinos. Copiei para `assets/modelos/<id do jogo>.glb` (nomes parecidos viraram nomes do jogo; tabela em `docs/MODELOS_3D.md`). Ignorei 3 repetidos; o `model.glb` sem nome ficou como `sem_nome`.
+- Os modelos são bonitos e têm textura, mas NÃO têm ossos, animação nem colisão. O alossauro veio com uma base redonda. Ainda não conferi para onde todos olham.
+- Apaguei as pendências de CRIAR dinos (6, 7, 8, 9, 11, 12, 100, 102, 103; as antigas animações de bloco ficam sem uso) e criei 104 a 114: ligar modelos, ossos, colisões, animações, comportamento realista (bater a cabeça na casa e ficar tonto), cores novas, voadores, aquáticos, cadastro das criaturas novas e versões leves. As instruções estão em "O QUE FAZER NA TAREFA A".
+- Ainda NÃO está ligado no jogo: o jogo continua usando os dinos antigos até a pendência 104.
+- Ferramentas: `tools/glb_audit.gd` e `tools/glb_orient.gd`.

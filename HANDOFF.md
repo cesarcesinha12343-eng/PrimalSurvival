@@ -71,14 +71,10 @@ Isso dá muitas combinações (2 corpos x 2 peles x vários cabelos). Cada sobre
 
 ## 6. TAREFAS (cada IA faz UMA letra)
 
-### A - Dinossauros iguais ao ARK
-Arquivos: `scripts/voxel/*`, `assets/voxel/*`, `tools/bake_smooth.gd`, `scripts/actors/creature.gd`, `docs/ESPECIES.md`.
-0. **Referência principal dos dinos:** `docs/referencias/fotos_dinos_ark_1-71.pdf` (71 fotos do ARK mandadas pelo usuário: raptores, rex, carnotauro, wyverns, grifo, mamute, golems, aquáticos, voadores, etc.). Compare CADA dino do jogo com a foto dele (pendência 100 do quadro). Várias criaturas das fotos podem não existir no jogo ainda (pendência 101).
-1. Abra `docs/ESPECIES.md`. Para CADA uma das 48 espécies, procure no ARK Wiki e nas fotos do PDF e preencha "Como é no ARK": cor principal e secundária, marcas (listras, penas, crista, chifres, espinhos), formato do corpo, cabeça, cauda.
-2. Refaça os modelos nesta ordem: (1) **voadores** (argentavis, pteranodon, quetzal, tapejara, dimorphodon): asas ABERTAS de verdade com membrana, bico, crista, cauda; (2) carnívoros comuns (raptor, carnotaurus, rex, allosaurus, spino...); (3) herbívoros (trike, stego, parasaur, diplo, bronto, titanosaur...); (4) o resto.
-3. Formas arredondadas, sem degraus. Olhos, narinas, dentes. Cores e marcas parecidas com o ARK.
-4. Animações de cada dino: parado respirando, andar, correr, atacar (morder, bater com cauda/cabeça), comer, dormir, tomar dano, nocaute, morrer. Voadores: bater asa, planar, pousar. Nadadores: nadar.
-5. Pronto quando: cada espécie é reconhecível ao lado da foto do ARK, `docs/ESPECIES.md` tem todas as linhas como REFEITO e o README conta quais ficaram prontas.
+### A - Dinossauros: ligar os modelos prontos, ossos, animações, colisões, cores e comportamento
+**MUDOU (v1.9):** o usuário conseguiu 67 modelos 3D prontos em `assets/modelos/` (tabela em `docs/MODELOS_3D.md`). **Não crie dinos do zero.** As instruções completas estão no README, seção "O QUE FAZER NA TAREFA A" (pendências 104 a 114). Resumo: ligar os modelos no jogo, ossos com nomes iguais, colisões simples, animações completas, comportamento realista (bater a cabeça na casa e ficar tonto), cores novas, voadores, aquáticos, cadastro das criaturas novas e versões leves para o celular.
+Arquivos: `scripts/actors/creature.gd`, `scripts/voxel/voxel_animator.gd`, `scripts/core/data.gd`, `assets/modelos/*`, `tools/glb_orient.gd`.
+Referência de aparência: `docs/referencias/fotos_dinos_ark_1-71.pdf` (compare o dino no jogo com a foto).
 
 ### B - Personagens, animações e mãos de verdade
 Arquivos: `assets/characters/*`, `scripts/actors/human_rig.gd`, `scripts/actors/player.gd`, `scripts/bots/human_animator.gd`.
@@ -162,7 +158,7 @@ B, D e H primeiro (o jogo fica bonito, leve e com a interface certa), depois A e
 ## 9. Andamento (cada IA atualiza a sua linha)
 | Letra | Quem/quando | Feito | Falta / próximo passo |
 |---|---|---|---|
-| A | Claude, v1.8 (+ outra conversa: voadores e fotos, v1.7) | ESPECIES.md; voadores 100%; cabeça dos carnívoros e olhos menores em todos | Carnívoros, herbívoros e pequenos (pendências 3 a 6); animações de andar/correr |
+| A | Claude, v1.9 | 67 modelos .glb colocados em `assets/modelos` + quadro reescrito (pendências 104 a 114) | Ligar os modelos no jogo (104), ossos, colisões, animações, comportamento, cores |
 | B | - | - | - |
 | C | - | - | - |
 | D | - | - | - |
