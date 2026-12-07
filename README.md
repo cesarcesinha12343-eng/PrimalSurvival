@@ -109,7 +109,7 @@
 | 106 | A | COLISÕES de cada dino (corpo, cabeça e cauda; não atravessar casa, árvore, pedra) | 50% | v2.2: dino não atravessa mais casa, árvore e pedra: um raio na frente do peito (`_solid_ahead` em creature.gd) faz ele contornar; construção + correndo = fica tonto. Falta: caixas de colisão por dino (corpo/cabeça/cauda) para o JOGADOR também não atravessar o dino |
 | 107 | A | Animações base: parado (respirar, olhar), andar, correr, deitar, dormir, nadar | 0% | Pé não pode deslizar |
 | 108 | A | Animações de combate: morder, cauda, cabeçada, pisão, rugir, tomar dano, nocaute, morrer | 0% | |
-| 109 | A | Comportamento REALISTA: dino correndo atrás do jogador BATE A CABEÇA na casa e fica tonto; derrapa ao frear; olha em volta; fareja; dorme à noite; bando; foge | 25% | v2.2: dino que corre (perseguindo ou fugindo) e bate numa construção (parede, porta, fundação) fica TONTO 3 a 5 s, parado e balançando, e quica para trás. Faltam: derrapar ao frear, farejar, olhar em volta, bando |
+| 109 | A | Comportamento REALISTA: dino correndo atrás do jogador BATE A CABEÇA na casa e fica tonto; derrapa ao frear; olha em volta; fareja; dorme à noite; bando; foge | 50% | v2.2: bate a cabeça e fica tonto, DERRAPA ao frear forte, OLHA EM VOLTA parado, dorme à noite (v1.6). Faltam: farejar, andar em bando, fugir em grupo, comer/beber de verdade |
 | 110 | A | CORES NOVAS: 3 ou mais paletas por espécie, sorteadas ao nascer, e raras (albino, escuro, dourado) | 0% | Trocar a textura de cor do modelo |
 | 111 | A | Voadores e wyverns nos modelos novos: bater asa, planar, pousar, asas dobradas no chão | 0% | `pteranodon`, `tapejara`, `pterodactyl`, `wyvern_ice`, `wyvern_poison`, `wyvern_light`, `meganeura` |
 | 112 | A | Bichos de ÁGUA (10 modelos): nascer na água, nadar, morder, respirar, não sair da água | 0% | Lista em `docs/MODELOS_3D.md` |
@@ -314,3 +314,4 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - CONFERE: próxima etapa = pendência 106 (colisões: dino grande não atravessa casa/árvore) e o resto da 109.
 - Aviso: `scripts/voxel/glb_rig.gd` e `rig_data.gd` (esqueleto automático) ficaram só no meu ambiente, não enviados (a outra sessão fez a animação por vértices, que dispensa ossos por enquanto).
 - v2.2 (colisões, pendência 106): dinos contornam construções (corpo com `meta struct`), árvores e pedras (`meta solid`, em `resource_field.gd`). Teste `tests/test_bonk.tscn` passa. Falta o jogador não atravessar o dino.
+- v2.2 (pendência 109): derrapar ao frear forte (`skid_t`) e olhar em volta quando parado (`_look_to`), em `creature.gd`.

@@ -437,6 +437,11 @@ func _walk_to(target: Vector3, spd: float, dt: float, stop: float) -> bool:
 
 ## Corre e bate a cabeça numa construção: fica tonto 3 a 5 segundos (parado e vulnerável).
 var _ray_t := 0.0
+var _prev_speed := 0.0
+var skid_t := 0.0        # derrapando depois de frear forte
+var skid_v := 0.0
+var _look_t := 0.0       # olhar em volta quando parado
+var _look_to := 0.0
 var _ray_col: Node = null
 
 ## Raio curto na altura do peito: devolve o objeto sólido à frente (construção, árvore, pedra) ou null.
@@ -535,10 +540,29 @@ func _animate(dt: float) -> void:
 	rotation.y = yaw
 	_bonk_cd = maxf(0.0, _bonk_cd - dt)
 	_ray_t = maxf(0.0, _ray_t - dt)
+	# derrapa ao frear forte (chegou na presa/parede): escorrega para a frente com o corpo inclinado para trás
+	if _prev_speed > 4.5 and speed < _prev_speed * 0.45 and state != S.STUN and state != S.KO and state != S.DEAD:
+		skid_t = 0.55
+		skid_v = _prev_speed * 0.7
+	_prev_speed = speed
+	var skid_pitch := 0.0
+	if skid_t > 0.0:
+		skid_t = maxf(0.0, skid_t - dt)
+		position += Vector3(sin(yaw), 0, cos(yaw)) * skid_v * (skid_t / 0.55) * dt
+		skid_pitch = -0.14 * (skid_t / 0.55)
+	# parado: olha em volta de vez em quando
+	if state == S.IDLE and speed < 0.1 and not _flying:
+		_look_t -= dt
+		if _look_t <= 0.0:
+			_look_t = world.rng.randf_range(2.0, 5.0)
+			_look_to = world.rng.randf_range(-0.7, 0.7) if world.rng.randf() < 0.7 else 0.0
+	else:
+		_look_to = 0.0
 	if state == S.STUN:
 		visual.rotation = Vector3(0.05 * sin(anim.t * 3.1), 0.12 * sin(anim.t * 2.0), 0.10 * sin(anim.t * 4.3))
-	elif visual.rotation != Vector3.ZERO:
-		visual.rotation = visual.rotation.lerp(Vector3.ZERO, clampf(dt * 6.0, 0.0, 1.0))
+	else:
+		var goal := Vector3(skid_pitch, _look_to, 0.0)
+		visual.rotation = visual.rotation.lerp(goal, clampf(dt * (2.5 if skid_t <= 0.0 else 10.0), 0.0, 1.0))
 	var lie := state == S.KO or state == S.DEAD
 	rotation.z = lerp_angle(rotation.z, PI * 0.5 if lie else 0.0, clampf(dt * 3.0, 0.0, 1.0))
 	visual.position.y = lerpf(visual.position.y, float(def.radius) * 0.55 if lie else 0.0, clampf(dt * 3.0, 0.0, 1.0))
