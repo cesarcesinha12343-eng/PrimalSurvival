@@ -159,7 +159,7 @@ B, D e H primeiro (o jogo fica bonito, leve e com a interface certa), depois A e
 | Letra | Quem/quando | Feito | Falta / próximo passo |
 |---|---|---|---|
 | A | Claude, v1.9 | 67 modelos .glb colocados em `assets/modelos` + quadro reescrito (pendências 104 a 114) | Ligar os modelos no jogo (104), ossos, colisões, animações, comportamento, cores |
-| B | - | - | - |
+| B | Claude (celular), v2.4 | personagens do pacote no jogo (jogador, Lúcia, bots, menu), roupas, cabelos, mão com ferramenta | mãos em 1ª pessoa, pele no menu, animações próprias |
 | C | - | - | - |
 | D | - | - | - |
 | E | - | - | - |

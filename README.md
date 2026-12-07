@@ -14,21 +14,18 @@
 - As % iniciais são uma ESTIMATIVA feita ao montar este quadro (a partir do histórico das versões). Se achar que está errada, corrija e explique na Obs.
 - Detalhes de cada item: `HANDOFF.md` (tarefas A a H), `docs/FALTANDO_ARK.md` e `docs/PEDIDOS_DO_USUARIO.md`.
 
-**Progresso geral: ~23%** (média de 97 pendências; última atualização: v1.9)
+**Progresso geral: ~28%** (média de 94 pendências; última atualização: v1.9)
 
 | # | Tarefa | Pendência | % | Obs. |
 |---|---|---|---|---|
-| 13 | B | Jogador usa o modelo masculino do pacote `assets/characters` | 0% |  |
-| 14 | B | Lúcia usa o modelo FEMININO do pacote | 0% |  |
-| 15 | B | Caio e os outros sobreviventes com aparência sorteada e fixa (corpo, pele, cabelo) | 0% |  |
-| 16 | B | Cabelos presos à cabeça ligados ao esqueleto | 0% |  |
-| 17 | B | Personagens VESTIDOS como no ARK (cáqui, barba, rabo de cavalo, armaduras) | 0% |  |
+| 15 | B | Caio e os outros sobreviventes com aparência sorteada e fixa (corpo, pele, cabelo) | 75% | v2.4: 8 aparências fixas (cabelo, cor do cabelo, pele clara/escura, roupa) escolhidas pelo nome; homens e mulheres separados. Falta mais variedade de corpo |
+| 17 | B | Personagens VESTIDOS como no ARK (cáqui, barba, rabo de cavalo, armaduras) | 75% | v2.4: roupas por cima do corpo (camisa/top curto, calça, botas) que acompanham os ossos. Faltam armaduras e roupa de pele/couro |
 | 18 | B | Escolha de pele clara/escura no menu Perfil | 0% |  |
-| 19 | B | Animações do corpo inteiro: parado, andar, correr, agachar, pular/cair, nadar | 10% |  |
+| 19 | B | Animações do corpo inteiro: parado, andar, correr, agachar, pular/cair, nadar | 50% | v2.4: o corpo novo usa as animações antigas via ponte `GlbHumanSync` (andar, correr, agachar, nadar, pular). Faltam animações feitas para o esqueleto novo (mais suaves) |
 | 20 | B | Animações de ação: bater, machado, picareta, comer, beber, arco, dano, dormir, morrer | 10% |  |
 | 21 | B | Animações de montar, construir, conversar, acenar, sentar | 0% |  |
 | 22 | B | Mãos e braços de VERDADE em 1ª pessoa (do mesmo modelo do personagem) | 0% |  |
-| 23 | B | Ferramentas na mão do jeito certo (lâmina para frente, arco na esquerda) | 50% |  |
+| 23 | B | Ferramentas na mão do jeito certo (lâmina para frente, arco na esquerda) | 75% | v2.4: ferramenta presa no osso da mão (`GlbHuman.hold`, poses em `HAND_POSE`); falta conferir cada ferramenta no jogo |
 | 24 | C | Ilha com as 4 regiões (Island, Fjordur, Valguero, Ragnarok) como na ref_08 | 0% |  |
 | 25 | C | Cachoeiras grandes com lago | 0% |  |
 | 26 | C | Floresta de sequoias vermelhas e bosque de árvores rosa | 0% |  |
@@ -134,6 +131,9 @@ O usuário conseguiu **67 modelos 3D prontos** (pasta `assets/modelos/`, tabela 
 11. **Antes de mexer em qualquer arquivo, baixe a versão mais nova do repositório** (outra IA pode ter mexido). Nunca sobrescreva arquivo de outra tarefa.
 
 ### ✅ CONCLUÍDO (itens que chegaram a 100%)
+- ✅ Cabelos, barba e sobrancelhas do pacote presos ao esqueleto da cabeça (seguem o corpo) — v2.4
+- ✅ Lúcia usa o corpo FEMININO do pacote (cabelo preso, top bege, calça, botas) — v2.4
+- ✅ Jogador usa o corpo masculino do pacote `assets/characters` (barba, camisa cáqui, calça, botas) — `GlbHuman`, v2.4
 - ✅ Os 67 modelos `.glb` estão ligados no jogo (`GlbModel`): giram para -Z, pés no chão, tamanho pela espécie, base redonda do alossauro cortada; se faltar o arquivo, usa o dino antigo (v2.0). Conferi por foto a direção da cabeça dos 67; giros manuais em `YAW_FIX`
 - ✅ 67 modelos 3D de dinos recebidos do usuário, renomeados para os IDs do jogo e colocados em `assets/modelos/` com a tabela em `docs/MODELOS_3D.md` (v1.9)
 - ✅ Lista das criaturas das fotos que ainda não existem no jogo (wyverns, golems, grifo, mamíferos, aquáticos, insetos...): `docs/COMPARACAO_FOTOS.md` seção 2 (v1.7)
@@ -315,3 +315,11 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Aviso: `scripts/voxel/glb_rig.gd` e `rig_data.gd` (esqueleto automático) ficaram só no meu ambiente, não enviados (a outra sessão fez a animação por vértices, que dispensa ossos por enquanto).
 - v2.2 (colisões, pendência 106): dinos contornam construções (corpo com `meta struct`), árvores e pedras (`meta solid`, em `resource_field.gd`). Teste `tests/test_bonk.tscn` passa. Falta o jogador não atravessar o dino.
 - v2.2 (pendência 109): derrapar ao frear forte (`skid_t`) e olhar em volta quando parado (`_look_to`), em `creature.gd`.
+
+## v2.4 (tarefa B, Claude do celular): personagens de verdade
+- Novo `scripts/actors/glb_human.gd` (`GlbHuman`): monta o humano do pacote CC0 (corpo com esqueleto de 65 ossos, olhos, sobrancelhas) + cabelo e barba (do `cabelos_presos_na_cabeca`) + roupas feitas copiando o corpo "inflado" só na região da camisa, calça e botas (acompanham a animação). `build_or_old(variante, sombras)` usa o novo e, se faltar arquivo, o boneco antigo. Variante 0 = jogador, 1 = Lúcia, 2 = Caio; `variant_for(nome, id)` escolhe a aparência dos outros pelo nome.
+- Novo `glb_human_sync.gd`: traduz os pivôs da animação antiga (hips/torso/head/arm/fore/leg/shin) para os ossos, então jogador, bots e menu continuam funcionando sem mexer nas animações. Os braços do modelo vêm abertos (pose em T); `ARM_DROP` os põe ao lado do corpo.
+- Ligado em `player.gd` (corpo e ferramenta na mão), `bot_manager.gd` (bots e ferramenta) e `hud.gd` (boneco do menu/perfil).
+- Ferramentas: `GlbHuman.hold` prende no osso da mão; ângulos em `HAND_POSE`.
+- Fotos de teste: `tools/shot_human.gd` (8 pessoas) e `tools/shot_hand.gd` (ferramenta na mão).
+- FALTA (tarefa B): mãos e braços em 1ª pessoa (22), escolha de pele no menu (18), animações próprias (19, 20, 21), armaduras (17).

@@ -63,7 +63,7 @@ func setup(w: World) -> void:
 	cs.shape = cap
 	cs.position = Vector3(0, 0.86, 0)
 	add_child(cs)
-	rig = HumanRig.build(0, bool(GameSession.settings.shadows))
+	rig = GlbHuman.build_or_old(0, bool(GameSession.settings.shadows))
 	add_child(rig)
 	piv = rig.get_meta("pivots")
 	_body_rest = (rig.get_meta("rest") as Dictionary)["hips"]
@@ -267,12 +267,8 @@ func set_held(model: String) -> void:
 		held_node.queue_free()
 		held_node = null
 	if model != "":
-		if held_att == null:
-			held_att = (rig.get_meta("pivots") as Dictionary)["foreR"]
 		held_node = VoxelModel.instantiate(model, false)
-		held_att.add_child(held_node)
-		held_node.position = Vector3(0, -0.28, 0.02)
-		held_node.rotation = Vector3(deg_to_rad(38), deg_to_rad(-90.0 if model in ["tool_axe", "tool_pick"] else 0.0), 0)
+		GlbHuman.hold(rig, held_node, model, model == "tool_bow")
 	if fp_held != null:
 		fp_held.queue_free()
 		fp_held = null

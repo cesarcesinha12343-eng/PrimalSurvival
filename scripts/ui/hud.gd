@@ -577,7 +577,7 @@ func _make_char_view() -> void:
 	vp.size = Vector2i(240, 320)
 	vp.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	_char_view.add_child(vp)
-	_char_rig = HumanRig.build(0, false)
+	_char_rig = GlbHuman.build_or_old(0, false)
 	vp.add_child(_char_rig)
 	var cam := Camera3D.new()
 	cam.fov = 28.0

@@ -1397,7 +1397,7 @@ func _social(sim: bool) -> void:
 # ------------------------------------------------------------------ corpos
 func _make_actor(b: Dictionary) -> void:
 	var n := Node3D.new()
-	var rig := HumanRig.build(int(b.id) + 1, false)
+	var rig := GlbHuman.build_or_old(GlbHuman.variant_for(str(b.name), int(b.id)), false)
 	n.add_child(rig)
 	n.set_meta("rig", rig)
 	var anim := HumanAnimator.new()
@@ -1449,9 +1449,7 @@ func _update_actor(b: Dictionary, dt: float) -> void:
 			old.queue_free()
 		if want != "":
 			var m := VoxelModel.instantiate(want, false)
-			(rig.get_meta("pivots") as Dictionary)["foreR"].add_child(m)
-			m.position = Vector3(0, -0.28, 0.02)
-			m.rotation = Vector3(deg_to_rad(38), 0, 0)
+			GlbHuman.hold(rig, m, want)
 			n.set_meta("held", m)
 		else:
 			n.set_meta("held", null)
