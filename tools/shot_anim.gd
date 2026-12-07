@@ -34,7 +34,7 @@ func _initialize() -> void:
 		z -= length * 1.1
 	var cam := Camera3D.new(); cam.projection = Camera3D.PROJECTION_ORTHOGONAL; cam.size = length * 1.5; vp.add_child(cam)
 	var mid := z * 0.5 + length * 0.55
-	cam.look_at_from_position(Vector3(length * 3.0, length * 0.32, mid), Vector3(0, length * 0.32, mid), Vector3.UP)
+	cam.look_at_from_position(Vector3(-length * 3.0, length * 0.32, mid), Vector3(0, length * 0.32, mid), Vector3.UP)
 func _process(_d: float) -> bool:
 	frames += 1
 	if frames == 30:

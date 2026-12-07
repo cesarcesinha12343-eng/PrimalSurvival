@@ -1,11 +1,12 @@
 class_name GlbModel
 extends RefCounted
 ## Carrega os modelos prontos de assets/modelos/<id>.glb no lugar do dino de blocos.
-## Vira o modelo para a frente ser -Z, põe os pés em y=0, escala pelo comprimento da espécie.
+## Vira o modelo para a frente ser +Z (é o que o creature.gd e o resto do jogo esperam: yaw = atan2(d.x, d.z)),
+## põe os pés em y=0, escala pelo comprimento da espécie.
 ## Se o .glb não existir, devolve null (o jogo usa o dino antigo, nunca quebra).
 
 # giro extra por espécie (graus), caso a cabeça saia para o lado errado: preencher conferindo as fotos
-const YAW_FIX := {"stegosaurus": 180.0, "spinosaurus": 180.0, "tylosaurus": 180.0}
+const YAW_FIX := {"stegosaurus": 180.0, "spinosaurus": 180.0, "tylosaurus": 180.0, "microraptor": 90.0, "pteranodon": 90.0, "tapejara": 90.0, "wyvern_ice": 90.0}
 static var _cache := {}
 # modelos que vieram com uma base de exposição colada: fração da altura (de baixo para cima) a recortar
 const CUT_BASE := {"allosaurus": 0.075}
@@ -126,7 +127,8 @@ static func build(id: String, length: float, shadows: bool) -> Node3D:
 	root.add_child(inner)
 	inner.add_child(m)
 	m.position = Vector3(-info.center.x, -info.min_y, -info.center.z)
-	inner.rotation.y = float(info.yaw)
+	# o jogo inteiro usa a frente em +Z (creature.gd: yaw = atan2(d.x, d.z)); antes os dinos andavam de costas
+	inner.rotation.y = float(info.yaw) + PI
 	inner.scale = Vector3.ONE * k
 	# o giro é em torno do centro: reposiciona o modelo dentro de "inner" antes de escalar
 	inner.position = Vector3.ZERO
