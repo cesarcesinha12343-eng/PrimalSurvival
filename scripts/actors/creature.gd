@@ -452,7 +452,8 @@ func _hit_wall(fwd: Vector3) -> bool:
 	position -= fwd * (0.25 + float(def.radius) * 0.25) * hard   # quica para trás
 	speed = 0.0
 	hurt_t = 0.35
-	world.toast.emit("%s bateu a cabeça na parede!" % str(def.name), "info") if world.has_signal("toast") else null
+	if world.has_signal("toast"):
+		world.toast.emit("%s bateu a cabeça na parede!" % str(def.name), "info")
 	return true
 
 func _stun(dt: float, _dp: float) -> void:
