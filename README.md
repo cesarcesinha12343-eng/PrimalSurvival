@@ -113,7 +113,7 @@
 | 110 | A | CORES NOVAS: 3 ou mais paletas por espécie, sorteadas ao nascer, e raras (albino, escuro, dourado) | 0% | Trocar a textura de cor do modelo |
 | 111 | A | Voadores e wyverns nos modelos novos: bater asa, planar, pousar, asas dobradas no chão | 0% | `pteranodon`, `tapejara`, `pterodactyl`, `wyvern_ice`, `wyvern_poison`, `wyvern_light`, `meganeura` |
 | 112 | A | Bichos de ÁGUA (10 modelos): nascer na água, nadar, morder, respirar, não sair da água | 0% | Lista em `docs/MODELOS_3D.md` |
-| 113 | A | Cadastrar as criaturas NOVAS em `scripts/core/data.gd` (vida, dano, doma, comida, onde nascem) | 0% | Lista em `docs/MODELOS_3D.md` (situação "criatura NOVA") |
+| 113 | A | Cadastrar as criaturas NOVAS em `scripts/core/data.gd` (vida, dano, doma, comida, onde nascem) | 75% | v2.1 (Claude do chat): 21 criaturas de terra cadastradas em data.gd (braquiossauro, mamute, lobo terrível, esmilodonte, urso, preguiça, tarbossauro, titanoboa...). Faltam as de ÁGUA e as que VOAM (meganeura, pterodáctilo) |
 | 114 | A | Versões LEVES de cada modelo (3 mil e 6 mil triângulos, textura 512) e LOD, para o celular não travar | 0% | Cada modelo tem ~19 mil triângulos |
 
 Legenda das tarefas: A = dinossauros | B = personagens, animação e mãos | C = mapa | D = texturas, gráficos e otimização | E = inteligência (Lúcia, Caio, bots) | F = online | G = itens, craftings e sistemas | H = interface (HUD e telas)

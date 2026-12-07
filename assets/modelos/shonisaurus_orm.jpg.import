@@ -1,0 +1,37 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://842h6erdrpn7"
+path="res://.godot/imported/shonisaurus_orm.jpg-a49505e718e95d5bae5f15db0eeed377.ctex"
+metadata={
+"vram_texture": false
+}
+generator_parameters={
+"md5": "c37a54d2feac964e3b772aa3da2cdcc2"
+}
+
+[deps]
+
+source_file="res://assets/modelos/shonisaurus_orm.jpg"
+dest_files=["res://.godot/imported/shonisaurus_orm.jpg-a49505e718e95d5bae5f15db0eeed377.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1

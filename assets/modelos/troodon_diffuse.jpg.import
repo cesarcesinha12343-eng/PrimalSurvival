@@ -1,0 +1,37 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://5r1kssp84pse"
+path="res://.godot/imported/troodon_diffuse.jpg-0898d94b96ade880c977b61c72db44fa.ctex"
+metadata={
+"vram_texture": false
+}
+generator_parameters={
+"md5": "5de6605ddd811bd2f5bf8f66c7369c95"
+}
+
+[deps]
+
+source_file="res://assets/modelos/troodon_diffuse.jpg"
+dest_files=["res://.godot/imported/troodon_diffuse.jpg-0898d94b96ade880c977b61c72db44fa.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1
