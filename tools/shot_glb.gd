@@ -8,7 +8,7 @@ func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	out = args[0]
 	var names := Array(args).slice(1)
-	vp = SubViewport.new(); vp.size = Vector2i(1500, 420); vp.own_world_3d = true
+	vp = SubViewport.new(); vp.size = Vector2i(1800, 360); vp.own_world_3d = true
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	root.add_child(vp)
 	var env := Environment.new(); env.background_mode = Environment.BG_COLOR; env.background_color = Color(0.62, 0.74, 0.86)

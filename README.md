@@ -14,7 +14,7 @@
 - As % iniciais são uma ESTIMATIVA feita ao montar este quadro (a partir do histórico das versões). Se achar que está errada, corrija e explique na Obs.
 - Detalhes de cada item: `HANDOFF.md` (tarefas A a H), `docs/FALTANDO_ARK.md` e `docs/PEDIDOS_DO_USUARIO.md`.
 
-**Progresso geral: ~23%** (média de 98 pendências; última atualização: v1.9)
+**Progresso geral: ~23%** (média de 97 pendências; última atualização: v1.9)
 
 | # | Tarefa | Pendência | % | Obs. |
 |---|---|---|---|---|
@@ -105,7 +105,6 @@
 | 97 | H | Personalizar HUD e trocar itens de slot CONFIRMADOS no celular | 75% |  |
 | 98 | H | Analógico (anel parado, só a bolinha mexe) CONFIRMADO no celular | 75% |  |
 | 99 | GERAL | O jogo inteiro IGUAL AO ARK (visual, interface, itens, sistemas) | 10% |  |
-| 104 | A | Ligar os 67 modelos de `assets/modelos/*.glb` no jogo no lugar dos dinos de blocos (virar para -Z, pés no chão, escala pelo tamanho da espécie, cortar a base redonda do alossauro) | 75% | v2.0: carregador `scripts/voxel/glb_model.gd` pronto e ligado em `creature.gd` (vira para -Z, pés no chão, escala pelo `length`; sem .glb usa o dino antigo). Conferi por foto 16 modelos (stego precisou girar 180°); FALTA conferir os outros 51 (use `tools/shot_glb.gd`) e cortar a base redonda do alossauro |
 | 105 | A | OSSOS: esqueleto (Skeleton3D) em TODOS os modelos, com os mesmos nomes de ossos em todos | 0% | Ver "O QUE FAZER" |
 | 106 | A | COLISÕES de cada dino (corpo, cabeça e cauda; não atravessar casa, árvore, pedra) | 0% | Ver "O QUE FAZER" |
 | 107 | A | Animações base: parado (respirar, olhar), andar, correr, deitar, dormir, nadar | 0% | Pé não pode deslizar |
@@ -135,6 +134,7 @@ O usuário conseguiu **67 modelos 3D prontos** (pasta `assets/modelos/`, tabela 
 11. **Antes de mexer em qualquer arquivo, baixe a versão mais nova do repositório** (outra IA pode ter mexido). Nunca sobrescreva arquivo de outra tarefa.
 
 ### ✅ CONCLUÍDO (itens que chegaram a 100%)
+- ✅ Os 67 modelos `.glb` estão ligados no jogo (`GlbModel`): giram para -Z, pés no chão, tamanho pela espécie, base redonda do alossauro cortada; se faltar o arquivo, usa o dino antigo (v2.0). Conferi por foto a direção da cabeça dos 67; giros manuais em `YAW_FIX`
 - ✅ 67 modelos 3D de dinos recebidos do usuário, renomeados para os IDs do jogo e colocados em `assets/modelos/` com a tabela em `docs/MODELOS_3D.md` (v1.9)
 - ✅ Lista das criaturas das fotos que ainda não existem no jogo (wyverns, golems, grifo, mamíferos, aquáticos, insetos...): `docs/COMPARACAO_FOTOS.md` seção 2 (v1.7)
 - ✅ Dinos pequenos e restantes (dodo, compy, oviraptor, troodon, kentrosaurus, amargasaurus, pachy...) com cores e olhos como no ARK (v1.8)
@@ -296,3 +296,5 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Ferramenta `tools/shot_glb.gd`: foto de lado dos modelos já ligados (cabeça à direita). Conferidos: stegosaurus, triceratops, utahraptor, yutyrannus, tarbosaurus, titanosaur, terror_bird, therizinosaur, wyvern_ice.
 - DICA: importar os 67 modelos no Godot leva ~5 min por rodada (`godot --headless --path . --import`, repetir até terminar; na minha máquina cada rodada importa uns 16). Só 16 estavam importados quando conferi.
 - CONFERE: próxima etapa = terminar de conferir a orientação dos 51 modelos restantes (preencher `YAW_FIX`), cortar a base do alossauro, depois pendência 105 (ossos).
+- Pendência 104 FECHADA (100%): orientação conferida em fotos para os 67 (corrigi stegosaurus, spinosaurus e tylosaurus com 180°); base do alossauro cortada por `CUT_BASE`; o carregador também funciona sem importar (lê o .glb direto no editor), útil porque importar os 67 no Godot travou em 16 na minha máquina. Se algum dino aparecer de costas no celular, some o ângulo em `YAW_FIX` (`scripts/voxel/glb_model.gd`).
+- CONFERE: próxima etapa = pendência 105 (ossos com os mesmos nomes em todos os modelos).

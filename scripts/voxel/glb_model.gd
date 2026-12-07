@@ -5,11 +5,66 @@ extends RefCounted
 ## Se o .glb não existir, devolve null (o jogo usa o dino antigo, nunca quebra).
 
 # giro extra por espécie (graus), caso a cabeça saia para o lado errado: preencher conferindo as fotos
-const YAW_FIX := {"stegosaurus": 180.0}
+const YAW_FIX := {"stegosaurus": 180.0, "spinosaurus": 180.0, "tylosaurus": 180.0}
 static var _cache := {}
+# modelos que vieram com uma base de exposição colada: fração da altura (de baixo para cima) a recortar
+const CUT_BASE := {"allosaurus": 0.075}
 
 static func has(id: String) -> bool:
-	return ResourceLoader.exists("res://assets/modelos/%s.glb" % id)
+	return ResourceLoader.exists("res://assets/modelos/%s.glb" % id) or FileAccess.file_exists("res://assets/modelos/%s.glb" % id)
+
+## Remove os triângulos da base redonda (tudo abaixo de frac da altura).
+static func _cut_base(n: Node, frac: float) -> void:
+	var vs := PackedVector3Array()
+	_verts(n, Transform3D.IDENTITY, vs)
+	if vs.is_empty():
+		return
+	var mn := 1e9
+	var mx := -1e9
+	for v in vs:
+		mn = minf(mn, v.y)
+		mx = maxf(mx, v.y)
+	_cut_node(n, Transform3D.IDENTITY, mn + (mx - mn) * frac)
+
+static func _cut_node(n: Node, xf: Transform3D, ylim: float) -> void:
+	if n is MeshInstance3D and (n as MeshInstance3D).mesh:
+		var mi := n as MeshInstance3D
+		var old: Mesh = mi.mesh
+		var nm := ArrayMesh.new()
+		for s in old.get_surface_count():
+			var arr: Array = old.surface_get_arrays(s)
+			var vv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var idx = arr[Mesh.ARRAY_INDEX]
+			if idx == null or (idx as PackedInt32Array).is_empty():
+				continue
+			var keep := PackedInt32Array()
+			var ii: PackedInt32Array = idx
+			for t in range(0, ii.size() - 2, 3):
+				var hi := maxf(maxf((xf * vv[ii[t]]).y, (xf * vv[ii[t + 1]]).y), (xf * vv[ii[t + 2]]).y)
+				if hi >= ylim:
+					keep.append(ii[t]); keep.append(ii[t + 1]); keep.append(ii[t + 2])
+			arr[Mesh.ARRAY_INDEX] = keep
+			nm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+			nm.surface_set_material(nm.get_surface_count() - 1, old.surface_get_material(s))
+		mi.mesh = nm
+	for c in n.get_children():
+		var t2 := xf
+		if c is Node3D:
+			t2 = xf * (c as Node3D).transform
+		_cut_node(c, t2, ylim)
+
+## Carrega o modelo: pelo jeito normal (importado) ou, se ainda não importou (só no editor/testes), direto do arquivo.
+static func _load_scene(path: String) -> Node3D:
+	if ResourceLoader.exists(path):
+		var ps = load(path)
+		if ps is PackedScene:
+			return (ps as PackedScene).instantiate()
+	if FileAccess.file_exists(path):
+		var doc := GLTFDocument.new()
+		var st := GLTFState.new()
+		if doc.append_from_file(path, st) == OK:
+			return doc.generate_scene(st) as Node3D
+	return null
 
 static func _verts(n: Node, xf: Transform3D, out: PackedVector3Array) -> void:
 	if n is MeshInstance3D and (n as MeshInstance3D).mesh:
@@ -59,12 +114,11 @@ static func _measure(id: String, m: Node3D) -> Dictionary:
 ## length = comprimento da espécie em metros (data.gd). Devolve null se não houver modelo.
 static func build(id: String, length: float, shadows: bool) -> Node3D:
 	var path := "res://assets/modelos/%s.glb" % id
-	if not ResourceLoader.exists(path):
+	var m: Node3D = _load_scene(path)
+	if m == null:
 		return null
-	var ps = load(path)
-	if not (ps is PackedScene):
-		return null
-	var m: Node3D = (ps as PackedScene).instantiate()
+	if CUT_BASE.has(id):
+		_cut_base(m, float(CUT_BASE[id]))
 	var info := _measure(id, m)
 	var k: float = length / maxf(float(info.long), 0.01)
 	var root := Node3D.new()
