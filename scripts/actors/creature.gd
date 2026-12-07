@@ -102,6 +102,8 @@ func setup(w: World, p_cid: int, p_sid: String, p_level: int, pos: Vector3, rng:
 	if glb_vis != null:
 		visual = glb_vis
 		GlbModel.configure(glb_vis, def)
+		palette = _pick_palette()
+		_apply_palette(glb_vis, PALETTES[palette][1])
 	elif str(def.kind) == "ptera" and SmoothFlyer.SP.has(str(def.id)):
 		visual = SmoothFlyer.build(str(def.id), bool(GameSession.settings.shadows))
 	else:
@@ -436,6 +438,46 @@ func _walk_to(target: Vector3, spd: float, dt: float, stop: float) -> bool:
 	return false
 
 ## Corre e bate a cabeça numa construção: fica tonto 3 a 5 segundos (parado e vulnerável).
+## Paletas de cor (nome, multiplicador da cor do modelo). As 4 primeiras são comuns; as últimas 3 são RARAS.
+const PALETTES := [
+	["normal", Color(1.0, 1.0, 1.0)],
+	["quente", Color(1.2, 0.92, 0.76)],
+	["fria", Color(0.8, 0.93, 1.18)],
+	["musgo", Color(0.88, 1.12, 0.8)],
+	["escuro", Color(0.52, 0.52, 0.58)],
+	["albino", Color(2.1, 2.1, 2.05)],
+	["dourado", Color(1.7, 1.3, 0.45)],
+]
+var palette := 0
+
+func _pick_palette() -> int:
+	# sorteio fixo pelo número do registro do dino: o mesmo dino sempre nasce com a mesma cor
+	var seed_id: int = int(rec.get("id", cid)) if rec is Dictionary else cid
+	var r := RandomNumberGenerator.new()
+	r.seed = hash("%s_%d" % [str(def.id), seed_id])
+	var x := r.randf()
+	if x < 0.03:
+		return 4       # escuro (3%)
+	if x < 0.045:
+		return 5       # albino (1,5%)
+	if x < 0.06:
+		return 6       # dourado (1,5%)
+	return [0, 0, 0, 1, 2, 3][r.randi() % 6]
+
+func _apply_palette(n: Node, tint: Color) -> void:
+	if tint == Color(1, 1, 1):
+		return
+	if n is MeshInstance3D:
+		var mi := n as MeshInstance3D
+		for s in mi.get_surface_override_material_count():
+			var m := mi.get_surface_override_material(s)
+			if m is ShaderMaterial:
+				var base = (m as ShaderMaterial).get_shader_parameter("albedo_color")
+				var bc: Color = base if base is Color else Color.WHITE
+				(m as ShaderMaterial).set_shader_parameter("albedo_color", Color(bc.r * tint.r, bc.g * tint.g, bc.b * tint.b, bc.a))
+	for ch in n.get_children():
+		_apply_palette(ch, tint)
+
 var _ray_t := 0.0
 var _prev_speed := 0.0
 var skid_t := 0.0        # derrapando depois de frear forte
