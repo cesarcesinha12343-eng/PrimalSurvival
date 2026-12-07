@@ -109,7 +109,7 @@
 | 106 | A | COLISÕES de cada dino (corpo, cabeça e cauda; não atravessar casa, árvore, pedra) | 0% | Ver "O QUE FAZER" |
 | 107 | A | Animações base: parado (respirar, olhar), andar, correr, deitar, dormir, nadar | 0% | Pé não pode deslizar |
 | 108 | A | Animações de combate: morder, cauda, cabeçada, pisão, rugir, tomar dano, nocaute, morrer | 0% | |
-| 109 | A | Comportamento REALISTA: dino correndo atrás do jogador BATE A CABEÇA na casa e fica tonto; derrapa ao frear; olha em volta; fareja; dorme à noite; bando; foge | 0% | Ver "O QUE FAZER" |
+| 109 | A | Comportamento REALISTA: dino correndo atrás do jogador BATE A CABEÇA na casa e fica tonto; derrapa ao frear; olha em volta; fareja; dorme à noite; bando; foge | 25% | v2.2: dino que corre (perseguindo ou fugindo) e bate numa construção (parede, porta, fundação) fica TONTO 3 a 5 s, parado e balançando, e quica para trás. Faltam: derrapar ao frear, farejar, olhar em volta, bando |
 | 110 | A | CORES NOVAS: 3 ou mais paletas por espécie, sorteadas ao nascer, e raras (albino, escuro, dourado) | 0% | Trocar a textura de cor do modelo |
 | 111 | A | Voadores e wyverns nos modelos novos: bater asa, planar, pousar, asas dobradas no chão | 0% | `pteranodon`, `tapejara`, `pterodactyl`, `wyvern_ice`, `wyvern_poison`, `wyvern_light`, `meganeura` |
 | 112 | A | Bichos de ÁGUA (10 modelos): nascer na água, nadar, morder, respirar, não sair da água | 0% | Lista em `docs/MODELOS_3D.md` |
@@ -306,3 +306,10 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Quem for ligar uma criatura nova (pendência 113) ou textura nova (pendência 35): traga SÓ aquele arquivo de volta de `_guardado/`.
 - AVISO sobre o tamanho do repositório: a pasta `.git` tem ~528 MB por causa do histórico (cada rebake dos `.vxm/.vsm` guardou uma cópia nova). Isso só pesa ao baixar o repositório pela primeira vez; limpar exige reescrever o histórico e precisa de autorização do dono.
 - Obs. de outro trabalho: o gerador automático de ossos (pendência 105) ainda NÃO foi enviado; falta gerar os arquivos de ossos prontos para o jogo não calcular na hora.
+
+## v2.2 (tarefa A, pendência 109: bater a cabeça)
+- `creature.gd`: novo estado `S.STUN`. Em `_walk_to`, quando o dino corre (CHASE/FLEE, velocidade > 2,2) um raio curto na frente do peito (`_hit_wall`) detecta construções (`world.gd` marca o corpo das estruturas com `set_meta("struct", true)`). Se bater: quica um pouco para trás, toma um susto (animação de dano), avisa "X bateu a cabeça na parede!" e fica tonto de 3 a 5 s (cabeça baixa, balançando e olhando para os lados), vulnerável. Depois volta a perseguir (se o jogador estiver perto) ou fica parado. Tempo de espera de 6 s antes de poder bater de novo.
+- Árvores e pedras NÃO deixam tonto (só construções), para não travar dinos na floresta.
+- Teste `smoke_main` passou, mas não vi o tombo acontecendo no jogo: confira perto de uma casa.
+- CONFERE: próxima etapa = pendência 106 (colisões: dino grande não atravessa casa/árvore) e o resto da 109.
+- Aviso: `scripts/voxel/glb_rig.gd` e `rig_data.gd` (esqueleto automático) ficaram só no meu ambiente, não enviados (a outra sessão fez a animação por vértices, que dispensa ossos por enquanto).

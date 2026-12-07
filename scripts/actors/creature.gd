@@ -3,7 +3,7 @@ extends Node3D
 ## Criatura voxel: IA por temperamento (ARK-like), caça, fuga de predadores, nocaute, doma, sela e montaria. LOD de modelo e de animação.
 
 var hurt_t := 0.0
-enum S { IDLE, WANDER, EAT, ALERT, FLEE, THREAT, CHASE, ATTACK, RECOVER, FOLLOW, STAY, KO, DEAD, MOUNTED }
+enum S { IDLE, WANDER, EAT, ALERT, FLEE, THREAT, CHASE, ATTACK, RECOVER, FOLLOW, STAY, KO, DEAD, MOUNTED, STUN }
 
 var world: World
 var rec: Dictionary = {}
@@ -23,6 +23,8 @@ var home := Vector3.ZERO
 var dest := Vector3.ZERO
 var timer := 1.0
 var blocked := 0.0
+var stun_t := 0.0        # tempo tonto depois de bater a cabeça numa parede
+var _bonk_cd := 0.0
 var ground_y := 0.0
 var alt := 0.0
 var atk_t := 0.0
@@ -173,6 +175,7 @@ func tick(dt: float, pl: Player, dp: float) -> void:
 		S.KO: _ko(dt)
 		S.DEAD: dead_t += dt
 		S.MOUNTED: pass
+		S.STUN: _stun(dt, dp)
 		_: _ai(dt, pl, dp)
 	_ground(dt)
 	_anim_acc += dt
@@ -403,6 +406,8 @@ func _walk_to(target: Vector3, spd: float, dt: float, stop: float) -> bool:
 	speed = move_toward(speed, spd, dt * 5.0)
 	var fwd := Vector3(sin(yaw), 0, cos(yaw))
 	var np := position + fwd * speed * dt
+	if (state == S.CHASE or state == S.FLEE) and speed > 2.2 and not _flying and _hit_wall(fwd):
+		return false
 	var nh := world.gen.height_at(np.x, np.z)
 	var here := world.gen.height_at(position.x, position.z)
 	var ok := _flying or ((nh > 0.3 or (nh > 0.0 and nh >= here - 0.02)) and nh - ground_y < 1.3) or (bool(def.swims) and nh - ground_y < 1.3)
@@ -429,6 +434,35 @@ func _walk_to(target: Vector3, spd: float, dt: float, stop: float) -> bool:
 	position.z = np.z
 	return false
 
+## Corre e bate a cabeça numa construção: fica tonto 3 a 5 segundos (parado e vulnerável).
+func _hit_wall(fwd: Vector3) -> bool:
+	if _bonk_cd > 0.0 or not is_inside_tree():
+		return false
+	var h := maxf(0.8, float(def.height) * 0.6)
+	var from := position + Vector3(0, h, 0)
+	var to := from + fwd * (float(def.radius) + 0.7 + speed * 0.12)
+	var q := PhysicsRayQueryParameters3D.create(from, to, 1)
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty() or not (hit.collider is Node) or not (hit.collider as Node).has_meta("struct"):
+		return false
+	state = S.STUN
+	stun_t = world.rng.randf_range(3.0, 5.0)
+	_bonk_cd = 6.0
+	var hard := clampf(speed / maxf(float(def.run), 1.0), 0.3, 1.0)
+	position -= fwd * (0.25 + float(def.radius) * 0.25) * hard   # quica para trás
+	speed = 0.0
+	hurt_t = 0.35
+	world.toast.emit("%s bateu a cabeça na parede!" % str(def.name), "info") if world.has_signal("toast") else null
+	return true
+
+func _stun(dt: float, _dp: float) -> void:
+	speed = move_toward(speed, 0.0, dt * 12.0)
+	stun_t -= dt
+	yaw += sin(stun_t * 2.6) * dt * 0.9    # cambaleia olhando para os lados
+	if stun_t <= 0.0:
+		prey = null
+		_to(S.CHASE if _dp < float(def.perception) * 1.2 else S.IDLE, 8.0)
+
 func _ground(dt: float) -> void:
 	var gh := maxf(world.gen.smooth_height(position.x, position.z), WorldGen.WATER_Y - 0.4 if bool(def.swims) else -99.0)
 	if _flying:
@@ -454,6 +488,7 @@ func _animate(dt: float) -> void:
 		S.KO: st = "ko"
 		S.DEAD: st = "dead"
 		S.MOUNTED: st = "walk" if speed > 0.1 else "idle"
+		S.STUN: st = "rest"
 	if hurt_t > 0.0:
 		hurt_t = maxf(0.0, hurt_t - dt)
 		if st != "ko" and st != "dead" and st != "attack":
@@ -477,6 +512,11 @@ func _animate(dt: float) -> void:
 	if visual != null and visual.has_meta("glb"):
 		GlbModel.animate(visual, st, speed, anim.t, anim.phase)
 	rotation.y = yaw
+	_bonk_cd = maxf(0.0, _bonk_cd - dt)
+	if state == S.STUN:
+		visual.rotation = Vector3(0.05 * sin(anim.t * 3.1), 0.12 * sin(anim.t * 2.0), 0.10 * sin(anim.t * 4.3))
+	elif visual.rotation != Vector3.ZERO:
+		visual.rotation = visual.rotation.lerp(Vector3.ZERO, clampf(dt * 6.0, 0.0, 1.0))
 	var lie := state == S.KO or state == S.DEAD
 	rotation.z = lerp_angle(rotation.z, PI * 0.5 if lie else 0.0, clampf(dt * 3.0, 0.0, 1.0))
 	visual.position.y = lerpf(visual.position.y, float(def.radius) * 0.55 if lie else 0.0, clampf(dt * 3.0, 0.0, 1.0))
