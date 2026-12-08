@@ -19,12 +19,12 @@
 | # | Tarefa | Pendência | % | Obs. |
 |---|---|---|---|---|
 | 15 | B | Caio e os outros sobreviventes com aparência sorteada e fixa (corpo, pele, cabelo) | 75% | v2.4: 8 aparências fixas (cabelo, cor do cabelo, pele clara/escura, roupa) escolhidas pelo nome; homens e mulheres separados. Falta mais variedade de corpo |
-| 17 | B | Personagens VESTIDOS como no ARK (cáqui, barba, rabo de cavalo, armaduras) | 75% | v2.4: roupas por cima do corpo (camisa/top curto, calça, botas) que acompanham os ossos. Faltam armaduras e roupa de pele/couro |
+| 17 | B | Personagens VESTIDOS como no ARK (cáqui, barba, rabo de cavalo, armaduras) | 75% | v2.5: personagens COMEÇAM só de roupa íntima; a roupa aparece conforme a armadura equipada (`GlbHuman.set_outfit`). Faltam mais peças fabricáveis (pano, couro, blindada, banho) |
 | 18 | B | Escolha de pele clara/escura no menu Perfil | 0% |  |
 | 19 | B | Animações do corpo inteiro: parado, andar, correr, agachar, pular/cair, nadar | 50% | v2.4: o corpo novo usa as animações antigas via ponte `GlbHumanSync` (andar, correr, agachar, nadar, pular). Faltam animações feitas para o esqueleto novo (mais suaves) |
 | 20 | B | Animações de ação: bater, machado, picareta, comer, beber, arco, dano, dormir, morrer | 10% |  |
 | 21 | B | Animações de montar, construir, conversar, acenar, sentar | 0% |  |
-| 22 | B | Mãos e braços de VERDADE em 1ª pessoa (do mesmo modelo do personagem) | 0% |  |
+| 22 | B | Mãos e braços de VERDADE em 1ª pessoa (do mesmo modelo do personagem) | 75% | v2.5: braços, mangas e mãos de verdade em 1ª pessoa (mesmo corpo do personagem), dedos fecham no cabo (`GlbHuman.build_fp`). Falta afinar o encaixe de cada ferramenta |
 | 23 | B | Ferramentas na mão do jeito certo (lâmina para frente, arco na esquerda) | 75% | v2.4: ferramenta presa no osso da mão (`GlbHuman.hold`, poses em `HAND_POSE`); falta conferir cada ferramenta no jogo |
 | 24 | C | Ilha com as 4 regiões (Island, Fjordur, Valguero, Ragnarok) como na ref_08 | 0% |  |
 | 25 | C | Cachoeiras grandes com lago | 0% |  |
@@ -350,3 +350,12 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Ferramentas: `GlbHuman.hold` prende no osso da mão; ângulos em `HAND_POSE`.
 - Fotos de teste: `tools/shot_human.gd` (8 pessoas) e `tools/shot_hand.gd` (ferramenta na mão).
 - FALTA (tarefa B): mãos e braços em 1ª pessoa (22), escolha de pele no menu (18), animações próprias (19, 20, 21), armaduras (17).
+
+## v2.5 (celular): só dinos realistas, mãos novas, começar sem roupa
+- **Só dinos com modelo 3D realista (.glb) nascem no mundo** (`world.gd`, tabela de nascimento): 55 espécies. Ficaram FORA (sem .glb): dodo, archaeopteryx, pegomastax, oviraptor, gallimimus, pachy, kentrosaurus, megalosaurus, velonasaur, morellatops, amargasaurus, argentavis, gigantoraptor, dreadnoughtus, concavenator, cryolophosaurus, megaraptor, acrocanthosaurus, quetzal, dimorphodon, wyvern_fire, wyvern_crystal, griffin, fjordhawk, vampire_bat. Para voltar um deles: coloque o `.glb` em `assets/modelos/<id>.glb`.
+- Voadores com .glb (pteranodon, tapejara...) agora usam o modelo realista; alfa/tek usam o modelo do dino base (`base_id` no `data.gd`) com o tamanho aumentado.
+- Dinos iniciais da praia agora são parassauros (o dodô saiu). Bots voam de pteranodo/tapejara.
+- Mais bichos: `ZONE_CAP` subiu ~35%.
+- **Mãos em 1ª pessoa novas**: `GlbHuman.build_fp` (braços, manga, mão e dedos do mesmo corpo). O `fp_arms` de massinha só é usado se faltar arquivo.
+- **Começa sem roupa** (homem de cueca, mulher de top e calcinha); camisa/calça/botas aparecem ao equipar armadura. Pronto para as roupas fabricáveis.
+- Ferramentas de foto: `tools/shot_fp.gd` (mãos 1ª pessoa), `tools/shot_human.gd`.

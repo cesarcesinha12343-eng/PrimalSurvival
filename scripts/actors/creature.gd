@@ -97,8 +97,9 @@ func setup(w: World, p_cid: int, p_sid: String, p_level: int, pos: Vector3, rng:
 			far_m = model + "_p"
 			lod_d = 70.0
 	var glb_vis: Node3D = null
-	if str(def.kind) != "ptera":
-		glb_vis = GlbModel.build(str(def.id), float(def.length), bool(GameSession.settings.shadows))
+	var gid := str(def.get("base_id", def.id))
+	if GlbModel.has(gid):
+		glb_vis = GlbModel.build(gid, float(def.length) * float(def.get("scale", 1.0)), bool(GameSession.settings.shadows))
 	if glb_vis != null:
 		visual = glb_vis
 		GlbModel.configure(glb_vis, def)

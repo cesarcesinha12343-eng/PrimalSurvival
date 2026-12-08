@@ -17,7 +17,7 @@ signal talk_request(bot_id: int)
 signal npc_speech(bot_id: int, who: String, text: String)
 
 const DAY_SECONDS := 1200.0
-const ZONE_CAP := {"LITORAL": 22, "CAMPO": 30, "SEQUOIA": 18, "PANTANO": 16, "MONTANHA": 16, "NEVE": 20, "CAVERNA": 8, "PICOS": 8, "VULCAO": 14, "CAVERNA_TEK": 5}
+const ZONE_CAP := {"LITORAL": 30, "CAMPO": 40, "SEQUOIA": 26, "PANTANO": 22, "MONTANHA": 22, "NEVE": 26, "CAVERNA": 8, "PICOS": 8, "VULCAO": 14, "CAVERNA_TEK": 5}
 var gen: WorldGen
 var terrain: Terrain
 var field: ResourceField
@@ -206,6 +206,9 @@ func _build_spawn_table() -> void:
 	for zn in WorldGen.ZONES:
 		_spawn_table[zn] = []
 	for sid in Data.species_ids:
+		# só entram no mundo os dinos com modelo 3D realista (.glb); os de blocos antigos ficam de fora
+		if not GlbModel.has(str(Data.species[sid].get("base_id", sid))):
+			continue
 		for z in Data.species[sid].zones:
 			if _spawn_table.has(z[0]):
 				_spawn_table[z[0]].append([sid, float(z[1])])
@@ -278,7 +281,7 @@ func _fill_zones(initial: bool) -> void:
 	# dodôs iniciais perto da praia de partida (começo mais amigável)
 	var near := 0
 	for rid in recs:
-		if recs[rid].sid == "dodo" and Vector2(recs[rid].pos.x - spawn_pos.x, recs[rid].pos.z - spawn_pos.z).length() < 110.0:
+		if recs[rid].sid == "parasaur" and Vector2(recs[rid].pos.x - spawn_pos.x, recs[rid].pos.z - spawn_pos.z).length() < 110.0:
 			near += 1
 	var g := 0
 	while near < 3 and g < 40:
@@ -288,7 +291,7 @@ func _fill_zones(initial: bool) -> void:
 		var q := spawn_pos + Vector3(cos(a) * d, 0, sin(a) * d)
 		q.y = gen.height_at(q.x, q.z)
 		if q.y > 0.6:
-			spawn_rec("dodo", rng.randi_range(1, 6), q, "LITORAL")
+			spawn_rec("parasaur", rng.randi_range(1, 6), q, "LITORAL")
 			near += 1
 
 func _manage_recs() -> void:

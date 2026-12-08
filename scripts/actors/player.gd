@@ -21,6 +21,8 @@ var fp: Node3D
 var fp_anim := {}
 var fp_att: BoneAttachment3D
 var fp_held: Node3D
+var _outfit_t := 0.0
+var fp_rig: Node3D = null   # braços novos em 1ª pessoa (GlbHuman.build_fp)
 var fp_model := ""
 const FP_BASE := Vector3(0.0, -0.06, -0.02)
 const FP_ROT := {"tool_axe": Vector3(38, -90, 0), "tool_pick": Vector3(38, -90, 0), "tool_club": Vector3(45, 0, 0), "tool_spear": Vector3(68, 0, 0), "tool_luneta": Vector3(80, 0, 0), "tool_bow": Vector3(8, 90, 0), "tool_torch": Vector3(30, 0, 0)}
@@ -91,8 +93,16 @@ func setup(w: World) -> void:
 func _build_fp() -> void:
 	fp = Node3D.new()
 	cam.add_child(fp)
-	var m := VoxelModel.instantiate("fp_arms", false)
-	m.rotation.y = PI
+	var m: Node3D = null
+	if GlbHuman.available():
+		m = GlbHuman.build_fp(0)   # braços e mãos de verdade (mesmo corpo do personagem)
+		if m != null:
+			m.rotation.y = PI
+			m.position = Vector3(0.0, -1.5955, -0.0654)
+			fp_rig = m
+	if m == null:
+		m = VoxelModel.instantiate("fp_arms", false)
+		m.rotation.y = PI
 	fp.add_child(m)
 	fp.position = FP_BASE
 	for n in ["armR", "foreR", "armL", "foreL"]:
@@ -276,12 +286,16 @@ func set_held(model: String) -> void:
 		torch_light.visible = model == "tool_torch"
 	if model != "" and fp_arms.has("foreR") and fp_arms["foreR"] != null:
 		fp_held = VoxelModel.instantiate(model, false)
-		var hand: Node3D = fp_arms["foreL"] if model == "tool_bow" else fp_arms["foreR"]
-		hand.add_child(fp_held)
-		fp_held.position = Vector3(0, 0.0, 0.34) if model == "tool_bow" else Vector3(0, -0.02, 0.33)
-		var fr: Vector3 = FP_ROT.get(model, Vector3(45, 0, 0))
-		fp_held.rotation = Vector3(deg_to_rad(fr.x), deg_to_rad(fr.y), deg_to_rad(fr.z))
-		fp_held.scale = Vector3.ONE * 0.9
+		if fp_rig != null:
+			GlbHuman.hold_fp(fp_rig, fp_held, model, model == "tool_bow")
+			fp_held.scale = Vector3.ONE * 0.9
+		else:
+			var hand: Node3D = fp_arms["foreL"] if model == "tool_bow" else fp_arms["foreR"]
+			hand.add_child(fp_held)
+			fp_held.position = Vector3(0, 0.0, 0.34) if model == "tool_bow" else Vector3(0, -0.02, 0.33)
+			var fr: Vector3 = FP_ROT.get(model, Vector3(45, 0, 0))
+			fp_held.rotation = Vector3(deg_to_rad(fr.x), deg_to_rad(fr.y), deg_to_rad(fr.z))
+			fp_held.scale = Vector3.ONE * 0.9
 
 func apply_view() -> void:
 	arm.spring_length = 0.02 if first_person else 4.4
@@ -316,6 +330,10 @@ func _look(dt: float) -> void:
 	pitch = clampf(pitch - deg_to_rad(d.y) * inv_y, deg_to_rad(-75), deg_to_rad(60))
 
 func _physics_process(dt: float) -> void:
+	_outfit_t -= dt
+	if _outfit_t <= 0.0 and world != null and world.pd != null:
+		_outfit_t = 0.4
+		GlbHuman.set_outfit(rig, world.pd.armor)
 	if not active:
 		return
 	_t += dt

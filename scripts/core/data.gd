@@ -254,6 +254,7 @@ func _build_species() -> void:
 		var b: Dictionary = species[base]
 		var d := b.duplicate(true)
 		d.id = "alfa_" + base
+		d.base_id = base
 		d.name = "Alfa " + str(b.name)
 		d.power = mini(5, int(b.power) + 1)
 		d.scale = 1.22
@@ -272,6 +273,7 @@ func _build_species() -> void:
 		var b2: Dictionary = species[base]
 		var t := b2.duplicate(true)
 		t.id = "tek_" + base
+		t.base_id = base
 		t.name = "Tek " + str(b2.name)
 		t.power = 5
 		t.scale = 1.15

@@ -14,8 +14,8 @@ const PH_FLY := 4
 const PH_SEEK := 5
 const PH_WAIT := 6
 const PH_DONE := 7
-const FLYERS := ["argentavis", "pteranodon", "quetzal"]
-const FLYERS_PREF := {0: ["argentavis", "pteranodon"], 1: ["quetzal", "argentavis", "pteranodon"]}
+const FLYERS := ["pteranodon", "tapejara"]
+const FLYERS_PREF := {0: ["tapejara", "pteranodon"], 1: ["pteranodon", "tapejara"]}
 var w: World
 var bots: Array = []
 var tribes := {}

@@ -101,6 +101,7 @@ static func _mat(c: Color, rough := 0.9) -> StandardMaterial3D:
 	return m
 
 static func build(variant: int, shadows: bool = false) -> Node3D:
+	var root_clothes: MeshInstance3D = null
 	var look: Dictionary = LOOKS[variant % LOOKS.size()]
 	var sex: String = look.sex
 	var scn := _scene(BODY[sex])
@@ -145,12 +146,10 @@ static func build(variant: int, shadows: bool = false) -> Node3D:
 		cm.cast_shadow = body.cast_shadow
 		sk.add_child(cm)
 		var top := 0 if str(look.top) == "shirt" else 1
-		cm.set_surface_override_material(top, _mat(look.shirt))
-		cm.set_surface_override_material(1 - top, null)
-		cm.set_surface_override_material(2, _mat(look.pants))
-		cm.set_surface_override_material(3, _mat(look.boots, 0.7))
-		# superfície que não será usada: some
-		am_hide(cm, 1 - top)
+		# começa só de roupa íntima (a textura do corpo já traz cueca/top): tudo escondido até equipar roupa
+		for si in 4:
+			am_hide(cm, si)
+		root_clothes = cm
 	# cabelo, barba
 	var hairs: Array = [str(look.hair)]
 	if bool(look.beard):
@@ -200,6 +199,8 @@ static func build(variant: int, shadows: bool = false) -> Node3D:
 	root.set_meta("rest", rest)
 	root.set_meta("glb_human", true)
 	root.set_meta("skeleton", sk)
+	root.set_meta("clothes", root_clothes)
+	root.set_meta("look", look)
 	root.scale = Vector3.ONE * (0.98 + 0.04 * float((variant * 7) % 5) / 4.0)
 	return root
 
@@ -255,3 +256,195 @@ static func variant_for(bot_name: String, bot_id: int) -> int:
 	if bot_name == "Caio":
 		return 2
 	return f_ids[bot_id % f_ids.size()] if fem else m_ids[bot_id % m_ids.size()]
+
+static var _arms := {}
+
+static func _is_arm_bone(nm: String) -> bool:
+	return nm.begins_with("clavicle") or nm.begins_with("upperarm") or nm.begins_with("lowerarm") or nm.begins_with("hand_") or nm.contains("index_") or nm.contains("middle_") or nm.contains("pinky_") or nm.contains("ring_") or nm.contains("thumb_")
+
+## Só os braços do corpo (pele) e as mangas (camisa até o cotovelo), com a mesma pele do esqueleto.
+static func _make_arms(sex: String, body: MeshInstance3D) -> ArrayMesh:
+	if _arms.has(sex):
+		return _arms[sex]
+	var arr: Array = body.mesh.surface_get_arrays(0)
+	var skin: Skin = body.skin
+	var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var ns: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var bn = arr[Mesh.ARRAY_BONES]
+	var wt = arr[Mesh.ARRAY_WEIGHTS]
+	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var per: int = int(bn.size() / vs.size())
+	var owner: Array = []
+	owner.resize(vs.size())
+	for v in vs.size():
+		var best := 0
+		var bw := -1.0
+		for k in per:
+			if wt[v * per + k] > bw:
+				bw = wt[v * per + k]
+				best = bn[v * per + k]
+		owner[v] = str(skin.get_bind_name(best))
+	var am := ArrayMesh.new()
+	for sleeve in [false, true]:
+		var keep := PackedInt32Array()
+		for t in range(0, idx.size() - 2, 3):
+			var ok := true
+			for k in 3:
+				var nm: String = owner[idx[t + k]]
+				if sleeve:
+					ok = ok and nm.begins_with("upperarm")
+				else:
+					ok = ok and _is_arm_bone(nm)
+			if ok:
+				keep.append(idx[t]); keep.append(idx[t + 1]); keep.append(idx[t + 2])
+		var a2: Array = arr.duplicate()
+		for ci in [Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM1, Mesh.ARRAY_CUSTOM2, Mesh.ARRAY_CUSTOM3]:
+			a2[ci] = null
+		if sleeve:
+			var nv := PackedVector3Array()
+			nv.resize(vs.size())
+			for v in vs.size():
+				nv[v] = vs[v] + ns[v] * 0.010
+			a2[Mesh.ARRAY_VERTEX] = nv
+		a2[Mesh.ARRAY_INDEX] = keep
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a2)
+	_arms[sex] = am
+	return am
+
+## Braços e mãos em primeira pessoa (mesmo corpo e roupa do personagem). Tem os pivôs armL/R, foreL/R, fingL/Rn, thumbL/R
+## com os mesmos nomes do antigo fp_arms; o GlbHumanSync move os ossos.
+static func build_fp(variant: int) -> Node3D:
+	var look: Dictionary = LOOKS[variant % LOOKS.size()]
+	var sex: String = look.sex
+	var scn := _scene(BODY[sex])
+	if scn == null:
+		return null
+	var sk: Skeleton3D = _find(scn, "Skeleton3D") as Skeleton3D
+	var body: MeshInstance3D = null
+	for c in sk.get_children():
+		if c is MeshInstance3D and (c as MeshInstance3D).mesh.get_aabb().size.y > 1.0:
+			body = c
+	if body == null:
+		return null
+	var root := Node3D.new()
+	var model := Node3D.new()
+	root.add_child(model)
+	model.add_child(scn)
+	var gl := func(bone: String) -> Vector3:
+		var t := Transform3D.IDENTITY
+		var b := sk.find_bone(bone)
+		while b >= 0:
+			t = sk.get_bone_rest(b) * t
+			b = sk.get_bone_parent(b)
+		return t.origin
+	if (gl.call("ball_l") as Vector3).z < (gl.call("foot_l") as Vector3).z:
+		model.rotation.y = PI
+	for c in sk.get_children():
+		sk.remove_child(c)
+		c.free()
+	var am := _make_arms(sex, body_mesh_source(sex))
+	var mi := MeshInstance3D.new()
+	mi.mesh = am
+	mi.skin = _skin_cache[sex]
+	mi.skeleton = NodePath("..")
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.extra_cull_margin = 2.0
+	sk.add_child(mi)
+	var skin_mat: Material = _body_mat(sex, look)
+	mi.set_surface_override_material(0, skin_mat)
+	if str(look.top) == "shirt":
+		mi.set_surface_override_material(1, _mat(look.shirt))
+	else:
+		am_hide(mi, 1)
+	var piv := {}
+	var mk := func(nm: String) -> void:
+		var n := Node3D.new()
+		n.name = nm
+		piv[nm] = n
+		root.add_child(n)
+	for nm in ["armL", "armR", "foreL", "foreR", "thumbL", "thumbLb", "thumbR", "thumbRb"]:
+		mk.call(nm)
+	for sd in ["L", "R"]:
+		for i in 4:
+			mk.call("fing%s%d" % [sd, i])
+			mk.call("fing%s%db" % [sd, i])
+	for side in ["l", "r"]:
+		var ba := BoneAttachment3D.new()
+		ba.name = "Hand_" + side
+		ba.bone_name = "hand_" + side
+		sk.add_child(ba)
+		root.set_meta("hand_" + side, ba)
+	var sync := GlbHumanSync.new()
+	root.add_child(sync)
+	sync.setup_fp(sk, piv)
+	root.set_meta("skeleton", sk)
+	root.set_meta("glb_human", true)
+	root.set_meta("pivots", piv)
+	return root
+
+static var _skin_cache := {}
+static var _body_src := {}
+
+## Guarda o corpo (malha original) por sexo para montar braços sem recarregar o arquivo toda vez.
+static func body_mesh_source(sex: String) -> MeshInstance3D:
+	if _body_src.has(sex):
+		return _body_src[sex]
+	var scn := _scene(BODY[sex])
+	var sk: Skeleton3D = _find(scn, "Skeleton3D") as Skeleton3D
+	var body: MeshInstance3D = null
+	for c in sk.get_children():
+		if c is MeshInstance3D and (c as MeshInstance3D).mesh.get_aabb().size.y > 1.0:
+			body = c
+	_skin_cache[sex] = body.skin
+	_body_src[sex] = body
+	return body
+
+static func _body_mat(sex: String, look: Dictionary) -> Material:
+	var body := body_mesh_source(sex)
+	var bm = body.mesh.surface_get_material(0)
+	if bm is StandardMaterial3D and bool(look.light) and ResourceLoader.exists(LIGHT[sex]):
+		var nm := (bm as StandardMaterial3D).duplicate() as StandardMaterial3D
+		nm.albedo_texture = load(LIGHT[sex])
+		return nm
+	return bm
+
+## Ferramenta na mão em 1ª pessoa (mão direita; arco na esquerda).
+const FP_POSE := {
+	"default": {"pos": Vector3(0, 0.03, 0), "rot": Vector3(40, 0, 0)},
+}
+static func hold_fp(rig: Node3D, item: Node3D, model: String, left: bool = false) -> void:
+	var att: Node3D = rig.get_meta("hand_l" if left else "hand_r")
+	att.add_child(item)
+	var o: Dictionary = FP_POSE.get(model, FP_POSE["default"])
+	item.position = o.pos
+	item.rotation = Vector3(deg_to_rad(o.rot.x), deg_to_rad(o.rot.y), deg_to_rad(o.rot.z))
+
+## Veste o personagem conforme a armadura equipada: {"head","chest","legs","feet"} -> id do item ("" = nada).
+## Sem peça = só roupa íntima. A cor vem da cor do item (tecido, couro, ...).
+static func set_outfit(rig: Node3D, armor: Dictionary) -> void:
+	if not rig.has_meta("clothes") or rig.get_meta("clothes") == null:
+		return
+	var sig := "%s|%s|%s" % [str(armor.get("chest", "")), str(armor.get("legs", "")), str(armor.get("feet", ""))]
+	if str(rig.get_meta("outfit_sig", "x")) == sig:
+		return
+	rig.set_meta("outfit_sig", sig)
+	var cm: MeshInstance3D = rig.get_meta("clothes")
+	var look: Dictionary = rig.get_meta("look")
+	var top := 0 if str(look.top) == "shirt" else 1
+	for si in 4:
+		am_hide(cm, si)
+	var dnode = Engine.get_main_loop().root.get_node_or_null("Data")   # busca em tempo de execução (as ferramentas de foto não têm Data)
+	var col := func(id: String, fallback: Color) -> Color:
+		if dnode != null and id != "" and dnode.items.has(id):
+			var c = dnode.items[id].get("color", fallback)
+			return c if c is Color else fallback
+		return fallback
+	var chest := str(armor.get("chest", ""))
+	if chest != "":
+		cm.set_surface_override_material(top, _mat(col.call(chest, Color(0.6, 0.5, 0.35))))
+	var legs := str(armor.get("legs", ""))
+	if legs != "":
+		cm.set_surface_override_material(2, _mat(col.call(legs, Color(0.45, 0.35, 0.25))))
+	var feet := str(armor.get("feet", ""))
+	if feet != "":
+		cm.set_surface_override_material(3, _mat(col.call(feet, Color(0.25, 0.18, 0.12)), 0.7))
