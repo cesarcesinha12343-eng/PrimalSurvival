@@ -1950,6 +1950,9 @@ func _restore_world(d: Dictionary) -> void:
 	for e in d.get("recs", []):
 		if not Data.species.has(str(e.sid)):
 			continue
+		# mundo antigo: bichos selvagens sem modelo realista (.glb) somem; os domados continuam
+		if not bool(e.get("tamed", false)) and not GlbModel.has(str(Data.species[str(e.sid)].get("base_id", str(e.sid)))):
+			continue
 		var p3: Array = e.pos
 		var h3: Array = e.get("home", e.pos)
 		var r := spawn_rec(str(e.sid), int(e.lvl), Vector3(float(p3[0]), float(p3[1]), float(p3[2])), str(e.zone))

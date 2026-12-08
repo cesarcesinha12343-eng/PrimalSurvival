@@ -116,6 +116,7 @@ func setup(w: World, p_cid: int, p_sid: String, p_level: int, pos: Vector3, rng:
 	timer = rng.randf_range(0.5, 4.0)
 
 func _ensure_label(show: bool) -> void:
+	show = show and tamed   # bicho selvagem NÃO mostra nome: reconhecer de longe pelo corpo (ou com a luneta)
 	if show and label == null and str(GameSession.settings.quality) != "batata":
 		label = Label3D.new()
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -396,12 +397,16 @@ func _tamed_ai(dt: float, pl: Player, dp: float) -> void:
 
 ## Olha para o alvo girando só a CABEÇA/pescoço (até ~83 graus). O corpo só vira devagar se o alvo estiver muito para o lado ou para trás.
 func _look_head(target: Vector3, dt: float) -> void:
+	# só os domados e os que estão ameaçando olham para o jogador; o resto segue a vida sem te encarar
+	if not tamed and state != S.THREAT:
+		_head_goal = 0.0
+		return
 	var d := target - position
 	var want := atan2(d.x, d.z)
 	var rel := wrapf(want - yaw, -PI, PI)
-	_head_goal = clampf(rel, -1.1, 1.1)
-	if absf(rel) > 0.95:
-		yaw = lerp_angle(yaw, want, clampf(dt * 1.6, 0.0, 1.0))
+	_head_goal = clampf(rel, -1.15, 1.15)
+	if absf(rel) > 1.3:     # só gira o corpo quando a cabeça já não alcança
+		yaw = lerp_angle(yaw, want, clampf(dt * 1.2, 0.0, 1.0))
 
 func _face(target: Vector3, dt: float) -> void:
 	var d := target - position
