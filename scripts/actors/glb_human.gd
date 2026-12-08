@@ -144,6 +144,7 @@ static func build(variant: int, shadows: bool = false) -> Node3D:
 		cm.skin = body.skin
 		cm.skeleton = NodePath("..")
 		cm.cast_shadow = body.cast_shadow
+		cm.custom_aabb = AABB(Vector3(-3, -1, -3), Vector3(6, 4, 6))
 		sk.add_child(cm)
 		var top := 0 if str(look.top) == "shirt" else 1
 		# começa só de roupa íntima (a textura do corpo já traz cueca/top): tudo escondido até equipar roupa
@@ -348,7 +349,10 @@ static func build_fp(variant: int) -> Node3D:
 	mi.skin = _skin_cache[sex]
 	mi.skeleton = NodePath("..")
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.extra_cull_margin = 2.0
+	# malha com pele pode ser "cortada" por achar que está fora da tela (a caixa dela é a da pose em T): caixa gigante e sem corte
+	mi.extra_cull_margin = 16.0
+	mi.custom_aabb = AABB(Vector3(-4, -4, -4), Vector3(8, 8, 8))
+	mi.ignore_occlusion_culling = true
 	sk.add_child(mi)
 	var skin_mat: Material = _body_mat(sex, look)
 	mi.set_surface_override_material(0, skin_mat)
