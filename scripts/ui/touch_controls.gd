@@ -26,11 +26,11 @@ func setup(w: World) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_btn = {
-		"jump": {"label": "Pular", "r": 86.0, "id": -1, "toggle": false, "on": false},
-		"atk": {"label": "Atacar", "r": 80.0, "id": -1, "toggle": false, "on": false},
-		"use": {"label": "Usar", "r": 66.0, "id": -1, "toggle": false, "on": false},
-		"crouch": {"label": "Agachar", "r": 46.0, "id": -1, "toggle": true, "on": false},
-		"ammo": {"label": "Munição", "r": 42.0, "id": -1, "toggle": false, "on": false},
+		"jump": {"label": "Pular", "r": 66.0, "id": -1, "toggle": false, "on": false},
+		"atk": {"label": "Atacar", "r": 72.0, "id": -1, "toggle": false, "on": false},
+		"use": {"label": "Usar", "r": 58.0, "id": -1, "toggle": false, "on": false},
+		"crouch": {"label": "Agachar", "r": 40.0, "id": -1, "toggle": true, "on": false},
+		"ammo": {"label": "Munição", "r": 40.0, "id": -1, "toggle": false, "on": false},
 	}
 	resized.connect(queue_redraw)
 
@@ -50,7 +50,8 @@ func _base() -> Vector2:
 func _centers() -> Dictionary:
 	var W := size.x
 	var H := size.y
-	var c := {"atk": Vector2(W - 150, H - 175), "jump": Vector2(W - 350, H - 152), "use": Vector2(W - 355, H - 305), "crouch": Vector2(W - 120, H - 345), "ammo": Vector2(W - 235, H - 365)}
+	# todos À DIREITA e ACIMA da barra de itens (que fica embaixo no centro): nada cobre os slots
+	var c := {"atk": Vector2(W - 125, H - 130), "jump": Vector2(W - 125, H - 285), "use": Vector2(W - 275, H - 300), "crouch": Vector2(W - 60, H - 405), "ammo": Vector2(W - 235, H - 420)}
 	for k in c:
 		c[k] += _off(k)
 	return c

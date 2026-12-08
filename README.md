@@ -37,7 +37,7 @@
 | 32 | C | Aldeia de casas de madeira, costas e praias | 0% |  |
 | 33 | C | Cavernas variadas (cristal, gelo, lava, bioluminescente, labirinto, ninho de wyvern, mina) | 25% |  |
 | 34 | C | Lugares secretos (mais e melhores que os 10 atuais) | 25% |  |
-| 35 | D | Texturas ambientCG 1K aplicadas (terreno, rochas, neve, madeira, folhas...) | 0% |  |
+| 35 | D | Texturas ambientCG 1K aplicadas (terreno, rochas, neve, madeira, folhas...) | 50% | v2.6: chão com texturas reais (grama, terra, pedra, neve; 512 px em `assets/texturas_chao/`) misturadas pela cor e inclinação do terreno, só nos modos Leve/Médio/Alto. Faltam troncos, folhas, rochas soltas e madeira das construções |
 | 36 | D | Modo BATATA: leve (1 GB de RAM) e ainda bonito | 25% |  |
 | 37 | D | Modo ALTO: realmente bonito (sombras, névoa, céu, água, vegetação) | 50% | v1.6: Alto ganhou brilho suave, tom de cor filmico, sombras macias e mais longas; falta texturas e água |
 | 38 | D | 3 a 4 níveis gráficos com números exatos escritos no README | 75% | v1.6: tabela dos 5 níveis escrita abaixo (números reais do código); falta testar no celular |
@@ -82,7 +82,7 @@
 | 77 | G | Temperatura (calor e frio), peso, fome, sede, estamina | 25% |  |
 | 78 | H | HUD bonito (visual das referências) | 25% |  |
 | 79 | H | Botão USAR sempre visível | 75% | v1.6: Usar aparece SEMPRE; confirmar no celular |
-| 80 | H | Botão PULAR bem maior | 75% | v1.6: Pular de 58 para 86 de raio; confirmar no celular |
+| 80 | H | Botão PULAR bem maior | 75% | v2.6: botões reorganizados: Atacar embaixo à direita, Pular e Usar acima, nada cobre a barra de itens (conferido em captura 1280x720) |
 | 81 | H | Botões de ação em retângulo arredondado (NÃO redondos) | 75% | v1.6: botões em retângulo arredondado (analógico continua redondo); confirmar no celular |
 | 82 | H | Barra de itens (atalhos) no lugar certo, embaixo no centro, sem ficar em cima dos botões | 50% | v1.6: barra continua embaixo no centro e os botões Pular/Usar subiram para não ficarem em cima dela; confirmar no celular |
 | 83 | H | Ícones de ação (Inventário, Mapa, Grupo, Emotes, Opções) | 0% |  |
@@ -119,7 +119,7 @@
 | 120 | B | Animações do personagem estão ruins: refazer completas (andar, correr, bater, nadar, pular...) | 0% |  |
 | 121 | B | Mãos em 1ª pessoa AINDA não são as do personagem (tem que ser os braços e mãos do mesmo modelo) | 0% |  |
 | 122 | D | Modo BATATA (potato) não aparece no jogo: o usuário não consegue escolher. Garantir os níveis Batata, Baixo, Médio, Alto no menu e nas opções | 0% |  |
-| 123 | D | Texturas ambientCG continuam SEM aparecer no jogo (o usuário reclamou de novo): aplicar no chão, rochas, neve, troncos, folhas | 0% |  |
+| 123 | D | Texturas ambientCG continuam SEM aparecer no jogo (o usuário reclamou de novo): aplicar no chão, rochas, neve, troncos, folhas | 25% | v2.6: chão feito; faltam árvores, pedras e construções |
 | 124 | E | CAIO: NÃO vem até o jogador e os pensamentos dele ficam ocultos. Ele é o MAIS inteligente: constrói MANSÕES, doma GIGAS sem trapaça (sem cheat), fabrica, sobe de nível, etc. | 0% |  |
 | 125 | G | ÍCONES dos itens foram copiados da imagem de referência (feita no ChatGPT): têm que ser feitos por nós (arte própria, gerada), iguais em estilo mas NÃO recortados da referência | 0% |  |
 | 126 | H | Botão USAR não faz nada: ex. segurando o mapa, USAR tem que ABRIR o mapa (hoje o jogador ataca). Todo item tem que ter sua ação | 0% |  |
@@ -366,3 +366,10 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - O dino que vê o jogador (alerta ou ameaça) e o que olha em volta parado **agora vira só a cabeça e o pescoço**, não o corpo inteiro. Feito no shader (`glb_anim.gd`, uniform `look`): a parte da frente do modelo gira em torno do pescoço; pernas ficam de fora. Em sauropodes o pescoço inteiro se dobra, no mamute a tromba acompanha.
 - O corpo só gira devagar quando o jogador está a mais de ~54 graus para o lado (`_look_head` em `creature.gd`).
 - Foto das poses: `xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/shot_anim.gd -- /tmp/a.png rex thero 12 look`.
+
+## v2.6 (celular): texturas do chão, botões, começo seguro
+- **Texturas no chão** (`terrain.gd`, `SHADER_TEX`): grama, terra, pedra e neve (ambientCG reduzidas para 512 px, ~370 KB no total) misturadas pela cor do bioma e pela inclinação. Só em Leve/Médio/Alto; Batata e Muito leve mantêm o chão simples. Se a textura ainda não foi importada, o jogo lê o arquivo direto.
+- **Botões**: `touch_controls.gd` reorganizado: Atacar (canto direito), Pular e Usar acima, Agachar/Munição mais acima. A barra de itens fica livre (antes o Pular cobria os slots 5 e 6).
+- **Mãos 1ª pessoa** um pouco menores (escala 0,8).
+- **Começo seguro**: nada com poder > 1 nasce a menos de 100 m da praia de partida e alfas/tek só a mais de 220 m (numa captura do jogo um Alfa Velociraptor matou o jogador logo no início).
+- Nova `tools/shot_game.tscn`: tira foto do jogo de verdade (`xvfb-run godot --rendering-driver opengl3 res://tools/shot_game.tscn -- /tmp/foto.png alto 90`).

@@ -15,6 +15,41 @@ void fragment() {
 	ROUGHNESS = 1.0;
 }
 """
+const SHADER_TEX := """
+shader_type spatial;
+render_mode diffuse_lambert, specular_disabled;
+uniform sampler2D detail : filter_linear, repeat_enable;
+uniform sampler2D tex_grass : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D tex_dirt : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D tex_rock : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D tex_snow : source_color, filter_linear_mipmap, repeat_enable;
+uniform float tex_mix = 0.85;
+varying vec3 wp;
+varying vec3 wn;
+void vertex() { wp = VERTEX; wn = NORMAL; }
+void fragment() {
+	float t = texture(detail, wp.xz * 0.05).r;
+	float t2 = texture(detail, wp.xz * 0.011 + 0.37).r;
+	vec3 base = pow(COLOR.rgb, vec3(2.2));
+	float slope = 1.0 - clamp(wn.y, 0.0, 1.0);
+	float whiteness = min(COLOR.r, min(COLOR.g, COLOR.b));
+	float snowy = smoothstep(0.62, 0.8, whiteness);
+	float green = clamp((COLOR.g - max(COLOR.r, COLOR.b)) * 7.0, 0.0, 1.0);
+	float rocky = smoothstep(0.28, 0.5, slope);
+	vec2 uv = wp.xz * 0.21;
+	vec3 g = texture(tex_grass, uv).rgb / vec3(0.267, 0.359, 0.158);
+	vec3 d = texture(tex_dirt, uv * 0.9 + 0.3).rgb / vec3(0.444, 0.346, 0.266);
+	vec3 r = texture(tex_rock, uv * 0.8 + 0.6).rgb / vec3(0.507, 0.471, 0.192);
+	vec3 s = texture(tex_snow, uv * 0.7).rgb / vec3(0.558, 0.537, 0.536);
+	vec3 det = mix(d, g, green);
+	det = mix(det, r, rocky);
+	det = mix(det, s, snowy);
+	det = 1.0 + (det - 1.0) * 1.25;
+	det = clamp(det, vec3(0.45), vec3(1.7));
+	ALBEDO = base * mix(vec3(1.0), det, tex_mix) * (0.9 + 0.12 * t + 0.08 * t2);
+	ROUGHNESS = 1.0;
+}
+"""
 const WATER_SHADER := """
 shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_lambert, specular_schlick_ggx;
@@ -106,6 +141,18 @@ func _noise_tex(size: int, seed_: int, contrast: float) -> ImageTexture:
 			img.set_pixel(x, y, Color.from_hsv(0.0, 0.0, clampf(0.5 + (v - 0.5) * contrast + (low - 0.5) * contrast * 0.8, 0.0, 1.0)))
 	return ImageTexture.create_from_image(img)
 
+## Textura do chão: usa a importada; se ainda não foi importada (editor/testes), lê o arquivo direto.
+func _ground_tex(nm: String) -> Texture2D:
+	var path := "res://assets/texturas_chao/%s.jpg" % nm
+	if ResourceLoader.exists(path):
+		return load(path) as Texture2D
+	if FileAccess.file_exists(path):
+		var img := Image.load_from_file(path)
+		if img != null:
+			img.generate_mipmaps()
+			return ImageTexture.create_from_image(img)
+	return null
+
 func _shader_mat(code: String) -> ShaderMaterial:
 	var sh := Shader.new()
 	sh.code = code
@@ -115,8 +162,20 @@ func _shader_mat(code: String) -> ShaderMaterial:
 
 func setup(g: WorldGen) -> void:
 	gen = g
-	_mat = _shader_mat(SHADER)
+	# texturas reais do chão (grama, terra, pedra, neve) só nos modos Leve, Médio e Alto; Batata e Muito leve ficam sem
+	var q := str(GameSession.settings.quality)
+	var use_tex := q == "alto" or q == "medio" or q == "leve"
+	for tn in ["grama", "terra", "pedra", "neve"]:
+		if _ground_tex(tn) == null:
+			use_tex = false
+	_mat = _shader_mat(SHADER_TEX if use_tex else SHADER)
 	_mat.set_shader_parameter("detail", _noise_tex(32, 5, 0.5))
+	if use_tex:
+		_mat.set_shader_parameter("tex_grass", _ground_tex("grama"))
+		_mat.set_shader_parameter("tex_dirt", _ground_tex("terra"))
+		_mat.set_shader_parameter("tex_rock", _ground_tex("pedra"))
+		_mat.set_shader_parameter("tex_snow", _ground_tex("neve"))
+		_mat.set_shader_parameter("tex_mix", 0.85 if q != "leve" else 0.7)
 	var wm := _shader_mat(WATER_SHADER)
 	wm.set_shader_parameter("noise", _noise_tex(64, 9, 0.9))
 	water = MeshInstance3D.new()

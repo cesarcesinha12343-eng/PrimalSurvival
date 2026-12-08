@@ -259,7 +259,11 @@ func _spawn_in_zone(zone: String, allow_near: bool) -> void:
 		return
 	if not allow_near and Vector2(p.x - player.global_position.x, p.z - player.global_position.z).length() < 130.0:
 		return
-	if Vector2(p.x - spawn_pos.x, p.z - spawn_pos.z).length() < 35.0 and int(d.power) > 1:
+	# começo seguro: nada perigoso por perto da praia de partida (alfas e tek ainda mais longe)
+	var dsp := Vector2(p.x - spawn_pos.x, p.z - spawn_pos.z).length()
+	if dsp < 100.0 and int(d.power) > 1:
+		return
+	if dsp < 220.0 and (sid.begins_with("alfa_") or sid.begins_with("tek_")):
 		return
 	var n := 1
 	if bool(d.pack):

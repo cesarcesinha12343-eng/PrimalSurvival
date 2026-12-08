@@ -1,0 +1,28 @@
+extends Node
+## Foto do jogo de verdade (mundo, mãos, dinos). xvfb-run godot --rendering-driver opengl3 res://tools/shot_game.tscn -- /tmp/saida.png [qualidade] [yaw_graus] [pitch_graus]
+var main: Node
+func _ready() -> void:
+	var args := OS.get_cmdline_user_args()
+	var out: String = args[0]
+	if args.size() > 1:
+		GameSession.settings.quality = args[1]
+	main = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	var guard := 0
+	while main.menu == null and guard < 3000:
+		await get_tree().process_frame
+		guard += 1
+	main._begin(false)
+	guard = 0
+	while not main.in_game and guard < 6000:
+		await get_tree().process_frame
+		guard += 1
+	var w: World = main.world
+	if args.size() > 2:
+		w.player.rotation.y = deg_to_rad(float(args[2]))
+	if args.size() > 3 and w.player.has_node("Cam"):
+		pass
+	for i in 260:
+		await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png(out)
+	get_tree().quit()

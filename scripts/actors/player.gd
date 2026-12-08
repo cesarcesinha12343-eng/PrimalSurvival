@@ -98,7 +98,8 @@ func _build_fp() -> void:
 		m = GlbHuman.build_fp(0)   # braços e mãos de verdade (mesmo corpo do personagem)
 		if m != null:
 			m.rotation.y = PI
-			m.position = Vector3(0.0, -1.5955, -0.0654)
+			m.position = Vector3(0.0, -1.5955 * 0.8 - 0.02, -0.0654)
+			m.scale = Vector3.ONE * 0.8
 			fp_rig = m
 	if m == null:
 		m = VoxelModel.instantiate("fp_arms", false)
