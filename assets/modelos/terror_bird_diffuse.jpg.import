@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dp0vkbuna862c"
-path="res://.godot/imported/terror_bird_diffuse.jpg-615484609fc2c57690a33ff6bd38e23f.ctex"
+path.s3tc="res://.godot/imported/terror_bird_diffuse.jpg-615484609fc2c57690a33ff6bd38e23f.s3tc.ctex"
+path.etc2="res://.godot/imported/terror_bird_diffuse.jpg-615484609fc2c57690a33ff6bd38e23f.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f85f1ede7def3d0dd51b448466cf1f63"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/modelos/terror_bird_diffuse.jpg"
-dest_files=["res://.godot/imported/terror_bird_diffuse.jpg-615484609fc2c57690a33ff6bd38e23f.ctex"]
+dest_files=["res://.godot/imported/terror_bird_diffuse.jpg-615484609fc2c57690a33ff6bd38e23f.s3tc.ctex", "res://.godot/imported/terror_bird_diffuse.jpg-615484609fc2c57690a33ff6bd38e23f.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
@@ -33,5 +35,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=1024
 detect_3d/compress_to=1

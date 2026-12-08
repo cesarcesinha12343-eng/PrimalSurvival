@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://blxkpgws7wbe0"
-path="res://.godot/imported/therizinosaur_diffuse.jpg-d87d2fbe660ea7bd75509ea6cf217394.ctex"
+path.s3tc="res://.godot/imported/therizinosaur_diffuse.jpg-d87d2fbe660ea7bd75509ea6cf217394.s3tc.ctex"
+path.etc2="res://.godot/imported/therizinosaur_diffuse.jpg-d87d2fbe660ea7bd75509ea6cf217394.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b432674405e252c042df940dbfe05fb7"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/modelos/therizinosaur_diffuse.jpg"
-dest_files=["res://.godot/imported/therizinosaur_diffuse.jpg-d87d2fbe660ea7bd75509ea6cf217394.ctex"]
+dest_files=["res://.godot/imported/therizinosaur_diffuse.jpg-d87d2fbe660ea7bd75509ea6cf217394.s3tc.ctex", "res://.godot/imported/therizinosaur_diffuse.jpg-d87d2fbe660ea7bd75509ea6cf217394.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
@@ -33,5 +35,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=1024
 detect_3d/compress_to=1

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://4crlsq4qh3bb"
-path="res://.godot/imported/triceratops_orm.jpg-12c5c03ce54d87ab1c83fa07b91a63be.ctex"
+path.s3tc="res://.godot/imported/triceratops_orm.jpg-12c5c03ce54d87ab1c83fa07b91a63be.s3tc.ctex"
+path.etc2="res://.godot/imported/triceratops_orm.jpg-12c5c03ce54d87ab1c83fa07b91a63be.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "0fd4ceab5815bb11175299f2c9bc8bef"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/modelos/triceratops_orm.jpg"
-dest_files=["res://.godot/imported/triceratops_orm.jpg-12c5c03ce54d87ab1c83fa07b91a63be.ctex"]
+dest_files=["res://.godot/imported/triceratops_orm.jpg-12c5c03ce54d87ab1c83fa07b91a63be.s3tc.ctex", "res://.godot/imported/triceratops_orm.jpg-12c5c03ce54d87ab1c83fa07b91a63be.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
@@ -33,5 +35,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=1024
 detect_3d/compress_to=1

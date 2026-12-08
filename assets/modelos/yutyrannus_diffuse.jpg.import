@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cdxt2wy0eecnw"
-path="res://.godot/imported/yutyrannus_diffuse.jpg-57a4b5cb091f91a6d787ff39eb4506df.ctex"
+path.s3tc="res://.godot/imported/yutyrannus_diffuse.jpg-57a4b5cb091f91a6d787ff39eb4506df.s3tc.ctex"
+path.etc2="res://.godot/imported/yutyrannus_diffuse.jpg-57a4b5cb091f91a6d787ff39eb4506df.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "4f9a1fc533ad3e922ae06029f0026f75"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/modelos/yutyrannus_diffuse.jpg"
-dest_files=["res://.godot/imported/yutyrannus_diffuse.jpg-57a4b5cb091f91a6d787ff39eb4506df.ctex"]
+dest_files=["res://.godot/imported/yutyrannus_diffuse.jpg-57a4b5cb091f91a6d787ff39eb4506df.s3tc.ctex", "res://.godot/imported/yutyrannus_diffuse.jpg-57a4b5cb091f91a6d787ff39eb4506df.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
@@ -33,5 +35,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=1024
 detect_3d/compress_to=1

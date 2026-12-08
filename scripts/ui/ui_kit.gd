@@ -154,6 +154,53 @@ static func settings_box(on_change: Callable) -> VBoxContainer:
 		qi += 1
 	v.add_child(hb)
 	v.add_child(hb2)
+	# Resolução, distância de visão, nitidez e resolução automática (pendência 143)
+	v.add_child(label("Resolução do jogo (menor = mais leve)", 20))
+	var slr := HSlider.new()
+	slr.min_value = 0.4
+	slr.max_value = 1.0
+	slr.step = 0.05
+	slr.value = float(GameSession.settings.render_scale)
+	slr.custom_minimum_size = Vector2(320, 36)
+	slr.drag_ended.connect(func(_c):
+		GameSession.settings.render_scale = slr.value
+		GameSession.save_settings()
+		GameSession.settings_changed.emit())
+	v.add_child(slr)
+	v.add_child(label("Distância de visão (metros)", 20))
+	var slv := HSlider.new()
+	slv.min_value = 50.0
+	slv.max_value = 400.0
+	slv.step = 10.0
+	slv.value = float(GameSession.settings.view_dist)
+	slv.custom_minimum_size = Vector2(320, 36)
+	slv.drag_ended.connect(func(_c):
+		GameSession.settings.view_dist = slv.value
+		GameSession.save_settings()
+		GameSession.settings_changed.emit()
+		on_change.call())
+	v.add_child(slv)
+	v.add_child(label("Nitidez da imagem", 20))
+	var sls := HSlider.new()
+	sls.min_value = 0.0
+	sls.max_value = 0.8
+	sls.step = 0.05
+	sls.value = float(GameSession.settings.get("sharpen", 0.3))
+	sls.custom_minimum_size = Vector2(320, 36)
+	sls.drag_ended.connect(func(_c):
+		GameSession.settings.sharpen = sls.value
+		GameSession.save_settings()
+		GameSession.settings_changed.emit())
+	v.add_child(sls)
+	var cba := CheckButton.new()
+	cba.text = "Resolução automática (baixa sozinha se travar)"
+	cba.button_pressed = bool(GameSession.settings.get("auto_res", true))
+	cba.add_theme_font_size_override("font_size", 20)
+	cba.toggled.connect(func(x):
+		GameSession.settings.auto_res = x
+		GameSession.save_settings()
+		GameSession.settings_changed.emit())
+	v.add_child(cba)
 	v.add_child(label("Sensibilidade da câmera", 20))
 	var sl := HSlider.new()
 	sl.min_value = 0.1

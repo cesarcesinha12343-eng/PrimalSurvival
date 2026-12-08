@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://i535aiemtm8k"
-path="res://.godot/imported/parasaur_diffuse.jpg-79579be81f8c09c8bfdbd34234386211.ctex"
+path.s3tc="res://.godot/imported/parasaur_diffuse.jpg-79579be81f8c09c8bfdbd34234386211.s3tc.ctex"
+path.etc2="res://.godot/imported/parasaur_diffuse.jpg-79579be81f8c09c8bfdbd34234386211.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "cfdf7e83b3a0b6d0c0fe1f4ad8385572"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/modelos/parasaur_diffuse.jpg"
-dest_files=["res://.godot/imported/parasaur_diffuse.jpg-79579be81f8c09c8bfdbd34234386211.ctex"]
+dest_files=["res://.godot/imported/parasaur_diffuse.jpg-79579be81f8c09c8bfdbd34234386211.s3tc.ctex", "res://.godot/imported/parasaur_diffuse.jpg-79579be81f8c09c8bfdbd34234386211.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
@@ -33,5 +35,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=1024
 detect_3d/compress_to=1

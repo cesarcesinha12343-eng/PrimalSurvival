@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b0cxpus2we72k"
-path="res://.godot/imported/titanosaur_diffuse.jpg-3d7fa75e93fbdeedf142b2aa2d5129c2.ctex"
+path.s3tc="res://.godot/imported/titanosaur_diffuse.jpg-3d7fa75e93fbdeedf142b2aa2d5129c2.s3tc.ctex"
+path.etc2="res://.godot/imported/titanosaur_diffuse.jpg-3d7fa75e93fbdeedf142b2aa2d5129c2.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "5a8de0f9b4e073c71d6a505d878b9ba2"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/modelos/titanosaur_diffuse.jpg"
-dest_files=["res://.godot/imported/titanosaur_diffuse.jpg-3d7fa75e93fbdeedf142b2aa2d5129c2.ctex"]
+dest_files=["res://.godot/imported/titanosaur_diffuse.jpg-3d7fa75e93fbdeedf142b2aa2d5129c2.s3tc.ctex", "res://.godot/imported/titanosaur_diffuse.jpg-3d7fa75e93fbdeedf142b2aa2d5129c2.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
@@ -33,5 +35,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=1024
 detect_3d/compress_to=1

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cs1k3ivxnd1ie"
-path="res://.godot/imported/megatherium_diffuse.jpg-7d7d6628aa154b002bc60125f9743339.ctex"
+path.s3tc="res://.godot/imported/megatherium_diffuse.jpg-7d7d6628aa154b002bc60125f9743339.s3tc.ctex"
+path.etc2="res://.godot/imported/megatherium_diffuse.jpg-7d7d6628aa154b002bc60125f9743339.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b6b7d963ba258ff85aebc55b3251b2fa"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/modelos/megatherium_diffuse.jpg"
-dest_files=["res://.godot/imported/megatherium_diffuse.jpg-7d7d6628aa154b002bc60125f9743339.ctex"]
+dest_files=["res://.godot/imported/megatherium_diffuse.jpg-7d7d6628aa154b002bc60125f9743339.s3tc.ctex", "res://.godot/imported/megatherium_diffuse.jpg-7d7d6628aa154b002bc60125f9743339.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
@@ -33,5 +35,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=1024
 detect_3d/compress_to=1

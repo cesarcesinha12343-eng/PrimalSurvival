@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://excypxpnm3tf"
-path="res://.godot/imported/pachyrhinosaurus_diffuse.jpg-3b3273a25ce7b3017da536ccb7acfa64.ctex"
+path.s3tc="res://.godot/imported/pachyrhinosaurus_diffuse.jpg-3b3273a25ce7b3017da536ccb7acfa64.s3tc.ctex"
+path.etc2="res://.godot/imported/pachyrhinosaurus_diffuse.jpg-3b3273a25ce7b3017da536ccb7acfa64.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "08c7d738afd22a5838f311999b005085"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/modelos/pachyrhinosaurus_diffuse.jpg"
-dest_files=["res://.godot/imported/pachyrhinosaurus_diffuse.jpg-3b3273a25ce7b3017da536ccb7acfa64.ctex"]
+dest_files=["res://.godot/imported/pachyrhinosaurus_diffuse.jpg-3b3273a25ce7b3017da536ccb7acfa64.s3tc.ctex", "res://.godot/imported/pachyrhinosaurus_diffuse.jpg-3b3273a25ce7b3017da536ccb7acfa64.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
@@ -33,5 +35,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=1024
 detect_3d/compress_to=1

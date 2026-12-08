@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bdn7cf0onro4m"
-path="res://.godot/imported/rex_diffuse.jpg-33afcea8dd8eca3c4d687e4e81960645.ctex"
+path.s3tc="res://.godot/imported/rex_diffuse.jpg-33afcea8dd8eca3c4d687e4e81960645.s3tc.ctex"
+path.etc2="res://.godot/imported/rex_diffuse.jpg-33afcea8dd8eca3c4d687e4e81960645.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "5c300ec1197675ce21c62f78ecee3eeb"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/modelos/rex_diffuse.jpg"
-dest_files=["res://.godot/imported/rex_diffuse.jpg-33afcea8dd8eca3c4d687e4e81960645.ctex"]
+dest_files=["res://.godot/imported/rex_diffuse.jpg-33afcea8dd8eca3c4d687e4e81960645.s3tc.ctex", "res://.godot/imported/rex_diffuse.jpg-33afcea8dd8eca3c4d687e4e81960645.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
@@ -33,5 +35,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=1024
 detect_3d/compress_to=1

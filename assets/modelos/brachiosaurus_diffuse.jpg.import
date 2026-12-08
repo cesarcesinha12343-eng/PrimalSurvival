@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://p3drkmq60lww"
-path="res://.godot/imported/brachiosaurus_diffuse.jpg-3f7aa7747964f02a65fffa02e15f8082.ctex"
+path.s3tc="res://.godot/imported/brachiosaurus_diffuse.jpg-3f7aa7747964f02a65fffa02e15f8082.s3tc.ctex"
+path.etc2="res://.godot/imported/brachiosaurus_diffuse.jpg-3f7aa7747964f02a65fffa02e15f8082.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "454217ec0d88ae28211a262674230f9e"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/modelos/brachiosaurus_diffuse.jpg"
-dest_files=["res://.godot/imported/brachiosaurus_diffuse.jpg-3f7aa7747964f02a65fffa02e15f8082.ctex"]
+dest_files=["res://.godot/imported/brachiosaurus_diffuse.jpg-3f7aa7747964f02a65fffa02e15f8082.s3tc.ctex", "res://.godot/imported/brachiosaurus_diffuse.jpg-3f7aa7747964f02a65fffa02e15f8082.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
@@ -33,5 +35,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=1024
 detect_3d/compress_to=1

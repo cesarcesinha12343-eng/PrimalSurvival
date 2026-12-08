@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://yqn82eh7f3ik"
-path="res://.godot/imported/ceratosaurus_normal.jpg-bcbe57fed563f903922700e1da4b0213.ctex"
+path.s3tc="res://.godot/imported/ceratosaurus_normal.jpg-bcbe57fed563f903922700e1da4b0213.s3tc.ctex"
+path.etc2="res://.godot/imported/ceratosaurus_normal.jpg-bcbe57fed563f903922700e1da4b0213.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "60a6c2720ffd3067d1c8246b02f0d41e"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/modelos/ceratosaurus_normal.jpg"
-dest_files=["res://.godot/imported/ceratosaurus_normal.jpg-bcbe57fed563f903922700e1da4b0213.ctex"]
+dest_files=["res://.godot/imported/ceratosaurus_normal.jpg-bcbe57fed563f903922700e1da4b0213.s3tc.ctex", "res://.godot/imported/ceratosaurus_normal.jpg-bcbe57fed563f903922700e1da4b0213.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
@@ -33,5 +35,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=512
 detect_3d/compress_to=1
