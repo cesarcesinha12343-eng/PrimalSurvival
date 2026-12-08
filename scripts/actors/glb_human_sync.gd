@@ -131,6 +131,21 @@ func _process(dt: float) -> void:
 			q = q * Quaternion(Vector3(0, 0, 1), phase * 0.07) * Quaternion(Vector3(0, 1, 0), phase * 0.16)
 		elif e.proxy == "head":
 			q = q * Quaternion(Vector3(0, 1, 0), -phase * 0.12 + sin(t * 0.6) * 0.04)
+		# postura natural de quem está de pé (não duro): joelhos e cotovelos dobrados, peso trocando de perna devagar
+		var calm := 1.0 - walk
+		var sway := sin(t * 0.7)
+		if e.proxy == "legL":
+			q = q * Quaternion(Vector3(1, 0, 0), -0.10 * calm - 0.04 * sway * calm)
+		elif e.proxy == "legR":
+			q = q * Quaternion(Vector3(1, 0, 0), -0.10 * calm + 0.04 * sway * calm)
+		elif e.proxy == "shinL":
+			q = q * Quaternion(Vector3(1, 0, 0), 0.20 * calm + 0.04 * maxf(sway, 0.0) * calm)
+		elif e.proxy == "shinR":
+			q = q * Quaternion(Vector3(1, 0, 0), 0.20 * calm + 0.04 * maxf(-sway, 0.0) * calm)
+		elif e.proxy == "armL" or e.proxy == "armR":
+			q = q * Quaternion(Vector3(1, 0, 0), -0.14 - 0.02 * breath) * Quaternion(Vector3(0, 0, 1), (0.05 if e.proxy == "armL" else -0.05))
+		elif e.proxy == "foreL" or e.proxy == "foreR":
+			q = q * Quaternion(Vector3(1, 0, 0), -0.38 - 0.03 * breath)
 		if e.f < 1.0:
 			q = Quaternion.IDENTITY.slerp(q, e.f)
 		var qb := Basis(q)
@@ -149,7 +164,7 @@ func _process(dt: float) -> void:
 	if pelvis >= 0 and piv.has("hips"):
 		var hp: Node3D = piv["hips"]
 		var d: Vector3 = hp.position - (rest["hips"] as Vector3)
-		d.y += -0.012 * walk
+		d.y += -0.012 * walk - 0.03 * (1.0 - walk)
 		sk.set_bone_pose_position(pelvis, pelvis_rest + d)
 	# dedos do corpo (3ª pessoa)
 	for f in fingers:

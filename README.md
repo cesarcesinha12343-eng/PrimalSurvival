@@ -373,3 +373,8 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - **Mãos 1ª pessoa** um pouco menores (escala 0,8).
 - **Começo seguro**: nada com poder > 1 nasce a menos de 100 m da praia de partida e alfas/tek só a mais de 220 m (numa captura do jogo um Alfa Velociraptor matou o jogador logo no início).
 - Nova `tools/shot_game.tscn`: tira foto do jogo de verdade (`xvfb-run godot --rendering-driver opengl3 res://tools/shot_game.tscn -- /tmp/foto.png alto 90`).
+
+## v2.8 (celular): postura natural
+- O usuário mandou capturas do celular: personagem parado "super ereto", UI feia, jogo "nada parecido" com o ARK, botão da mochila (canto superior esquerdo) VAZIO no celular. Anotei como pendências de UI/visual para a próxima IA.
+- Postura de pé em `glb_human_sync.gd`: joelhos e cotovelos dobrados, braços soltos, peso trocando de perna devagar, quadril um pouco mais baixo. Conferido em foto de lado (`tools/shot_human.gd`).
+- PENDENTE (visto nas capturas): (1) botão da mochila sem ícone no celular; (2) tela de inventário simples demais (refazer como no ARK: abas Inventário e Craftar, lista de craftings com nível); (3) à noite o mundo fica azul-escuro demais e sem luz; (4) árvores/vegetação ainda de blocos e sem textura.
