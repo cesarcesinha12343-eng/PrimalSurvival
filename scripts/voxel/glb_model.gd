@@ -188,3 +188,80 @@ static func animate(root: Node3D, st: String, spd: float, t: float, phase: float
 	inner.rotation.z = roll
 	inner.position.y = bob
 	GlbAnim.update(root, st, spd, t, phase)
+
+
+## ---- SELA QUE ENCAIXA EM CADA DINO ----
+## Mede o lombo do modelo já pronto (altura, largura, inclinação) e devolve onde e como a sela deve ficar.
+## "root" é o que GlbModel.build devolveu (pés em y=0, frente em +Z).
+const SADDLE_Z := {"triceratops": 0.45, "centrosaurus": 0.45, "einiosaurus": 0.45, "kosmoceratops": 0.45, "pachyrhinosaurus": 0.45, "ankylosaurus": 0.48, "nodosaurus": 0.48, "brontosaurus": 0.45, "brachiosaurus": 0.42, "diplodocus": 0.42, "titanosaur": 0.42, "mamenchisaurus": 0.42, "megatherium": 0.5, "ground_sloth": 0.5}
+
+## bipedal = dino de duas pernas (rex, raptor...): o lombo fica mais perto do quadril.
+static func saddle_fit(root: Node3D, id: String = "", bipedal: bool = false) -> Dictionary:
+	var vs := PackedVector3Array()
+	_verts(root, Transform3D.IDENTITY, vs)
+	if vs.size() < 50:
+		return {}
+	var zmin := 1e9
+	var zmax := -1e9
+	for v in vs:
+		zmin = minf(zmin, v.z)
+		zmax = maxf(zmax, v.z)
+	var len_ := zmax - zmin
+	var frac: float = float(SADDLE_Z.get(id, 0.58 if bipedal else 0.5))
+	var zc: float = zmin + frac * len_
+	var win := len_ * 0.07
+	var top := _env_top(vs, zc, win, len_)
+	var xmax := 0.0
+	for v in vs:
+		if absf(v.z - zc) <= win and v.y >= top * 0.8 and v.y <= top * 1.03:
+			xmax = maxf(xmax, absf(v.x))
+	var back := _env_top(vs, zc - len_ * 0.1, win, len_)
+	var front := _env_top(vs, zc + len_ * 0.1, win, len_)
+	var pitch := clampf(atan2(back - front, len_ * 0.2), -0.25, 0.25) * 0.8
+	return {"pos": Vector3(0.0, top, zc), "width": clampf(xmax * 2.0, len_ * 0.1, len_ * 0.3), "len": clampf(len_ * 0.2, 0.5, 1.8), "pitch": pitch, "height": top, "body_len": len_}
+
+## altura do lombo (percentil alto, ignora espinhos soltos) perto da linha do meio numa fatia do corpo
+static func _env_top(vs: PackedVector3Array, z: float, win: float, len_: float) -> float:
+	var ys := []
+	for v in vs:
+		if absf(v.z - z) <= win and absf(v.x) < len_ * 0.1:
+			ys.append(v.y)
+	if ys.is_empty():
+		return 0.0
+	ys.sort()
+	return float(ys[int(ys.size() * 0.96)])
+
+static func _box(parent: Node3D, size: Vector3, pos: Vector3, col: Color) -> void:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	var m := StandardMaterial3D.new()
+	m.albedo_color = col
+	m.roughness = 0.85
+	mi.material_override = m
+	mi.position = pos
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+
+## Monta a sela (manta, assento, arção da frente e de trás, correias nos lados) no tamanho medido.
+static func make_saddle(fit: Dictionary) -> Node3D:
+	var root := Node3D.new()
+	root.name = "SaddleVis"
+	var sw: float = clampf(float(fit.width) * 0.95, 0.35, 2.2)
+	var sl: float = float(fit.len)
+	var drop: float = clampf(float(fit.height) * 0.22, 0.2, 1.0)
+	var leather := Color(0.42, 0.26, 0.13)
+	var dark := Color(0.22, 0.14, 0.08)
+	var blanket := Color(0.72, 0.52, 0.3)
+	_box(root, Vector3(sw * 1.18, 0.04, sl * 1.3), Vector3(0, 0.0, 0), blanket)
+	_box(root, Vector3(sw * 0.86, 0.08, sl * 0.9), Vector3(0, 0.06, 0), leather)
+	_box(root, Vector3(sw * 0.45, 0.16, 0.08), Vector3(0, 0.12, sl * 0.45), dark)
+	_box(root, Vector3(sw * 0.75, 0.2, 0.09), Vector3(0, 0.14, -sl * 0.46), dark)
+	for sx in [-1.0, 1.0]:
+		for zf in [-0.3, 0.3]:
+			_box(root, Vector3(0.05, drop, sl * 0.16), Vector3(sx * sw * 0.6, -drop * 0.5, sl * zf), dark)
+			_box(root, Vector3(0.07, 0.05, sl * 0.2), Vector3(sx * sw * 0.6, -drop, sl * zf), Color(0.75, 0.7, 0.55))
+	root.position = fit.pos
+	root.rotation.x = float(fit.pitch)
+	return root

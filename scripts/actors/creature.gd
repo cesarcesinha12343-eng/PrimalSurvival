@@ -114,6 +114,7 @@ func setup(w: World, p_cid: int, p_sid: String, p_level: int, pos: Vector3, rng:
 	add_child(visual)
 	anim.setup(visual, "theropod" if str(def.kind) == "thero" else str(def.kind), float(def.stride), float(def.run))
 	timer = rng.randf_range(0.5, 4.0)
+	refresh_saddle()
 
 func _ensure_label(show: bool) -> void:
 	show = show and tamed   # bicho selvagem NÃO mostra nome: reconhecer de longe pelo corpo (ou com a luneta)
@@ -742,7 +743,31 @@ func tame_time_left() -> float:
 
 # ------------------------------------------------------------------ montaria
 func seat_global() -> Vector3:
+	if visual != null and visual.has_meta("saddle_seat"):
+		return global_transform * (visual.get_meta("saddle_seat") as Vector3)
 	return global_transform * ((def.seat as Vector3) * float(def.get("scale", 1.0)))
+
+## Sela VISÍVEL que encaixa no lombo de cada bicho (medida no modelo; ver GlbModel.saddle_fit).
+func refresh_saddle() -> void:
+	if visual == null:
+		return
+	var old := visual.get_node_or_null("SaddleVis")
+	if old != null:
+		old.queue_free()
+	visual.remove_meta("saddle_seat") if visual.has_meta("saddle_seat") else null
+	if not saddled:
+		return
+	var fit: Dictionary = {}
+	if visual.has_meta("glb"):
+		fit = GlbModel.saddle_fit(visual, str(def.get("base_id", def.id)), str(def.kind) == "thero")
+	if fit.is_empty():
+		# bicho sem modelo .glb (voador de código etc.): sela genérica no ponto de montaria
+		var sc := float(def.get("scale", 1.0))
+		var seat: Vector3 = (def.seat as Vector3) * sc
+		fit = {"pos": seat, "width": float(def.length) * sc * 0.16, "len": clampf(float(def.length) * sc * 0.18, 0.4, 1.4), "pitch": 0.0, "height": seat.y, "body_len": float(def.length) * sc}
+	var node := GlbModel.make_saddle(fit)
+	visual.add_child(node)
+	visual.set_meta("saddle_seat", (fit.pos as Vector3) + Vector3(0, 0.28, 0))
 
 func can_mount() -> bool:
 	return tamed and bool(def.mount) and saddled and rider == null and state != S.KO and state != S.DEAD
@@ -818,6 +843,7 @@ func apply_rec(r: Dictionary) -> void:
 	owner_id = int(r.get("owner", -2))
 	mode_follow = bool(r.get("follow", true))
 	saddled = bool(r.get("saddle", false))
+	refresh_saddle()
 	tame_fed = int(r.get("fed", 0))
 	te = float(r.get("te", 1.0))
 	tame_need = mini(70, 3 + int(maxi(1, level - bonus) * 0.8 * (float(def.hp) / 150.0 + 0.4)))

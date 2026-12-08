@@ -1203,6 +1203,7 @@ func _use_creature(c: Creature) -> void:
 		if held == "sela_simples" and bool(c.def.mount) and not c.saddled:
 			pd.inv.remove("sela_simples", 1)
 			c.saddled = true
+			c.refresh_saddle()
 			toast.emit("Sela equipada em %s." % c.cname, "good")
 			inventory_changed.emit()
 			return
