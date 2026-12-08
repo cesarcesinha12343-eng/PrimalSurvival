@@ -5,10 +5,13 @@ var frames := 0
 var vp: SubViewport
 var out := "/tmp/human.png"
 var anims: Array = []
+var RUN := 4.0
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	out = args[0]
 	var ang := deg_to_rad(float(args[1])) if args.size() > 1 else 0.0
+	if args.size() > 2:
+		RUN = float(args[2])
 	vp = SubViewport.new(); vp.size = Vector2i(1800, 560); vp.own_world_3d = true
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	root.add_child(vp)
@@ -34,7 +37,7 @@ func _initialize() -> void:
 func _process(d: float) -> bool:
 	frames += 1
 	for e in anims:
-		(e[0] as HumanAnimator).update(0.016, {"speed": 4.0 if e[1] else 0.0})
+		(e[0] as HumanAnimator).update(0.016, {"speed": (RUN if e[1] else 0.0)})
 	if frames == 40:
 		vp.get_texture().get_image().save_png(out); quit()
 	return false

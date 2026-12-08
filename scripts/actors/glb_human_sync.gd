@@ -118,6 +118,11 @@ func _process(dt: float) -> void:
 		phase = (piv["legL"] as Node3D).rotation.x
 		walk = clampf(absf(phase) / 0.5, 0.0, 1.0)
 	var breath := sin(t * 1.7) * (1.0 - walk * 0.6)
+	# correndo: passada mais larga => mais flexão de cotovelo e joelho, tronco inclinado, costas girando
+	var run := clampf((absf(phase) - 0.55) / 0.45, 0.0, 1.0)
+	var phR := 0.0
+	if piv.has("legR"):
+		phR = (piv["legR"] as Node3D).rotation.x
 	for e in entries:
 		var pv: Node3D = piv[e.proxy]
 		var rot: Vector3 = pv.rotation
@@ -126,7 +131,7 @@ func _process(dt: float) -> void:
 		var q := Quaternion(Basis.from_euler(rot))
 		if e.proxy == "torso":
 			# respirar parado, girar o tronco contra o passo e inclinar um pouco para frente
-			q = q * Quaternion(Vector3(1, 0, 0), 0.05 + 0.018 * breath) * Quaternion(Vector3(0, 1, 0), -phase * 0.28) * Quaternion(Vector3(0, 0, 1), phase * 0.05)
+			q = q * Quaternion(Vector3(1, 0, 0), 0.05 + 0.018 * breath + 0.24 * run) * Quaternion(Vector3(0, 1, 0), -phase * (0.28 + 0.3 * run)) * Quaternion(Vector3(0, 0, 1), phase * (0.05 + 0.04 * run))
 		elif e.proxy == "hips":
 			q = q * Quaternion(Vector3(0, 0, 1), phase * 0.07) * Quaternion(Vector3(0, 1, 0), phase * 0.16)
 		elif e.proxy == "head":
@@ -139,13 +144,13 @@ func _process(dt: float) -> void:
 		elif e.proxy == "legR":
 			q = q * Quaternion(Vector3(1, 0, 0), -0.10 * calm + 0.04 * sway * calm)
 		elif e.proxy == "shinL":
-			q = q * Quaternion(Vector3(1, 0, 0), 0.20 * calm + 0.04 * maxf(sway, 0.0) * calm)
+			q = q * Quaternion(Vector3(1, 0, 0), 0.20 * calm + 0.04 * maxf(sway, 0.0) * calm + (0.25 + 0.9 * run) * maxf(phase, 0.0) * walk)
 		elif e.proxy == "shinR":
-			q = q * Quaternion(Vector3(1, 0, 0), 0.20 * calm + 0.04 * maxf(-sway, 0.0) * calm)
+			q = q * Quaternion(Vector3(1, 0, 0), 0.20 * calm + 0.04 * maxf(-sway, 0.0) * calm + (0.25 + 0.9 * run) * maxf(phR, 0.0) * walk)
 		elif e.proxy == "armL" or e.proxy == "armR":
 			q = q * Quaternion(Vector3(1, 0, 0), -0.14 - 0.02 * breath) * Quaternion(Vector3(0, 0, 1), (0.05 if e.proxy == "armL" else -0.05))
 		elif e.proxy == "foreL" or e.proxy == "foreR":
-			q = q * Quaternion(Vector3(1, 0, 0), -0.38 - 0.03 * breath)
+			q = q * Quaternion(Vector3(1, 0, 0), -0.38 - 0.03 * breath - 0.45 * walk - 1.3 * run)
 		if e.f < 1.0:
 			q = Quaternion.IDENTITY.slerp(q, e.f)
 		var qb := Basis(q)
