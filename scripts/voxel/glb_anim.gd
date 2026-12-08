@@ -44,6 +44,7 @@ uniform float eat = 0.0;
 uniform float atk = 0.0;
 uniform float hurt = 0.0;
 uniform float sleepv = 0.0;
+uniform float look = 0.0;
 
 void vertex() {
 	vec3 p = (to_model * vec4(VERTEX, 1.0)).xyz;
@@ -52,6 +53,16 @@ void vertex() {
 	float sn = clamp(dot(q, lat) / half_w, -1.0, 1.0);
 	float y = (p.y - min_y) / body_h;
 	vec3 d = vec3(0.0);
+	// olhar com a CABEÇA: só a parte da frente do corpo (cabeça, pescoço, tromba) gira em torno do pescoço
+	float lw0 = (1.0 - smoothstep(0.0, 0.40, y)) * smoothstep(0.08, 0.25, abs(sn));
+	float hl = smoothstep(0.12, 0.42, u) * (1.0 - lw0);
+	float la = look * hl;
+	vec3 pv = center + fwd * (body_len * 0.12);
+	vec2 rr = vec2(p.x - pv.x, p.z - pv.z);
+	float cs = cos(la);
+	float sg = sin(la);
+	d.x += rr.x * cs + rr.y * sg - rr.x;
+	d.z += -rr.x * sg + rr.y * cs - rr.y;
 	// pernas
 	float lw = (1.0 - smoothstep(0.0, 0.46, y)) * smoothstep(0.10, 0.30, abs(sn)) * legs;
 	float ph = phase + (sn > 0.0 ? 0.0 : 3.14159) + ((quad > 0.5 && u < 0.0) ? 3.14159 : 0.0);
@@ -241,6 +252,7 @@ static func update(root: Node3D, st: String, spd: float, t: float, phase: float)
 	cur.flap = _tgt(float(cur.flap), flap_t, 0.1)
 	root.set_meta("glb_st", cur)
 	var flap_ph := t * (6.0 if st == "fly" else 2.0)
+	var look_v: float = float(root.get_meta("glb_look", 0.0))
 	for sm in mats:
 		var m := sm as ShaderMaterial
 		m.set_shader_parameter("t", t)
@@ -253,3 +265,4 @@ static func update(root: Node3D, st: String, spd: float, t: float, phase: float)
 		m.set_shader_parameter("swim", float(cur.swim))
 		m.set_shader_parameter("flap", float(cur.flap))
 		m.set_shader_parameter("flap_ph", flap_ph)
+		m.set_shader_parameter("look", look_v)

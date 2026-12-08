@@ -12,6 +12,8 @@ func _initialize() -> void:
 	var length := float(a[3])
 	var set_name := str(a[4]) if a.size() > 4 else "walk"
 	var poses := [["idle", 0.0, 0.0], ["walk", length * 0.5, 0.0], ["walk", length * 0.5, PI * 0.5], ["walk", length * 0.5, PI]]
+	if set_name == "look":
+		poses = [["idle", 0.0, 0.0, 0.0], ["idle", 0.0, 0.0, 0.7], ["idle", 0.0, 0.0, 1.2], ["idle", 0.0, 0.0, -1.2]]
 	if set_name == "act":
 		poses = [["eat", 0.0, 0.0], ["attack", 0.0, 0.0], ["sleep", 0.0, 0.0], ["hurt", 0.0, 0.0]]
 	vp = SubViewport.new(); vp.size = Vector2i(1800, 600); vp.own_world_3d = true
@@ -27,6 +29,7 @@ func _initialize() -> void:
 		if m == null:
 			print("SEM MODELO ", id); quit(); return
 		GlbModel.configure(m, {"id": id, "kind": kind, "run": length * 1.2, "swims": false})
+		m.set_meta("glb_look", float(p[3]) if p.size() > 3 else 0.0)
 		for i in 60:
 			GlbModel.animate(m, p[0], p[1], 1.0, p[2])
 		m.position = Vector3(0, 0, z)

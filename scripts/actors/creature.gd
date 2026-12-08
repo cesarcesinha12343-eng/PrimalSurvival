@@ -214,6 +214,7 @@ func _ai(dt: float, pl: Player, dp: float) -> void:
 			_scan_others()
 	var walk := float(def.walk)
 	var run := float(def.run)
+	_head_goal = 0.0
 	match state:
 		S.IDLE:
 			speed = move_toward(speed, 0.0, dt * 6.0)
@@ -230,7 +231,7 @@ func _ai(dt: float, pl: Player, dp: float) -> void:
 				_to(S.IDLE, world.rng.randf_range(1.0, 3.0))
 		S.ALERT:
 			speed = 0.0
-			_face(pp, dt)
+			_look_head(pp, dt)
 			if timer <= 0.0:
 				_to(S.IDLE, 2.0)
 		S.FLEE:
@@ -238,7 +239,7 @@ func _ai(dt: float, pl: Player, dp: float) -> void:
 				_to(S.IDLE, 3.0)
 		S.THREAT:
 			speed = 0.0
-			_face(pp, dt)
+			_look_head(pp, dt)
 			if timer <= 0.0:
 				var near := dp < float(def.comfort) * 1.25
 				_to(S.CHASE if near else S.IDLE, 8.0 if near else 2.0)
@@ -393,6 +394,15 @@ func _tamed_ai(dt: float, pl: Player, dp: float) -> void:
 		speed = move_toward(speed, 0.0, dt * 6.0)
 		state = S.STAY
 
+## Olha para o alvo girando só a CABEÇA/pescoço (até ~83 graus). O corpo só vira devagar se o alvo estiver muito para o lado ou para trás.
+func _look_head(target: Vector3, dt: float) -> void:
+	var d := target - position
+	var want := atan2(d.x, d.z)
+	var rel := wrapf(want - yaw, -PI, PI)
+	_head_goal = clampf(rel, -1.1, 1.1)
+	if absf(rel) > 0.95:
+		yaw = lerp_angle(yaw, want, clampf(dt * 1.6, 0.0, 1.0))
+
 func _face(target: Vector3, dt: float) -> void:
 	var d := target - position
 	yaw = lerp_angle(yaw, atan2(d.x, d.z), clampf(dt * 5.0, 0.0, 1.0))
@@ -485,6 +495,8 @@ var skid_t := 0.0        # derrapando depois de frear forte
 var skid_v := 0.0
 var _look_t := 0.0       # olhar em volta quando parado
 var _look_to := 0.0
+var head_yaw := 0.0      # só a CABEÇA gira para olhar o jogador (shader de vértices), o corpo fica parado
+var _head_goal := 0.0
 var _ray_col: Node = null
 
 ## Raio curto na altura do peito: devolve o objeto sólido à frente (construção, árvore, pedra) ou null.
@@ -578,7 +590,12 @@ func _animate(dt: float) -> void:
 	else:
 		visual.position.z = lerpf(visual.position.z, 0.0, clampf(dt * 8.0, 0.0, 1.0))
 	anim.update(dt, st, speed)
+	var hg := _head_goal
+	if state == S.IDLE and speed < 0.1 and not _flying:
+		hg = _look_to * 1.3
+	head_yaw = lerpf(head_yaw, hg, clampf(dt * 6.0, 0.0, 1.0))
 	if visual != null and visual.has_meta("glb"):
+		visual.set_meta("glb_look", head_yaw)
 		GlbModel.animate(visual, st, speed, anim.t, anim.phase)
 	rotation.y = yaw
 	_bonk_cd = maxf(0.0, _bonk_cd - dt)
@@ -604,7 +621,7 @@ func _animate(dt: float) -> void:
 	if state == S.STUN:
 		visual.rotation = Vector3(0.05 * sin(anim.t * 3.1), 0.12 * sin(anim.t * 2.0), 0.10 * sin(anim.t * 4.3))
 	else:
-		var goal := Vector3(skid_pitch, _look_to, 0.0)
+		var goal := Vector3(skid_pitch, 0.0, 0.0)
 		visual.rotation = visual.rotation.lerp(goal, clampf(dt * (2.5 if skid_t <= 0.0 else 10.0), 0.0, 1.0))
 	var lie := state == S.KO or state == S.DEAD
 	rotation.z = lerp_angle(rotation.z, PI * 0.5 if lie else 0.0, clampf(dt * 3.0, 0.0, 1.0))
