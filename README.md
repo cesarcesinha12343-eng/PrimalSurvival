@@ -21,7 +21,7 @@
 | 15 | B | Caio e os outros sobreviventes com aparência sorteada e fixa (corpo, pele, cabelo) | 75% | v2.4: 8 aparências fixas (cabelo, cor do cabelo, pele clara/escura, roupa) escolhidas pelo nome; homens e mulheres separados. Falta mais variedade de corpo |
 | 17 | B | Personagens VESTIDOS como no ARK (cáqui, barba, rabo de cavalo, armaduras) | 75% | v2.5: personagens COMEÇAM só de roupa íntima; a roupa aparece conforme a armadura equipada (`GlbHuman.set_outfit`). Faltam mais peças fabricáveis (pano, couro, blindada, banho) |
 | 18 | B | Escolha de pele clara/escura no menu Perfil | 0% |  |
-| 19 | B | Animações do corpo inteiro: parado, andar, correr, agachar, pular/cair, nadar | 50% | v2.4: o corpo novo usa as animações antigas via ponte `GlbHumanSync` (andar, correr, agachar, nadar, pular). Faltam animações feitas para o esqueleto novo (mais suaves) |
+| 19 | B | Animações do corpo inteiro: parado, andar, correr, agachar, pular/cair, nadar | 75% | v2.5: corpo novo respira parado, dedos relaxados e vivos (fecham ao segurar algo), tronco levemente inclinado, braços e quadril balançam ao andar (`glb_human_sync.gd`). Falta animação própria de ações (bater, arco, comer...) |
 | 20 | B | Animações de ação: bater, machado, picareta, comer, beber, arco, dano, dormir, morrer | 10% |  |
 | 21 | B | Animações de montar, construir, conversar, acenar, sentar | 0% |  |
 | 22 | B | Mãos e braços de VERDADE em 1ª pessoa (do mesmo modelo do personagem) | 75% | v2.5: braços, mangas e mãos de verdade em 1ª pessoa (mesmo corpo do personagem), dedos fecham no cabo (`GlbHuman.build_fp`). Falta afinar o encaixe de cada ferramenta |
@@ -359,3 +359,5 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - **Mãos em 1ª pessoa novas**: `GlbHuman.build_fp` (braços, manga, mão e dedos do mesmo corpo). O `fp_arms` de massinha só é usado se faltar arquivo.
 - **Começa sem roupa** (homem de cueca, mulher de top e calcinha); camisa/calça/botas aparecem ao equipar armadura. Pronto para as roupas fabricáveis.
 - Ferramentas de foto: `tools/shot_fp.gd` (mãos 1ª pessoa), `tools/shot_human.gd`.
+- v2.5 (animação do corpo): respiração parada, dedos que se mexem e fecham no cabo da ferramenta, tronco inclinado, quadril e braços balançando mais ao andar (foto lateral conferida).
+- v2.5 (efeitos): o dilofossauro agora cospe uma BOLA DE VENENO verde brilhante com rastro e respingo (`_spit_fx` em `world.gd`); o efeito de visão turva só entra quando ela acerta.

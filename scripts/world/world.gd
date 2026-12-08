@@ -564,9 +564,79 @@ func hurt_player(dmg: float, src: Creature) -> void:
 func spit_at_player(c: Creature) -> void:
 	if showcase or dead:
 		return
+	# bola de veneno verde sai da boca e voa até o jogador (arco curto); o efeito entra quando ela acerta
+	var fwd := Vector3(sin(c.yaw), 0, cos(c.yaw))
+	var from: Vector3 = c.position + Vector3(0, float(c.def.height) * 0.75, 0) + fwd * float(c.def.length) * 0.35
+	var to: Vector3 = player.global_position + Vector3(0, 1.3, 0)
+	_spit_fx(from, to)
+	var fly := clampf(from.distance_to(to) / 22.0, 0.25, 0.7)
+	await get_tree().create_timer(fly).timeout
+	if dead:
+		return
 	blind_t = 7.0
 	venom_t = 6.0
 	toast.emit("%s cuspiu veneno! Sua visão ficou turva." % str(c.def.name), "bad")
+
+## Efeito visual do cuspe de veneno: bola verde brilhante com rastro de gotas e respingo ao acertar.
+func _spit_fx(from: Vector3, to: Vector3) -> void:
+	var ball := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.16
+	sm.height = 0.32
+	ball.mesh = sm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.45, 0.95, 0.2)
+	mat.emission_enabled = true
+	mat.emission = Color(0.4, 1.0, 0.15)
+	mat.emission_energy_multiplier = 2.5
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ball.material_override = mat
+	ball.position = from
+	add_child(ball)
+	var trail := CPUParticles3D.new()
+	trail.amount = 22
+	trail.lifetime = 0.45
+	trail.emitting = true
+	trail.local_coords = false
+	trail.direction = Vector3.DOWN
+	trail.spread = 35.0
+	trail.initial_velocity_min = 0.3
+	trail.initial_velocity_max = 1.2
+	trail.gravity = Vector3(0, -6.0, 0)
+	trail.scale_amount_min = 0.5
+	trail.scale_amount_max = 1.0
+	var tm := SphereMesh.new()
+	tm.radius = 0.06
+	tm.height = 0.12
+	var tmat := StandardMaterial3D.new()
+	tmat.albedo_color = Color(0.55, 1.0, 0.25)
+	tmat.emission_enabled = true
+	tmat.emission = Color(0.4, 1.0, 0.1)
+	tmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	tm.material = tmat
+	trail.mesh = tm
+	ball.add_child(trail)
+	var dur := clampf(from.distance_to(to) / 22.0, 0.25, 0.7)
+	var tw := ball.create_tween()
+	tw.tween_method(func(k: float) -> void:
+		ball.position = from.lerp(to, k) + Vector3(0, sin(PI * k) * 0.9, 0), 0.0, 1.0, dur)
+	tw.tween_callback(func() -> void:
+		var sp := CPUParticles3D.new()
+		sp.one_shot = true
+		sp.emitting = true
+		sp.amount = 26
+		sp.lifetime = 0.6
+		sp.explosiveness = 1.0
+		sp.direction = Vector3.UP
+		sp.spread = 80.0
+		sp.initial_velocity_min = 1.5
+		sp.initial_velocity_max = 4.0
+		sp.gravity = Vector3(0, -9.0, 0)
+		sp.mesh = tm
+		sp.position = to
+		add_child(sp)
+		get_tree().create_timer(1.0).timeout.connect(sp.queue_free)
+		ball.queue_free())
 
 func steal_from_player(c: Creature) -> void:
 	var opts := []
