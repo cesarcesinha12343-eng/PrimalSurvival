@@ -14,7 +14,7 @@
 - As % iniciais são uma ESTIMATIVA feita ao montar este quadro (a partir do histórico das versões). Se achar que está errada, corrija e explique na Obs.
 - Detalhes de cada item: `HANDOFF.md` (tarefas A a H), `docs/FALTANDO_ARK.md` e `docs/PEDIDOS_DO_USUARIO.md`.
 
-**Progresso geral: ~22%** (média de 121 pendências; última atualização: v2.3)
+**Progresso geral: ~24%** (média de 119 pendências; última atualização: v2.7)
 
 | # | Tarefa | Pendência | % | Obs. |
 |---|---|---|---|---|
@@ -104,7 +104,7 @@
 | 99 | GERAL | O jogo inteiro IGUAL AO ARK (visual, interface, itens, sistemas) | 10% |  |
 | 105 | A | OSSOS: esqueleto (Skeleton3D) em TODOS os modelos, com os mesmos nomes de ossos em todos | 0% | Ver "O QUE FAZER" |
 | 106 | A | COLISÕES de cada dino (corpo, cabeça e cauda; não atravessar casa, árvore, pedra) | 50% | v2.2: dino não atravessa mais casa, árvore e pedra: um raio na frente do peito (`_solid_ahead` em creature.gd) faz ele contornar; construção + correndo = fica tonto. Falta: caixas de colisão por dino (corpo/cabeça/cauda) para o JOGADOR também não atravessar o dino |
-| 107 | A | Animações base: parado (respirar, olhar), andar, correr, deitar, dormir, nadar | 0% | Pé não pode deslizar |
+| 107 | A | Animações base: parado (respirar, olhar), andar, correr, deitar, dormir, nadar | 50% | v2.1 e v2.7 (Claude do chat): sem ossos, por shader de vértices (glb_anim.gd): pernas em pares, cauda, cabeça, respirar, olhar com a cabeça, comer, atacar, dormir, nadar e bater asa. Fotos: tools/shot_anim.gd. Falta: deitar de verdade e mais golpes |
 | 108 | A | Animações de combate: morder, cauda, cabeçada, pisão, rugir, tomar dano, nocaute, morrer | 0% | |
 | 109 | A | Comportamento REALISTA: dino correndo atrás do jogador BATE A CABEÇA na casa e fica tonto; derrapa ao frear; olha em volta; fareja; dorme à noite; bando; foge | 50% | v2.2: bate a cabeça e fica tonto, DERRAPA ao frear forte, OLHA EM VOLTA parado, dorme à noite (v1.6). Faltam: farejar, andar em bando, fugir em grupo, comer/beber de verdade |
 | 110 | A | CORES NOVAS: 3 ou mais paletas por espécie, sorteadas ao nascer, e raras (albino, escuro, dourado) | 0% | Trocar a textura de cor do modelo |
@@ -113,7 +113,6 @@
 | 113 | A | Cadastrar as criaturas NOVAS em `scripts/core/data.gd` (vida, dano, doma, comida, onde nascem) | 75% | v2.1 (Claude do chat): 21 criaturas de terra cadastradas em data.gd (braquiossauro, mamute, lobo terrível, esmilodonte, urso, preguiça, tarbossauro, titanoboa...). Faltam as de ÁGUA e as que VOAM (meganeura, pterodáctilo) |
 | 114 | A | Versões LEVES de cada modelo (3 mil e 6 mil triângulos, textura 512) e LOD, para o celular não travar | 0% | Cada modelo tem ~19 mil triângulos |
 | 115 | A | Dinos NÃO podem andar de costas nem olhar para o jogador com a traseira (a frente do modelo tem que ser a cabeça). Corrigido na v2.3: confirmar no jogo | 75% | v2.3: os modelos .glb olhavam para -Z e o jogo usa +Z. Corrigido em glb_model.gd. Falta o usuário confirmar no celular |
-| 116 | A | Dino que olha para o jogador tem que virar a CABEÇA/corpo para ele (nunca ficar de traseira olhando) | 0% |  |
 | 117 | A | REMOVER todos os dinos feios (de blocos/voxel) e deixar SÓ os realistas (modelos .glb). 25 espécies ainda não têm modelo realista | 0% |  |
 | 118 | A | Todos os dinos com animação de verdade e sem andar de costas (conferir cada um com foto) | 25% | v2.1 animação por shader; v2.3 frente corrigida |
 | 119 | B | TROCAR o personagem do jogador, da Lúcia, do Caio e dos outros pelo do pacote `assets/characters` (hoje ainda é o feito por código, feio) | 0% |  |
@@ -127,7 +126,6 @@
 | 127 | H | Tela de CRAFT: a lista não rola (não consegue descer). Estrutura pedida: Mochila com abas INVENTÁRIO e CONFIGURAÇÕES; dentro de Inventário duas sub-abas: MEU INVENTÁRIO e CRAFTAR. Craftar lista TODOS os crafts do jogo com o nível que libera e quanto de cada recurso o jogador tem | 0% |  |
 | 128 | H | HUD AINDA não está igual ao ARK e o botão PULAR está QUADRADO. Conferir com um print do HUD do ARK Mobile (pedir ao usuário) | 0% |  |
 | 129 | GERAL | REGRA DO USUÁRIO: cada IA tem que fazer NO MÍNIMO 15 pendências bem feitas (não uma só por limite). Fazer o máximo possível | 0% |  |
-| 130 | A | Dinos NÃO podem virar o CORPO INTEIRO para olhar o jogador: quando olham, é só a CABEÇA/pescoço que gira | 0% |  |
 | 131 | A | Efeitos dos dinos NÃO saem: ex. o dilofossauro com veneno tem que cuspir o jato VERDE da boca; todo ataque especial precisa do efeito visível (cuspe, fogo, raio, gelo, rugido, poeira) | 0% |  |
 | 132 | A | Ainda aparecem dinossauros 'de massinha' (feitos por código/voxel). REMOVER todos: só ficam os realistas dos modelos .glb que o usuário importou | 0% |  |
 | 133 | A | Poucos dinos no mapa: aumentar muito a quantidade e a variedade de dinos espalhados pelos biomas | 0% |  |
@@ -158,6 +156,8 @@ O usuário conseguiu **67 modelos 3D prontos** (pasta `assets/modelos/`, tabela 
 11. **Antes de mexer em qualquer arquivo, baixe a versão mais nova do repositório** (outra IA pode ter mexido). Nunca sobrescreva arquivo de outra tarefa.
 
 ### ✅ CONCLUÍDO (itens que chegaram a 100%)
+- ✅ Dino que olha para o jogador tem que virar a CABEÇA/corpo para ele (nunca ficar de traseira olhando) (v2.7: idem, estados ALERTA e AMEAÇA e olhar em volta parado usam só a cabeça)
+- ✅ Dinos NÃO podem virar o CORPO INTEIRO para olhar o jogador: quando olham, é só a CABEÇA/pescoço que gira (v2.7 Claude do chat: shader gira só cabeça, pescoço e tromba em volta do pescoço (até ~63 graus); o corpo só vira devagar se o alvo está muito para o lado. Conferido por foto no rex, mamute e braquiossauro)
 - ✅ Cabelos, barba e sobrancelhas do pacote presos ao esqueleto da cabeça (seguem o corpo) — v2.4
 - ✅ Lúcia usa o corpo FEMININO do pacote (cabelo preso, top bege, calça, botas) — v2.4
 - ✅ Jogador usa o corpo masculino do pacote `assets/characters` (barba, camisa cáqui, calça, botas) — `GlbHuman`, v2.4
@@ -361,3 +361,8 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Ferramentas de foto: `tools/shot_fp.gd` (mãos 1ª pessoa), `tools/shot_human.gd`.
 - v2.5 (animação do corpo): respiração parada, dedos que se mexem e fecham no cabo da ferramenta, tronco inclinado, quadril e braços balançando mais ao andar (foto lateral conferida).
 - v2.5 (efeitos): o dilofossauro agora cospe uma BOLA DE VENENO verde brilhante com rastro e respingo (`_spit_fx` em `world.gd`); o efeito de visão turva só entra quando ela acerta.
+
+## v2.7 (Claude do chat do GitHub): olhar só com a cabeça
+- O dino que vê o jogador (alerta ou ameaça) e o que olha em volta parado **agora vira só a cabeça e o pescoço**, não o corpo inteiro. Feito no shader (`glb_anim.gd`, uniform `look`): a parte da frente do modelo gira em torno do pescoço; pernas ficam de fora. Em sauropodes o pescoço inteiro se dobra, no mamute a tromba acompanha.
+- O corpo só gira devagar quando o jogador está a mais de ~54 graus para o lado (`_look_head` em `creature.gd`).
+- Foto das poses: `xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/shot_anim.gd -- /tmp/a.png rex thero 12 look`.
