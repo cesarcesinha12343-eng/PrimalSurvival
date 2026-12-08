@@ -131,3 +131,18 @@ Legenda: ✅ feito (segundo o README) | ⚠️ feito mas o usuário NÃO confirm
 91. "Eles não devem começar com roupa: Lúcia, meu personagem e os bots. Homem começa só de cueca, mulher só de top e calcinha. As roupas são fabricáveis (blindada, de banho, de pano, de couro etc.)." — ❌ tarefas B e G
 92. "Deixem o jogo igual ao ARK, só que muito otimizado. Falta muita coisa." — regra geral
 
+## Mensagem do usuário depois de testar a v2.6/2.7 no celular (com prints em docs/referencias/prints_do_usuario/)
+93. "Meu CELULAR CRASHOU. Não crasha nem no ARK normal. A otimização está uma merda." — ❌ PRIORIDADE MÁXIMA (GERAL/D)
+94. "Quero RESOLUÇÃO para enxergar mais longe e QUALIDADE da imagem: mesmo no modo alto fica borrado, só clareia." — ❌ tarefa D
+95. "Os dinos só mexem a cabeça agora, mas quando eu vou muito para o lado ainda mexem o corpo. E só os DOMADOS devem me olhar: dino que não é meu me olhar não tem sentido." — ❌ tarefa A
+96. "A Lúcia está sem roupa, não anda, não constrói casas/mansões, não faz muita coisa. Quero ela MUITO PRO PLAYER: domar spino, boleadeira, domar ptero, argentavis, thylacoleo, tudo, aprendendo com os erros." — ❌ tarefa E
+97. "Agora o mais importante é terminar as ANIMAÇÕES: correndo só mexe o braço inteiro; cadê cotovelo, dedos, costas, joelho, pé? Nos dinos igual: correndo é feio, sem mordida, sem subir no dino." — ❌ tarefas A e B
+98. "Não tem todas as selas de dinossauro (tem que encaixar certinho em cada um) e não tem todos os dinossauros: coloquem todos que mandei." — ❌ tarefas A e G
+99. "Quando bato na árvore só saem coisas marrons. A árvore tem que ficar marcada, afinar, cair, e depois de um tempo o tronco some." — ❌ tarefa G
+100. "Ainda vejo dinos feios: quetzal, dodô, paquicefalossauro." — ❌ tarefa A (provavelmente build antigo no celular, conferir)
+101. "Só tem uma ilha: imagine com as quatro (Valguero, Ragnarok, The Island, Fjordur). No mapa quero o formato certinho e as zonas não desbloqueadas em AMARELO escondidas, com o nome de cada mapa; oceano grande entre eles; no CENTRO uma ilha com a Indominus (vou mandar o glb)." — ❌ tarefa C
+102. "Não pode ter tanta árvore, não tem redwood na The Island e não pode ser tão bonito porque trava. OTIMIZA." — ❌ tarefas C e D
+103. "Não quero os nomes dos dinos em cima deles: quero reconhecer de longe só pela aparência, só com a luneta (spyglass)." — ❌ tarefa A/H
+104. "Quero o jogo parecido com o vídeo do TikTok (floresta de outono) das imagens ref_09 e ref_10." — ❌ tarefa D/C
+105. "Eu só entrei na água e os raptores/carnotauro que me seguiam não vieram." — ❓ conferir (dinos de terra não nadam, como no ARK)
+

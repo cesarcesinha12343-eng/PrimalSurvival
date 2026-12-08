@@ -14,7 +14,7 @@
 - As % iniciais são uma ESTIMATIVA feita ao montar este quadro (a partir do histórico das versões). Se achar que está errada, corrija e explique na Obs.
 - Detalhes de cada item: `HANDOFF.md` (tarefas A a H), `docs/FALTANDO_ARK.md` e `docs/PEDIDOS_DO_USUARIO.md`.
 
-**Progresso geral: ~24%** (média de 119 pendências; última atualização: v2.7)
+**Progresso geral: ~22%** (média de 136 pendências abertas; mais 24 já ✅ concluídas). ATENÇÃO: a % cai quando o usuário pede coisa nova, porque a linha nova entra em 0%: não quer dizer que algo foi desfeito
 
 | # | Tarefa | Pendência | % | Obs. |
 |---|---|---|---|---|
@@ -137,6 +137,23 @@
 | 139 | D | O jogo continua TRAVANDO muito: otimizar de verdade (menos objetos, menos triângulos, LOD, sombras, culling, limite de bichos) | 0% |  |
 | 140 | H | A FOTO DA MOCHILA (o desenho/ícone da mochila e as imagens dos itens) nem aparece | 0% |  |
 | 141 | GERAL | O jogo tem que ficar IGUAL AO ARK porém muito OTIMIZADO. O usuário reclama que falta muita coisa e que só aparece o que NÃO é o novo (tudo importado em .glb tem que aparecer) | 0% |  |
+| 142 | GERAL | O CELULAR DO USUÁRIO CRASHOU no modo Alto (nem o ARK normal crasha). OTIMIZAÇÃO/MEMÓRIA é a PRIORIDADE MÁXIMA: texturas menores e comprimidas, poucos objetos, poucos dinos por vez, descarregar o que está longe | 0% |  |
+| 143 | D | Opção de RESOLUÇÃO e de DISTÂNCIA de visão (enxergar mais longe) nos gráficos. O modo ALTO fica BORRADO (só clareia): tem que ficar NÍTIDO e continuar muito otimizado | 0% |  |
+| 144 | D | Visual igual aos prints `docs/referencias/prints_do_usuario/ref_09` e `ref_10` (floresta de outono, luz entre as árvores, folhas) mas SEM encher de árvores (trava). Não tem redwood na The Island | 0% |  |
+| 145 | A | Dino SELVAGEM não fica olhando para o jogador (não tem sentido). Só os dinos DOMADOS olham para o dono. E o CORPO nunca gira para olhar: só a cabeça, mesmo se o jogador for muito para o lado | 0% |  |
+| 146 | A | NÃO mostrar o nome do dino em cima dele: reconhecer de longe só pela aparência. Nome e nível só aparecem usando a LUNETA (spyglass) ou bem perto | 0% |  |
+| 147 | A | Ainda aparecem dinos feios no jogo: quetzal, dodô, paquicefalossauro (de massinha). Tem que sumir TODOS. Só os modelos .glb | 0% |  |
+| 148 | A | Colocar TODOS os dinos dos modelos .glb que o usuário mandou. Ele quase não vê rex, carnotauro etc. Os que viu estavam sem modelo certo ou com animação ruim | 0% |  |
+| 149 | A | Animação de CORRER dos dinos é horrível (pernas só andam super rápido, sem articulação). Faltam: MORDER e a animação de SUBIR no dinossauro (montar) | 0% |  |
+| 150 | A | Raptores e carnotauro seguiram o jogador mas pararam quando ele entrou na água: conferir o comportamento (o usuário não entendeu) | 0% |  |
+| 151 | G | SELAS para TODOS os dinos, encaixando CERTINHO em cada dino (tamanho e posição por espécie) | 0% |  |
+| 152 | G | Bater na ÁRVORE: hoje só saem uns pedaços marrons. Tem que: marcar a árvore a cada batida, ela vai afinando, CAI, e o tronco caído SOME depois de um tempo (realista e leve) | 0% |  |
+| 153 | B | Personagem SEM ARTICULAÇÃO: ao correr só mexe o braço inteiro. Tem que dobrar COTOVELO, DEDOS, costas, JOELHO e PÉ | 0% |  |
+| 154 | E | LÚCIA está BRANCA, sem roupa/textura e PARADA (não anda). Tem que andar, vestir, construir casas e MANSÕES bonitas | 0% |  |
+| 155 | E | LÚCIA muito PRO player: domar SPINO, usar BOLEADEIRA, domar PTERO, ARGENTAVIS, THYLACOLEO, TUDO; aprender com os erros. Hoje ela é burra | 0% |  |
+| 156 | C | MAPA do jogo: mostrar só o FORMATO e o NOME de cada mapa; o que ainda NÃO foi desbloqueado fica AMARELO e escondido. Oceano GRANDE entre os mapas. No CENTRO uma ilha com a INDOMINUS (o usuário vai mandar o .glb) | 0% |  |
+| 157 | C | Os QUATRO mapas juntos (The Island, Fjordur, Valguero, Ragnarok) SEM travar: carregar só o que está perto (chunks), com LOD | 0% |  |
+| 158 | GERAL | Pergunta do usuário: 'por que vocês acabam o limite em 3 segundos?' Resposta: a conversa/prompt enorme é relida a cada mensagem. Usar o PROMPT CURTO (o resto está no repositório) e abrir chat novo | 0% |  |
 
 Legenda das tarefas: A = dinossauros | B = personagens, animação e mãos | C = mapa | D = texturas, gráficos e otimização | E = inteligência (Lúcia, Caio, bots) | F = online | G = itens, craftings e sistemas | H = interface (HUD e telas)
 
