@@ -119,4 +119,15 @@ Legenda: ✅ feito (segundo o README) | ⚠️ feito mas o usuário NÃO confirm
 79. "Eu NÃO quero ver o pensamento do Caio e ele NÃO vai vir até mim. Eu só disse que o Caio é para ser o mais inteligente: construir mansões, conseguir domar giga sem trapaça, etc." — ❌ tarefa E
 80. "Eu tenho 4 Claudes. Cada um tem que fazer pelo menos 15 pendências muito bem feitas para terminar logo, porque vocês fazem uma e acaba o limite. Faça o máximo possível." — regra para todos
 81. "Esperava mais de vocês, uma equipe de 4 Claudes. Todos andam de costas e os dinos feios ainda estão no jogo." — dados: são as pendências 69 a 79
+82. "Os dinos ainda me olham virando o CORPO INTEIRO." Tem que virar só a cabeça. — ❌ tarefa A
+83. "O dilofossauro está com veneno mas não sai nada da boca dele, era para sair o negócio verde. Várias coisas que eram para sair efeito não saem." — ❌ tarefa A
+84. "Ainda tem os dinossauros feitos por código, aqueles feios do início. Eu só quero os realistas, os que eu consegui com o modelo grátis (.glb)." — ❌ tarefa A
+85. "Eu não estou vendo muitos dinossauros." — ❌ tarefa A/C
+86. "O mapa The Island não é assim: tem praia, tem um monte de coisa. Façam o mapa igual. E ainda faltam os quatro mapas." — ❌ tarefa C
+87. "Ainda falta botar textura, falta otimizar porque ainda está travando muito." — ❌ tarefa D
+88. "A foto da mochila nem aparece." — ❌ tarefa H
+89. "Em primeira pessoa aparece a antiga mão feita por código de novo, a que parece de massinha. Eu quero tudo novo, tudo que eu importei em glb." — ❌ tarefa B
+90. "O personagem está muito ereto, só mexe as pernas para frente e para trás. Quero animação boa: mexe as mãos, mexe os dedos, quando está parado respira." — ❌ tarefa B
+91. "Eles não devem começar com roupa: Lúcia, meu personagem e os bots. Homem começa só de cueca, mulher só de top e calcinha. As roupas são fabricáveis (blindada, de banho, de pano, de couro etc.)." — ❌ tarefas B e G
+92. "Deixem o jogo igual ao ARK, só que muito otimizado. Falta muita coisa." — regra geral
 

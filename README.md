@@ -14,7 +14,7 @@
 - As % iniciais são uma ESTIMATIVA feita ao montar este quadro (a partir do histórico das versões). Se achar que está errada, corrija e explique na Obs.
 - Detalhes de cada item: `HANDOFF.md` (tarefas A a H), `docs/FALTANDO_ARK.md` e `docs/PEDIDOS_DO_USUARIO.md`.
 
-**Progresso geral: ~25%** (média de 109 pendências; última atualização: v2.3)
+**Progresso geral: ~22%** (média de 121 pendências; última atualização: v2.3)
 
 | # | Tarefa | Pendência | % | Obs. |
 |---|---|---|---|---|
@@ -127,6 +127,18 @@
 | 127 | H | Tela de CRAFT: a lista não rola (não consegue descer). Estrutura pedida: Mochila com abas INVENTÁRIO e CONFIGURAÇÕES; dentro de Inventário duas sub-abas: MEU INVENTÁRIO e CRAFTAR. Craftar lista TODOS os crafts do jogo com o nível que libera e quanto de cada recurso o jogador tem | 0% |  |
 | 128 | H | HUD AINDA não está igual ao ARK e o botão PULAR está QUADRADO. Conferir com um print do HUD do ARK Mobile (pedir ao usuário) | 0% |  |
 | 129 | GERAL | REGRA DO USUÁRIO: cada IA tem que fazer NO MÍNIMO 15 pendências bem feitas (não uma só por limite). Fazer o máximo possível | 0% |  |
+| 130 | A | Dinos NÃO podem virar o CORPO INTEIRO para olhar o jogador: quando olham, é só a CABEÇA/pescoço que gira | 0% |  |
+| 131 | A | Efeitos dos dinos NÃO saem: ex. o dilofossauro com veneno tem que cuspir o jato VERDE da boca; todo ataque especial precisa do efeito visível (cuspe, fogo, raio, gelo, rugido, poeira) | 0% |  |
+| 132 | A | Ainda aparecem dinossauros 'de massinha' (feitos por código/voxel). REMOVER todos: só ficam os realistas dos modelos .glb que o usuário importou | 0% |  |
+| 133 | A | Poucos dinos no mapa: aumentar muito a quantidade e a variedade de dinos espalhados pelos biomas | 0% |  |
+| 134 | B | Em 1ª pessoa ainda aparece a mão ANTIGA feita por código (parece massinha). Tem que ser SÓ a mão do personagem do pacote | 0% |  |
+| 135 | B | Personagem ereto demais: ele só mexe as pernas para frente e para trás. Quero animação BOA: braços balançam, DEDOS mexem, respira parado (peito sobe e desce), postura natural | 0% |  |
+| 136 | B | Roupas: o personagem, a Lúcia e os bots NÃO começam vestidos. Homem começa só de CUECA; mulher só de TOP e CALCINHA. As roupas são FABRICÁVEIS (pano, couro, blindada, de banho...) e aparecem no corpo | 0% |  |
+| 137 | C | A ilha do jogo não é como The Island do ARK: tem que ter PRAIAS e tudo que a The Island tem. Fazer igual, com as fotos de referência | 0% |  |
+| 138 | C | Faltam os QUATRO mapas (The Island, Fjordur, Valguero, Ragnarok) como na imagem de referência ref_08 | 0% |  |
+| 139 | D | O jogo continua TRAVANDO muito: otimizar de verdade (menos objetos, menos triângulos, LOD, sombras, culling, limite de bichos) | 0% |  |
+| 140 | H | A FOTO DA MOCHILA (o desenho/ícone da mochila e as imagens dos itens) nem aparece | 0% |  |
+| 141 | GERAL | O jogo tem que ficar IGUAL AO ARK porém muito OTIMIZADO. O usuário reclama que falta muita coisa e que só aparece o que NÃO é o novo (tudo importado em .glb tem que aparecer) | 0% |  |
 
 Legenda das tarefas: A = dinossauros | B = personagens, animação e mãos | C = mapa | D = texturas, gráficos e otimização | E = inteligência (Lúcia, Caio, bots) | F = online | G = itens, craftings e sistemas | H = interface (HUD e telas)
 
