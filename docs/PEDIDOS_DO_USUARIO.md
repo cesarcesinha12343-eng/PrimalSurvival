@@ -104,3 +104,19 @@ Legenda: ✅ feito (segundo o README) | ⚠️ feito mas o usuário NÃO confirm
 66. Mais craftings: "essas fotos só têm alguns craftings, mas faltam muitos outros". — ❌ tarefa G
 67. O usuário mandou 71 fotos de dinossauros e criaturas do ARK (juntadas em `docs/referencias/fotos_dinos_ark_1-71.pdf`) para **comparar com os dinos do jogo e deixar IGUAL**. — ❌ pendência 100 do quadro do README (tarefa A)
 68. Várias criaturas dessas fotos podem não existir no jogo (wyvern, golem, grifo, mamute, aquáticos...). Conferir e adicionar. — ❌ pendência 101 (tarefa A)
+
+## Reclamações novas do usuário depois de testar o jogo (v2.2) - LEIA, ele estava muito bravo
+69. "O jogo ainda está feio, sem a textura que eu pedi (e as texturas já estão prontas)." — ❌ tarefa D
+70. "Não tem o modo potato." — ❌ tarefa D
+71. "O personagem ainda é aquele feito por código, feio. Não é o personagem que eu pedi. As mãos em 1ª pessoa também não são." — ❌ tarefa B
+72. "O HUD está uma merda. O botão de USAR não faz nada (ex.: para abrir o mapa eu ATACO). O botão de pular está quadrado. Não está igual ao ARK." — ❌ tarefa H
+73. "Na área de fabricar eu nem consigo descer (a lista não rola)." — ❌ tarefa H
+74. Estrutura pedida: uma área só de CRAFT e a outra do INVENTÁRIO. Dentro do Inventário duas abas: o seu inventário e CRAFTAR. A aba Craftar tem todos os crafts do jogo mostrando o nível que libera e quanto de cada recurso o jogador tem. A Mochila tem só Inventário e Configurações. — ❌ tarefa H
+75. "Ainda faltam craftings, itens e construções, muita coisa." — ❌ tarefa G
+76. "As fotos dos itens você pegou da foto do ChatGPT. Não é isso: aquela foto era só referência, tem que fazer vocês mesmos." — ❌ tarefa G
+77. "A maioria dos dinos anda de COSTAS, a animação é uma merda, e eles ficam olhando teleguiados com a BUNDA para mim (se for me olhar, é com a CABEÇA)." — ⚠️ orientação corrigida na v2.3 (modelos olhavam para -Z e o jogo usa +Z); falta o usuário confirmar. Olhar com a cabeça: ❌
+78. "Ainda tem dinossauros feios por aí. Eu disse para REMOVER e deixar só os realistas." — ❌ tarefa A
+79. "Eu NÃO quero ver o pensamento do Caio e ele NÃO vai vir até mim. Eu só disse que o Caio é para ser o mais inteligente: construir mansões, conseguir domar giga sem trapaça, etc." — ❌ tarefa E
+80. "Eu tenho 4 Claudes. Cada um tem que fazer pelo menos 15 pendências muito bem feitas para terminar logo, porque vocês fazem uma e acaba o limite. Faça o máximo possível." — regra para todos
+81. "Esperava mais de vocês, uma equipe de 4 Claudes. Todos andam de costas e os dinos feios ainda estão no jogo." — dados: são as pendências 69 a 79
+

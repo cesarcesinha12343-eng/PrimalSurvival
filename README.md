@@ -14,7 +14,7 @@
 - As % iniciais são uma ESTIMATIVA feita ao montar este quadro (a partir do histórico das versões). Se achar que está errada, corrija e explique na Obs.
 - Detalhes de cada item: `HANDOFF.md` (tarefas A a H), `docs/FALTANDO_ARK.md` e `docs/PEDIDOS_DO_USUARIO.md`.
 
-**Progresso geral: ~28%** (média de 94 pendências; última atualização: v1.9)
+**Progresso geral: ~25%** (média de 109 pendências; última atualização: v2.3)
 
 | # | Tarefa | Pendência | % | Obs. |
 |---|---|---|---|---|
@@ -112,6 +112,21 @@
 | 112 | A | Bichos de ÁGUA (10 modelos): nascer na água, nadar, morder, respirar, não sair da água | 0% | Lista em `docs/MODELOS_3D.md` |
 | 113 | A | Cadastrar as criaturas NOVAS em `scripts/core/data.gd` (vida, dano, doma, comida, onde nascem) | 75% | v2.1 (Claude do chat): 21 criaturas de terra cadastradas em data.gd (braquiossauro, mamute, lobo terrível, esmilodonte, urso, preguiça, tarbossauro, titanoboa...). Faltam as de ÁGUA e as que VOAM (meganeura, pterodáctilo) |
 | 114 | A | Versões LEVES de cada modelo (3 mil e 6 mil triângulos, textura 512) e LOD, para o celular não travar | 0% | Cada modelo tem ~19 mil triângulos |
+| 115 | A | Dinos NÃO podem andar de costas nem olhar para o jogador com a traseira (a frente do modelo tem que ser a cabeça). Corrigido na v2.3: confirmar no jogo | 75% | v2.3: os modelos .glb olhavam para -Z e o jogo usa +Z. Corrigido em glb_model.gd. Falta o usuário confirmar no celular |
+| 116 | A | Dino que olha para o jogador tem que virar a CABEÇA/corpo para ele (nunca ficar de traseira olhando) | 0% |  |
+| 117 | A | REMOVER todos os dinos feios (de blocos/voxel) e deixar SÓ os realistas (modelos .glb). 25 espécies ainda não têm modelo realista | 0% |  |
+| 118 | A | Todos os dinos com animação de verdade e sem andar de costas (conferir cada um com foto) | 25% | v2.1 animação por shader; v2.3 frente corrigida |
+| 119 | B | TROCAR o personagem do jogador, da Lúcia, do Caio e dos outros pelo do pacote `assets/characters` (hoje ainda é o feito por código, feio) | 0% |  |
+| 120 | B | Animações do personagem estão ruins: refazer completas (andar, correr, bater, nadar, pular...) | 0% |  |
+| 121 | B | Mãos em 1ª pessoa AINDA não são as do personagem (tem que ser os braços e mãos do mesmo modelo) | 0% |  |
+| 122 | D | Modo BATATA (potato) não aparece no jogo: o usuário não consegue escolher. Garantir os níveis Batata, Baixo, Médio, Alto no menu e nas opções | 0% |  |
+| 123 | D | Texturas ambientCG continuam SEM aparecer no jogo (o usuário reclamou de novo): aplicar no chão, rochas, neve, troncos, folhas | 0% |  |
+| 124 | E | CAIO: NÃO vem até o jogador e os pensamentos dele ficam ocultos. Ele é o MAIS inteligente: constrói MANSÕES, doma GIGAS sem trapaça (sem cheat), fabrica, sobe de nível, etc. | 0% |  |
+| 125 | G | ÍCONES dos itens foram copiados da imagem de referência (feita no ChatGPT): têm que ser feitos por nós (arte própria, gerada), iguais em estilo mas NÃO recortados da referência | 0% |  |
+| 126 | H | Botão USAR não faz nada: ex. segurando o mapa, USAR tem que ABRIR o mapa (hoje o jogador ataca). Todo item tem que ter sua ação | 0% |  |
+| 127 | H | Tela de CRAFT: a lista não rola (não consegue descer). Estrutura pedida: Mochila com abas INVENTÁRIO e CONFIGURAÇÕES; dentro de Inventário duas sub-abas: MEU INVENTÁRIO e CRAFTAR. Craftar lista TODOS os crafts do jogo com o nível que libera e quanto de cada recurso o jogador tem | 0% |  |
+| 128 | H | HUD AINDA não está igual ao ARK e o botão PULAR está QUADRADO. Conferir com um print do HUD do ARK Mobile (pedir ao usuário) | 0% |  |
+| 129 | GERAL | REGRA DO USUÁRIO: cada IA tem que fazer NO MÍNIMO 15 pendências bem feitas (não uma só por limite). Fazer o máximo possível | 0% |  |
 
 Legenda das tarefas: A = dinossauros | B = personagens, animação e mãos | C = mapa | D = texturas, gráficos e otimização | E = inteligência (Lúcia, Caio, bots) | F = online | G = itens, craftings e sistemas | H = interface (HUD e telas)
 
