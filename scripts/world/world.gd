@@ -278,7 +278,7 @@ func _fill_zones(initial: bool) -> void:
 		while zone_count(zone) < int(ZONE_CAP[zone]) and guard < 120:
 			_spawn_in_zone(zone, initial)
 			guard += 1
-	# dodôs iniciais perto da praia de partida (começo mais amigável)
+	# parassauros iniciais (mansos, modelo realista) perto da praia de partida (começo mais amigável)
 	var near := 0
 	for rid in recs:
 		if recs[rid].sid == "parasaur" and Vector2(recs[rid].pos.x - spawn_pos.x, recs[rid].pos.z - spawn_pos.z).length() < 110.0:
@@ -1116,7 +1116,7 @@ func use_action() -> void:
 		dismount()
 		return
 	var t := find_target()
-	if t.is_empty():
+	if t.is_empty() or (bool(Data.items.get(pd.held_id(), {}).get("map", false)) and t.kind == "water"):
 		use_item(pd.sel)
 		return
 	match t.kind:
@@ -1141,7 +1141,9 @@ func use_item(slot_i: int) -> void:
 	if s.is_empty():
 		return
 	var d: Dictionary = Data.items[s.id]
-	if d.has("food"):
+	if bool(d.get("map", false)):
+		map_requested.emit()   # USAR com o mapa na mão abre o mapa (antes só funcionava no botão de atacar)
+	elif d.has("food"):
 		pd.food = minf(pd.max_food(), pd.food + float(d.food))
 		pd.water = minf(pd.max_water(), pd.water + float(d.get("water", 0.0)))
 		pd.inv.remove(s.id, 1)

@@ -66,7 +66,7 @@ func _new_bot(p: Vector3) -> Dictionary:
 	var b := {"id": _next_id, "name": NAMES[_next_id % NAMES.size()], "tribe": -1, "pos": p, "yaw": _rng.randf() * TAU, "hp": 100.0, "hpmax": 100.0, "food": 90.0, "water": 90.0, "level": 1, "xp": 0,
 		"inv": Inventory.new(30, 400.0), "armor": {"head": 0, "chest": 0, "legs": 0, "feet": 0}, "has_axe": false, "has_pick": false, "weapon": "", "goal": "idle", "tpos": p, "tres": -1, "trec": -1,
 		"act_t": 0.0, "base": Vector3(-1, -1, -1), "bpl": [], "bidx": 0, "bdone": false, "bfail": 0, "pets": [], "respawn_in": -1.0, "sleeping": false, "speed": 0.0, "acc": 0.0, "think_t": 0.0, "flee_t": 0.0,
-		"stuck": 0.0, "social": _rng.randf() < 0.85, "trust": 0, "joined": false, "cmd": "", "seeker": _next_id <= 1, "phase": 0, "pen": Vector3(-1, -1, -1), "pen_n": 0, "pen_done": false, "mission": "", "tame_req": "", "ks": "", "offer": -1, "say_t": 0.0, "talk_t": 0.0, "met": 0, "wait_t": 0.0, "refused": 0, "stay_pos": Vector3.ZERO, "pen_fail": 0, "pet_rid": -1, "detour": 0.0, "age": 0.0, "love": 0, "said": [], "hurry": false, "pts": 0, "attr": {"hp": 0, "melee": 0, "speed": 0, "weight": 0}, "built_t": 0.0, "walked": 0.0, "last_label": "", "know": 0, "flags": {}, "born": false, "story_t": 0.0, "recent": [], "actor": null, "fx": "", "fx_t": 0.0, "want": "", "feed_t": 0.0, "hunts": 0, "label": "Explorando"}
+		"stuck": 0.0, "social": _rng.randf() < 0.85, "trust": 0, "joined": false, "cmd": "", "seeker": _next_id <= 0, "genius": false, "phase": 0, "pen": Vector3(-1, -1, -1), "pen_n": 0, "pen_done": false, "mission": "", "tame_req": "", "ks": "", "offer": -1, "say_t": 0.0, "talk_t": 0.0, "met": 0, "wait_t": 0.0, "refused": 0, "stay_pos": Vector3.ZERO, "pen_fail": 0, "pet_rid": -1, "detour": 0.0, "age": 0.0, "love": 0, "said": [], "hurry": false, "pts": 0, "attr": {"hp": 0, "melee": 0, "speed": 0, "weight": 0}, "built_t": 0.0, "walked": 0.0, "last_label": "", "know": 0, "flags": {}, "born": false, "story_t": 0.0, "recent": [], "actor": null, "fx": "", "fx_t": 0.0, "want": "", "feed_t": 0.0, "hunts": 0, "label": "Explorando"}
 	_next_id += 1
 	return b
 
@@ -333,6 +333,12 @@ func _ensure_story_bots() -> void:
 			_next_id = maxi(_next_id, bots.size() + 1)
 			bots.append(found)
 		found.name = names[idx]
+		if idx == 1:
+			# Caio NÃO vem procurar o jogador (e o chat não mostra pensamento dele): ele vive a vida dele,
+			# é o mais inteligente do mundo (casas grandes, doma sem trapaça) e só encontra o jogador por acaso.
+			found.seeker = false
+			found.genius = true
+			continue
 		if not bool(found.seeker):
 			found.seeker = true
 			found.age = 0.0

@@ -140,14 +140,20 @@ static func settings_box(on_change: Callable) -> VBoxContainer:
 	v.add_child(label("Qualidade gráfica", 22, C_ACC))
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 8)
-	for q in [["muito_leve", "Muito leve"], ["leve", "Leve"], ["medio", "Médio"], ["alto", "Alto"]]:
+	# 5 níveis em 2 linhas para caber no celular; BATATA é o mais leve (1 GB de RAM)
+	var hb2 := HBoxContainer.new()
+	hb2.add_theme_constant_override("separation", 8)
+	var qi := 0
+	for q in [["batata", "Batata 🥔"], ["muito_leve", "Muito leve"], ["leve", "Leve"], ["medio", "Médio"], ["alto", "Alto"]]:
 		var qq: String = q[0]
 		var b := button(q[1], func():
 			GameSession.apply_preset(qq)
 			GameSession.apply_settings(v.get_viewport())
 			on_change.call(), Vector2(150, 56), 20, GameSession.settings.quality == qq)
-		hb.add_child(b)
+		(hb if qi < 3 else hb2).add_child(b)
+		qi += 1
 	v.add_child(hb)
+	v.add_child(hb2)
 	v.add_child(label("Sensibilidade da câmera", 20))
 	var sl := HSlider.new()
 	sl.min_value = 0.1
