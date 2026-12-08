@@ -28,6 +28,87 @@ static func material() -> StandardMaterial3D:
 		_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	return _mat
 
+static var _tmat: ShaderMaterial
+static var _tmat_tried := false
+
+## Casca, rocha e folhas com texturas ambientCG (512 px). Um shader escolhe a textura pela cor do vértice
+## (verde = folha, marrom = casca, cinza = rocha) e usa só UMA leitura de textura por pixel (leve no celular).
+const TEX_SHADER := """
+shader_type spatial;
+render_mode cull_disabled, diffuse_burley;
+uniform sampler2D t_bark : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D t_rock : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D t_leaf : source_color, filter_linear_mipmap, repeat_enable;
+uniform vec3 avg_bark = vec3(0.45);
+uniform vec3 avg_rock = vec3(0.45);
+uniform vec3 avg_leaf = vec3(0.3);
+uniform float amount = 0.75;
+varying vec3 opos;
+varying vec3 onrm;
+void vertex() {
+	opos = VERTEX;
+	onrm = NORMAL;
+}
+void fragment() {
+	vec3 c = COLOR.rgb;
+	float w_leaf = clamp((COLOR.g - COLOR.r) * 6.0, 0.0, 1.0);
+	float w_bark = (1.0 - w_leaf) * clamp((COLOR.r - COLOR.b) * 5.0, 0.0, 1.0);
+	vec3 an = abs(onrm);
+	vec2 uv = an.y > max(an.x, an.z) ? opos.xz : (an.x > an.z ? opos.zy : opos.xy);
+	vec3 d;
+	if (w_leaf > 0.5) {
+		d = texture(t_leaf, uv * 0.6).rgb / avg_leaf;
+	} else if (w_bark > 0.5) {
+		d = texture(t_bark, uv * 0.7).rgb / avg_bark;
+	} else {
+		d = texture(t_rock, uv * 0.5).rgb / avg_rock;
+	}
+	ALBEDO = c * mix(vec3(1.0), clamp(d, 0.2, 2.2), amount);
+	ROUGHNESS = 0.92;
+	SPECULAR = 0.1;
+}
+"""
+
+static func _prop_tex(nm: String) -> Array:
+	var path := "res://assets/texturas_chao/%s.jpg" % nm
+	var img: Image = null
+	if FileAccess.file_exists(path) or ResourceLoader.exists(path):
+		img = Image.load_from_file(path)
+	if img == null:
+		return []
+	var one := img.duplicate() as Image
+	one.resize(1, 1, Image.INTERPOLATE_BILINEAR)
+	var a := one.get_pixel(0, 0)
+	var t: Texture2D = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	if t == null:
+		img.generate_mipmaps()
+		t = ImageTexture.create_from_image(img)
+	return [t, Vector3(a.r, a.g, a.b)]
+
+## Material das árvores/pedras: texturizado em Leve/Médio/Alto; Batata e Muito leve usam só cor (mais leve).
+static func prop_material() -> Material:
+	var q := str(GameSession.settings.quality)
+	if not (q == "alto" or q == "medio" or q == "leve"):
+		return material()
+	if _tmat == null and not _tmat_tried:
+		_tmat_tried = true
+		var b := _prop_tex("casca")
+		var r := _prop_tex("rocha")
+		var l := _prop_tex("folhas")
+		if not b.is_empty() and not r.is_empty() and not l.is_empty():
+			var sh := Shader.new()
+			sh.code = TEX_SHADER
+			_tmat = ShaderMaterial.new()
+			_tmat.shader = sh
+			_tmat.set_shader_parameter("t_bark", b[0])
+			_tmat.set_shader_parameter("avg_bark", b[1])
+			_tmat.set_shader_parameter("t_rock", r[0])
+			_tmat.set_shader_parameter("avg_rock", r[1])
+			_tmat.set_shader_parameter("t_leaf", l[0])
+			_tmat.set_shader_parameter("avg_leaf", l[1])
+			_tmat.set_shader_parameter("amount", 0.75 if q != "leve" else 0.6)
+	return _tmat if _tmat != null else material()
+
 static func _h(a: int, b: int, s: int) -> float:
 	return Util.hash2(a, b, s)
 
@@ -134,7 +215,7 @@ static func _finish(b: B) -> ArrayMesh:
 	arr[Mesh.ARRAY_INDEX] = b.i
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	m.surface_set_material(0, material())
+	m.surface_set_material(0, prop_material())
 	return m
 
 static func mesh(model: String) -> Mesh:
