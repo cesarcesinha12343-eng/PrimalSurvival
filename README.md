@@ -14,7 +14,7 @@
 - As % iniciais são uma ESTIMATIVA feita ao montar este quadro (a partir do histórico das versões). Se achar que está errada, corrija e explique na Obs.
 - Detalhes de cada item: `HANDOFF.md` (tarefas A a H), `docs/FALTANDO_ARK.md` e `docs/PEDIDOS_DO_USUARIO.md`.
 
-**Progresso geral: ~31%** (média de 124 pendências abertas; mais 36 já ✅ concluídas). ATENÇÃO: a % cai quando o usuário pede coisa nova, porque a linha nova entra em 0%: não quer dizer que algo foi desfeito
+**Progresso geral: ~32%** (média de 124 pendências abertas; mais 36 já ✅ concluídas). ATENÇÃO: a % cai quando o usuário pede coisa nova, porque a linha nova entra em 0%: não quer dizer que algo foi desfeito
 
 | # | Tarefa | Pendência | % | Obs. |
 |---|---|---|---|---|
@@ -129,8 +129,8 @@
 | 139 | D | O jogo continua TRAVANDO muito: otimizar de verdade (menos objetos, menos triângulos, LOD, sombras, culling, limite de bichos) | 0% |  |
 | 140 | H | A FOTO DA MOCHILA (o desenho/ícone da mochila e as imagens dos itens) nem aparece | 75% | ícone da mochila `ui_bag.png` existe e é usado no botão; confirmar no celular |
 | 141 | GERAL | O jogo tem que ficar IGUAL AO ARK porém muito OTIMIZADO. O usuário reclama que falta muita coisa e que só aparece o que NÃO é o novo (tudo importado em .glb tem que aparecer) | 0% |  |
-| 142 | GERAL | O CELULAR DO USUÁRIO CRASHOU no modo Alto (nem o ARK normal crasha). OTIMIZAÇÃO/MEMÓRIA é a PRIORIDADE MÁXIMA: texturas menores e comprimidas, poucos objetos, poucos dinos por vez, descarregar o que está longe | 0% |  |
-| 143 | D | Opção de RESOLUÇÃO e de DISTÂNCIA de visão (enxergar mais longe) nos gráficos. O modo ALTO fica BORRADO (só clareia): tem que ficar NÍTIDO e continuar muito otimizado | 0% |  |
+| 142 | GERAL | O CELULAR DO USUÁRIO CRASHOU no modo Alto (nem o ARK normal crasha). OTIMIZAÇÃO/MEMÓRIA é a PRIORIDADE MÁXIMA: texturas menores e comprimidas, poucos objetos, poucos dinos por vez, descarregar o que está longe | 40% | v2.8 (Claude do chat): cada dino carregava 3 texturas de 2048x2048 (67 MB descomprimidos, 3,3 GB se todos carregassem). Agora 1024/512/256 (tools/shrink_glb.py): ~12x menos memória e GLBs de 121 MB para 44 MB. Faltam: limitar dinos carregados ao mesmo tempo, descarregar longe, medir no celular |
+| 143 | D | Opção de RESOLUÇÃO e de DISTÂNCIA de visão (enxergar mais longe) nos gráficos. O modo ALTO fica BORRADO (só clareia): tem que ficar NÍTIDO e continuar muito otimizado | 50% | v3.1: Alto agora roda em resolução TOTAL (1.0) e há filtro de nitidez quando a imagem é esticada (era isso que borrava). Auto-ajuste continua baixando se cair o FPS. Falta: botão de resolução e distância de visão no menu de Opções |
 | 144 | D | Visual igual aos prints `docs/referencias/prints_do_usuario/ref_09` e `ref_10` (floresta de outono, luz entre as árvores, folhas) mas SEM encher de árvores (trava). Não tem redwood na The Island | 0% |  |
 | 145 | A | Dino SELVAGEM não fica olhando para o jogador (não tem sentido). Só os dinos DOMADOS olham para o dono. E o CORPO nunca gira para olhar: só a cabeça, mesmo se o jogador for muito para o lado | 75% | v2.9: dino selvagem não encara o jogador; só os domados olham; confirmar no celular |
 | 146 | A | NÃO mostrar o nome do dino em cima dele: reconhecer de longe só pela aparência. Nome e nível só aparecem usando a LUNETA (spyglass) ou bem perto | 75% | v2.9: sem nome em dino selvagem; nome só ao mirar/domado; confirmar no celular |
@@ -414,3 +414,8 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Ícones: 53 ícones de item e 32 de sela feitos por nós (`tools/make_icons.gd`). Teste de dinos feios: `tests/test_legacy`.
 - Ferramentas novas: `tools/shot_game.gd` (foto do jogo rodando), `tools/shot_saddles.gd`, `tests/test_water`, `tests/test_legacy`.
 - Ainda NÃO feito (maiores): árvore marcar/cair/sumir (152), mansões e doma da Lúcia/Caio (154, 155), 4 ilhas (outra IA), crash/otimização (outra IA), cores novas dos dinos (110), ossos nos modelos (105), animações de combate (108, 149).
+
+## v2.8 e v3.1 (Claude do chat do GitHub): memória e imagem
+- **Crash no celular (memória):** os modelos .glb dos dinos tinham 3 texturas de 2048x2048 cada (67 MB por dino, 3,3 GB se todos carregassem). Reduzi para cor 1024, normal 512 e rugosidade 256 (`tools/shrink_glb.py`): 121 MB viraram 44 MB de arquivos e a memória de textura caiu uns 12 vezes. Visual conferido por foto (`tools/shot_all.gd`): continua bom.
+- **Modo Alto sem textura:** o jogo só liga as texturas do chão se existirem as 4 (grama, terra, pedra e neve) e **faltava `terra.jpg`**, então todos os modos ficavam sem. Criei `assets/texturas_chao/terra.jpg` (ambientCG Ground053, mesma cor que o shader espera).
+- **Imagem borrada:** o mundo é desenhado numa resolução menor e esticado. Agora existe um **filtro de nitidez** (em `scripts/main.gd`) que age quando a imagem é esticada, e o modo **Alto roda em resolução total**, Médio 0,9. O ajuste automático continua baixando se o FPS cair.
