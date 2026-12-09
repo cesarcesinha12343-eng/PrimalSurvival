@@ -793,6 +793,7 @@ func _gain_xp(n: int, why: String = "") -> void:
 		toast.emit("%s  +%d XP" % [why, n], "xp")
 	if up:
 		toast.emit("Você subiu para o nível %d! (+1 ponto de atributo, +pontos de engrama)" % pd.lvl, "good")
+		toast.emit("NÍVEL AUMENTADO!  Nv %d" % pd.lvl, "big")
 		levelled_up.emit()
 	stats_changed.emit()
 
@@ -1244,6 +1245,7 @@ func _use_creature(c: Creature) -> void:
 		pd.tames += 1
 		_gain_xp(int(60.0 + c.level * 14.0), "Domesticou %s" % str(c.def.name))
 		toast.emit("%s domesticado com eficiência %d%% (+%d níveis)!" % [str(c.def.name), int(c.te * 100.0), c.bonus], "good")
+		toast.emit("VOCÊ DOMOU: %s!" % str(c.def.name).to_upper(), "big")
 		name_request.emit(c)
 
 func mount(c: Creature) -> void:

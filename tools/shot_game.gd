@@ -24,6 +24,10 @@ func _ready() -> void:
 		pass
 	for i in 260:
 		await get_tree().process_frame
+	if args.size() > 4 and args[4] == "big":
+		main.hud._on_toast("NÍVEL AUMENTADO!  Nv 2", "big")
+		for i in 20:
+			await get_tree().process_frame
 	if args.size() > 4 and args[4] == "craft":
 		main.hud._open_inv("craft")
 		for i in 10:

@@ -937,18 +937,37 @@ func _tab_inventory() -> void:
 func _recipe_row_tex(rid: String, size: float) -> TextureRect:
 	return UIKit.icon_rect(str(Data.recipe(rid).out.keys()[0]), size)
 
+var _craft_cat := ""
+
 func _tab_craft() -> void:
 	var left := VBoxContainer.new()
 	left.custom_minimum_size = Vector2(560, 0)
 	left.add_theme_constant_override("separation", 6)
 	_inv_body.add_child(left)
 	left.add_child(UIKit.label("Fabricação (Nv %d)   Pontos de engrama: %d" % [pd.lvl, pd.eng_pts], 22, UIKit.C_ACC))
+	# categorias (pendência 88): filtram a lista de receitas
+	var cats := []
+	for r0 in Data.recipes:
+		var c0 := str(Data.items[str(r0.out.keys()[0])].cat)
+		if not cats.has(c0):
+			cats.append(c0)
+	var chips := HFlowContainer.new()
+	chips.add_theme_constant_override("h_separation", 6)
+	chips.add_theme_constant_override("v_separation", 6)
+	for cn in [""] + cats:
+		var cname: String = cn
+		chips.add_child(UIKit.button("Todos" if cname == "" else cname.capitalize(), func():
+			_craft_cat = cname
+			_refresh_inv(), Vector2(0, 44), 17, _craft_cat == cname))
+	left.add_child(chips)
 	var lv := VBoxContainer.new()
 	lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lv.add_theme_constant_override("separation", 6)
 	var shown := false
 	for r in Data.recipes:
 		if not pd.learned.has(r.id):
+			continue
+		if _craft_cat != "" and str(Data.items[str(r.out.keys()[0])].cat) != _craft_cat:
 			continue
 		var rid: String = r.id
 		if sel_recipe == "":
@@ -1241,8 +1260,35 @@ func _on_speech(bot_id: int, who: String, text: String) -> void:
 			DisplayServer.tts_speak(text, voices[bot_id % voices.size()], 80, 0.9 + 0.12 * float(bot_id % 5), 1.0, 0, true)
 
 # ------------------------------------------------------------------ eventos
+## Aviso GRANDE no centro de cima, como no ARK ("NÍVEL AUMENTADO!", "VOCÊ DOMOU UM RAPTOR!")
+func _big_notice(text: String, col: Color) -> void:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", 40)
+	l.add_theme_color_override("font_color", col)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	l.add_theme_constant_override("outline_size", 8)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE)
+	l.anchor_left = 0.0
+	l.anchor_right = 1.0
+	l.offset_left = 0
+	l.offset_right = 0
+	l.offset_top = 90
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(l)
+	l.modulate.a = 0.0
+	var tw := l.create_tween()
+	tw.tween_property(l, "modulate:a", 1.0, 0.25)
+	tw.tween_interval(2.4)
+	tw.tween_property(l, "modulate:a", 0.0, 0.7)
+	tw.tween_callback(l.queue_free)
+
 func _on_toast(text: String, kind: String) -> void:
 	if world == null or _toast_box == null:
+		return
+	if kind == "big":
+		_big_notice(text, Color(1.0, 0.9, 0.5))
 		return
 	var col := UIKit.C_TXT
 	match kind:
