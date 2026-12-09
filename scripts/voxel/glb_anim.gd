@@ -45,6 +45,9 @@ uniform float atk = 0.0;
 uniform float hurt = 0.0;
 uniform float sleepv = 0.0;
 uniform float look = 0.0;
+uniform float ap = 0.0;      // progresso do ataque: 0 = sem ataque, 0.45 = momento do golpe, 1 = fim
+uniform float akind = 0.0;   // 0 mordida, 1 chicote de cauda, 2 cabeçada, 3 pisão
+uniform float roar_v = 0.0;  // rugido: cabeça sobe e o corpo treme
 
 void vertex() {
 	vec3 p = (to_model * vec4(VERTEX, 1.0)).xyz;
@@ -73,8 +76,41 @@ void vertex() {
 	d += lat * sin(t * 2.4 - u * 7.0 + phase * 0.5) * tw * tw * body_len * (0.018 + 0.05 * walk);
 	// cabeça e pescoço
 	float hw = clamp((u - 0.20) / 0.30, 0.0, 1.0) * smoothstep(0.30, 0.65, y);
-	d.y += (sin(phase * 2.0 + 0.7) * walk * 0.02 + sin(t * 0.9) * 0.008 - eat * 0.22 - atk * 0.05) * body_h * hw;
-	d += fwd * (eat * 0.05 + atk * 0.13) * body_len * hw;
+	d.y += (sin(phase * 2.0 + 0.7) * walk * 0.02 + sin(t * 0.9) * 0.008 - eat * 0.22) * body_h * hw;
+	d += fwd * (eat * 0.05) * body_len * hw;
+	// ---- COMBATE: preparo (recua) -> golpe (rápido) -> volta
+	float wind = smoothstep(0.0, 0.45, ap) * (1.0 - smoothstep(0.45, 0.5, ap));
+	float strike = smoothstep(0.45, 0.52, ap) * (1.0 - smoothstep(0.58, 0.95, ap));
+	if (ap > 0.001) {
+		if (akind < 0.5) {
+			// mordida: cabeça sobe e recua, depois avança e desce com sacudida
+			d.y += (wind * 0.20 - strike * 0.28) * body_h * hw;
+			d += fwd * (-wind * 0.10 + strike * 0.30) * body_len * hw;
+			d += lat * sin(t * 38.0) * strike * 0.04 * body_len * hw;
+			// o corpo todo se joga um pouco para frente no golpe
+			d += fwd * strike * 0.04 * body_len * smoothstep(-0.2, 0.4, u);
+		} else if (akind < 1.5) {
+			// chicote de cauda: a cauda vai para um lado no preparo e varre para o outro no golpe
+			float tw2 = clamp((-u - 0.05) / 0.5, 0.0, 1.0);
+			d += lat * (strike * 1.0 - wind * 0.75) * tw2 * tw2 * body_len * 0.34;
+			d.y += strike * 0.05 * body_h * tw2;
+		} else if (akind < 2.5) {
+			// cabeçada: a frente do corpo abaixa e investe
+			float fw = smoothstep(0.0, 0.5, u);
+			d.y += (wind * 0.10 - strike * 0.14) * body_h * fw * smoothstep(0.2, 0.6, y);
+			d += fwd * (-wind * 0.12 + strike * 0.24) * body_len * fw;
+		} else {
+			// pisão: levanta as patas da frente e bate no chão
+			float fl = (1.0 - smoothstep(0.0, 0.5, y)) * smoothstep(0.05, 0.3, u);
+			d.y += wind * 0.32 * body_h * fl;
+			d.y -= strike * 0.05 * body_h * smoothstep(0.0, 0.5, u) * y;
+			d += fwd * strike * 0.06 * body_len * fl;
+		}
+	}
+	// rugido: cabeça sobe e recua, peito e corpo tremem
+	d.y += roar_v * 0.20 * body_h * hw;
+	d += fwd * (-roar_v * 0.07) * body_len * hw;
+	d += lat * sin(t * 32.0) * roar_v * 0.006 * body_len * smoothstep(-0.3, 0.5, u);
 	d += lat * sin(t * 0.55 + 1.0) * 0.03 * body_len * hw * (1.0 - walk);
 	// nadar / cobra
 	float sw = swim * (0.35 + 0.65 * clamp(0.5 - u, 0.0, 1.0));
@@ -187,6 +223,13 @@ static func apply(root: Node3D, m: Node3D, info: Dictionary, def: Dictionary) ->
 	var id := str(def.get("id", ""))
 	var snake := id == "titanoboa"
 	var water := bool(def.get("swims", false)) and (kind == "water")
+	var akind := 0.0
+	if id in ["stegosaurus", "ankylosaurus", "nodosaurus", "kentrosaurus", "doedicurus"]:
+		akind = 1.0
+	elif id in ["triceratops", "centrosaurus", "einiosaurus", "kosmoceratops", "pachyrhinosaurus", "pachycephalosaurus"]:
+		akind = 2.0
+	elif id in ["brontosaurus", "diplodocus", "brachiosaurus", "titanosaur", "mamenchisaurus", "nigersaurus", "mammoth", "paraceratherium", "ground_sloth", "megatherium"]:
+		akind = 3.0
 	var list: Array = []
 	_collect(m, Transform3D.IDENTITY, list)
 	var mats: Array = []
@@ -214,6 +257,7 @@ static func apply(root: Node3D, m: Node3D, info: Dictionary, def: Dictionary) ->
 			sm.set_shader_parameter("min_y", float(info.min_y))
 			sm.set_shader_parameter("quad", 1.0 if kind == "quad" else 0.0)
 			sm.set_shader_parameter("legs", 0.0 if (snake or water) else 1.0)
+			sm.set_shader_parameter("akind", akind)
 			mi.set_surface_override_material(s, sm)
 			mats.append(sm)
 			done = true
@@ -245,7 +289,10 @@ static func update(root: Node3D, st: String, spd: float, t: float, phase: float)
 		flap_t = clampf(0.55 + walk_t * 0.45, 0.0, 1.0)
 	cur.walk = _tgt(float(cur.walk), walk_t if st != "swim" else 0.0, 0.18)
 	cur.eat = _tgt(float(cur.eat), 1.0 if st == "eat" else 0.0, 0.12)
-	cur.atk = _tgt(float(cur.atk), 1.0 if st == "attack" else (0.45 if st == "roar" else 0.0), 0.3)
+	cur.atk = _tgt(float(cur.atk), 1.0 if st == "attack" else 0.0, 0.3)
+	cur["roar"] = _tgt(float(cur.get("roar", 0.0)), 1.0 if st == "roar" else 0.0, 0.15)
+	# progresso do ataque (0 a 1) enviado pelo creature.gd; fora do ataque fica 0
+	var ap_v: float = float(root.get_meta("glb_atk", 0.0)) / 0.95 if st == "attack" else 0.0
 	cur.hurt = _tgt(float(cur.hurt), 1.0 if st == "hurt" else 0.0, 0.4)
 	cur.sleep = _tgt(float(cur.sleep), 1.0 if st == "sleep" else 0.0, 0.05)
 	cur.swim = _tgt(float(cur.swim), swim_t, 0.1)
@@ -260,6 +307,8 @@ static func update(root: Node3D, st: String, spd: float, t: float, phase: float)
 		m.set_shader_parameter("walk", float(cur.walk))
 		m.set_shader_parameter("eat", float(cur.eat))
 		m.set_shader_parameter("atk", float(cur.atk))
+		m.set_shader_parameter("ap", clampf(ap_v, 0.0, 1.0))
+		m.set_shader_parameter("roar_v", float(cur.get("roar", 0.0)))
 		m.set_shader_parameter("hurt", float(cur.hurt))
 		m.set_shader_parameter("sleepv", float(cur.sleep))
 		m.set_shader_parameter("swim", float(cur.swim))
