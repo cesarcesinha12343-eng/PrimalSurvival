@@ -28,6 +28,7 @@ var _bonk_cd := 0.0
 var ground_y := 0.0
 var alt := 0.0
 var atk_t := 0.0
+var _shore_t := 0.0
 var atk_done := false
 var calm := 0.0
 var pts := {"hp": 0, "stam": 0, "food": 0, "weight": 0, "melee": 0, "speed": 0}
@@ -290,6 +291,17 @@ func _chase(dt: float, pl: Player, dp: float, run: float) -> void:
 	if bool(def.venom) and not has_prey and d > 4.0 and d < 14.0 and spit_cd <= 0.0:
 		spit_cd = 6.0
 		world.spit_at_player(self)
+	if not has_prey and pl.swimming and not bool(def.swims) and not _flying and d > atk:
+		# presa na água: o bicho de terra para na beira, olha e anda de um lado para o outro (como no ARK)
+		speed = 0.0
+		_face(tpos, dt)
+		_shore_t += dt
+		if _shore_t > 9.0:
+			_shore_t = 0.0
+			hunt_cd = 10.0
+			_to(S.IDLE, 3.0)
+		return
+	_shore_t = 0.0
 	_walk_to(Vector3(tpos.x, position.y, tpos.z), run, dt, atk * 0.8)
 	if timer <= 0.0 or (not has_prey and dp > float(def.perception) * 2.2 and str(def.temper) != "extreme"):
 		prey = null

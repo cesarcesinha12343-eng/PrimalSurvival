@@ -132,7 +132,6 @@
 | 145 | A | Dino SELVAGEM não fica olhando para o jogador (não tem sentido). Só os dinos DOMADOS olham para o dono. E o CORPO nunca gira para olhar: só a cabeça, mesmo se o jogador for muito para o lado | 75% | v2.9: dino selvagem não encara o jogador; só os domados olham; confirmar no celular |
 | 146 | A | NÃO mostrar o nome do dino em cima dele: reconhecer de longe só pela aparência. Nome e nível só aparecem usando a LUNETA (spyglass) ou bem perto | 75% | v2.9: sem nome em dino selvagem; nome só ao mirar/domado; confirmar no celular |
 | 149 | A | Animação de CORRER dos dinos é horrível (pernas só andam super rápido, sem articulação). Faltam: MORDER e a animação de SUBIR no dinossauro (montar) | 75% | v3.7: passada mais longa, pés que levantam, corpo quicando e inclinado, cauda esticada e cabeça à frente; falta ver no celular |
-| 150 | A | Raptores e carnotauro seguiram o jogador mas pararam quando ele entrou na água: conferir o comportamento (o usuário não entendeu) | 0% |  |
 | 153 | B | Personagem SEM ARTICULAÇÃO: ao correr só mexe o braço inteiro. Tem que dobrar COTOVELO, DEDOS, costas, JOELHO e PÉ | 75% | v2.9/v2.10: cotovelo, joelho e costas dobram na corrida; confirmar no celular |
 | 154 | E | LÚCIA está BRANCA, sem roupa/textura e PARADA (não anda). Tem que andar, vestir, construir casas e MANSÕES bonitas | 0% |  |
 | 155 | E | LÚCIA muito PRO player: domar SPINO, usar BOLEADEIRA, domar PTERO, ARGENTAVIS, THYLACOLEO, TUDO; aprender com os erros. Hoje ela é burra | 0% |  |
@@ -157,6 +156,7 @@ O usuário conseguiu **67 modelos 3D prontos** (pasta `assets/modelos/`, tabela 
 11. **Antes de mexer em qualquer arquivo, baixe a versão mais nova do repositório** (outra IA pode ter mexido). Nunca sobrescreva arquivo de outra tarefa.
 
 ### ✅ CONCLUÍDO (itens que chegaram a 100%)
+- **150** (A) Bicho de terra para na beira quando o jogador nada, olha por até 9 s e desiste (v4.3). 100%
 - **69** (G) Aviso ao bater: árvore balança a cada batida (v3.8). 100%
 - **152** (G) Árvore afina a cada batida, CAI e o tronco some depois de ~25 s (v3.8). 100%
 - ✅ Água estilizada no modo Alto (v3.3, pendência 39); modo Batata no menu (122, já existia); opções de resolução, distância e nitidez (143, v3.3)
@@ -486,3 +486,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 
 ## v4.2 (ataques completos)
 - Ataque dos dinos agora dura 1,6 s: prepara (recua, levanta a cabeça), investe de forma suave, acerta no meio e volta devagar. Sem "teleporte". Dano sai só no momento do golpe (0,96 s).
+
+
+## v4.3 (predador na beira da água)
+- Se o jogador está nadando, dinos de terra (que não nadam) param na margem virados para ele e desistem após ~9 s. Pendência 150: 100%.
