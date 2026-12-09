@@ -88,5 +88,10 @@ func _ready() -> void:
 	_check(w.bots._remote_cmd(rb, "segue") != "" and str(rb.cmd) == "follow", "comando de longe: seguir")
 	_check(w.bots._remote_cmd(rb, "que dia lindo") == "", "conversa comum não vira comando")
 	rb.joined = false
+	var lb: Dictionary = w.bots.bots[0]
+	var qs := {"quanto e 7 x 6": "42", "que horas sao": "dia", "por que o ceu e azul": "decis", "como fazer uma casa": "fundação", "kkkk": "ri", "quantos madeira voce tem": "madeira"}
+	for q in qs:
+		var ra: String = w.bots._answer_open(lb, w.bots._norm(q))
+		_check(ra != "" and ra.contains(qs[q]), "pergunta solta '%s' -> %s" % [q, ra.left(40)])
 	print("RESULTADO: ", "OK" if fails == 0 else "%d falha(s)" % fails)
 	get_tree().quit()

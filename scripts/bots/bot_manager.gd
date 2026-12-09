@@ -1827,8 +1827,11 @@ func _chat_reply(b: Dictionary, s: String) -> String:
 	elif _has(s, ["oi", "ola", "e ai", "opa", "bom dia", "boa tarde", "boa noite", "salve", "hey"]):
 		out = _pickr(b, R_GREET) % nm if _pickr(b, R_GREET).contains("%s") else _pickr(b, R_GREET)
 	else:
-		var sid := _find_species(s)
-		if sid != "":
+		var oa := _answer_open(b, s)
+		var sid := _find_species(s) if oa == "" else ""
+		if oa != "":
+			out = oa
+		elif sid != "":
 			out = _pickr(b, R_DINO) % str(Data.species[sid].name)
 		else:
 			var tp := _topic(s)
@@ -1840,6 +1843,53 @@ func _chat_reply(b: Dictionary, s: String) -> String:
 	if str(b.name) == "Caio" and _rng.randf() < 0.35:
 		out = ["Hehe, ", "Olha só: ", "Na moral: "][_rng.randi() % 3] + out.substr(0, 1).to_lower() + out.substr(1)
 	return out
+
+## Respostas para perguntas soltas (hora, conta, clima, por quê, como faz, quanto tem, risadas...), sempre ligadas ao que a sobrevivente vive agora.
+func _answer_open(b: Dictionary, s: String) -> String:
+	var tod := fposmod(w.tod, 24.0)
+	var rx := RegEx.new()
+	rx.compile("(\\d+)\\s*([+x*/-])\\s*(\\d+)")
+	var m := rx.search(s)
+	if m != null:
+		var a := float(m.get_string(1))
+		var c := float(m.get_string(3))
+		var op := m.get_string(2)
+		var res := a + c if op == "+" else (a - c if op == "-" else (a * c if op in ["x", "*"] else (a / c if c != 0.0 else NAN)))
+		if is_nan(res):
+			return "Dividir por zero? Nem os dinossauros conseguem isso!"
+		return "%s... deixa eu ver nos dedos... dá %s! Aprendi contando troncos." % [m.get_string(0), str(snappedf(res, 0.01))]
+	if _has(s, ["que horas", "que hora", "horario", "que dia", "dia e hoje", "tempo passou"]):
+		var per := "de madrugada" if tod < 5.0 else ("de manhã" if tod < 12.0 else ("à tarde" if tod < 18.0 else "à noite"))
+		return "Aqui no jogo são %02d:%02d, %s, e estamos no dia %d. O sol me avisa melhor que qualquer relógio." % [int(tod), int((tod - floorf(tod)) * 60.0), per, w.day]
+	if _has(s, ["quanto", "quantos", "quantas", "quanta"]) and _has(s, ["madeira", "pedra", "fibra", "fruta", "carne", "couro", "flecha", "silex"]):
+		for it in ["madeira", "pedra", "fibra", "fruta", "carne_assada", "carne_crua", "couro", "flecha", "silex"]:
+			if _has(s, [it.split("_")[0]]):
+				return "Tenho %d de %s na mochila agora." % [(b.inv as Inventory).count(it), str(Data.items[it].name).to_lower()]
+	if _has(s, ["kkk", "haha", "rsrs", "hehe", "rs rs", "lol"]):
+		return _pickr(b, ["Hahaha, você me pegou! Eu ri alto e um dodô olhou torto.", "Rindo junto! Rir faz bem pra sobrevivência.", "Kkk, adoro quando você ri. Dá ânimo.", "Ri tanto que quase derrubei minha lança."])
+	if _has(s, ["clima", "chuva", "chovendo", "sol", "calor", "frio", "vento", "tempo hoje"]):
+		return _pickr(b, ["Olhei pro céu agora: o tempo muda rápido por aqui, então eu sempre levo fibra pra fazer roupa e madeira pra fogueira.", "Pro clima daqui, fogueira e roupa fazem toda a diferença. De dia o sol esquenta, de noite gela.", "Quando chove eu aproveito pra descansar e encher o cantil. O cheiro de terra molhada é bom."])
+	if _has(s, ["por que", "porque", "pq", "por quê", "como assim"]):
+		return _pickr(b, ["Boa pergunta! Acho que é porque aqui tudo funciona por causa e efeito: se eu faço algo, o mundo responde. Quer que eu explique melhor?", "Porque sobreviver é feito de pequenas decisões. Cada uma tem um motivo, mesmo que eu só entenda depois.", "Nem sempre eu sei o motivo, mas eu aprendo observando. Já errei muito aqui e foi assim que aprendi."])
+	if _has(s, ["como faz", "como fazer", "como funciona", "como eu faco", "como se faz", "ensina", "me ensine", "tutorial"]):
+		if _has(s, ["casa", "construir", "base"]):
+			return "Casa: fundação, paredes, porta e teto, tudo de madeira e fibra. Eu começo pela fundação e fecho com o teto. Depois cama, caixa e fogueira."
+		if _has(s, ["dom", "bicho", "dino"]):
+			return "Domar: nocauteia com flecha narcótica, dá comida preferida enquanto ele dorme e espera a barra encher. Sem pressa, que ele acorda irritado se faltar comida."
+		if _has(s, ["fogo", "fogueira", "cozinh", "comida"]):
+			return "Fogueira: madeira, pedra e fibra. Carne crua vira assada nela. Com fruta e fibra faço sopa, e com carne assada, ensopado."
+		if _has(s, ["machado", "ferramenta", "pedra", "arma", "lanca"]):
+			return "Ferramentas: madeira, pedra e fibra. Machado pra árvores, picareta pra rochas e lança pra caçar. Bati com a mão até ter as primeiras!"
+		return "Depende do que quer fazer: coletar, construir, cozinhar ou domar. Me diz qual que eu explico o que aprendi."
+	if _has(s, ["o que e ", "o que significa", "voce sabe", "sabe o que", "ja ouviu", "conhece"]):
+		return _pickr(b, ["Sei um pouco, mas aprendo mais explorando do que lendo. Me conta o que você sabe, que eu junto com o que vi por aqui.", "Hmm... não tenho certeza, mas posso dizer o que eu imagino. Vou pensar enquanto coleto uns recursos.", "Se for sobre este mundo, eu sei bastante! Se for sobre outro lugar, só consigo imaginar."])
+	if _has(s, ["musica", "cantar", "canta", "dancar", "danca"]):
+		return _pickr(b, ["Cantarolo baixinho enquanto coleto fibra. Mas cuidado: carnívoro adora barulho.", "Dançar? Já dancei sozinha na praia. Ninguém viu, né?", "Música aqui é vento, onda e uns rugidos distantes. Mas posso cantar pra você!"])
+	if _has(s, ["sim", "talvez", "pode ser", "claro", "com certeza"]) and s.length() < 20:
+		return _pickr(b, ["Boa! Então combinado.", "Gostei de ouvir isso. E agora, o que a gente faz?", "Hm, certo. Estou ouvindo o resto!"])
+	if _has(s, ["nao sei", "sei la", "tanto faz"]) and s.length() < 24:
+		return _pickr(b, ["Sem problema, a gente descobre junto.", "Tudo bem não saber. Eu acordei sem saber nada e olha eu aqui.", "Então vamos testar e ver no que dá!"])
+	return ""
 
 func converse(id: int, text: String) -> String:
 	var b := _bot(id)
