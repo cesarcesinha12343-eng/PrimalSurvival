@@ -69,7 +69,6 @@
 | 66 | G | Itens prioridade 2 (rifle, pistola, torretas, gerador, geladeira, incubadora) | 0% |  |
 | 67 | G | Itens prioridade 3 (Tek, artefatos, troféus, cosméticos, eventos) | 0% |  |
 | 68 | G | Ícones realistas de TODOS os itens como nas referências | 50% |  |
-| 69 | G | Aviso ao bater na árvore/pedra/arbusto (+9 Madeira, números verdes, partículas, árvore balança) | 75% | v1.6: número verde, lascas/folhas e aviso à esquerda prontos; falta a árvore balançar |
 | 70 | G | Pontos de engrama ao subir de nível (até 105) e engramas bloqueados | 0% |  |
 | 71 | G | Atributos do personagem e da criatura com pontos por nível | 25% |  |
 | 72 | G | Doma completa (efetividade, torpor, ração, narcótico, tempo) | 50% |  |
@@ -134,7 +133,6 @@
 | 146 | A | NÃO mostrar o nome do dino em cima dele: reconhecer de longe só pela aparência. Nome e nível só aparecem usando a LUNETA (spyglass) ou bem perto | 75% | v2.9: sem nome em dino selvagem; nome só ao mirar/domado; confirmar no celular |
 | 149 | A | Animação de CORRER dos dinos é horrível (pernas só andam super rápido, sem articulação). Faltam: MORDER e a animação de SUBIR no dinossauro (montar) | 75% | v3.7: passada mais longa, pés que levantam, corpo quicando e inclinado, cauda esticada e cabeça à frente; falta ver no celular |
 | 150 | A | Raptores e carnotauro seguiram o jogador mas pararam quando ele entrou na água: conferir o comportamento (o usuário não entendeu) | 0% |  |
-| 152 | G | Bater na ÁRVORE: hoje só saem uns pedaços marrons. Tem que: marcar a árvore a cada batida, ela vai afinando, CAI, e o tronco caído SOME depois de um tempo (realista e leve) | 0% |  |
 | 153 | B | Personagem SEM ARTICULAÇÃO: ao correr só mexe o braço inteiro. Tem que dobrar COTOVELO, DEDOS, costas, JOELHO e PÉ | 75% | v2.9/v2.10: cotovelo, joelho e costas dobram na corrida; confirmar no celular |
 | 154 | E | LÚCIA está BRANCA, sem roupa/textura e PARADA (não anda). Tem que andar, vestir, construir casas e MANSÕES bonitas | 0% |  |
 | 155 | E | LÚCIA muito PRO player: domar SPINO, usar BOLEADEIRA, domar PTERO, ARGENTAVIS, THYLACOLEO, TUDO; aprender com os erros. Hoje ela é burra | 0% |  |
@@ -159,6 +157,8 @@ O usuário conseguiu **67 modelos 3D prontos** (pasta `assets/modelos/`, tabela 
 11. **Antes de mexer em qualquer arquivo, baixe a versão mais nova do repositório** (outra IA pode ter mexido). Nunca sobrescreva arquivo de outra tarefa.
 
 ### ✅ CONCLUÍDO (itens que chegaram a 100%)
+- **69** (G) Aviso ao bater: árvore balança a cada batida (v3.8). 100%
+- **152** (G) Árvore afina a cada batida, CAI e o tronco some depois de ~25 s (v3.8). 100%
 - ✅ Água estilizada no modo Alto (v3.3, pendência 39); modo Batata no menu (122, já existia); opções de resolução, distância e nitidez (143, v3.3)
 - ✅ Selas de cada dino montável: 32 selas, uma por bicho (item, receita, engrama, ícone, visual) — v3.1
 - ✅ Bichos de ÁGUA: 10 modelos cadastrados, nascem em água funda, nadam com animação e não saem da água — v3.2 (`tests/test_water`)
@@ -463,3 +463,8 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - **Cores (110):** conferi que o sorteio de 7 cores (com albino e dourado raros) já existia; só corrigi o quadro.
 - **Foto:** `tools/shot_combat.tscn` agora mostra raptor, rex, tricerátops e smilodon correndo em duas fases da passada, atacando e rugindo.
 - **Falta:** ver no celular; correr na água (150) e mais dinos no mapa (133) ficaram para depois.
+
+
+## v3.8 (derrubar árvore)
+- `resource_field.gd`: `shake`, `thin_to`, `fell` (tronco deitado vira só 1 malha temporária, sem sombra, some em ~25 s).
+- `world.gd::_harvest`: chama os efeitos quando o alvo é árvore. Pendências 69 e 152: 100%.

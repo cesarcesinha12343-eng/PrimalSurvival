@@ -1047,6 +1047,11 @@ func _harvest(i: int) -> void:
 		toast.emit("+%d %s%s" % [got, Data.items[nd.item].name, extra_txt], "item")
 		_hit_fx(field.rpos[i] + Vector3(0, 1.4, 0), got, nt)
 	field.amount[i] -= units
+	if nt == "tree":
+		field.shake(i)
+		field.thin_to(i, float(field.amount[i]) / maxf(float(nd.amount), 1.0))
+		if field.amount[i] <= 0 and player != null:
+			field.fell(i, field.rpos[i] - player.global_position)
 	if used_tool:
 		_wear_tool()
 	_gain_xp_quiet(maxi(1, got))

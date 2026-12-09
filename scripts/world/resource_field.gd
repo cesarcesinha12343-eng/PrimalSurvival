@@ -60,8 +60,65 @@ func load_flat(flat: PackedFloat32Array) -> void:
 			_grid[g] = PackedInt32Array()
 		_grid[g].append(i)
 
+var thin := {}   # árvore -> quanto já afinou (1.0 = inteira)
+var _shaking := {}
+
 func _xf(i: int, s_mul: float = 1.0) -> Transform3D:
-	return Transform3D(Basis(Vector3.UP, ryaw[i]).scaled(Vector3.ONE * rscale[i] * s_mul), rpos[i])
+	var th: float = float(thin.get(i, 1.0))
+	return Transform3D(Basis(Vector3.UP, ryaw[i]).scaled(Vector3(th, 1.0, th) * rscale[i] * s_mul), rpos[i])
+
+func _put(i: int, b: Transform3D) -> void:
+	if _near[i] != null:
+		(_near[i][0] as MultiMesh).set_instance_transform(_near[i][1], b)
+	if _far[i] != null:
+		(_far[i][0] as MultiMesh).set_instance_transform(_far[i][1], b)
+
+## Árvore balança a cada batida (pendência 152).
+func shake(i: int) -> void:
+	if i < 0 or i >= count or _shaking.has(i):
+		return
+	_shaking[i] = true
+	var base := _xf(i)
+	var tw := create_tween()
+	tw.tween_method(func(v: float):
+		var ang := sin(v * PI * 4.0) * 0.07 * (1.0 - v)
+		var rot := Basis.from_euler(Vector3(ang, 0.0, ang * 0.7))
+		_put(i, Transform3D(rot * base.basis, base.origin)), 0.0, 1.0, 0.45)
+	tw.tween_callback(func():
+		_shaking.erase(i)
+		_put(i, _xf(i)))
+
+## A cada batida a árvore afina; frac = quanto resta (1.0 inteira, 0.0 acabou).
+func thin_to(i: int, frac: float) -> void:
+	thin[i] = lerpf(0.6, 1.0, clampf(frac, 0.0, 1.0))
+	if not _shaking.has(i):
+		_put(i, _xf(i))
+
+## Árvore CAI para longe de quem bateu, fica deitada um tempo e some (leve para o celular).
+func fell(i: int, away: Vector3) -> void:
+	var mesh := VoxelModel.single_mesh(model_name(int(rtype[i]), int(rvar[i])))
+	if mesh == null:
+		return
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = rpos[i]
+	var th: float = float(thin.get(i, 1.0))
+	var sc := Vector3(th, 1.0, th) * rscale[i]
+	var yaw_b := Basis(Vector3.UP, ryaw[i])
+	mi.transform = Transform3D(yaw_b.scaled(sc), rpos[i])
+	add_child(mi)
+	var d := Vector3(away.x, 0.0, away.z)
+	d = d.normalized() if d.length() > 0.01 else Vector3.FORWARD
+	var axis := Vector3.UP.cross(d).normalized()   # gira em torno do pé, para o lado de "away"
+	var tw := mi.create_tween()
+	tw.tween_method(func(a: float):
+		mi.transform = Transform3D(Basis(axis, -a) * yaw_b.scaled(sc), rpos[i]), 0.0, 1.45, 1.6).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tw.tween_method(func(a: float):
+		mi.transform = Transform3D(Basis(axis, -a) * yaw_b.scaled(sc), rpos[i]), 1.45, 1.52, 0.12)
+	tw.tween_interval(22.0)
+	tw.tween_property(mi, "scale", Vector3.ONE * 0.001, 2.0)
+	tw.tween_callback(mi.queue_free)
 
 func build() -> void:
 	for c in get_children():
@@ -145,6 +202,8 @@ func _mmi(mesh: Mesh, n: int, rb: float, re: float) -> MultiMesh:
 func set_alive(i: int, a: bool) -> void:
 	if i < 0 or i >= count:
 		return
+	if a:
+		thin.erase(i)
 	alive[i] = 1 if a else 0
 	var t := int(rtype[i])
 	var s_mul := 1.0
