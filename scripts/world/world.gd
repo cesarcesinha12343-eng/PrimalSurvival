@@ -282,6 +282,7 @@ func _fill_zones(initial: bool) -> void:
 		while zone_count(zone) < int(ZONE_CAP[zone]) and guard < 120:
 			_spawn_in_zone(zone, initial)
 			guard += 1
+	_fill_aquatic(initial)
 	# parassauros iniciais (mansos, modelo realista) perto da praia de partida (começo mais amigável)
 	var near := 0
 	for rid in recs:
@@ -1977,3 +1978,49 @@ func _restore_world(d: Dictionary) -> void:
 	if bots != null:
 		bots.restore(d.get("bots", {}))
 	_refresh_hand()
+
+
+# ------------------------------------------------------------------ bichos de ÁGUA (zona "MAR")
+## Nascem em água funda (qualquer ilha/oceano, o mapa novo também serve). Mais comuns os pequenos, raros os gigantes.
+const AQUATIC_CAP := 18
+func aquatic_count() -> int:
+	var n := 0
+	for rid in recs:
+		if recs[rid].zone == "MAR" and not recs[rid].tamed:
+			n += 1
+	return n
+
+func _fill_aquatic(initial: bool) -> void:
+	var ids: Array = []
+	var weights: Array = []
+	for sid in Data.species_ids:
+		var d: Dictionary = Data.species[sid]
+		if bool(d.get("aquatic", false)) and GlbModel.has(str(sid)):
+			ids.append(sid)
+			weights.append(5.0 - float(d.power) * 0.7)
+	if ids.is_empty():
+		return
+	var guard := 0
+	while aquatic_count() < AQUATIC_CAP and guard < 200:
+		guard += 1
+		var x := rng.randf_range(20.0, WorldGen.WORLD - 20.0)
+		var z := rng.randf_range(20.0, WorldGen.WORLD - 20.0)
+		if gen.height_at(x, z) > WorldGen.WATER_Y - 2.4:
+			continue
+		if not initial and Vector2(x - player.global_position.x, z - player.global_position.z).length() < 130.0:
+			continue
+		if Vector2(x - spawn_pos.x, z - spawn_pos.z).length() < 160.0:
+			continue   # praia de partida segura
+		var tot := 0.0
+		for w in weights:
+			tot += float(w)
+		var r := rng.randf() * tot
+		var pick: String = str(ids[0])
+		for k in ids.size():
+			r -= float(weights[k])
+			if r <= 0.0:
+				pick = str(ids[k])
+				break
+		var d: Dictionary = Data.species[pick]
+		var lv := clampi(int(lerpf(int(d.lvl[0]), int(d.lvl[1]), pow(rng.randf(), 1.5))), int(d.lvl[0]), int(d.lvl[1]))
+		spawn_rec(pick, lv, Vector3(x, gen.height_at(x, z), z), "MAR")

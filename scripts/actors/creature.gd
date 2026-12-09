@@ -359,7 +359,7 @@ func _next_idle() -> void:
 			var a := world.rng.randf() * TAU
 			var d := world.rng.randf_range(6.0, 26.0 if not _flying else 60.0)
 			var p := home + Vector3(cos(a) * d, 0, sin(a) * d)
-			if world.gen.height_at(p.x, p.z) > 0.3 or _flying or bool(def.swims):
+			if _water_ok(p.x, p.z) if bool(def.aquatic) else (world.gen.height_at(p.x, p.z) > 0.3 or _flying or bool(def.swims)):
 				dest = p
 				_to(S.WANDER, 16.0)
 				return
@@ -431,6 +431,8 @@ func _walk_to(target: Vector3, spd: float, dt: float, stop: float) -> bool:
 	var here := world.gen.height_at(position.x, position.z)
 	var solid_blocked := not _flying and speed > 0.2 and _solid_ahead(fwd) != null
 	var ok := _flying or ((nh > 0.3 or (nh > 0.0 and nh >= here - 0.02)) and nh - ground_y < 1.3) or (bool(def.swims) and nh - ground_y < 1.3)
+	if bool(def.aquatic):
+		ok = _water_ok(np.x, np.z)   # bicho de água só anda em água funda
 	if np.x < 3.0 or np.z < 3.0 or np.x > WorldGen.WORLD - 3.0 or np.z > WorldGen.WORLD - 3.0 or solid_blocked:
 		ok = false
 	if not ok:
@@ -439,7 +441,7 @@ func _walk_to(target: Vector3, spd: float, dt: float, stop: float) -> bool:
 			var f2 := Vector3(sin(yaw + a), 0, cos(yaw + a))
 			var p2 := position + f2 * maxf(speed, spd * 0.6) * dt
 			var h2 := world.gen.height_at(p2.x, p2.z)
-			if p2.x > 3.0 and p2.z > 3.0 and p2.x < WorldGen.WORLD - 3.0 and p2.z < WorldGen.WORLD - 3.0 and (h2 > 0.3 or (bool(def.swims) and h2 > -3.0)) and h2 - ground_y < 1.3:
+			if p2.x > 3.0 and p2.z > 3.0 and p2.x < WorldGen.WORLD - 3.0 and p2.z < WorldGen.WORLD - 3.0 and ((_water_ok(p2.x, p2.z)) if bool(def.aquatic) else ((h2 > 0.3 or (bool(def.swims) and h2 > -3.0)) and h2 - ground_y < 1.3)):
 				position.x = p2.x
 				position.z = p2.z
 				yaw += a * 0.45
@@ -550,8 +552,15 @@ func _stun(dt: float, _dp: float) -> void:
 		prey = null
 		_to(S.CHASE if _dp < float(def.perception) * 1.2 else S.IDLE, 8.0)
 
+## água funda o bastante para um bicho de água (os rasos e a praia ficam livres para o jogador)
+func _water_ok(x: float, z: float) -> bool:
+	return x > 6.0 and z > 6.0 and x < WorldGen.WORLD - 6.0 and z < WorldGen.WORLD - 6.0 and world.gen.height_at(x, z) < WorldGen.WATER_Y - 2.2
+
 func _ground(dt: float) -> void:
 	var gh := maxf(world.gen.smooth_height(position.x, position.z), WorldGen.WATER_Y - 0.4 if bool(def.swims) else -99.0)
+	if bool(def.aquatic):
+		# flutua com o dorso para fora e balança devagar (mergulha um pouco ao fugir)
+		gh = WorldGen.WATER_Y - float(def.height) * (0.55 if state != S.FLEE else 0.85) + sin(Time.get_ticks_msec() * 0.0012 + float(get_instance_id() % 97)) * 0.08
 	if _flying:
 		var target_alt := 0.0
 		match state:

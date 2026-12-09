@@ -245,6 +245,21 @@ const SP := [
 	["mammoth", "Mamute", "mammoth", "quad", "H", "wary", 4, 6.5, 4.0, 6.5, "rb", "NEVE,PICOS,MONTANHA*"],
 	["paraceratherium", "Paraceratério", "paraceratherium", "quad", "H", "docile", 4, 8.0, 4.5, 5.5, "r", "CAMPO,SEQUOIA,MONTANHA?"],
 	["titanoboa", "Titanoboa", "titanoboa", "quad", "C", "aggressive", 3, 12.0, 1.0, 6.0, "w", "PANTANO,LITORAL,SEQUOIA*"],
+	["ichthyosaurus", "Ictiossauro", "ichthyosaurus", "water", "P", "wary", 1, 4.0, 1.0, 12.0, "w", "MAR"],
+	["plesiosaurus", "Plesiossauro", "plesiosaurus", "water", "P", "wary", 2, 7.0, 1.6, 10.0, "w", "MAR"],
+	["elasmosaurus", "Elasmossauro", "elasmosaurus", "water", "P", "wary", 3, 13.0, 2.6, 9.0, "w", "MAR"],
+	["helicoprion", "Helicoprion", "helicoprion", "water", "P", "aggressive", 2, 6.0, 1.4, 13.0, "wb", "MAR"],
+	["kronosaurus", "Kronossauro", "kronosaurus", "water", "P", "aggressive", 4, 12.0, 2.8, 13.0, "wb", "MAR"],
+	["liopleurodon", "Liopleurodonte", "liopleurodon", "water", "P", "aggressive", 4, 12.0, 2.6, 13.0, "wb", "MAR"],
+	["basilosaurus", "Basilossauro", "basilosaurus", "water", "P", "aggressive", 4, 16.0, 3.0, 12.0, "wb", "MAR"],
+	["shonisaurus", "Shonissauro", "shonisaurus", "water", "P", "wary", 3, 20.0, 4.0, 8.0, "w", "MAR"],
+	["tylosaurus", "Tilossauro", "tylosaurus", "water", "P", "extreme", 5, 14.0, 3.0, 15.0, "wb", "MAR"],
+	["mosasaurus", "Mosassauro", "mosasaurus", "water", "P", "extreme", 5, 16.0, 3.4, 15.0, "wb", "MAR"],
+	["woolly_rhino", "Rinoceronte Lanoso", "woolly_rhino", "quad", "H", "territorial", 3, 4.5, 2.0, 9.0, "rb", "NEVE,PICOS,MONTANHA*"],
+	["pterodactyl", "Pterodáctilo", "pterodactyl", "ptera", "C", "wary", 2, 4.0, 1.5, 9.0, "fr", "LITORAL,CAMPO,MONTANHA"],
+	["meganeura", "Meganeura", "meganeura", "ptera", "C", "aggressive", 1, 2.0, 0.6, 11.0, "f", "PANTANO,SEQUOIA,LITORAL"],
+	["wyvern_poison", "Wyvern de Veneno", "wyvern_poison", "ptera", "C", "extreme", 5, 12.0, 5.0, 15.0, "fbv", "PANTANO*,VULCAO*"],
+	["wyvern_light", "Wyvern de Luz", "wyvern_light", "ptera", "C", "extreme", 5, 12.0, 5.0, 15.0, "fb", "PICOS*,MONTANHA*"],
 	["vampire_bat", "Morcego Gigante", "vampire_bat", "ptera", "C", "night", 3, 5.5, 2.2, 12.0, "pf", "CAVERNA,CAVERNA_TEK"],
 ]
 
@@ -306,7 +321,7 @@ func _add_species(r: Array) -> void:
 		"hp": hp, "torpor": hp * (0.42 if not carn else 0.36), "radius": maxf(0.35, length * 0.13), "flags": flags,
 		"dmg": ([6.0, 14.0, 26.0, 48.0, 80.0][power - 1] * pow(length / 6.0, 0.4)) if (carn or hostile) else 0.0,
 		"atk": 1.5 + length * 0.18, "stride": clampf(2.6 / pow(maxf(length, 0.5) / 6.0, 0.5), 0.9, 5.0), "pack": flags.contains("p"), "steals": flags.contains("s"), "venom": flags.contains("v"),
-		"swims": flags.contains("w"), "flying": flags.contains("f"), "fight": flags.contains("b"), "mount": flags.contains("r") and length >= 2.5 and length < 18.0}
+		"swims": flags.contains("w"), "aquatic": kind == "water", "flying": flags.contains("f"), "fight": flags.contains("b"), "mount": flags.contains("r") and length >= 2.5 and length < 18.0}
 	var perc := 20.0
 	match temper:
 		"aggressive": perc = 30.0 + power * 2.0
