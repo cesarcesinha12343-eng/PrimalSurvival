@@ -78,6 +78,10 @@ var _chat_btn: Button
 var _cam_btn: Button
 var _log_rt: RichTextLabel
 var ext: HudExt
+var _inv_cat := ""
+var _inv_q := ""
+var _inv_btns: Array = []
+var _inv_flt_lbl: Label
 const MAP_PAD := 48
 
 func setup(w: World) -> void:
@@ -826,12 +830,16 @@ func _tab_inventory() -> void:
 	var wb := UIKit.bar(Color(0.7, 0.72, 0.8), Vector2(0, 8))
 	wb.value = 100.0 * w / pd.inv.max_weight
 	left.add_child(wb)
+	_inv_btns.clear()
+	_build_inv_filter(left)
 	var g := _grid(6)
 	for i in range(6, pd.inv.size):
 		var sb_i := UIKit.slot_button(pd.inv.slots[i], 74, i == sel_slot or i == _moving, func(): _slot_clicked(i))
 		_dnd(sb_i, i)
 		g.add_child(sb_i)
+		_inv_btns.append([sb_i, i])
 	left.add_child(_scroll(g))
+	_apply_inv_filter()
 	left.add_child(UIKit.label("Barra de atalhos — arraste os itens ou use Mover. Toque no slot 1 etc. para trocar." if _moving < 0 else "Toque no slot de DESTINO para trocar de lugar (ou no mesmo slot para cancelar).", 16, UIKit.C_GOOD if _moving >= 0 else UIKit.C_DIM))
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 6)
@@ -939,6 +947,83 @@ func _tab_inventory() -> void:
 		world.drop_item(sel_slot)
 		_refresh_inv(), Vector2(0, 52), 20))
 	right.add_child(ab2)
+
+# ------------------------------------------------------------------ busca e filtros do inventário (pendência 87)
+const INV_CATS := [["Tudo", ""], ["Comida", "comida"], ["Recursos", "recurso"], ["Ferramentas", "ferramenta"], ["Armas", "arma"], ["Armaduras", "armadura"], ["Outros", "_outros"]]
+
+func _item_matches(st: Dictionary) -> bool:
+	if st.is_empty():
+		return _inv_cat == "" and _inv_q == ""
+	var d: Dictionary = Data.items.get(str(st.id), {})
+	var cat := str(d.get("cat", ""))
+	if _inv_cat == "_outros":
+		if cat in ["comida", "recurso", "ferramenta", "arma", "armadura"]:
+			return false
+	elif _inv_cat != "" and cat != _inv_cat:
+		return false
+	if _inv_q != "":
+		var nm := str(d.get("name", str(st.id))).to_lower()
+		if not nm.contains(_inv_q) and not str(st.id).contains(_inv_q):
+			return false
+	return true
+
+func _apply_inv_filter() -> void:
+	var on := _inv_cat != "" or _inv_q != ""
+	for e in _inv_btns:
+		var b: Button = e[0]
+		if is_instance_valid(b):
+			b.modulate = Color(1, 1, 1, 1) if (not on or _item_matches(pd.inv.slots[int(e[1])])) else Color(1, 1, 1, 0.22)
+	if _inv_flt_lbl != null and is_instance_valid(_inv_flt_lbl):
+		var n := 0
+		for e in _inv_btns:
+			var st: Dictionary = pd.inv.slots[int(e[1])]
+			if not st.is_empty() and _item_matches(st):
+				n += 1
+		_inv_flt_lbl.text = "%d item(ns) encontrado(s)" % n if on else ""
+
+func _build_inv_filter(parent: VBoxContainer) -> void:
+	var le := LineEdit.new()
+	le.placeholder_text = "Buscar item..."
+	le.text = _inv_q
+	le.custom_minimum_size = Vector2(0, 46)
+	le.add_theme_font_size_override("font_size", 19)
+	le.text_changed.connect(func(t: String):
+		_inv_q = t.strip_edges().to_lower()
+		_apply_inv_filter())
+	_kb(le)
+	parent.add_child(le)
+	var fr := HFlowContainer.new()
+	fr.add_theme_constant_override("h_separation", 6)
+	fr.add_theme_constant_override("v_separation", 4)
+	for c in INV_CATS:
+		var key: String = c[1]
+		fr.add_child(UIKit.button(str(c[0]), func():
+			_inv_cat = key
+			_apply_inv_filter(), Vector2(0, 40), 16, _inv_cat == key))
+	parent.add_child(fr)
+	_inv_flt_lbl = UIKit.label("", 15, UIKit.C_DIM)
+	parent.add_child(_inv_flt_lbl)
+	parent.add_child(UIKit.button("Soltar tudo do filtro", _drop_filtered, Vector2(0, 40), 16))
+
+## Solta de uma vez todos os itens da mochila (não da barra de atalhos) que combinam com o filtro/busca atual.
+func _drop_filtered() -> void:
+	if _inv_cat == "" and _inv_q == "":
+		_on_toast("Escolha um filtro ou digite uma busca para soltar vários itens.", "info")
+		return
+	var loot := {}
+	for e in _inv_btns:
+		var i := int(e[1])
+		var st: Dictionary = pd.inv.slots[i]
+		if not st.is_empty() and _item_matches(st):
+			var tk := pd.inv.take_slot(i)
+			loot[tk.id] = int(loot.get(tk.id, 0)) + int(tk.n)
+	if loot.is_empty():
+		_on_toast("Nenhum item combina com o filtro.", "info")
+		return
+	world._make_container("bag", "Itens soltos", world.player.global_position + Vector3(sin(world.player.rig.rotation.y), 0, cos(world.player.rig.rotation.y)) * 1.2, loot, 600.0)
+	world._refresh_hand()
+	world.inventory_changed.emit()
+	_refresh_inv()
 
 func _recipe_row_tex(rid: String, size: float) -> TextureRect:
 	return UIKit.icon_rect(str(Data.recipe(rid).out.keys()[0]), size)

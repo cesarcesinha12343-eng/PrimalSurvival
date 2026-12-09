@@ -29,5 +29,23 @@ func _ready() -> void:
 	var l0: int = int(w.bots.bots[0].love)
 	w.bots.on_player_emote(w.player.global_position, "emote_oi")
 	_check(int(w.bots.bots[0].love) == l0 + 1, "sobrevivente por perto reage ao emote")
+	# busca e filtro do inventario
+	w.pd.inv.slots[8] = {"id": "fruta", "n": 3, "d": 0}
+	w.pd.inv.slots[9] = {"id": "madeira", "n": 5, "d": 0}
+	h._open_inv("inv")
+	h._inv_q = "fruta"
+	h._apply_inv_filter()
+	var dim := 0
+	var lit := 0
+	for e in h._inv_btns:
+		if (e[0] as Button).modulate.a < 0.5: dim += 1
+		else: lit += 1
+	_check(lit == 1 and dim == h._inv_btns.size() - 1, "busca 'fruta' destaca só 1 slot")
+	h._inv_q = ""
+	h._inv_cat = "recurso"
+	h._apply_inv_filter()
+	h._drop_filtered()
+	_check(w.pd.inv.count("madeira") == 0 and w.pd.inv.count("fruta") == 3, "soltar tudo do filtro solta só os recursos")
+	h._inv_cat = ""
 	print("RESULTADO: ", "OK" if fails == 0 else "%d falha(s)" % fails)
 	get_tree().quit()
