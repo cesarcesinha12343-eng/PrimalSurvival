@@ -135,6 +135,9 @@ void vertex() {
 	d.y += abs(cos(phase)) * walk * 0.022 * body_h * smoothstep(0.2, 0.6, y) * (1.0 - runv);
 	d += lat * sin(t * 0.8 + 2.0) * (1.0 - walk) * 0.012 * body_len * clamp((-u) / 0.5, 0.0, 1.0);
 	d += lat * sin(t * 1.3) * (0.04 + 0.03 * walk) * body_len * hw * (1.0 - eat);
+	// tomar dano: o corpo recua de susto, a cabeça sacode para cima
+	d += fwd * (-hurt * 0.05) * body_len * smoothstep(-0.3, 0.5, u);
+	d.y += hurt * 0.10 * body_h * hw;
 	// dano e sono
 	d += lat * sin(t * 50.0 + y * 6.0) * hurt * 0.012 * body_len;
 	d.y -= sleepv * 0.22 * max(p.y - min_y, 0.0);

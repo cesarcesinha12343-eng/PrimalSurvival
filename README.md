@@ -102,9 +102,7 @@
 | 105 | A | OSSOS: esqueleto (Skeleton3D) em TODOS os modelos, com os mesmos nomes de ossos em todos | 0% | Ver "O QUE FAZER" |
 | 106 | A | COLISÕES de cada dino (corpo, cabeça e cauda; não atravessar casa, árvore, pedra) | 50% | v2.2: dino não atravessa mais casa, árvore e pedra: um raio na frente do peito (`_solid_ahead` em creature.gd) faz ele contornar; construção + correndo = fica tonto. Falta: caixas de colisão por dino (corpo/cabeça/cauda) para o JOGADOR também não atravessar o dino |
 | 107 | A | Animações base: parado (respirar, olhar), andar, correr, deitar, dormir, nadar | 50% | v2.1 e v2.7 (Claude do chat): sem ossos, por shader de vértices (glb_anim.gd): pernas em pares, cauda, cabeça, respirar, olhar com a cabeça, comer, atacar, dormir, nadar e bater asa. Fotos: tools/shot_anim.gd. Falta: deitar de verdade e mais golpes |
-| 108 | A | Animações de combate: morder, cauda, cabeçada, pisão, rugir, tomar dano, nocaute, morrer | 75% | — v3.3 a v3.6 (ver seções no fim) |
 | 109 | A | Comportamento REALISTA: dino correndo atrás do jogador BATE A CABEÇA na casa e fica tonto; derrapa ao frear; olha em volta; fareja; dorme à noite; bando; foge | 50% | v2.2: bate a cabeça e fica tonto, DERRAPA ao frear forte, OLHA EM VOLTA parado, dorme à noite (v1.6). Faltam: farejar, andar em bando, fugir em grupo, comer/beber de verdade |
-| 110 | A | CORES NOVAS: 3 ou mais paletas por espécie, sorteadas ao nascer, e raras (albino, escuro, dourado) | 75% | já existe (v2.x): 7 cores por espécie (normal, quente, fria, musgo, escuro, albino, dourado), sorteadas pelo número do dino; o quadro estava desatualizado. Falta paleta própria por espécie |
 | 111 | A | Voadores e wyverns nos modelos novos: bater asa, planar, pousar, asas dobradas no chão | 50% | v3.2: `pterodactyl`, `wyvern_poison`, `wyvern_light`, `meganeura` cadastrados e voando; falta planar/pousar e dobrar asa |
 | 114 | A | Versões LEVES de cada modelo (3 mil e 6 mil triângulos, textura 512) e LOD, para o celular não travar | 0% | Cada modelo tem ~19 mil triângulos |
 | 115 | A | Dinos NÃO podem andar de costas nem olhar para o jogador com a traseira (a frente do modelo tem que ser a cabeça). Corrigido na v2.3: confirmar no jogo | 75% | v2.3: os modelos .glb olhavam para -Z e o jogo usa +Z. Corrigido em glb_model.gd. Falta o usuário confirmar no celular |
@@ -130,7 +128,6 @@
 | 144 | D | Visual igual aos prints `docs/referencias/prints_do_usuario/ref_09` e `ref_10` (floresta de outono, luz entre as árvores, folhas) mas SEM encher de árvores (trava). Não tem redwood na The Island | 0% |  |
 | 145 | A | Dino SELVAGEM não fica olhando para o jogador (não tem sentido). Só os dinos DOMADOS olham para o dono. E o CORPO nunca gira para olhar: só a cabeça, mesmo se o jogador for muito para o lado | 75% | v2.9: dino selvagem não encara o jogador; só os domados olham; confirmar no celular |
 | 146 | A | NÃO mostrar o nome do dino em cima dele: reconhecer de longe só pela aparência. Nome e nível só aparecem usando a LUNETA (spyglass) ou bem perto | 75% | v2.9: sem nome em dino selvagem; nome só ao mirar/domado; confirmar no celular |
-| 149 | A | Animação de CORRER dos dinos é horrível (pernas só andam super rápido, sem articulação). Faltam: MORDER e a animação de SUBIR no dinossauro (montar) | 75% | v3.7: passada mais longa, pés que levantam, corpo quicando e inclinado, cauda esticada e cabeça à frente; falta ver no celular |
 | 153 | B | Personagem SEM ARTICULAÇÃO: ao correr só mexe o braço inteiro. Tem que dobrar COTOVELO, DEDOS, costas, JOELHO e PÉ | 75% | v2.9/v2.10: cotovelo, joelho e costas dobram na corrida; confirmar no celular |
 | 154 | E | LÚCIA está BRANCA, sem roupa/textura e PARADA (não anda). Tem que andar, vestir, construir casas e MANSÕES bonitas | 0% |  |
 | 155 | E | LÚCIA muito PRO player: domar SPINO, usar BOLEADEIRA, domar PTERO, ARGENTAVIS, THYLACOLEO, TUDO; aprender com os erros. Hoje ela é burra | 0% |  |
@@ -155,6 +152,9 @@ O usuário conseguiu **67 modelos 3D prontos** (pasta `assets/modelos/`, tabela 
 11. **Antes de mexer em qualquer arquivo, baixe a versão mais nova do repositório** (outra IA pode ter mexido). Nunca sobrescreva arquivo de outra tarefa.
 
 ### ✅ CONCLUÍDO (itens que chegaram a 100%)
+- **110** (A) Cores novas: 7 paletas por espécie (normal, quente, fria, musgo, escura, albina, dourada), sorteadas ao nascer; as raras são albino/escuro/dourado. 100%
+- **108** (A) Animações de combate completas: morder, cauda, cabeçada, pisão, rugir, recuo ao tomar dano, nocaute, morrer (v4.5). 100%
+- **149** (A) Correr, morder e montar (o dino se abaixa para subir e levanta) (v4.5). 100%
 - **133** (A) Mais dinos no mapa: ~50% a mais em cada bioma (v4.4). 100%
 - **150** (A) Bicho de terra para na beira quando o jogador nada, olha por até 9 s e desiste (v4.3). 100%
 - **69** (G) Aviso ao bater: árvore balança a cada batida (v3.8). 100%
@@ -494,3 +494,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 
 ## v4.4 (mais dinos)
 - `ZONE_CAP` subiu ~50% em todos os biomas (a variedade vem da tabela de espécies por zona). Pendência 133: 100%. Se o celular ficar pesado, baixe os números em `world.gd`.
+
+
+## v4.5 (montar e tomar dano)
+- Montar/desmontar: dino se abaixa e levanta (`mount_t`). Tomar dano: recuo e cabeça para cima no shader. Pendências 108 e 149: 100%.

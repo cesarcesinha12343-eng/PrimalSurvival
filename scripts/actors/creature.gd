@@ -28,6 +28,7 @@ var _bonk_cd := 0.0
 var ground_y := 0.0
 var alt := 0.0
 var atk_t := 0.0
+var mount_t := 0.0
 var _shore_t := 0.0
 var atk_done := false
 var calm := 0.0
@@ -654,6 +655,12 @@ func _animate(dt: float) -> void:
 	var lie := state == S.KO or state == S.DEAD
 	rotation.z = lerp_angle(rotation.z, PI * 0.5 if lie else 0.0, clampf(dt * 3.0, 0.0, 1.0))
 	visual.position.y = lerpf(visual.position.y, float(def.radius) * 0.55 if lie else 0.0, clampf(dt * 3.0, 0.0, 1.0))
+	if mount_t > 0.0:
+		# montar/desmontar: o bicho se abaixa, espera o jogador subir e se levanta
+		mount_t = maxf(0.0, mount_t - dt)
+		var k := sin((1.0 - mount_t / 0.8) * PI)
+		visual.position.y -= k * float(def.radius) * 0.28
+		visual.rotation.x += k * 0.10
 
 # ------------------------------------------------------------------ combate e doma
 func on_hit(from: Vector3, damage: float, tor: float) -> void:
@@ -796,11 +803,13 @@ func can_mount() -> bool:
 
 func start_ride(p: Player) -> void:
 	rider = p
+	mount_t = 0.8
 	state = S.MOUNTED
 	speed = 0.0
 
 func end_ride() -> void:
 	rider = null
+	mount_t = 0.8
 	state = S.STAY
 	speed = 0.0
 	mode_follow = false
