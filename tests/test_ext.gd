@@ -47,5 +47,28 @@ func _ready() -> void:
 	h._drop_filtered()
 	_check(w.pd.inv.count("madeira") == 0 and w.pd.inv.count("fruta") == 3, "soltar tudo do filtro solta só os recursos")
 	h._inv_cat = ""
+	# bots: mansao, cozinha, atributos
+	var small: Array = w.bots._blueprint(100.0, 100.0, 1)
+	var big: Array = w.bots._blueprint(100.0, 100.0, 4)
+	var camas := 0
+	for e in big:
+		if e[0] == "cama": camas += 1
+	_check(big.size() > small.size() + 15 and camas >= 3, "mansao tem mais pecas e camas (%d vs %d pecas)" % [big.size(), small.size()])
+	var bb: Dictionary = w.bots.bots[1]
+	bb.level = 6
+	bb.base = Vector3(50, 5, 50)
+	bb.pos = Vector3(50, 5, 50)
+	bb.inv.add("carne_assada", 4)
+	bb.inv.add("fruta", 4)
+	bb.inv.add("fibra", 4)
+	_check(w.bots._cook_step(bb), "bot cozinha quando tem ingredientes")
+	_check(bb.inv.count("ensopado_carne") + bb.inv.count("sopa_fruta") >= 1, "prato pronto no inventario do bot")
+	var caio: Dictionary = {}
+	for x in w.bots.bots:
+		if str(x.name) == "Caio": caio = x
+	if not caio.is_empty():
+		caio.xp = 99999
+		w.bots._xp(caio, 1)
+		_check(int(caio.attr.melee) + int(caio.attr.hp) >= int(caio.level) / 2, "Caio gasta pontos em dano e vida")
 	print("RESULTADO: ", "OK" if fails == 0 else "%d falha(s)" % fails)
 	get_tree().quit()

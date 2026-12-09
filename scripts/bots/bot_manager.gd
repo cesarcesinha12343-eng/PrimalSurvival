@@ -672,6 +672,10 @@ func _xp(b: Dictionary, n: int) -> void:
 		b.xp = int(b.xp) - Data.xp_needed(int(b.level))
 		b.level = int(b.level) + 1
 		var order := ["hp", "melee", "speed", "hp", "weight", "melee"]
+		if str(b.name) == "Caio":
+			order = ["melee", "hp", "melee", "weight", "hp", "speed"]  # guerreiro: dano e vida
+		elif bool(b.seeker):
+			order = ["speed", "hp", "weight", "hp", "melee", "speed"]  # exploradora: velocidade e carga
 		var pick: String = order[int(b.level) % order.size()]
 		b.attr[pick] = int(b.attr[pick]) + 1
 		b.hpmax = 100.0 + 8.0 * float(int(b.level) - 1) + 8.0 * float(b.attr.hp)
@@ -760,6 +764,8 @@ func _plan(b: Dictionary) -> void:
 			return
 		if _craft(b, "carne_assada"):
 			return
+	if b.bdone and kn >= 3 and _cook_step(b):
+		return
 	if inv.count("couro") < 36 and _pick_prey(b, true) >= 0:
 		_start_hunt(b)
 		return
@@ -893,15 +899,19 @@ func _choose_base(b: Dictionary) -> void:
 	var bx := floorf(best.x / 2.5) * 2.5 + 1.25
 	var bz := floorf(best.z / 2.5) * 2.5 + 1.25
 	b.base = Vector3(bx, w.gen.height_at(bx, bz), bz)
-	b.bpl = _blueprint(bx, bz, _rng.randi() % 4)
+	var style := _rng.randi() % 4
+	if (str(b.name) == "Caio" or int(b.level) >= 12) and int(b.know) >= 3 and _rng.randf() < 0.7:
+		style = 4 + _rng.randi() % 2  # Caio (o mais esperto) e bots experientes constroem MANSÕES
+	b.bpl = _blueprint(bx, bz, style)
+	b.style = style
 	b.bidx = 0
 	b.bdone = false
 	b.bfail = 0
 	b.label = "Escolhendo onde construir"
-	_log(b, "Escolheu um terreno para a casa")
+	_log(b, "Escolheu um terreno para %s" % ("uma MANSÃO" if style >= 4 else "a casa"))
 
 func _blueprint(bx: float, bz: float, style: int = 0) -> Array:
-	var dims := [Vector2i(2, 2), Vector2i(3, 2), Vector2i(3, 3), Vector2i(2, 3)]
+	var dims := [Vector2i(2, 2), Vector2i(3, 2), Vector2i(3, 3), Vector2i(2, 3), Vector2i(4, 3), Vector2i(4, 4)]
 	var d: Vector2i = dims[style % dims.size()]
 	var cells: Array = []
 	for j in d.y:
@@ -929,6 +939,14 @@ func _blueprint(bx: float, bz: float, style: int = 0) -> Array:
 	pl.append(["bau", cells[0].x + 0.4, cells[0].y - 0.4])
 	pl.append(["bancada", cells[1].x, cells[1].y + 0.3] if cells.size() > 1 else ["bancada", cells[0].x, cells[0].y + 0.3])
 	pl.append(["fogueira", bx - 2.2, bz + 1.5])
+	if style >= 4:
+		# MANSÃO: mais quartos (camas), mais baús, outra bancada e fogueiras dos dois lados da entrada
+		pl.append(["cama", cells[d.x - 1].x, cells[d.x - 1].y])
+		pl.append(["cama", cells[cells.size() - d.x].x, cells[cells.size() - d.x].y])
+		pl.append(["bau", cells[d.x - 1].x - 0.4, cells[d.x - 1].y - 0.4])
+		pl.append(["bau", cells[cells.size() - 1].x - 0.4, cells[cells.size() - 1].y - 0.4])
+		pl.append(["bancada", cells[2].x, cells[2].y + 0.3])
+		pl.append(["fogueira", bx + float(d.x) * 2.5 + 0.2, bz + 1.5])
 	if style >= 1:
 		# quintal cercado, com abertura na frente da porta
 		var x0 := bx - 1.25 - 3.4
@@ -948,6 +966,32 @@ func _blueprint(bx: float, bz: float, style: int = 0) -> Array:
 			pl.append(["cerca", x1, z, PI * 0.5])
 			z += 2.2
 	return pl
+
+## Cozinha de verdade na fogueira de casa: ensopado, sopa de frutas e ração para os bichos domados (pendência 53).
+const COOK_LIST := [["ensopado_carne", 3], ["sopa_fruta", 3], ["racao_dino", 4]]
+
+func _cook_step(b: Dictionary) -> bool:
+	var inv: Inventory = b.inv
+	for c in COOK_LIST:
+		var rid: String = c[0]
+		var r := Data.recipe(rid)
+		if r.is_empty() or int(b.level) < int(r.get("level", 1)) or inv.count(rid) >= int(c[1]):
+			continue
+		if rid == "racao_dino" and (b.pets as Array).is_empty():
+			continue
+		if not _can_craft(b, rid):
+			continue
+		if Vector2(b.pos.x - b.base.x, b.pos.z - b.base.z).length() > 7.0:
+			b.goal = "explore"
+			b.tpos = _base_center(b)
+			b.label = "Voltando para casa para cozinhar"
+			return true
+		return _craft(b, rid)
+	# faltam frutas para as receitas? colhe mais de vez em quando
+	if inv.count("fruta") < 6 and int(b.level) >= 2 and _rng.randf() < 0.3:
+		_gather(b, "fruta")
+		return true
+	return false
 
 func _should_relocate(b: Dictionary) -> bool:
 	if b.base.x < 0.0 or float(b.built_t) <= 0.0 or w.play_time - float(b.built_t) < 480.0:
