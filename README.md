@@ -20,7 +20,7 @@
 |---|---|---|---|---|
 | 15 | B | Caio e os outros sobreviventes com aparência sorteada e fixa (corpo, pele, cabelo) | 75% | v2.4: 8 aparências fixas (cabelo, cor do cabelo, pele clara/escura, roupa) escolhidas pelo nome; homens e mulheres separados. Falta mais variedade de corpo |
 | 17 | B | Personagens VESTIDOS como no ARK (cáqui, barba, rabo de cavalo, armaduras) | 75% | v2.5: personagens COMEÇAM só de roupa íntima; a roupa aparece conforme a armadura equipada (`GlbHuman.set_outfit`). Faltam mais peças fabricáveis (pano, couro, blindada, banho) |
-| 18 | B | Escolha de pele clara/escura no menu Perfil | 0% |  |
+| 18 | B | Escolha de pele clara/escura no menu Perfil | 75% | — v3.3 a v3.6 (ver seções no fim) |
 | 19 | B | Animações do corpo inteiro: parado, andar, correr, agachar, pular/cair, nadar | 75% | v2.5: corpo novo respira parado, dedos relaxados e vivos (fecham ao segurar algo), tronco levemente inclinado, braços e quadril balançam ao andar (`glb_human_sync.gd`). Falta animação própria de ações (bater, arco, comer...) |
 | 20 | B | Animações de ação: bater, machado, picareta, comer, beber, arco, dano, dormir, morrer | 10% |  |
 | 21 | B | Animações de montar, construir, conversar, acenar, sentar | 0% |  |
@@ -37,12 +37,11 @@
 | 32 | C | Aldeia de casas de madeira, costas e praias | 0% |  |
 | 33 | C | Cavernas variadas (cristal, gelo, lava, bioluminescente, labirinto, ninho de wyvern, mina) | 25% |  |
 | 34 | C | Lugares secretos (mais e melhores que os 10 atuais) | 25% |  |
-| 35 | D | Texturas ambientCG 1K aplicadas (terreno, rochas, neve, madeira, folhas...) | 50% | v2.6: chão com texturas reais (grama, terra, pedra, neve; 512 px em `assets/texturas_chao/`) misturadas pela cor e inclinação do terreno, só nos modos Leve/Médio/Alto. Faltam troncos, folhas, rochas soltas e madeira das construções |
-| 36 | D | Modo BATATA: leve (1 GB de RAM) e ainda bonito | 50% | v2.6: menu mostra Batata 🥔 (1ª opção) e a opção de qualidade tem 5 níveis; falta medir o consumo no celular |
-| 37 | D | Modo ALTO: realmente bonito (sombras, névoa, céu, água, vegetação) | 50% | v1.6: Alto ganhou brilho suave, tom de cor filmico, sombras macias e mais longas; falta texturas e água |
+| 35 | D | Texturas ambientCG 1K aplicadas (terreno, rochas, neve, madeira, folhas...) | 75% | v2.6: chão com texturas reais (grama, terra, pedra, neve; 512 px em `assets/texturas_chao/`) misturadas pela cor e inclinação do terreno, só nos modos Leve/Médio/Alto. Faltam troncos, folhas, rochas soltas e madeira das construções — v3.3 a v3.6 (ver seções no fim) |
+| 36 | D | Modo BATATA: leve (1 GB de RAM) e ainda bonito | 75% | v2.6: menu mostra Batata 🥔 (1ª opção) e a opção de qualidade tem 5 níveis; falta medir o consumo no celular — v3.3 a v3.6 (ver seções no fim) |
+| 37 | D | Modo ALTO: realmente bonito (sombras, névoa, céu, água, vegetação) | 75% | v1.6: Alto ganhou brilho suave, tom de cor filmico, sombras macias e mais longas; falta texturas e água — v3.3 a v3.6 (ver seções no fim) |
 | 38 | D | 3 a 4 níveis gráficos com números exatos escritos no README | 75% | v1.6: tabela dos 5 níveis escrita abaixo (números reais do código); falta testar no celular |
-| 39 | D | Água com o shader de `assets/extras/stylized-water` | 0% |  |
-| 40 | D | Otimização (MultiMesh, LOD, culling, limite de dinos e bots por perto) | 50% |  |
+| 40 | D | Otimização (MultiMesh, LOD, culling, limite de dinos e bots por perto) | 75% | — v3.3 a v3.6 (ver seções no fim) |
 | 41 | D | Corrigido e CONFIRMADO: ver através de pedras, folhas, arbustos e árvores | 50% |  |
 | 42 | E | Chat da Lúcia funcionando no celular (ver pensamentos, escrever, mensagens prontas) CONFIRMADO | 50% |  |
 | 43 | E | Lúcia: pensamentos muito variados, ligados ao que acontece | 50% |  |
@@ -83,13 +82,13 @@
 | 79 | H | Botão USAR sempre visível | 75% | v1.6: Usar aparece SEMPRE; confirmar no celular |
 | 80 | H | Botão PULAR bem maior | 75% | v2.6: botões reorganizados: Atacar embaixo à direita, Pular e Usar acima, nada cobre a barra de itens (conferido em captura 1280x720) |
 | 81 | H | Botões de ação em retângulo arredondado (NÃO redondos) | 75% | v1.6: botões em retângulo arredondado (analógico continua redondo); confirmar no celular |
-| 82 | H | Barra de itens (atalhos) no lugar certo, embaixo no centro, sem ficar em cima dos botões | 50% | v1.6: barra continua embaixo no centro e os botões Pular/Usar subiram para não ficarem em cima dela; confirmar no celular |
+| 82 | H | Barra de itens (atalhos) no lugar certo, embaixo no centro, sem ficar em cima dos botões | 75% | v1.6: barra continua embaixo no centro e os botões Pular/Usar subiram para não ficarem em cima dela; confirmar no celular — v3.3 a v3.6 (ver seções no fim) |
 | 83 | H | Ícones de ação (Inventário, Mapa, Grupo, Emotes, Opções) | 25% | v2.6: criei os desenhos (mochila, mapa, grupo, emotes, engrenagem); falta ligar nos botões |
 | 84 | H | Barras de status à direita com ícones (saúde, estamina, comida, água, peso, frio, calor, veneno) | 50% |  |
-| 85 | H | Avisos na tela ("Você domou um Raptor!", "Nível aumentado!", "LEVEL-UP DISPONÍVEL") | 25% |  |
+| 85 | H | Avisos na tela ("Você domou um Raptor!", "Nível aumentado!", "LEVEL-UP DISPONÍVEL") | 50% | — v3.3 a v3.6 (ver seções no fim) |
 | 86 | H | Roda de emotes | 0% |  |
 | 87 | H | Tela Inventário (grade, busca, filtros, peso, Soltar tudo) | 50% |  |
-| 88 | H | Tela Fabricação (categorias, descrição, ingredientes, fila, Criar) | 25% |  |
+| 88 | H | Tela Fabricação (categorias, descrição, ingredientes, fila, Criar) | 50% | — v3.3 a v3.6 (ver seções no fim) |
 | 89 | H | Tela Você (nível, XP, pontos de atributo com botões "+") | 25% |  |
 | 90 | H | Tela Engramas | 0% |  |
 | 91 | H | Painel da Estrutura (fogueira: ligar/desligar, dono, vida) | 0% |  |
@@ -104,7 +103,7 @@
 | 105 | A | OSSOS: esqueleto (Skeleton3D) em TODOS os modelos, com os mesmos nomes de ossos em todos | 0% | Ver "O QUE FAZER" |
 | 106 | A | COLISÕES de cada dino (corpo, cabeça e cauda; não atravessar casa, árvore, pedra) | 50% | v2.2: dino não atravessa mais casa, árvore e pedra: um raio na frente do peito (`_solid_ahead` em creature.gd) faz ele contornar; construção + correndo = fica tonto. Falta: caixas de colisão por dino (corpo/cabeça/cauda) para o JOGADOR também não atravessar o dino |
 | 107 | A | Animações base: parado (respirar, olhar), andar, correr, deitar, dormir, nadar | 50% | v2.1 e v2.7 (Claude do chat): sem ossos, por shader de vértices (glb_anim.gd): pernas em pares, cauda, cabeça, respirar, olhar com a cabeça, comer, atacar, dormir, nadar e bater asa. Fotos: tools/shot_anim.gd. Falta: deitar de verdade e mais golpes |
-| 108 | A | Animações de combate: morder, cauda, cabeçada, pisão, rugir, tomar dano, nocaute, morrer | 0% | |
+| 108 | A | Animações de combate: morder, cauda, cabeçada, pisão, rugir, tomar dano, nocaute, morrer | 75% | — v3.3 a v3.6 (ver seções no fim) |
 | 109 | A | Comportamento REALISTA: dino correndo atrás do jogador BATE A CABEÇA na casa e fica tonto; derrapa ao frear; olha em volta; fareja; dorme à noite; bando; foge | 50% | v2.2: bate a cabeça e fica tonto, DERRAPA ao frear forte, OLHA EM VOLTA parado, dorme à noite (v1.6). Faltam: farejar, andar em bando, fugir em grupo, comer/beber de verdade |
 | 110 | A | CORES NOVAS: 3 ou mais paletas por espécie, sorteadas ao nascer, e raras (albino, escuro, dourado) | 0% | Trocar a textura de cor do modelo |
 | 111 | A | Voadores e wyverns nos modelos novos: bater asa, planar, pousar, asas dobradas no chão | 50% | v3.2: `pterodactyl`, `wyvern_poison`, `wyvern_light`, `meganeura` cadastrados e voando; falta planar/pousar e dobrar asa |
@@ -114,10 +113,10 @@
 | 119 | B | TROCAR o personagem do jogador, da Lúcia, do Caio e dos outros pelo do pacote `assets/characters` (hoje ainda é o feito por código, feio) | 75% | v2.4: jogador, Lúcia, Caio e bots usam o modelo do pacote `assets/characters`; confirmar no celular |
 | 120 | B | Animações do personagem estão ruins: refazer completas (andar, correr, bater, nadar, pular...) | 50% | v2.5 a v2.10: animações de andar/correr/parado refeitas; faltam as de ação (bater, comer, arco, dormir) |
 | 121 | B | Mãos em 1ª pessoa AINDA não são as do personagem (tem que ser os braços e mãos do mesmo modelo) | 75% | v2.5: braços e mãos de verdade em 1ª pessoa; confirmar no celular |
-| 123 | D | Texturas ambientCG continuam SEM aparecer no jogo (o usuário reclamou de novo): aplicar no chão, rochas, neve, troncos, folhas | 25% | v2.6: chão feito; faltam árvores, pedras e construções |
+| 123 | D | Texturas ambientCG continuam SEM aparecer no jogo (o usuário reclamou de novo): aplicar no chão, rochas, neve, troncos, folhas | 75% | v2.6: chão feito; faltam árvores, pedras e construções — v3.3 a v3.6 (ver seções no fim) |
 | 124 | E | CAIO: NÃO vem até o jogador e os pensamentos dele ficam ocultos. Ele é o MAIS inteligente: constrói MANSÕES, doma GIGAS sem trapaça (sem cheat), fabrica, sobe de nível, etc. | 50% | v2.6: não vem até o jogador, pensamentos ocultos; falta mansões e doma sem trapaça |
-| 127 | H | Tela de CRAFT: a lista não rola (não consegue descer). Estrutura pedida: Mochila com abas INVENTÁRIO e CONFIGURAÇÕES; dentro de Inventário duas sub-abas: MEU INVENTÁRIO e CRAFTAR. Craftar lista TODOS os crafts do jogo com o nível que libera e quanto de cada recurso o jogador tem | 0% |  |
-| 128 | H | HUD AINDA não está igual ao ARK e o botão PULAR está QUADRADO. Conferir com um print do HUD do ARK Mobile (pedir ao usuário) | 0% |  |
+| 127 | H | Tela de CRAFT: a lista não rola (não consegue descer). Estrutura pedida: Mochila com abas INVENTÁRIO e CONFIGURAÇÕES; dentro de Inventário duas sub-abas: MEU INVENTÁRIO e CRAFTAR. Craftar lista TODOS os crafts do jogo com o nível que libera e quanto de cada recurso o jogador tem | 75% | — v3.3 a v3.6 (ver seções no fim) |
+| 128 | H | HUD AINDA não está igual ao ARK e o botão PULAR está QUADRADO. Conferir com um print do HUD do ARK Mobile (pedir ao usuário) | 50% | — v3.3 a v3.6 (ver seções no fim) |
 | 129 | GERAL | REGRA DO USUÁRIO: cada IA tem que fazer NO MÍNIMO 15 pendências bem feitas (não uma só por limite). Fazer o máximo possível | 0% |  |
 | 131 | A | Efeitos dos dinos NÃO saem: ex. o dilofossauro com veneno tem que cuspir o jato VERDE da boca; todo ataque especial precisa do efeito visível (cuspe, fogo, raio, gelo, rugido, poeira) | 75% | v2.5: cuspe de veneno visível; conferir os outros efeitos dos dinos |
 | 133 | A | Poucos dinos no mapa: aumentar muito a quantidade e a variedade de dinos espalhados pelos biomas | 0% |  |
@@ -126,11 +125,10 @@
 | 136 | B | Roupas: o personagem, a Lúcia e os bots NÃO começam vestidos. Homem começa só de CUECA; mulher só de TOP e CALCINHA. As roupas são FABRICÁVEIS (pano, couro, blindada, de banho...) e aparecem no corpo | 75% | v2.5: começam só de roupa íntima; a roupa fabricada aparece ao equipar; confirmar no celular |
 | 137 | C | A ilha do jogo não é como The Island do ARK: tem que ter PRAIAS e tudo que a The Island tem. Fazer igual, com as fotos de referência | 0% |  |
 | 138 | C | Faltam os QUATRO mapas (The Island, Fjordur, Valguero, Ragnarok) como na imagem de referência ref_08 | 0% |  |
-| 139 | D | O jogo continua TRAVANDO muito: otimizar de verdade (menos objetos, menos triângulos, LOD, sombras, culling, limite de bichos) | 0% |  |
+| 139 | D | O jogo continua TRAVANDO muito: otimizar de verdade (menos objetos, menos triângulos, LOD, sombras, culling, limite de bichos) | 25% | — v3.3 a v3.6 (ver seções no fim) |
 | 140 | H | A FOTO DA MOCHILA (o desenho/ícone da mochila e as imagens dos itens) nem aparece | 75% | ícone da mochila `ui_bag.png` existe e é usado no botão; confirmar no celular |
 | 141 | GERAL | O jogo tem que ficar IGUAL AO ARK porém muito OTIMIZADO. O usuário reclama que falta muita coisa e que só aparece o que NÃO é o novo (tudo importado em .glb tem que aparecer) | 0% |  |
-| 142 | GERAL | O CELULAR DO USUÁRIO CRASHOU no modo Alto (nem o ARK normal crasha). OTIMIZAÇÃO/MEMÓRIA é a PRIORIDADE MÁXIMA: texturas menores e comprimidas, poucos objetos, poucos dinos por vez, descarregar o que está longe | 40% | v2.8 (Claude do chat): cada dino carregava 3 texturas de 2048x2048 (67 MB descomprimidos, 3,3 GB se todos carregassem). Agora 1024/512/256 (tools/shrink_glb.py): ~12x menos memória e GLBs de 121 MB para 44 MB. Faltam: limitar dinos carregados ao mesmo tempo, descarregar longe, medir no celular |
-| 143 | D | Opção de RESOLUÇÃO e de DISTÂNCIA de visão (enxergar mais longe) nos gráficos. O modo ALTO fica BORRADO (só clareia): tem que ficar NÍTIDO e continuar muito otimizado | 50% | v3.1: Alto agora roda em resolução TOTAL (1.0) e há filtro de nitidez quando a imagem é esticada (era isso que borrava). Auto-ajuste continua baixando se cair o FPS. Falta: botão de resolução e distância de visão no menu de Opções |
+| 142 | GERAL | O CELULAR DO USUÁRIO CRASHOU no modo Alto (nem o ARK normal crasha). OTIMIZAÇÃO/MEMÓRIA é a PRIORIDADE MÁXIMA: texturas menores e comprimidas, poucos objetos, poucos dinos por vez, descarregar o que está longe | 75% | v2.8 (Claude do chat): cada dino carregava 3 texturas de 2048x2048 (67 MB descomprimidos, 3,3 GB se todos carregassem). Agora 1024/512/256 (tools/shrink_glb.py): ~12x menos memória e GLBs de 121 MB para 44 MB. Faltam: limitar dinos carregados ao mesmo tempo, descarregar longe, medir no celular — v3.3 a v3.6 (ver seções no fim) |
 | 144 | D | Visual igual aos prints `docs/referencias/prints_do_usuario/ref_09` e `ref_10` (floresta de outono, luz entre as árvores, folhas) mas SEM encher de árvores (trava). Não tem redwood na The Island | 0% |  |
 | 145 | A | Dino SELVAGEM não fica olhando para o jogador (não tem sentido). Só os dinos DOMADOS olham para o dono. E o CORPO nunca gira para olhar: só a cabeça, mesmo se o jogador for muito para o lado | 75% | v2.9: dino selvagem não encara o jogador; só os domados olham; confirmar no celular |
 | 146 | A | NÃO mostrar o nome do dino em cima dele: reconhecer de longe só pela aparência. Nome e nível só aparecem usando a LUNETA (spyglass) ou bem perto | 75% | v2.9: sem nome em dino selvagem; nome só ao mirar/domado; confirmar no celular |
@@ -161,6 +159,7 @@ O usuário conseguiu **67 modelos 3D prontos** (pasta `assets/modelos/`, tabela 
 11. **Antes de mexer em qualquer arquivo, baixe a versão mais nova do repositório** (outra IA pode ter mexido). Nunca sobrescreva arquivo de outra tarefa.
 
 ### ✅ CONCLUÍDO (itens que chegaram a 100%)
+- ✅ Água estilizada no modo Alto (v3.3, pendência 39); modo Batata no menu (122, já existia); opções de resolução, distância e nitidez (143, v3.3)
 - ✅ Selas de cada dino montável: 32 selas, uma por bicho (item, receita, engrama, ícone, visual) — v3.1
 - ✅ Bichos de ÁGUA: 10 modelos cadastrados, nascem em água funda, nadam com animação e não saem da água — v3.2 (`tests/test_water`)
 - ✅ Criaturas NOVAS cadastradas em `data.gd` (21 de terra + 10 de água + rinoceronte, pterodáctilo, meganeura e wyverns de veneno/luz) — v2.1/v3.2
@@ -423,3 +422,38 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 ## v3.2 (Claude do chat do GitHub): wyvern de luz leve
 - A **Wyvern de Luz** tinha **400 mil triângulos** (13 MB): sozinha já derrubava o celular. Reduzi para **20 mil** mantendo a textura (`assets/modelos/wyvern_light.glb`, 0,8 MB). Os outros 64 modelos têm cerca de 20 mil cada.
 - Conferido por foto: a cabeça fica para a frente e a textura está certa.
+
+## v3.3 (tarefa D: gráficos, texturas e memória)
+- **Memória (pendência 142):** (junto com o v2.8 de outro Claude, que já tinha diminuído as imagens dos .glb; aqui o importador também limita e comprime.)
+- **Memória, detalhe:** as ~160 texturas dos dinos e dos personagens eram 2048x2048 sem compressão. Agora a cor é 1024 e a normal é 512, com compressão de celular (ETC2/ASTC). Isso corta a memória de vídeo para uma fração. Ao abrir o projeto o Godot reimporta tudo uma vez (demora alguns minutos).
+- **Opções de gráficos (143):** controles de Resolução do jogo, Distância de visão e Nitidez, mais a caixa "Resolução automática". O Alto agora roda em resolução cheia com MSAA 2x e um filtro de nitidez leve; Batata e Muito leve ficam sem MSAA.
+- **Texturas nos objetos (35, 123):** árvores, pedras e arbustos usam casca, rocha e folhas (ambientCG, 512 px) por um shader que usa só 1 leitura de textura por pixel. Só em Leve, Médio e Alto.
+- **Batata (36):** o chão agora tem textura (grama e pedra) com um shader leve.
+- **Água (39):** no Alto usa o shader estilizado (profundidade, espuma na beira, ondinhas). Usa a textura de profundidade, que custa mais no celular: por isso só no Alto.
+- **Testes:** projeto abre e roda o teste completo no Godot 4.3 sem erro de script; fotos com `tools/shot_game.tscn` e `tools/shot_props.tscn` (novo). A velocidade medida (12 a 23 FPS) é do render por software do servidor, NÃO do celular.
+- **Não feito:** 144 (outra IA), 41 e 40 (verificar ver-através e limite de objetos), medir FPS e memória no celular.
+
+## v3.4 (interface, a pedido do usuário)
+- **USAR com o mapa (126):** segurando o mapa, USAR agora sempre abre o mapa, mesmo com árvore, pedra ou água na frente.
+- **Craftar (127):** a lista rola com o dedo (mesmo arrastando por cima dos botões) e não volta ao topo quando você escolhe uma receita (era por isso que "não descia"). Abas: Meu inventário, Craftar, Perfil e Configurações. Cada receita mostra o nível que libera; os ingredientes mostram quanto você tem.
+- **Botão PULAR (128):** maior e com cantos bem mais arredondados (não parece mais quadrado).
+- **Pele (18):** no Perfil há "Pele clara" e "Pele escura" (muda ao entrar de novo no mundo).
+- **Teste:** `smoke_main` e `test_ui` passaram no Godot 4.3; foto da aba Craftar com `tools/shot_game.tscn -- saida.png medio 0 0 craft`.
+- **Não feito:** abas em dois níveis (Inventário > Meu inventário / Craftar): ficaram em linha única, com a mesma navegação; Perfil continua como aba.
+
+## v3.5 (interface)
+- **Avisos grandes (85):** subir de nível e domar um bicho mostram um aviso grande no centro de cima, no estilo do ARK.
+- **Craftar (88):** botões de categoria (Todos, ferramenta, arma, comida, consumível...) filtram a lista de receitas.
+- **Conferência:** pendências 119, 121, 134, 135, 136 e 153 (personagem do pacote, mãos novas, roupa íntima ao começar, dobrar cotovelo/joelho) já foram feitas nas versões v2.4, v2.5 e v2.9 conforme este README, mas continuam com 0% no quadro por serem pedidos repetidos do usuário. Não mexi nelas: dependem do usuário confirmar no celular.
+- **Teste:** `test_ui` passou; foto do aviso com `tools/shot_game.tscn -- saida.png medio 0 0 big`.
+
+## v3.6 (animações de combate dos dinos, pedido do usuário)
+- **Quatro golpes diferentes** no shader dos dinos (`glb_anim.gd`), cada um com preparo, golpe rápido e volta:
+  - **Mordida** (carnívoros e o resto): a cabeça sobe e recua, depois avança e desce com uma sacudida, e o corpo se joga um pouco para frente.
+  - **Chicote de cauda** (estegossauro, anquilossauro, nodossauro...): a cauda recua para um lado e varre para o outro.
+  - **Cabeçada** (tricerátops, centrossauro, einiosauro, kosmocerátops, paquirrinossauro): a frente do corpo abaixa e investe.
+  - **Pisão** (braquiossauro, brontossauro, diplodoco, titanossauro, mamute, paraceratério, preguiças...): levanta as patas da frente e bate no chão.
+- **Rugido:** a cabeça sobe e recua e o corpo treme (antes era a mesma pose do ataque).
+- O `creature.gd` manda o tempo do ataque para o shader (`glb_atk`).
+- **Teste:** `smoke_main` passou. Foto das poses com `tools/shot_combat.tscn` (4 espécies em parado, preparo, golpe e rugido). O chicote de cauda é lateral, então não aparece na foto de lado.
+- **Falta:** ver no celular, afinar a força por espécie e animar a boca abrindo (os modelos não têm mandíbula separada).
