@@ -161,8 +161,8 @@ B, D e H primeiro (o jogo fica bonito, leve e com a interface certa), depois A e
 | A | Claude, v1.9 | 67 modelos .glb colocados em `assets/modelos` + quadro reescrito (pendências 104 a 114) | Ligar os modelos no jogo (104), ossos, colisões, animações, comportamento, cores |
 | B | Claude (celular), v2.4 | personagens do pacote no jogo (jogador, Lúcia, bots, menu), roupas, cabelos, mão com ferramenta | mãos em 1ª pessoa, pele no menu, animações próprias |
 | C | - | - | - |
-| D | - | - | - |
-| E | - | - | - |
+| D | Claude (chat do GitHub), EM ANDAMENTO | otimização (dinos longe dormem, sombras), olhar só domados, sem nomes | quadro do README |
+| E | Claude (chat do GitHub), EM ANDAMENTO | Lúcia branca/parada, domar tudo | quadro do README |
 | F | - | - | - |
 | G | Claude (chat do GitHub), EM ANDAMENTO | aviso ao bater, mais itens e receitas | ver quadro do README |
 | H | Claude (chat do GitHub), EM ANDAMENTO | Usar sempre visível, Pular maior, botões arredondados, barra de itens | ver quadro do README |
