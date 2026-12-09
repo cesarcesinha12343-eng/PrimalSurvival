@@ -419,3 +419,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - **Crash no celular (memória):** os modelos .glb dos dinos tinham 3 texturas de 2048x2048 cada (67 MB por dino, 3,3 GB se todos carregassem). Reduzi para cor 1024, normal 512 e rugosidade 256 (`tools/shrink_glb.py`): 121 MB viraram 44 MB de arquivos e a memória de textura caiu uns 12 vezes. Visual conferido por foto (`tools/shot_all.gd`): continua bom.
 - **Modo Alto sem textura:** o jogo só liga as texturas do chão se existirem as 4 (grama, terra, pedra e neve) e **faltava `terra.jpg`**, então todos os modos ficavam sem. Criei `assets/texturas_chao/terra.jpg` (ambientCG Ground053, mesma cor que o shader espera).
 - **Imagem borrada:** o mundo é desenhado numa resolução menor e esticado. Agora existe um **filtro de nitidez** (em `scripts/main.gd`) que age quando a imagem é esticada, e o modo **Alto roda em resolução total**, Médio 0,9. O ajuste automático continua baixando se o FPS cair.
+
+## v3.2 (Claude do chat do GitHub): wyvern de luz leve
+- A **Wyvern de Luz** tinha **400 mil triângulos** (13 MB): sozinha já derrubava o celular. Reduzi para **20 mil** mantendo a textura (`assets/modelos/wyvern_light.glb`, 0,8 MB). Os outros 64 modelos têm cerca de 20 mil cada.
+- Conferido por foto: a cabeça fica para a frente e a textura está certa.
