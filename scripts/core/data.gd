@@ -167,6 +167,37 @@ func _build() -> void:
 		engrams["%s_fibra" % p] = {"kind": "recipe", "lvl": 1, "cost": 1}
 		engrams["%s_couro" % p] = {"kind": "recipe", "lvl": 3, "cost": 3}
 
+	# --- v4.6 (tarefa G): era do METAL: minério, lingote, ferramentas, armas, munição, armadura de metal e poção
+	_it("metal_bruto", "Minério de metal", "recurso", 100, 0.8, Color(0.55, 0.5, 0.45), {"icon": "pedra"})
+	_it("lingote_metal", "Lingote de metal", "recurso", 100, 1.0, Color(0.72, 0.74, 0.8), {"icon": "pedra"})
+	_it("cristal", "Cristal", "recurso", 100, 0.3, Color(0.5, 0.85, 0.95), {"icon": "silex"})
+	nodes["rock"].extra["metal_bruto"] = 0.12
+	nodes["rock"].extra["cristal"] = 0.03
+	_it("machado_metal", "Machado de metal", "ferramenta", 1, 2.6, Color(0.72, 0.74, 0.82), {"tool": "axe", "power": 8, "dur": 320, "weapon": {"dmg": 20.0, "torpor": 2.0}, "model": "tool_axe", "icon": "machado_silex"})
+	_it("picareta_metal", "Picareta de metal", "ferramenta", 1, 2.6, Color(0.72, 0.74, 0.82), {"tool": "pick", "power": 8, "dur": 320, "weapon": {"dmg": 18.0, "torpor": 2.0}, "model": "tool_pick", "icon": "picareta_silex"})
+	_it("espada_metal", "Espada de metal", "arma", 1, 2.8, Color(0.78, 0.8, 0.88), {"dur": 260, "weapon": {"dmg": 58.0, "torpor": 2.0}, "model": "tool_spear", "icon": "lanca_silex"})
+	_it("lanca_metal", "Lança de metal", "arma", 1, 2.6, Color(0.72, 0.74, 0.82), {"dur": 220, "weapon": {"dmg": 50.0, "torpor": 2.0}, "model": "tool_spear", "icon": "lanca_silex"})
+	_it("flecha_metal", "Flecha de metal", "munição", 60, 0.15, Color(0.72, 0.74, 0.82), {"arrow": {"dmg": 42.0, "torpor": 1.0}, "icon": "flecha"})
+	_it("pocao_cura", "Poção de cura", "consumível", 10, 0.3, Color(0.9, 0.25, 0.35), {"heal": 80, "icon": "bandagem"})
+	for s2 in [["cap", "Capacete", "head", 0.04, 0.5], ["peito", "Peitoral", "chest", 0.08, 0.8], ["calca", "Calça", "legs", 0.06, 0.6], ["bota", "Botas", "feet", 0.04, 0.4]]:
+		_it("%s_metal" % s2[0], "%s de metal" % s2[1], "armadura", 1, 4.0, Color(0.7, 0.72, 0.8), {"armor": {"slot": s2[2], "def": float(s2[3]) * 3.4, "warm": float(s2[4])}, "icon": "%s_couro" % s2[0]})
+	var mr := [
+		["lingote_metal", {"metal_bruto": 2, "madeira": 2}, 1, "fogueira", 6, 24, 6],
+		["machado_metal", {"madeira": 6, "lingote_metal": 4, "fibra": 4}, 1, "bancada", 8, 40, 8],
+		["picareta_metal", {"madeira": 6, "lingote_metal": 4, "fibra": 4}, 1, "bancada", 8, 40, 8],
+		["espada_metal", {"madeira": 4, "lingote_metal": 6, "couro": 2, "fibra": 4}, 1, "bancada", 9, 48, 9],
+		["lanca_metal", {"madeira": 6, "lingote_metal": 4, "fibra": 4}, 1, "bancada", 8, 40, 8],
+		["flecha_metal", {"madeira": 2, "lingote_metal": 1, "fibra": 2}, 4, "bancada", 8, 14, 7],
+		["pocao_cura", {"fruta": 6, "fibra": 4, "narcobaga": 1}, 2, "fogueira", 6, 16, 5],
+		["cap_metal", {"lingote_metal": 6, "couro": 2}, 1, "bancada", 9, 50, 9],
+		["peito_metal", {"lingote_metal": 14, "couro": 4}, 1, "bancada", 10, 60, 11],
+		["calca_metal", {"lingote_metal": 10, "couro": 3}, 1, "bancada", 9, 55, 10],
+		["bota_metal", {"lingote_metal": 6, "couro": 2}, 1, "bancada", 9, 50, 9],
+	]
+	for r3 in mr:
+		recipes.append({"id": r3[0], "in": r3[1], "out": {r3[0]: int(r3[2])}, "station": r3[3], "time": 8.0, "level": int(r3[4]), "xp": int(r3[5])})
+		engrams[r3[0]] = {"kind": "recipe", "lvl": int(r3[4]), "cost": int(r3[6])}
+
 # ------------------------------------------------------------------ espécies
 # id | nome | modelo | kind | dieta | temper | poder | compr | altura | corrida | flags | zonas
 # dieta: H herbívoro, C carnívoro, O onívoro, P piscívoro, V ovívoro. flags: p bando, s rouba, v veneno, w nada, f voa, r montável, b luta de volta

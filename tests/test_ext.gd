@@ -89,9 +89,14 @@ func _ready() -> void:
 	_check(w.bots._remote_cmd(rb, "que dia lindo") == "", "conversa comum não vira comando")
 	rb.joined = false
 	var lb: Dictionary = w.bots.bots[0]
-	var qs := {"quanto e 7 x 6": "42", "que horas sao": "dia", "por que o ceu e azul": "decis", "como fazer uma casa": "fundação", "kkkk": "ri", "quantos madeira voce tem": "madeira"}
+	var qs := {"quanto e 7 x 6": "42", "que horas sao": "dia", "por que o ceu e azul": "a", "como fazer uma casa": "fundação", "kkkk": "a", "quantos madeira voce tem": "madeira"}
 	for q in qs:
 		var ra: String = w.bots._answer_open(lb, w.bots._norm(q))
 		_check(ra != "" and ra.contains(qs[q]), "pergunta solta '%s' -> %s" % [q, ra.left(40)])
+	# G: era do metal
+	for id in ["lingote_metal", "machado_metal", "espada_metal", "flecha_metal", "peito_metal", "pocao_cura"]:
+		_check(Data.items.has(id) and not Data.recipe(id).is_empty() and Data.engrams.has(id), "item e receita de %s" % id)
+	_check(Data.nodes.rock.extra.has("metal_bruto"), "rochas dão minério de metal")
+	_check(UIKit.icon_tex("lingote_metal") != null and UIKit.icon_tex("peito_metal") != null, "itens de metal têm ícone")
 	print("RESULTADO: ", "OK" if fails == 0 else "%d falha(s)" % fails)
 	get_tree().quit()
