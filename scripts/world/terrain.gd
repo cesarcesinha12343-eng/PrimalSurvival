@@ -15,6 +15,26 @@ void fragment() {
 	ROUGHNESS = 1.0;
 }
 """
+## Versão LEVE para Batata/Muito leve: 1 leitura de textura + 1 de ruído por pixel (o chão fica com textura, sem pesar).
+const SHADER_LITE := """
+shader_type spatial;
+render_mode diffuse_lambert, specular_disabled;
+uniform sampler2D detail : filter_linear, repeat_enable;
+uniform sampler2D tex_grass : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D tex_rock : source_color, filter_linear_mipmap, repeat_enable;
+varying vec3 wp;
+varying float rk;
+void vertex() { wp = VERTEX; rk = smoothstep(0.28, 0.5, 1.0 - clamp(NORMAL.y, 0.0, 1.0)); }
+void fragment() {
+	float t = texture(detail, wp.xz * 0.04).r;
+	vec3 base = pow(COLOR.rgb, vec3(2.2));
+	vec2 uv = wp.xz * 0.2;
+	vec3 d = rk > 0.5 ? texture(tex_rock, uv).rgb / vec3(0.507, 0.471, 0.192) : texture(tex_grass, uv).rgb / vec3(0.267, 0.359, 0.158);
+	d = clamp(1.0 + (d - 1.0) * 1.1, vec3(0.5), vec3(1.6));
+	ALBEDO = base * mix(vec3(1.0), d, 0.6) * (0.88 + 0.22 * t);
+	ROUGHNESS = 1.0;
+}
+"""
 const SHADER_TEX := """
 shader_type spatial;
 render_mode diffuse_lambert, specular_disabled;
@@ -65,6 +85,46 @@ void fragment() {
 	ALPHA = 0.9;
 	ROUGHNESS = 0.1;
 	SPECULAR = 0.8;
+}
+"""
+## Água do modo ALTO (baseada em assets/extras/stylized-water, CC0): cor pela profundidade, espuma na beira e ondinhas.
+## Usa a textura de profundidade (custa um pouco), por isso só no Alto. Sem ondas no vértice: o plano é gigante e de poucos triângulos.
+const WATER_SHADER_ALTO := """
+shader_type spatial;
+render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
+uniform sampler2D normal_map_a : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D normal_map_b : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D depth_texture : hint_depth_texture, repeat_disable, filter_nearest;
+uniform vec4 shallow_color : source_color = vec4(0.24, 0.8, 0.76, 0.5);
+uniform vec4 deep_color : source_color = vec4(0.02, 0.2, 0.38, 0.94);
+uniform vec4 foam_color : source_color = vec4(0.96, 0.98, 1.0, 1.0);
+uniform float depth_distance = 3.0;
+uniform float foam_width = 0.5;
+varying vec2 world_xz;
+void vertex() { world_xz = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz; }
+void fragment() {
+	float t = TIME * 0.5;
+	vec2 uv = world_xz / 8.0;
+	vec2 ra = texture(normal_map_a, uv + vec2(0.5, 0.0) * t).rg * 2.0 - 1.0;
+	vec2 rb = texture(normal_map_b, uv * 2.0 + vec2(-0.5, 0.5) * t).rg * 2.0 - 1.0;
+	vec2 ripple = (ra + rb) * 0.5;
+	float raw_depth = textureLod(depth_texture, SCREEN_UV, 0.0).r;
+	vec3 ndc = vec3(SCREEN_UV, raw_depth) * 2.0 - 1.0;
+	vec4 bv = INV_PROJECTION_MATRIX * vec4(ndc, 1.0);
+	bv.xyz /= bv.w;
+	float behind_y = (INV_VIEW_MATRIX * vec4(bv.xyz, 1.0)).y;
+	float surf_y = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).y;
+	float depth = max(surf_y - behind_y, 0.0);
+	vec4 w = mix(shallow_color, deep_color, clamp(depth / depth_distance, 0.0, 1.0));
+	float edge = 1.0 - clamp(depth / foam_width, 0.0, 1.0);
+	float th = clamp(0.5 + 0.35 * (ra.x + rb.y), 0.05, 0.95);
+	float foam = smoothstep(th - 0.06, th + 0.06, edge);
+	ALBEDO = mix(w.rgb, foam_color.rgb, foam);
+	ALPHA = mix(w.a, 1.0, foam);
+	NORMAL_MAP = vec3(ripple * 0.5 + 0.5, 1.0);
+	NORMAL_MAP_DEPTH = 0.6;
+	ROUGHNESS = mix(0.06, 0.9, foam);
+	SPECULAR = 0.5;
 }
 """
 const GRASS_SHADER := """
@@ -168,7 +228,11 @@ func setup(g: WorldGen) -> void:
 	for tn in ["grama", "terra", "pedra", "neve"]:
 		if _ground_tex(tn) == null:
 			use_tex = false
-	_mat = _shader_mat(SHADER_TEX if use_tex else SHADER)
+	var use_lite := (q == "batata" or q == "muito_leve") and _ground_tex("grama") != null and _ground_tex("pedra") != null
+	_mat = _shader_mat(SHADER_TEX if use_tex else (SHADER_LITE if use_lite else SHADER))
+	if use_lite:
+		_mat.set_shader_parameter("tex_grass", _ground_tex("grama"))
+		_mat.set_shader_parameter("tex_rock", _ground_tex("pedra"))
 	_mat.set_shader_parameter("detail", _noise_tex(32, 5, 0.5))
 	if use_tex:
 		_mat.set_shader_parameter("tex_grass", _ground_tex("grama"))
@@ -176,8 +240,16 @@ func setup(g: WorldGen) -> void:
 		_mat.set_shader_parameter("tex_rock", _ground_tex("pedra"))
 		_mat.set_shader_parameter("tex_snow", _ground_tex("neve"))
 		_mat.set_shader_parameter("tex_mix", 0.85 if q != "leve" else 0.7)
-	var wm := _shader_mat(WATER_SHADER)
-	wm.set_shader_parameter("noise", _noise_tex(64, 9, 0.9))
+	var wm: ShaderMaterial
+	var na := "res://assets/extras/stylized-water/water_normal_a.png"
+	var nb := "res://assets/extras/stylized-water/water_normal_b.png"
+	if q == "alto" and ResourceLoader.exists(na) and ResourceLoader.exists(nb):
+		wm = _shader_mat(WATER_SHADER_ALTO)
+		wm.set_shader_parameter("normal_map_a", load(na))
+		wm.set_shader_parameter("normal_map_b", load(nb))
+	else:
+		wm = _shader_mat(WATER_SHADER)
+		wm.set_shader_parameter("noise", _noise_tex(64, 9, 0.9))
 	water = MeshInstance3D.new()
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(WorldGen.WORLD * 3.0, WorldGen.WORLD * 3.0)
