@@ -475,3 +475,6 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - **Mais leve**: o minimapa vem pronto em PNG (antes o HUD montava 250 mil pixels; seria 2 milhões); os vértices do terreno vêm assados (antes eram calculados na abertura); só ~55% das árvores nascem.
 - `ZONES` (círculos de nascimento e cavernas) agora são gerados do mapa (`world_gen.gd`).
 - **Falta (tarefa C)**: nomes e formato das ilhas no mapa com zonas ainda não desbloqueadas em amarelo; rios/lagos mais fiéis; relevo mais parecido com cada ilha; Fjordur/Valguero/Ragnarok mais detalhados; textura própria por bioma; barcos para atravessar o oceano.
+
+## v3.9 (pernas mais lentas)
+- Passada dos dinos GLB na metade da velocidade (creature.gd), menos "pernas rápidas".

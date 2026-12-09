@@ -612,7 +612,7 @@ func _animate(dt: float) -> void:
 	if visual != null and visual.has_meta("glb"):
 		visual.set_meta("glb_look", head_yaw)
 		visual.set_meta("glb_atk", atk_t if state == S.ATTACK else 0.0)
-		GlbModel.animate(visual, st, speed, anim.t, anim.phase)
+		GlbModel.animate(visual, st, speed, anim.t, anim.phase * 0.5)
 	rotation.y = yaw
 	_bonk_cd = maxf(0.0, _bonk_cd - dt)
 	_ray_t = maxf(0.0, _ray_t - dt)
