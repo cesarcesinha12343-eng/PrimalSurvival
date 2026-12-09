@@ -244,24 +244,48 @@ static func _box(parent: Node3D, size: Vector3, pos: Vector3, col: Color) -> voi
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mi)
 
-## Monta a sela (manta, assento, arção da frente e de trás, correias nos lados) no tamanho medido.
-static func make_saddle(fit: Dictionary) -> Node3D:
+const _LEATHERS := [Color(0.42, 0.26, 0.13), Color(0.3, 0.2, 0.12), Color(0.5, 0.34, 0.18), Color(0.25, 0.18, 0.14), Color(0.55, 0.4, 0.22), Color(0.35, 0.22, 0.16)]
+const _BLANKETS := [Color(0.72, 0.52, 0.3), Color(0.6, 0.2, 0.2), Color(0.2, 0.4, 0.55), Color(0.3, 0.5, 0.3), Color(0.75, 0.65, 0.3), Color(0.45, 0.3, 0.55), Color(0.8, 0.8, 0.75)]
+
+## Cada espécie tem a SUA sela: cor do couro e da manta fixas por espécie; bichos grandes (10 m ou mais) levam plataforma com grade.
+static func saddle_style(id: String, length: float) -> Dictionary:
+	var h := absi(hash(id))
+	var lea: Color = _LEATHERS[h % _LEATHERS.size()]
+	return {"leather": lea, "dark": lea.darkened(0.45), "blanket": _BLANKETS[(h / 7) % _BLANKETS.size()], "howdah": length >= 10.0, "small": length < 4.0}
+
+## Monta a sela (manta, assento, arção da frente e de trás, correias nos lados) no tamanho medido e no estilo da espécie.
+static func make_saddle(fit: Dictionary, style: Dictionary = {}) -> Node3D:
 	var root := Node3D.new()
 	root.name = "SaddleVis"
-	var sw: float = clampf(float(fit.width) * 0.95, 0.35, 2.2)
+	var sw: float = clampf(float(fit.width) * 0.95, 0.3, 2.2)
 	var sl: float = float(fit.len)
 	var drop: float = clampf(float(fit.height) * 0.22, 0.2, 1.0)
-	var leather := Color(0.42, 0.26, 0.13)
-	var dark := Color(0.22, 0.14, 0.08)
-	var blanket := Color(0.72, 0.52, 0.3)
+	var leather: Color = style.get("leather", Color(0.42, 0.26, 0.13))
+	var dark: Color = style.get("dark", Color(0.22, 0.14, 0.08))
+	var blanket: Color = style.get("blanket", Color(0.72, 0.52, 0.3))
+	var lift := 0.0
 	_box(root, Vector3(sw * 1.18, 0.04, sl * 1.3), Vector3(0, 0.0, 0), blanket)
-	_box(root, Vector3(sw * 0.86, 0.08, sl * 0.9), Vector3(0, 0.06, 0), leather)
-	_box(root, Vector3(sw * 0.45, 0.16, 0.08), Vector3(0, 0.12, sl * 0.45), dark)
-	_box(root, Vector3(sw * 0.75, 0.2, 0.09), Vector3(0, 0.14, -sl * 0.46), dark)
+	if bool(style.get("howdah", false)):
+		# plataforma de madeira com 4 postes e grade: bicho gigante carrega mais gente
+		var wood := Color(0.5, 0.36, 0.2)
+		lift = 0.32
+		_box(root, Vector3(sw * 1.3, 0.1, sl * 1.7), Vector3(0, 0.2, 0), wood)
+		for sx in [-1.0, 1.0]:
+			for zf in [-1.0, 1.0]:
+				_box(root, Vector3(0.09, 0.55, 0.09), Vector3(sx * sw * 0.63, 0.5, zf * sl * 0.82), dark)
+			_box(root, Vector3(0.06, 0.07, sl * 1.65), Vector3(sx * sw * 0.63, 0.78, 0), wood)
+		_box(root, Vector3(sw * 1.25, 0.07, 0.06), Vector3(0, 0.78, sl * 0.82), wood)
+		_box(root, Vector3(sw * 1.25, 0.07, 0.06), Vector3(0, 0.78, -sl * 0.82), wood)
+		_box(root, Vector3(sw * 0.8, 0.06, sl * 0.8), Vector3(0, 0.28, 0), leather)
+	else:
+		_box(root, Vector3(sw * 0.86, 0.08, sl * 0.9), Vector3(0, 0.06, 0), leather)
+		_box(root, Vector3(sw * 0.45, 0.16, 0.08), Vector3(0, 0.12, sl * 0.45), dark)
+		_box(root, Vector3(sw * 0.75, 0.2, 0.09), Vector3(0, 0.14, -sl * 0.46), dark)
 	for sx in [-1.0, 1.0]:
 		for zf in [-0.3, 0.3]:
 			_box(root, Vector3(0.05, drop, sl * 0.16), Vector3(sx * sw * 0.6, -drop * 0.5, sl * zf), dark)
 			_box(root, Vector3(0.07, 0.05, sl * 0.2), Vector3(sx * sw * 0.6, -drop, sl * zf), Color(0.75, 0.7, 0.55))
+	root.set_meta("lift", lift)
 	root.position = fit.pos
 	root.rotation.x = float(fit.pitch)
 	return root

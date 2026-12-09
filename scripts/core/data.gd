@@ -7,6 +7,7 @@ var item_ids: Array = []
 var recipes: Array = []
 var species := {}
 var species_ids: Array = []
+var saddle_ids: Array = []   # "sela_<espécie>": uma sela para CADA bicho montável
 var nodes := {}
 var structures := {}
 var engrams := {}
@@ -15,6 +16,7 @@ var armor_slots := ["head", "chest", "legs", "feet"]
 func _init() -> void:
 	_build()
 	_build_species()
+	_add_species_saddles()
 
 func _it(id: String, nm: String, cat: String, stack: int, w: float, col: Color, extra: Dictionary = {}) -> void:
 	var d := {"id": id, "name": nm, "cat": cat, "stack": stack, "w": w, "color": col}
@@ -345,3 +347,24 @@ func _add_species(r: Array) -> void:
 	d.desc = "%s — poder %d, %s." % [r[1], power, ("carnívoro" if carn else "herbívoro") if diet != "O" else "onívoro"]
 	species[id] = d
 	species_ids.append(id)
+
+## Uma sela própria para cada bicho que dá para montar (ARK: "Sela de Rex", "Sela de Mamute"...). Só serve no bicho certo.
+func _add_species_saddles() -> void:
+	for sid in species_ids:
+		var d: Dictionary = species[sid]
+		if not bool(d.mount) or bool(d.get("legacy", false)) or str(sid).begins_with("alfa_") or str(sid).begins_with("tek_"):
+			continue
+		var id := "sela_" + str(sid)
+		var tier := int(d.power)
+		var len_ := float(d.length)
+		var style := GlbModel.saddle_style(str(sid), len_)
+		_it(id, "Sela de " + str(d.name), "sela", 1, 3.0 + len_ * 0.4, style.leather, {"saddle_for": str(sid), "desc": "Só encaixa em %s domado." % str(d.name)})
+		var cost := {"couro": 6 + 4 * tier, "fibra": 8 + 3 * tier, "madeira": 4 + 2 * tier}
+		if tier >= 3:
+			cost["corda"] = 2 * tier
+		recipes.append({"id": id, "in": cost, "out": {id: 1}, "station": "bancada", "time": 8.0 + 3.0 * tier, "level": 2 + 2 * tier, "xp": 20 + 12 * tier})
+		engrams[id] = {"kind": "recipe", "lvl": [3, 6, 10, 14, 19][clampi(tier - 1, 0, 4)], "cost": 4 + 3 * tier}
+		saddle_ids.append(id)
+	# a sela única antiga some das receitas (continua existindo só para saves velhos)
+	recipes = recipes.filter(func(r): return str(r.id) != "sela_simples")
+	engrams.erase("sela_simples")

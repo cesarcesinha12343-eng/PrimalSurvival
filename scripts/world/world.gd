@@ -1166,8 +1166,8 @@ func use_item(slot_i: int) -> void:
 	elif d.cat == "ferramenta" or d.cat == "arma" or d.cat == "estrutura":
 		if slot_i < 6:
 			select_slot(slot_i)
-	elif s.id == "sela_simples":
-		toast.emit("Mire em um dinossauro domado e use para equipar a sela.", "info")
+	elif str(s.id).begins_with("sela_"):
+		toast.emit("Mire no bicho certo, domado, e use para equipar a sela.", "info")
 
 func equip(slot_i: int) -> void:
 	var s: Dictionary = pd.inv.slots[slot_i]
@@ -1200,12 +1200,16 @@ func _use_creature(c: Creature) -> void:
 		return
 	var held := pd.held_id()
 	if c.tamed:
-		if held == "sela_simples" and bool(c.def.mount) and not c.saddled:
-			pd.inv.remove("sela_simples", 1)
-			c.saddled = true
-			c.refresh_saddle()
-			toast.emit("Sela equipada em %s." % c.cname, "good")
-			inventory_changed.emit()
+		if held.begins_with("sela_") and bool(c.def.mount) and not c.saddled:
+			var base := str(c.def.get("base_id", c.def.id))
+			if held == "sela_" + base or held == "sela_simples":   # a antiga serve em qualquer um (saves velhos)
+				pd.inv.remove(held, 1)
+				c.saddled = true
+				c.refresh_saddle()
+				toast.emit("Sela equipada em %s." % c.cname, "good")
+				inventory_changed.emit()
+			else:
+				toast.emit("Essa sela não serve: %s precisa da Sela de %s." % [c.cname, str(c.def.name)], "warn")
 			return
 		if c.can_mount() and Vector2(c.position.x - player.global_position.x, c.position.z - player.global_position.z).length() < 5.0 + float(c.def.radius):
 			mount(c)
@@ -1757,8 +1761,8 @@ func _crate_loot() -> Dictionary:
 		loot["lanca"] = 1
 	if rng.randf() < 0.3:
 		loot["clava"] = 1
-	if rng.randf() < 0.25:
-		loot["sela_simples"] = 1
+	if rng.randf() < 0.25 and not Data.saddle_ids.is_empty():
+		loot[Data.saddle_ids[rng.randi() % Data.saddle_ids.size()]] = 1
 	return loot
 
 func spawn_crate_near(center: Vector3, mind: float, maxd: float) -> void:

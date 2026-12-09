@@ -70,6 +70,11 @@ func _process(_d: float) -> bool:
 	var m: Node3D = null
 	if model != "" and FileAccess.file_exists("res://assets/voxel/%s.vxm" % model):
 		m = VoxelModel.instantiate(model, false)
+	if m == null and id.begins_with("sela_") and data.items.has(id) and data.items[id].has("saddle_for"):
+		# ícone da sela: fotografa a própria sela (estilo/cores da espécie), na posição "vista de cima"
+		var sid: String = data.items[id].saddle_for
+		var len_: float = float(data.species[sid].length)
+		m = GlbModel.make_saddle({"pos": Vector3.ZERO, "width": 1.5, "len": 1.2, "pitch": 0.0, "height": 1.2, "body_len": 8.0}, GlbModel.saddle_style(sid, len_))
 	if m == null:
 		missing.append(id)
 		return false
@@ -79,7 +84,7 @@ func _process(_d: float) -> bool:
 	var holder := Node3D.new(); vp.add_child(holder); holder.add_child(m)
 	m.position = -b.get_center()
 	var big := maxf(maxf(b.size.x, b.size.y), b.size.z)
-	holder.scale = Vector3.ONE * (1.0 / maxf(big, 0.001))
+	holder.scale = Vector3.ONE * ((0.8 if id.begins_with("sela_") else 1.0) / maxf(big, 0.001))
 	# vista 3/4 de cima, igual para todos
 	holder.rotation_degrees = Vector3(0, -35, 0)
 	cam.look_at_from_position(Vector3(0.0, 0.75, 2.05), Vector3.ZERO, Vector3.UP)
