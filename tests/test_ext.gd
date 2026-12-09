@@ -70,5 +70,23 @@ func _ready() -> void:
 		caio.xp = 99999
 		w.bots._xp(caio, 1)
 		_check(int(caio.attr.melee) + int(caio.attr.hp) >= int(caio.level) / 2, "Caio gasta pontos em dano e vida")
+	# comandos de longe
+	var rb: Dictionary = w.bots.bots[1]
+	rb.joined = true
+	var r1: String = w.bots._remote_cmd(rb, "constroi uma mansao pra gente")
+	_check(r1.contains("mansão") and rb.bdone == false and bool(rb.want_mansion), "comando de longe: construir mansão")
+	var r2: String = w.bots._remote_cmd(rb, "pega madeira")
+	_check(str(rb.order_item) == "madeira" and r2.contains("madeira"), "comando de longe: pegar madeira")
+	for ti in w.field.rtype.size():
+		if int(w.field.rtype[ti]) == 0 and w.field.alive[ti] == 1:
+			rb.pos = w.field.rpos[ti] + Vector3(4, 0, 0)
+			break
+	rb.mission = ""
+	w.bots._plan(rb)
+	_check(str(rb.goal) == "gather", "bot começa a coletar a madeira pedida")
+	_check(w.bots._remote_cmd(rb, "espera ai") != "" and str(rb.cmd) == "stay", "comando de longe: esperar")
+	_check(w.bots._remote_cmd(rb, "segue") != "" and str(rb.cmd) == "follow", "comando de longe: seguir")
+	_check(w.bots._remote_cmd(rb, "que dia lindo") == "", "conversa comum não vira comando")
+	rb.joined = false
 	print("RESULTADO: ", "OK" if fails == 0 else "%d falha(s)" % fails)
 	get_tree().quit()

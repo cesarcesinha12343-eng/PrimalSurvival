@@ -368,6 +368,15 @@ func remote_message(text: String) -> String:
 		return ""
 	var b := _seeker_bot()
 	_entry("V", text)
+	var s0 := _norm(text)
+	for o in bots:
+		if o != b and bool(o.joined) and _has(s0, [_norm(str(o.name))]):
+			var rr := _remote_cmd(o, s0)
+			if rr == "":
+				rr = _chat_reply(o, s0)
+			rr = "%s: %s" % [str(o.name), rr]
+			_entry("L", rr)
+			return rr
 	if b.is_empty():
 		_entry("L", "(A Lúcia ainda não existe neste mundo.)")
 		return ""
@@ -412,11 +421,63 @@ func remote_message(text: String) -> String:
 	elif _has(s, ["pensando", "pensa em"]):
 		reply = "Agora? %s" % _pickr(b, T_PHIL)
 	else:
-		reply = _chat_reply(b, s)
+		reply = _remote_cmd(b, s)
+		if reply == "":
+			reply = _chat_reply(b, s)
 	_entry("L", reply)
 	if w.player != null and _pd(b) < 70.0:
 		w.npc_speech.emit(int(b.id), str(b.name), reply)
 	return reply
+
+## Comandos de longe (pelo chat): espera, segue, doma, constrói casa/mansão, pega/junta recurso. "" = não era um comando.
+const ORDER_ITEMS := {"madeira": ["madeira", "tronco", "lenha"], "pedra": ["pedra", "rocha"], "fibra": ["fibra", "mato"], "fruta": ["fruta", "baga", "comida"], "silex": ["silex"]}
+
+func _remote_cmd(b: Dictionary, s: String) -> String:
+	var joined := bool(b.joined)
+	if _has(s, ["constru", "faz uma casa", "faca uma casa", "mansao", "nova casa"]) and _has(s, ["casa", "mansao", "base", "abrigo"]):
+		if not joined and not bool(b.seeker):
+			return "Só construo pra quem é da minha tribo."
+		if not joined:
+			return "Anotado! Primeiro preciso terminar de me preparar, mas casa eu faço sim."
+		b.base = Vector3(-1, -1, -1)
+		b.bdone = false
+		b.bpl = []
+		b.bidx = 0
+		b.mission = ""
+		b.cmd = "work"
+		b.goal = "idle"
+		b.think_t = 0.0
+		b.want_mansion = _has(s, ["mansao", "grande", "luxo"])
+		_thought(b, "Vou construir %s. Ordem do chefe!" % ("uma MANSÃO" if bool(b.want_mansion) else "uma casa nova"))
+		return "Pode deixar! Vou escolher um terreno e construir %s." % ("uma mansão" if bool(b.want_mansion) else "uma casa")
+	if _has(s, ["pega", "pegue", "junta", "colet", "traz", "corta", "busca"]):
+		for it in ORDER_ITEMS:
+			if _has(s, ORDER_ITEMS[it]):
+				if not joined:
+					return "Ainda não somos da mesma tribo... mas se você me convidar, eu trago %s." % str(Data.items[it].name).to_lower()
+				b.order_item = it
+				b.order_n = (b.inv as Inventory).count(it) + 20
+				b.mission = ""
+				b.cmd = "work"
+				b.think_t = 0.0
+				_thought(b, "Missão: juntar %s para o chefe." % str(Data.items[it].name).to_lower())
+				return "Beleza! Vou juntar uns 20 de %s e guardo comigo." % str(Data.items[it].name).to_lower()
+	if _has(s, ["dom"]) and joined:
+		return _cmd_tame(b, s)
+	if _has(s, ["espera", "fique", "fica ", "aguarda", "para ai", "parado"]) and not _has(s, ["vem", "venha"]):
+		if joined:
+			return _cmd_stay(b)
+		b.hurry = false
+		return "Combinado, vou esperar o momento certo."
+	if _has(s, ["segue", "siga", "me acompanha"]):
+		if joined:
+			b.mission = "come"
+			b.goal = "seek"
+			b.cmd = "follow"
+			return "Já estou indo até você e depois sigo de perto!"
+		b.hurry = true
+		return "Quero chegar até você, mas ainda estou me preparando."
+	return ""
 
 func seeker_info() -> Dictionary:
 	for b in bots:
@@ -696,6 +757,13 @@ func _plan(b: Dictionary) -> void:
 	if str(b.mission) != "":
 		_mission(b)
 		return
+	if str(b.get("order_item", "")) != "":
+		var oi: String = str(b.order_item)
+		if inv.count(oi) < int(b.order_n):
+			_gather(b, oi)
+			return
+		b.order_item = ""
+		_log(b, "Terminou a missão de juntar %s" % str(Data.items[oi].name))
 	var kn := int(b.know) if bool(b.seeker) and not bool(b.joined) else 99
 	if kn < 1:
 		_explore(b)
@@ -902,6 +970,9 @@ func _choose_base(b: Dictionary) -> void:
 	var style := _rng.randi() % 4
 	if (str(b.name) == "Caio" or int(b.level) >= 12) and int(b.know) >= 3 and _rng.randf() < 0.7:
 		style = 4 + _rng.randi() % 2  # Caio (o mais esperto) e bots experientes constroem MANSÕES
+	if bool(b.get("want_mansion", false)):
+		style = 4 + _rng.randi() % 2
+		b.want_mansion = false
 	b.bpl = _blueprint(bx, bz, style)
 	b.style = style
 	b.bidx = 0
