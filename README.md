@@ -482,3 +482,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 
 ## v4.1 (animações mais vivas)
 - Respiração, peito que infla, corpo balançando de lado a lado ao andar, quique leve, cauda com balanço maior, cabeça com mais movimento (glb_anim.gd).
+
+
+## v4.2 (ataques completos)
+- Ataque dos dinos agora dura 1,6 s: prepara (recua, levanta a cabeça), investe de forma suave, acerta no meio e volta devagar. Sem "teleporte". Dano sai só no momento do golpe (0,96 s).

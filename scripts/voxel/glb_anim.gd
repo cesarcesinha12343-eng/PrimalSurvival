@@ -85,14 +85,15 @@ void vertex() {
 	d.y += (sin(phase * 2.0 + 0.7) * walk * 0.045 + sin(t * 0.9) * 0.008 - eat * 0.22) * body_h * hw;
 	d += fwd * (eat * 0.05) * body_len * hw;
 	// ---- COMBATE: preparo (recua) -> golpe (rápido) -> volta
-	float wind = smoothstep(0.0, 0.45, ap) * (1.0 - smoothstep(0.45, 0.5, ap));
-	float strike = smoothstep(0.45, 0.52, ap) * (1.0 - smoothstep(0.58, 0.95, ap));
+	float wind = smoothstep(0.0, 0.5, ap) * (1.0 - smoothstep(0.5, 0.6, ap));
+	float strike = smoothstep(0.48, 0.6, ap) * (1.0 - smoothstep(0.66, 1.0, ap));
 	if (ap > 0.001) {
 		if (akind < 0.5) {
 			// mordida: cabeça sobe e recua, depois avança e desce com sacudida
-			d.y += (wind * 0.20 - strike * 0.28) * body_h * hw;
-			d += fwd * (-wind * 0.10 + strike * 0.30) * body_len * hw;
-			d += lat * sin(t * 38.0) * strike * 0.04 * body_len * hw;
+			d.y += (wind * 0.34 - strike * 0.40) * body_h * hw + wind * 0.10 * body_h * smoothstep(0.0, 0.5, u) * y;
+			d += fwd * (-wind * 0.20 + strike * 0.40) * body_len * hw;
+			d += fwd * -wind * 0.05 * body_len * smoothstep(-0.2, 0.4, u);
+			d += lat * sin(t * 30.0) * strike * 0.07 * body_len * hw;
 			// o corpo todo se joga um pouco para frente no golpe
 			d += fwd * strike * 0.04 * body_len * smoothstep(-0.2, 0.4, u);
 		} else if (akind < 1.5) {
@@ -308,7 +309,7 @@ static func update(root: Node3D, st: String, spd: float, t: float, phase: float)
 	cur["run"] = _tgt(float(cur.get("run", 0.0)), 1.0 if (st == "run" and walk_t > 0.5) else 0.0, 0.15)
 	cur["roar"] = _tgt(float(cur.get("roar", 0.0)), 1.0 if st == "roar" else 0.0, 0.15)
 	# progresso do ataque (0 a 1) enviado pelo creature.gd; fora do ataque fica 0
-	var ap_v: float = float(root.get_meta("glb_atk", 0.0)) / 0.95 if st == "attack" else 0.0
+	var ap_v: float = float(root.get_meta("glb_atk", 0.0)) / 1.6 if st == "attack" else 0.0
 	cur.hurt = _tgt(float(cur.hurt), 1.0 if st == "hurt" else 0.0, 0.4)
 	cur.sleep = _tgt(float(cur.sleep), 1.0 if st == "sleep" else 0.0, 0.05)
 	cur.swim = _tgt(float(cur.swim), swim_t, 0.1)

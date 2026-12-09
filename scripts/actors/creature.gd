@@ -253,7 +253,7 @@ func _ai(dt: float, pl: Player, dp: float) -> void:
 			_face(tp, dt)
 			atk_t += dt
 			var atk2 := float(def.atk) + float(def.radius) * 0.7
-			if not atk_done and atk_t >= 0.45:
+			if not atk_done and atk_t >= 0.96:
 				atk_done = true
 				if prey != null and is_instance_valid(prey):
 					if position.distance_to(prey.position) < atk2 * 1.4:
@@ -264,7 +264,7 @@ func _ai(dt: float, pl: Player, dp: float) -> void:
 						_flee(pp)
 					else:
 						world.hurt_player(dmg(), self)
-			if atk_t >= 0.95 and state == S.ATTACK:
+			if atk_t >= 1.6 and state == S.ATTACK:
 				_to(S.RECOVER, 1.0)
 		S.RECOVER:
 			speed = 0.0
@@ -600,7 +600,7 @@ func _animate(dt: float) -> void:
 		st = "run"
 	anim.attack_t = atk_t if state == S.ATTACK else 0.0
 	if state == S.ATTACK:
-		var u := clampf((atk_t - 0.4) / 0.4, 0.0, 1.0)
+		var u := clampf((atk_t - 0.75) / 0.6, 0.0, 1.0)
 		visual.position.z = lerpf(visual.position.z, sin(u * PI) * (0.5 + float(def.radius) * 0.9), clampf(dt * 18.0, 0.0, 1.0))
 	else:
 		visual.position.z = lerpf(visual.position.z, 0.0, clampf(dt * 8.0, 0.0, 1.0))
