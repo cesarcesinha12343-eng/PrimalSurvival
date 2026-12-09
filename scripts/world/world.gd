@@ -17,7 +17,7 @@ signal talk_request(bot_id: int)
 signal npc_speech(bot_id: int, who: String, text: String)
 
 const DAY_SECONDS := 1200.0
-const ZONE_CAP := {"LITORAL": 30, "CAMPO": 40, "SEQUOIA": 26, "PANTANO": 22, "MONTANHA": 22, "NEVE": 26, "CAVERNA": 8, "PICOS": 8, "VULCAO": 14, "CAVERNA_TEK": 5}
+const ZONE_CAP := {"LITORAL": 44, "CAMPO": 60, "SEQUOIA": 40, "PANTANO": 32, "MONTANHA": 32, "NEVE": 36, "CAVERNA": 10, "PICOS": 10, "VULCAO": 20, "CAVERNA_TEK": 6}
 var gen: WorldGen
 var terrain: Terrain
 var field: ResourceField
@@ -279,7 +279,7 @@ func _spawn_in_zone(zone: String, allow_near: bool) -> void:
 func _fill_zones(initial: bool) -> void:
 	for zone in WorldGen.ZONES:
 		var guard := 0
-		while zone_count(zone) < int(ZONE_CAP[zone]) and guard < 120:
+		while zone_count(zone) < int(ZONE_CAP[zone]) and guard < 220:
 			_spawn_in_zone(zone, initial)
 			guard += 1
 	_fill_aquatic(initial)

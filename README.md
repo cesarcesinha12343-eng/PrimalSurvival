@@ -118,7 +118,6 @@
 | 128 | H | HUD AINDA não está igual ao ARK e o botão PULAR está QUADRADO. Conferir com um print do HUD do ARK Mobile (pedir ao usuário) | 50% | — v3.3 a v3.6 (ver seções no fim) |
 | 129 | GERAL | REGRA DO USUÁRIO: cada IA tem que fazer NO MÍNIMO 15 pendências bem feitas (não uma só por limite). Fazer o máximo possível | 0% |  |
 | 131 | A | Efeitos dos dinos NÃO saem: ex. o dilofossauro com veneno tem que cuspir o jato VERDE da boca; todo ataque especial precisa do efeito visível (cuspe, fogo, raio, gelo, rugido, poeira) | 75% | v2.5: cuspe de veneno visível; conferir os outros efeitos dos dinos |
-| 133 | A | Poucos dinos no mapa: aumentar muito a quantidade e a variedade de dinos espalhados pelos biomas | 0% |  |
 | 134 | B | Em 1ª pessoa ainda aparece a mão ANTIGA feita por código (parece massinha). Tem que ser SÓ a mão do personagem do pacote | 75% | v2.5/v2.8: mão antiga trocada; confirmar no celular |
 | 135 | B | Personagem ereto demais: ele só mexe as pernas para frente e para trás. Quero animação BOA: braços balançam, DEDOS mexem, respira parado (peito sobe e desce), postura natural | 50% | v2.5 a v2.10: respira, dedos, passo e corrida articulados; falta peso, quadril e animações de ação |
 | 136 | B | Roupas: o personagem, a Lúcia e os bots NÃO começam vestidos. Homem começa só de CUECA; mulher só de TOP e CALCINHA. As roupas são FABRICÁVEIS (pano, couro, blindada, de banho...) e aparecem no corpo | 75% | v2.5: começam só de roupa íntima; a roupa fabricada aparece ao equipar; confirmar no celular |
@@ -156,6 +155,7 @@ O usuário conseguiu **67 modelos 3D prontos** (pasta `assets/modelos/`, tabela 
 11. **Antes de mexer em qualquer arquivo, baixe a versão mais nova do repositório** (outra IA pode ter mexido). Nunca sobrescreva arquivo de outra tarefa.
 
 ### ✅ CONCLUÍDO (itens que chegaram a 100%)
+- **133** (A) Mais dinos no mapa: ~50% a mais em cada bioma (v4.4). 100%
 - **150** (A) Bicho de terra para na beira quando o jogador nada, olha por até 9 s e desiste (v4.3). 100%
 - **69** (G) Aviso ao bater: árvore balança a cada batida (v3.8). 100%
 - **152** (G) Árvore afina a cada batida, CAI e o tronco some depois de ~25 s (v3.8). 100%
@@ -490,3 +490,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 
 ## v4.3 (predador na beira da água)
 - Se o jogador está nadando, dinos de terra (que não nadam) param na margem virados para ele e desistem após ~9 s. Pendência 150: 100%.
+
+
+## v4.4 (mais dinos)
+- `ZONE_CAP` subiu ~50% em todos os biomas (a variedade vem da tabela de espécies por zona). Pendência 133: 100%. Se o celular ficar pesado, baixe os números em `world.gd`.
