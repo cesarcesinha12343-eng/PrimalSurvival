@@ -30,13 +30,13 @@ func setup(skeleton: Skeleton3D, pivots: Dictionary, rest_pos: Dictionary) -> vo
 	var xl: float = (g[sk.find_bone("upperarm_l")] as Transform3D).origin.x
 	var left := "_l" if xl > 0.0 else "_r"
 	var right := "_r" if xl > 0.0 else "_l"
-	var add := func(bone: String, proxy: String, f: float, drop: float = 0.0) -> void:
+	var add := func(bone: String, proxy: String, f: float, drop: float = 0.0, mode: String = "rot", sgn: float = 1.0) -> void:
 		var b := sk.find_bone(bone)
 		if b < 0:
 			return
 		var p := sk.get_bone_parent(b)
 		var pr: Basis = (g[p] as Transform3D).basis if p >= 0 else Basis.IDENTITY
-		entries.append({"b": b, "proxy": proxy, "f": f, "pr": pr, "lb": sk.get_bone_rest(b).basis, "drop": drop, "mode": "rot", "base": Basis.IDENTITY, "sgn": 1.0})
+		entries.append({"b": b, "proxy": proxy, "f": f, "pr": pr, "lb": sk.get_bone_rest(b).basis, "drop": drop, "mode": mode, "base": Basis.IDENTITY, "sgn": sgn})
 	add.call("pelvis", "hips", 1.0)
 	add.call("spine_01", "torso", 0.3)
 	add.call("spine_02", "torso", 0.35)
@@ -47,7 +47,7 @@ func setup(skeleton: Skeleton3D, pivots: Dictionary, rest_pos: Dictionary) -> vo
 		var s: String = side[1]
 		var dsign := -1.0 if (g[sk.find_bone("upperarm" + s)] as Transform3D).origin.x > 0.0 else 1.0
 		add.call("upperarm" + s, "arm" + side[0], 1.0, dsign * 1.38)
-		add.call("lowerarm" + s, "fore" + side[0], 1.0)
+		add.call("lowerarm" + s, "fore" + side[0], 1.0, 0.0, "elbow", -dsign)
 		add.call("thigh" + s, "leg" + side[0], 1.0)
 		add.call("calf" + s, "shin" + side[0], 1.0)
 	pelvis = sk.find_bone("pelvis")
@@ -149,12 +149,14 @@ func _process(dt: float) -> void:
 			q = q * Quaternion(Vector3(1, 0, 0), 0.20 * calm + 0.04 * maxf(-sway, 0.0) * calm + (0.25 + 0.9 * run) * maxf(phR, 0.0) * walk)
 		elif e.proxy == "armL" or e.proxy == "armR":
 			q = q * Quaternion(Vector3(1, 0, 0), -0.14 - 0.02 * breath) * Quaternion(Vector3(0, 0, 1), (0.05 if e.proxy == "armL" else -0.05))
-		elif e.proxy == "foreL" or e.proxy == "foreR":
-			q = q * Quaternion(Vector3(1, 0, 0), -0.38 - 0.03 * breath - 0.45 * walk - 1.3 * run)
 		if e.f < 1.0:
 			q = Quaternion.IDENTITY.slerp(q, e.f)
 		var qb := Basis(q)
-		if e.mode == "curl":
+		if e.mode == "elbow":
+			# cotovelo = dobradiça no eixo vertical do modelo em T (o braço deita no eixo X); dobra para a frente
+			var flex := clampf(-pv.rotation.x + 0.38 + 0.03 * breath + 0.45 * walk + 1.3 * run, 0.0, 2.4)
+			qb = Basis(Vector3(0, 1, 0), -float(e.sgn) * flex)
+		elif e.mode == "curl":
 			qb = Basis(Vector3(0, 0, 1), -float(e.sgn) * pv.rotation.x)
 		elif e.mode == "thumb":
 			qb = Basis(Vector3(0, 1, 0), -float(e.sgn) * pv.rotation.y * 0.6) * Basis(Vector3(0, 0, 1), -float(e.sgn) * pv.rotation.x * 0.6)
