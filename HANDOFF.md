@@ -166,3 +166,4 @@ B, D e H primeiro (o jogo fica bonito, leve e com a interface certa), depois A e
 | F | - | - | - |
 | G | Claude (chat do GitHub), EM ANDAMENTO | aviso ao bater, mais itens e receitas | ver quadro do README |
 | H | Claude (chat do GitHub), EM ANDAMENTO | Usar sempre visível, Pular maior, botões arredondados, barra de itens | ver quadro do README |
+| A (selas, água, ícones) | Claude (chat do GitHub), v3.2 | 32 selas por dino, 10 bichos de água, 5 criaturas novas, ícones feitos por nós, quadro revisado | Árvore que cai (152), Lúcia/Caio (154, 155), cores novas (110), ossos (105), combate (108/149) |

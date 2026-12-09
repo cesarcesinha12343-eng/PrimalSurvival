@@ -14,7 +14,7 @@
 - As % iniciais são uma ESTIMATIVA feita ao montar este quadro (a partir do histórico das versões). Se achar que está errada, corrija e explique na Obs.
 - Detalhes de cada item: `HANDOFF.md` (tarefas A a H), `docs/FALTANDO_ARK.md` e `docs/PEDIDOS_DO_USUARIO.md`.
 
-**Progresso geral: ~22%** (média de 136 pendências abertas; mais 24 já ✅ concluídas). ATENÇÃO: a % cai quando o usuário pede coisa nova, porque a linha nova entra em 0%: não quer dizer que algo foi desfeito
+**Progresso geral: ~31%** (média de 124 pendências abertas; mais 36 já ✅ concluídas). ATENÇÃO: a % cai quando o usuário pede coisa nova, porque a linha nova entra em 0%: não quer dizer que algo foi desfeito
 
 | # | Tarefa | Pendência | % | Obs. |
 |---|---|---|---|---|
@@ -38,7 +38,7 @@
 | 33 | C | Cavernas variadas (cristal, gelo, lava, bioluminescente, labirinto, ninho de wyvern, mina) | 25% |  |
 | 34 | C | Lugares secretos (mais e melhores que os 10 atuais) | 25% |  |
 | 35 | D | Texturas ambientCG 1K aplicadas (terreno, rochas, neve, madeira, folhas...) | 50% | v2.6: chão com texturas reais (grama, terra, pedra, neve; 512 px em `assets/texturas_chao/`) misturadas pela cor e inclinação do terreno, só nos modos Leve/Médio/Alto. Faltam troncos, folhas, rochas soltas e madeira das construções |
-| 36 | D | Modo BATATA: leve (1 GB de RAM) e ainda bonito | 25% |  |
+| 36 | D | Modo BATATA: leve (1 GB de RAM) e ainda bonito | 50% | v2.6: menu mostra Batata 🥔 (1ª opção) e a opção de qualidade tem 5 níveis; falta medir o consumo no celular |
 | 37 | D | Modo ALTO: realmente bonito (sombras, névoa, céu, água, vegetação) | 50% | v1.6: Alto ganhou brilho suave, tom de cor filmico, sombras macias e mais longas; falta texturas e água |
 | 38 | D | 3 a 4 níveis gráficos com números exatos escritos no README | 75% | v1.6: tabela dos 5 níveis escrita abaixo (números reais do código); falta testar no celular |
 | 39 | D | Água com o shader de `assets/extras/stylized-water` | 0% |  |
@@ -50,7 +50,7 @@
 | 45 | E | Lúcia: evolução (nasce perdida, pesquisa, descobre o jogo, aprende, doma voador, cercado) | 50% |  |
 | 46 | E | Lúcia: vem procurar o jogador só depois de domar voador | 75% |  |
 | 47 | E | Comandos de longe ("vem aqui logo", espera, segue, doma, constrói casa, pega madeira) | 50% |  |
-| 48 | E | Caio muito inteligente, vem formar tribo (pensamentos escondidos) | 25% |  |
+| 48 | E | Caio muito inteligente, vem formar tribo (pensamentos escondidos) | 50% | v2.6: Caio NÃO vem procurar o jogador e os pensamentos dele ficam ocultos; falta ele construir mansões e domar Giga sem trapaça |
 | 49 | E | Bots: casas bonitas | 25% |  |
 | 50 | E | Bots: demolir o que não usam mais | 25% |  |
 | 51 | E | Bots: subir de nível e gastar pontos de atributo | 25% |  |
@@ -67,7 +67,6 @@
 | 62 | G | Móveis e estações (forja, mesa de ferreiro, almofariz, bancada de química, panela, fabricador, cama...) | 25% |  |
 | 63 | G | Consumíveis (sopas, sucos, ração, narcóticos, estimulantes) | 50% | v1.6: sopa de frutas, suco, ração de dino, ensopado; faltam estimulantes e poções |
 | 64 | G | Munição (flecha de pedra, de metal, narcótica, de fogo, virotes, dardos) | 50% | v1.6: flecha de fogo e de sílex; faltam metal, virotes, dardos |
-| 65 | G | Selas de cada dino montável | 0% |  |
 | 66 | G | Itens prioridade 2 (rifle, pistola, torretas, gerador, geladeira, incubadora) | 0% |  |
 | 67 | G | Itens prioridade 3 (Tek, artefatos, troféus, cosméticos, eventos) | 0% |  |
 | 68 | G | Ícones realistas de TODOS os itens como nas referências | 50% |  |
@@ -76,7 +75,7 @@
 | 71 | G | Atributos do personagem e da criatura com pontos por nível | 25% |  |
 | 72 | G | Doma completa (efetividade, torpor, ração, narcótico, tempo) | 50% |  |
 | 73 | G | Reprodução: ovos, chocar, cruzar, imprint | 0% |  |
-| 74 | G | Montaria com sela (andar, correr, atacar, voar, descer) | 25% |  |
+| 74 | G | Montaria com sela (andar, correr, atacar, voar, descer) | 50% | v3.0/v3.1: sela visível por dino e o cavaleiro senta nela; falta andar/atacar/voar montado com a sela |
 | 75 | G | Tribo (membros, cargos, proteção das estruturas) | 50% |  |
 | 76 | G | Construção com encaixe (snap) e estruturas com vida e dono | 25% |  |
 | 77 | G | Temperatura (calor e frio), peso, fome, sede, estamina | 25% |  |
@@ -85,7 +84,7 @@
 | 80 | H | Botão PULAR bem maior | 75% | v2.6: botões reorganizados: Atacar embaixo à direita, Pular e Usar acima, nada cobre a barra de itens (conferido em captura 1280x720) |
 | 81 | H | Botões de ação em retângulo arredondado (NÃO redondos) | 75% | v1.6: botões em retângulo arredondado (analógico continua redondo); confirmar no celular |
 | 82 | H | Barra de itens (atalhos) no lugar certo, embaixo no centro, sem ficar em cima dos botões | 50% | v1.6: barra continua embaixo no centro e os botões Pular/Usar subiram para não ficarem em cima dela; confirmar no celular |
-| 83 | H | Ícones de ação (Inventário, Mapa, Grupo, Emotes, Opções) | 0% |  |
+| 83 | H | Ícones de ação (Inventário, Mapa, Grupo, Emotes, Opções) | 25% | v2.6: criei os desenhos (mochila, mapa, grupo, emotes, engrenagem); falta ligar nos botões |
 | 84 | H | Barras de status à direita com ícones (saúde, estamina, comida, água, peso, frio, calor, veneno) | 50% |  |
 | 85 | H | Avisos na tela ("Você domou um Raptor!", "Nível aumentado!", "LEVEL-UP DISPONÍVEL") | 25% |  |
 | 86 | H | Roda de emotes | 0% |  |
@@ -108,52 +107,41 @@
 | 108 | A | Animações de combate: morder, cauda, cabeçada, pisão, rugir, tomar dano, nocaute, morrer | 0% | |
 | 109 | A | Comportamento REALISTA: dino correndo atrás do jogador BATE A CABEÇA na casa e fica tonto; derrapa ao frear; olha em volta; fareja; dorme à noite; bando; foge | 50% | v2.2: bate a cabeça e fica tonto, DERRAPA ao frear forte, OLHA EM VOLTA parado, dorme à noite (v1.6). Faltam: farejar, andar em bando, fugir em grupo, comer/beber de verdade |
 | 110 | A | CORES NOVAS: 3 ou mais paletas por espécie, sorteadas ao nascer, e raras (albino, escuro, dourado) | 0% | Trocar a textura de cor do modelo |
-| 111 | A | Voadores e wyverns nos modelos novos: bater asa, planar, pousar, asas dobradas no chão | 0% | `pteranodon`, `tapejara`, `pterodactyl`, `wyvern_ice`, `wyvern_poison`, `wyvern_light`, `meganeura` |
-| 112 | A | Bichos de ÁGUA (10 modelos): nascer na água, nadar, morder, respirar, não sair da água | 0% | Lista em `docs/MODELOS_3D.md` |
-| 113 | A | Cadastrar as criaturas NOVAS em `scripts/core/data.gd` (vida, dano, doma, comida, onde nascem) | 75% | v2.1 (Claude do chat): 21 criaturas de terra cadastradas em data.gd (braquiossauro, mamute, lobo terrível, esmilodonte, urso, preguiça, tarbossauro, titanoboa...). Faltam as de ÁGUA e as que VOAM (meganeura, pterodáctilo) |
+| 111 | A | Voadores e wyverns nos modelos novos: bater asa, planar, pousar, asas dobradas no chão | 50% | v3.2: `pterodactyl`, `wyvern_poison`, `wyvern_light`, `meganeura` cadastrados e voando; falta planar/pousar e dobrar asa |
 | 114 | A | Versões LEVES de cada modelo (3 mil e 6 mil triângulos, textura 512) e LOD, para o celular não travar | 0% | Cada modelo tem ~19 mil triângulos |
 | 115 | A | Dinos NÃO podem andar de costas nem olhar para o jogador com a traseira (a frente do modelo tem que ser a cabeça). Corrigido na v2.3: confirmar no jogo | 75% | v2.3: os modelos .glb olhavam para -Z e o jogo usa +Z. Corrigido em glb_model.gd. Falta o usuário confirmar no celular |
-| 117 | A | REMOVER todos os dinos feios (de blocos/voxel) e deixar SÓ os realistas (modelos .glb). 25 espécies ainda não têm modelo realista | 0% |  |
 | 118 | A | Todos os dinos com animação de verdade e sem andar de costas (conferir cada um com foto) | 25% | v2.1 animação por shader; v2.3 frente corrigida |
-| 119 | B | TROCAR o personagem do jogador, da Lúcia, do Caio e dos outros pelo do pacote `assets/characters` (hoje ainda é o feito por código, feio) | 0% |  |
-| 120 | B | Animações do personagem estão ruins: refazer completas (andar, correr, bater, nadar, pular...) | 0% |  |
-| 121 | B | Mãos em 1ª pessoa AINDA não são as do personagem (tem que ser os braços e mãos do mesmo modelo) | 0% |  |
-| 122 | D | Modo BATATA (potato) não aparece no jogo: o usuário não consegue escolher. Garantir os níveis Batata, Baixo, Médio, Alto no menu e nas opções | 0% |  |
+| 119 | B | TROCAR o personagem do jogador, da Lúcia, do Caio e dos outros pelo do pacote `assets/characters` (hoje ainda é o feito por código, feio) | 75% | v2.4: jogador, Lúcia, Caio e bots usam o modelo do pacote `assets/characters`; confirmar no celular |
+| 120 | B | Animações do personagem estão ruins: refazer completas (andar, correr, bater, nadar, pular...) | 50% | v2.5 a v2.10: animações de andar/correr/parado refeitas; faltam as de ação (bater, comer, arco, dormir) |
+| 121 | B | Mãos em 1ª pessoa AINDA não são as do personagem (tem que ser os braços e mãos do mesmo modelo) | 75% | v2.5: braços e mãos de verdade em 1ª pessoa; confirmar no celular |
 | 123 | D | Texturas ambientCG continuam SEM aparecer no jogo (o usuário reclamou de novo): aplicar no chão, rochas, neve, troncos, folhas | 25% | v2.6: chão feito; faltam árvores, pedras e construções |
-| 124 | E | CAIO: NÃO vem até o jogador e os pensamentos dele ficam ocultos. Ele é o MAIS inteligente: constrói MANSÕES, doma GIGAS sem trapaça (sem cheat), fabrica, sobe de nível, etc. | 0% |  |
-| 125 | G | ÍCONES dos itens foram copiados da imagem de referência (feita no ChatGPT): têm que ser feitos por nós (arte própria, gerada), iguais em estilo mas NÃO recortados da referência | 0% |  |
-| 126 | H | Botão USAR não faz nada: ex. segurando o mapa, USAR tem que ABRIR o mapa (hoje o jogador ataca). Todo item tem que ter sua ação | 0% |  |
+| 124 | E | CAIO: NÃO vem até o jogador e os pensamentos dele ficam ocultos. Ele é o MAIS inteligente: constrói MANSÕES, doma GIGAS sem trapaça (sem cheat), fabrica, sobe de nível, etc. | 50% | v2.6: não vem até o jogador, pensamentos ocultos; falta mansões e doma sem trapaça |
 | 127 | H | Tela de CRAFT: a lista não rola (não consegue descer). Estrutura pedida: Mochila com abas INVENTÁRIO e CONFIGURAÇÕES; dentro de Inventário duas sub-abas: MEU INVENTÁRIO e CRAFTAR. Craftar lista TODOS os crafts do jogo com o nível que libera e quanto de cada recurso o jogador tem | 0% |  |
 | 128 | H | HUD AINDA não está igual ao ARK e o botão PULAR está QUADRADO. Conferir com um print do HUD do ARK Mobile (pedir ao usuário) | 0% |  |
 | 129 | GERAL | REGRA DO USUÁRIO: cada IA tem que fazer NO MÍNIMO 15 pendências bem feitas (não uma só por limite). Fazer o máximo possível | 0% |  |
-| 131 | A | Efeitos dos dinos NÃO saem: ex. o dilofossauro com veneno tem que cuspir o jato VERDE da boca; todo ataque especial precisa do efeito visível (cuspe, fogo, raio, gelo, rugido, poeira) | 0% |  |
-| 132 | A | Ainda aparecem dinossauros 'de massinha' (feitos por código/voxel). REMOVER todos: só ficam os realistas dos modelos .glb que o usuário importou | 0% |  |
+| 131 | A | Efeitos dos dinos NÃO saem: ex. o dilofossauro com veneno tem que cuspir o jato VERDE da boca; todo ataque especial precisa do efeito visível (cuspe, fogo, raio, gelo, rugido, poeira) | 75% | v2.5: cuspe de veneno visível; conferir os outros efeitos dos dinos |
 | 133 | A | Poucos dinos no mapa: aumentar muito a quantidade e a variedade de dinos espalhados pelos biomas | 0% |  |
-| 134 | B | Em 1ª pessoa ainda aparece a mão ANTIGA feita por código (parece massinha). Tem que ser SÓ a mão do personagem do pacote | 0% |  |
-| 135 | B | Personagem ereto demais: ele só mexe as pernas para frente e para trás. Quero animação BOA: braços balançam, DEDOS mexem, respira parado (peito sobe e desce), postura natural | 0% |  |
-| 136 | B | Roupas: o personagem, a Lúcia e os bots NÃO começam vestidos. Homem começa só de CUECA; mulher só de TOP e CALCINHA. As roupas são FABRICÁVEIS (pano, couro, blindada, de banho...) e aparecem no corpo | 0% |  |
+| 134 | B | Em 1ª pessoa ainda aparece a mão ANTIGA feita por código (parece massinha). Tem que ser SÓ a mão do personagem do pacote | 75% | v2.5/v2.8: mão antiga trocada; confirmar no celular |
+| 135 | B | Personagem ereto demais: ele só mexe as pernas para frente e para trás. Quero animação BOA: braços balançam, DEDOS mexem, respira parado (peito sobe e desce), postura natural | 50% | v2.5 a v2.10: respira, dedos, passo e corrida articulados; falta peso, quadril e animações de ação |
+| 136 | B | Roupas: o personagem, a Lúcia e os bots NÃO começam vestidos. Homem começa só de CUECA; mulher só de TOP e CALCINHA. As roupas são FABRICÁVEIS (pano, couro, blindada, de banho...) e aparecem no corpo | 75% | v2.5: começam só de roupa íntima; a roupa fabricada aparece ao equipar; confirmar no celular |
 | 137 | C | A ilha do jogo não é como The Island do ARK: tem que ter PRAIAS e tudo que a The Island tem. Fazer igual, com as fotos de referência | 0% |  |
 | 138 | C | Faltam os QUATRO mapas (The Island, Fjordur, Valguero, Ragnarok) como na imagem de referência ref_08 | 0% |  |
 | 139 | D | O jogo continua TRAVANDO muito: otimizar de verdade (menos objetos, menos triângulos, LOD, sombras, culling, limite de bichos) | 0% |  |
-| 140 | H | A FOTO DA MOCHILA (o desenho/ícone da mochila e as imagens dos itens) nem aparece | 0% |  |
+| 140 | H | A FOTO DA MOCHILA (o desenho/ícone da mochila e as imagens dos itens) nem aparece | 75% | ícone da mochila `ui_bag.png` existe e é usado no botão; confirmar no celular |
 | 141 | GERAL | O jogo tem que ficar IGUAL AO ARK porém muito OTIMIZADO. O usuário reclama que falta muita coisa e que só aparece o que NÃO é o novo (tudo importado em .glb tem que aparecer) | 0% |  |
 | 142 | GERAL | O CELULAR DO USUÁRIO CRASHOU no modo Alto (nem o ARK normal crasha). OTIMIZAÇÃO/MEMÓRIA é a PRIORIDADE MÁXIMA: texturas menores e comprimidas, poucos objetos, poucos dinos por vez, descarregar o que está longe | 0% |  |
 | 143 | D | Opção de RESOLUÇÃO e de DISTÂNCIA de visão (enxergar mais longe) nos gráficos. O modo ALTO fica BORRADO (só clareia): tem que ficar NÍTIDO e continuar muito otimizado | 0% |  |
 | 144 | D | Visual igual aos prints `docs/referencias/prints_do_usuario/ref_09` e `ref_10` (floresta de outono, luz entre as árvores, folhas) mas SEM encher de árvores (trava). Não tem redwood na The Island | 0% |  |
-| 145 | A | Dino SELVAGEM não fica olhando para o jogador (não tem sentido). Só os dinos DOMADOS olham para o dono. E o CORPO nunca gira para olhar: só a cabeça, mesmo se o jogador for muito para o lado | 0% |  |
-| 146 | A | NÃO mostrar o nome do dino em cima dele: reconhecer de longe só pela aparência. Nome e nível só aparecem usando a LUNETA (spyglass) ou bem perto | 0% |  |
-| 147 | A | Ainda aparecem dinos feios no jogo: quetzal, dodô, paquicefalossauro (de massinha). Tem que sumir TODOS. Só os modelos .glb | 0% |  |
-| 148 | A | Colocar TODOS os dinos dos modelos .glb que o usuário mandou. Ele quase não vê rex, carnotauro etc. Os que viu estavam sem modelo certo ou com animação ruim | 0% |  |
+| 145 | A | Dino SELVAGEM não fica olhando para o jogador (não tem sentido). Só os dinos DOMADOS olham para o dono. E o CORPO nunca gira para olhar: só a cabeça, mesmo se o jogador for muito para o lado | 75% | v2.9: dino selvagem não encara o jogador; só os domados olham; confirmar no celular |
+| 146 | A | NÃO mostrar o nome do dino em cima dele: reconhecer de longe só pela aparência. Nome e nível só aparecem usando a LUNETA (spyglass) ou bem perto | 75% | v2.9: sem nome em dino selvagem; nome só ao mirar/domado; confirmar no celular |
 | 149 | A | Animação de CORRER dos dinos é horrível (pernas só andam super rápido, sem articulação). Faltam: MORDER e a animação de SUBIR no dinossauro (montar) | 0% |  |
 | 150 | A | Raptores e carnotauro seguiram o jogador mas pararam quando ele entrou na água: conferir o comportamento (o usuário não entendeu) | 0% |  |
-| 151 | G | SELAS para TODOS os dinos, encaixando CERTINHO em cada dino (tamanho e posição por espécie) | 0% |  |
 | 152 | G | Bater na ÁRVORE: hoje só saem uns pedaços marrons. Tem que: marcar a árvore a cada batida, ela vai afinando, CAI, e o tronco caído SOME depois de um tempo (realista e leve) | 0% |  |
-| 153 | B | Personagem SEM ARTICULAÇÃO: ao correr só mexe o braço inteiro. Tem que dobrar COTOVELO, DEDOS, costas, JOELHO e PÉ | 0% |  |
+| 153 | B | Personagem SEM ARTICULAÇÃO: ao correr só mexe o braço inteiro. Tem que dobrar COTOVELO, DEDOS, costas, JOELHO e PÉ | 75% | v2.9/v2.10: cotovelo, joelho e costas dobram na corrida; confirmar no celular |
 | 154 | E | LÚCIA está BRANCA, sem roupa/textura e PARADA (não anda). Tem que andar, vestir, construir casas e MANSÕES bonitas | 0% |  |
 | 155 | E | LÚCIA muito PRO player: domar SPINO, usar BOLEADEIRA, domar PTERO, ARGENTAVIS, THYLACOLEO, TUDO; aprender com os erros. Hoje ela é burra | 0% |  |
 | 156 | C | MAPA do jogo: mostrar só o FORMATO e o NOME de cada mapa; o que ainda NÃO foi desbloqueado fica AMARELO e escondido. Oceano GRANDE entre os mapas. No CENTRO uma ilha com a INDOMINUS (o usuário vai mandar o .glb) | 0% |  |
 | 157 | C | Os QUATRO mapas juntos (The Island, Fjordur, Valguero, Ragnarok) SEM travar: carregar só o que está perto (chunks), com LOD | 0% |  |
-| 158 | GERAL | Pergunta do usuário: 'por que vocês acabam o limite em 3 segundos?' Resposta: a conversa/prompt enorme é relida a cada mensagem. Usar o PROMPT CURTO (o resto está no repositório) e abrir chat novo | 0% |  |
 
 Legenda das tarefas: A = dinossauros | B = personagens, animação e mãos | C = mapa | D = texturas, gráficos e otimização | E = inteligência (Lúcia, Caio, bots) | F = online | G = itens, craftings e sistemas | H = interface (HUD e telas)
 
@@ -173,6 +161,18 @@ O usuário conseguiu **67 modelos 3D prontos** (pasta `assets/modelos/`, tabela 
 11. **Antes de mexer em qualquer arquivo, baixe a versão mais nova do repositório** (outra IA pode ter mexido). Nunca sobrescreva arquivo de outra tarefa.
 
 ### ✅ CONCLUÍDO (itens que chegaram a 100%)
+- ✅ Selas de cada dino montável: 32 selas, uma por bicho (item, receita, engrama, ícone, visual) — v3.1
+- ✅ Bichos de ÁGUA: 10 modelos cadastrados, nascem em água funda, nadam com animação e não saem da água — v3.2 (`tests/test_water`)
+- ✅ Criaturas NOVAS cadastradas em `data.gd` (21 de terra + 10 de água + rinoceronte, pterodáctilo, meganeura e wyverns de veneno/luz) — v2.1/v3.2
+- ✅ Dinos feios (de blocos) REMOVIDOS: só nascem os com modelo .glb (`tests/test_legacy`: 227 bichos, 57 espécies, nenhum feio) — v2.5/v2.9
+- ✅ Modo BATATA aparece no menu de qualidade (Batata, Muito leve, Leve, Médio, Alto) — v2.6
+- ✅ Ícones dos itens FEITOS POR NÓS (fotografados dos modelos 3D; nenhum recorte da imagem de referência): 53 itens + 32 selas — v2.6/v3.1 (`tools/make_icons.gd`)
+- ✅ USAR com o mapa na mão abre o mapa (e todo item usável responde ao USAR) — v2.6
+- ✅ Sem dinos "de massinha" no mundo (mesma verificação da 117) — v2.9
+- ✅ Quetzal, Dodô e Paquicefalossauro (sem modelo realista) não nascem mais — v2.9
+- ✅ TODOS os 67 modelos .glb do usuário estão no jogo (menos o `ninho_ovos`, que é objeto, e o `sem_nome`, que ele ainda não identificou) — v3.2
+- ✅ Selas encaixando certinho em cada dino (altura, largura, inclinação medidas no modelo) — v3.0/v3.1
+- ✅ Resposta ao usuário: o limite acaba rápido porque cada importação de modelos .glb no Godot leva ~5 minutos aqui e a conversa é enorme; por isso as IAs trabalham em partes pequenas e conferem tudo com testes
 - ✅ Dino que olha para o jogador tem que virar a CABEÇA/corpo para ele (nunca ficar de traseira olhando) (v2.7: idem, estados ALERTA e AMEAÇA e olhar em volta parado usam só a cabeça)
 - ✅ Dinos NÃO podem virar o CORPO INTEIRO para olhar o jogador: quando olham, é só a CABEÇA/pescoço que gira (v2.7 Claude do chat: shader gira só cabeça, pescoço e tromba em volta do pescoço (até ~63 graus); o corpo só vira devagar se o alvo está muito para o lado. Conferido por foto no rex, mamute e braquiossauro)
 - ✅ Cabelos, barba e sobrancelhas do pacote presos ao esqueleto da cabeça (seguem o corpo) — v2.4
@@ -405,3 +405,12 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - NÃO feito nesta versão (pedidos do usuário ainda abertos): selas encaixadas em cada dino, animações de morder/correr dos dinos, árvore que racha, cai e some, mapa com 4 ilhas e zonas bloqueadas em amarelo, ilha central da Indominus, Lúcia domar tudo / boleadeira, cadastrar os 17 modelos de `_guardado/modelos_sem_especie`, animações do corpo humano com cotovelo/joelho/costas (correr).
 - v2.9 (corrida): ao correr o personagem dobra cotovelos (até ~90°) e joelhos (perna de trás), inclina o tronco para frente e gira as costas contra o passo (`glb_human_sync.gd`, variável `run`). Foto lateral conferida (`tools/shot_human.gd -- saida.png 90 8.0`). Os dinos ainda têm a animação antiga de pernas (pendência 105 a 108).
 - v2.10: cotovelo do corpo novo agora DOBRA de verdade (antes eu girava no eixo errado e só torcia o antebraço). Dobradiça no eixo vertical do modelo em T, em `glb_human_sync.gd` (modo `elbow`). Conferido em foto de corrida.
+
+## v3.2 (Claude do chat do GitHub: limpeza do quadro, selas, bichos de água)
+- Revisei o quadro inteiro: marquei como feitas (✅) as que já estavam resolvidas e subi a % das que as outras IAs fizeram (v2.4 a v2.10). Itens do mapa (C) NÃO foram mexidos: outra IA cuida das 4 ilhas.
+- **Selas:** 32 selas, uma para cada bicho montável, cada uma com receita, engrama, ícone e visual próprios; só encaixam no bicho certo; gigantes (10 m+) ganham plataforma com grade. O código mede o lombo de cada modelo (`GlbModel.saddle_fit`).
+- **Água:** 10 bichos de água (`ichthyosaurus`, `plesiosaurus`, `elasmosaurus`, `helicoprion`, `kronosaurus`, `liopleurodon`, `basilosaurus`, `shonisaurus`, `tylosaurus`, `mosasaurus`) nascem em água funda (zona `MAR`, até 18 por mundo), nadam com a animação de nado e NÃO saem da água. Teste: `tests/test_water`.
+- Modelos que estavam em `_guardado/modelos_sem_especie` foram para `assets/modelos` e entraram no jogo: rinoceronte lanoso, pterodáctilo, meganeura, wyvern de veneno e de luz.
+- Ícones: 53 ícones de item e 32 de sela feitos por nós (`tools/make_icons.gd`). Teste de dinos feios: `tests/test_legacy`.
+- Ferramentas novas: `tools/shot_game.gd` (foto do jogo rodando), `tools/shot_saddles.gd`, `tests/test_water`, `tests/test_legacy`.
+- Ainda NÃO feito (maiores): árvore marcar/cair/sumir (152), mansões e doma da Lúcia/Caio (154, 155), 4 ilhas (outra IA), crash/otimização (outra IA), cores novas dos dinos (110), ossos nos modelos (105), animações de combate (108, 149).
