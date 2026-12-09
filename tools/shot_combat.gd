@@ -15,8 +15,8 @@ func _ready() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-35, 70, 0)
 	add_child(sun)
-	var ids := ["rex", "stegosaurus", "triceratops", "brontosaurus"]
-	var poses := [["attack", 0.0], ["attack", 0.30], ["attack", 0.55], ["roar", 0.0]]
+	var ids := ["raptor", "rex", "triceratops", "smilodon"]
+	var poses := [["run", 0.0], ["run", 1.6], ["attack", 0.55], ["roar", 0.0]]
 	var all := []
 	for r in ids.size():
 		for c in poses.size():
@@ -37,8 +37,9 @@ func _ready() -> void:
 	for i in 40:
 		for e in all:
 			var pz: Array = e[1]
-			e[0].set_meta("glb_atk", float(pz[1]) * 0.95)
-			GlbModel.animate(e[0], str(pz[0]), 0.0, 1.0 + i * 0.03, 0.0)
+			e[0].set_meta("glb_atk", float(pz[1]) * 0.95 if str(pz[0]) == "attack" else 0.0)
+			var is_run: bool = str(pz[0]) == "run"
+			GlbModel.animate(e[0], str(pz[0]), 12.0 if is_run else 0.0, 1.0 + i * 0.03, float(pz[1]) if is_run else 0.0)
 		await get_tree().process_frame
 	vp.get_texture().get_image().save_png(args[0])
 	get_tree().quit()

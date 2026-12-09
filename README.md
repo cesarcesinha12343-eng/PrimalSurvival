@@ -105,7 +105,7 @@
 | 107 | A | Animações base: parado (respirar, olhar), andar, correr, deitar, dormir, nadar | 50% | v2.1 e v2.7 (Claude do chat): sem ossos, por shader de vértices (glb_anim.gd): pernas em pares, cauda, cabeça, respirar, olhar com a cabeça, comer, atacar, dormir, nadar e bater asa. Fotos: tools/shot_anim.gd. Falta: deitar de verdade e mais golpes |
 | 108 | A | Animações de combate: morder, cauda, cabeçada, pisão, rugir, tomar dano, nocaute, morrer | 75% | — v3.3 a v3.6 (ver seções no fim) |
 | 109 | A | Comportamento REALISTA: dino correndo atrás do jogador BATE A CABEÇA na casa e fica tonto; derrapa ao frear; olha em volta; fareja; dorme à noite; bando; foge | 50% | v2.2: bate a cabeça e fica tonto, DERRAPA ao frear forte, OLHA EM VOLTA parado, dorme à noite (v1.6). Faltam: farejar, andar em bando, fugir em grupo, comer/beber de verdade |
-| 110 | A | CORES NOVAS: 3 ou mais paletas por espécie, sorteadas ao nascer, e raras (albino, escuro, dourado) | 0% | Trocar a textura de cor do modelo |
+| 110 | A | CORES NOVAS: 3 ou mais paletas por espécie, sorteadas ao nascer, e raras (albino, escuro, dourado) | 75% | já existe (v2.x): 7 cores por espécie (normal, quente, fria, musgo, escuro, albino, dourado), sorteadas pelo número do dino; o quadro estava desatualizado. Falta paleta própria por espécie |
 | 111 | A | Voadores e wyverns nos modelos novos: bater asa, planar, pousar, asas dobradas no chão | 50% | v3.2: `pterodactyl`, `wyvern_poison`, `wyvern_light`, `meganeura` cadastrados e voando; falta planar/pousar e dobrar asa |
 | 114 | A | Versões LEVES de cada modelo (3 mil e 6 mil triângulos, textura 512) e LOD, para o celular não travar | 0% | Cada modelo tem ~19 mil triângulos |
 | 115 | A | Dinos NÃO podem andar de costas nem olhar para o jogador com a traseira (a frente do modelo tem que ser a cabeça). Corrigido na v2.3: confirmar no jogo | 75% | v2.3: os modelos .glb olhavam para -Z e o jogo usa +Z. Corrigido em glb_model.gd. Falta o usuário confirmar no celular |
@@ -132,7 +132,7 @@
 | 144 | D | Visual igual aos prints `docs/referencias/prints_do_usuario/ref_09` e `ref_10` (floresta de outono, luz entre as árvores, folhas) mas SEM encher de árvores (trava). Não tem redwood na The Island | 0% |  |
 | 145 | A | Dino SELVAGEM não fica olhando para o jogador (não tem sentido). Só os dinos DOMADOS olham para o dono. E o CORPO nunca gira para olhar: só a cabeça, mesmo se o jogador for muito para o lado | 75% | v2.9: dino selvagem não encara o jogador; só os domados olham; confirmar no celular |
 | 146 | A | NÃO mostrar o nome do dino em cima dele: reconhecer de longe só pela aparência. Nome e nível só aparecem usando a LUNETA (spyglass) ou bem perto | 75% | v2.9: sem nome em dino selvagem; nome só ao mirar/domado; confirmar no celular |
-| 149 | A | Animação de CORRER dos dinos é horrível (pernas só andam super rápido, sem articulação). Faltam: MORDER e a animação de SUBIR no dinossauro (montar) | 0% |  |
+| 149 | A | Animação de CORRER dos dinos é horrível (pernas só andam super rápido, sem articulação). Faltam: MORDER e a animação de SUBIR no dinossauro (montar) | 75% | v3.7: passada mais longa, pés que levantam, corpo quicando e inclinado, cauda esticada e cabeça à frente; falta ver no celular |
 | 150 | A | Raptores e carnotauro seguiram o jogador mas pararam quando ele entrou na água: conferir o comportamento (o usuário não entendeu) | 0% |  |
 | 152 | G | Bater na ÁRVORE: hoje só saem uns pedaços marrons. Tem que: marcar a árvore a cada batida, ela vai afinando, CAI, e o tronco caído SOME depois de um tempo (realista e leve) | 0% |  |
 | 153 | B | Personagem SEM ARTICULAÇÃO: ao correr só mexe o braço inteiro. Tem que dobrar COTOVELO, DEDOS, costas, JOELHO e PÉ | 75% | v2.9/v2.10: cotovelo, joelho e costas dobram na corrida; confirmar no celular |
@@ -457,3 +457,9 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - O `creature.gd` manda o tempo do ataque para o shader (`glb_atk`).
 - **Teste:** `smoke_main` passou. Foto das poses com `tools/shot_combat.tscn` (4 espécies em parado, preparo, golpe e rugido). O chicote de cauda é lateral, então não aparece na foto de lado.
 - **Falta:** ver no celular, afinar a força por espécie e animar a boca abrindo (os modelos não têm mandíbula separada).
+
+## v3.7 (animação de correr dos dinos)
+- **Correr (149):** no shader dos dinos (`glb_anim.gd`), ao correr a passada fica bem mais longa, os pés levantam mais, o corpo quica a cada passo, a frente abaixa um pouco, a cauda estica para trás e a cabeça vai para frente. Andar continua igual.
+- **Cores (110):** conferi que o sorteio de 7 cores (com albino e dourado raros) já existia; só corrigi o quadro.
+- **Foto:** `tools/shot_combat.tscn` agora mostra raptor, rex, tricerátops e smilodon correndo em duas fases da passada, atacando e rugindo.
+- **Falta:** ver no celular; correr na água (150) e mais dinos no mapa (133) ficaram para depois.

@@ -47,7 +47,8 @@ uniform float sleepv = 0.0;
 uniform float look = 0.0;
 uniform float ap = 0.0;      // progresso do ataque: 0 = sem ataque, 0.45 = momento do golpe, 1 = fim
 uniform float akind = 0.0;   // 0 mordida, 1 chicote de cauda, 2 cabeçada, 3 pisão
-uniform float roar_v = 0.0;  // rugido: cabeça sobe e o corpo treme
+uniform float roar_v = 0.0;
+uniform float runv = 0.0;    // correr: passada longa, pés que levantam, corpo quicando e inclinado para frente  // rugido: cabeça sobe e o corpo treme
 
 void vertex() {
 	vec3 p = (to_model * vec4(VERTEX, 1.0)).xyz;
@@ -69,11 +70,16 @@ void vertex() {
 	// pernas
 	float lw = (1.0 - smoothstep(0.0, 0.46, y)) * smoothstep(0.10, 0.30, abs(sn)) * legs;
 	float ph = phase + (sn > 0.0 ? 0.0 : 3.14159) + ((quad > 0.5 && u < 0.0) ? 3.14159 : 0.0);
-	d += fwd * (sin(ph) * walk * 0.11 * body_h * lw);
-	d.y += max(0.0, cos(ph)) * walk * 0.07 * body_h * lw * (1.0 - y);
+	d += fwd * (sin(ph) * walk * (0.11 + 0.10 * runv) * body_h * lw);
+	d.y += max(0.0, cos(ph)) * walk * (0.07 + 0.11 * runv) * body_h * lw * (1.0 - y);
+	// correr: o corpo quica a cada passada, a frente abaixa um pouco e a cabeça estica
+	d.y += abs(sin(phase)) * runv * 0.045 * body_h * smoothstep(0.1, 0.5, y);
+	d.y -= runv * 0.03 * body_h * smoothstep(0.0, 0.6, u) * y;
 	// cauda
 	float tw = clamp((-u - 0.12) / 0.38, 0.0, 1.0);
-	d += lat * sin(t * 2.4 - u * 7.0 + phase * 0.5) * tw * tw * body_len * (0.018 + 0.05 * walk);
+	d += lat * sin(t * 2.4 - u * 7.0 + phase * 0.5) * tw * tw * body_len * (0.018 + 0.05 * walk) * (1.0 - 0.6 * runv);
+	d.y += runv * 0.05 * body_h * tw * tw;
+	d += fwd * runv * 0.05 * body_len * clamp((u - 0.2) / 0.3, 0.0, 1.0) * smoothstep(0.3, 0.65, y);
 	// cabeça e pescoço
 	float hw = clamp((u - 0.20) / 0.30, 0.0, 1.0) * smoothstep(0.30, 0.65, y);
 	d.y += (sin(phase * 2.0 + 0.7) * walk * 0.02 + sin(t * 0.9) * 0.008 - eat * 0.22) * body_h * hw;
@@ -290,6 +296,7 @@ static func update(root: Node3D, st: String, spd: float, t: float, phase: float)
 	cur.walk = _tgt(float(cur.walk), walk_t if st != "swim" else 0.0, 0.18)
 	cur.eat = _tgt(float(cur.eat), 1.0 if st == "eat" else 0.0, 0.12)
 	cur.atk = _tgt(float(cur.atk), 1.0 if st == "attack" else 0.0, 0.3)
+	cur["run"] = _tgt(float(cur.get("run", 0.0)), 1.0 if (st == "run" and walk_t > 0.5) else 0.0, 0.15)
 	cur["roar"] = _tgt(float(cur.get("roar", 0.0)), 1.0 if st == "roar" else 0.0, 0.15)
 	# progresso do ataque (0 a 1) enviado pelo creature.gd; fora do ataque fica 0
 	var ap_v: float = float(root.get_meta("glb_atk", 0.0)) / 0.95 if st == "attack" else 0.0
@@ -309,6 +316,7 @@ static func update(root: Node3D, st: String, spd: float, t: float, phase: float)
 		m.set_shader_parameter("atk", float(cur.atk))
 		m.set_shader_parameter("ap", clampf(ap_v, 0.0, 1.0))
 		m.set_shader_parameter("roar_v", float(cur.get("roar", 0.0)))
+		m.set_shader_parameter("runv", float(cur.get("run", 0.0)))
 		m.set_shader_parameter("hurt", float(cur.hurt))
 		m.set_shader_parameter("sleepv", float(cur.sleep))
 		m.set_shader_parameter("swim", float(cur.swim))
