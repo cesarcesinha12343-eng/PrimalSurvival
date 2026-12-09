@@ -22,8 +22,8 @@ const PRESETS := {
 	"batata": {"render_scale": 0.45, "grass": 0.0, "view_chunks": 1, "view_dist": 60.0, "shadows": false, "max_fps": 120, "particles": false},
 	"muito_leve": {"render_scale": 0.55, "grass": 0.2, "view_chunks": 1, "view_dist": 85.0, "shadows": false, "max_fps": 120, "particles": false},
 	"leve": {"render_scale": 0.7, "grass": 0.45, "view_chunks": 1, "view_dist": 115.0, "shadows": false, "max_fps": 120, "particles": true},
-	"medio": {"render_scale": 0.8, "grass": 0.8, "view_chunks": 2, "view_dist": 165.0, "shadows": true, "max_fps": 120, "particles": true},
-	"alto": {"render_scale": 0.9, "grass": 1.0, "view_chunks": 2, "view_dist": 240.0, "shadows": true, "max_fps": 120, "particles": true},
+	"medio": {"render_scale": 0.9, "grass": 0.8, "view_chunks": 2, "view_dist": 165.0, "shadows": true, "max_fps": 120, "particles": true},
+	"alto": {"render_scale": 1.0, "grass": 1.0, "view_chunks": 2, "view_dist": 240.0, "shadows": true, "max_fps": 120, "particles": true},
 }
 
 func _ready() -> void:

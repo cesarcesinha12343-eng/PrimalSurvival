@@ -22,6 +22,36 @@ func _scaled_size() -> Vector2i:
 func _resize_view() -> void:
 	if _vp != null:
 		_vp.size = _scaled_size()
+		_update_sharpen()
+
+## Afia a imagem quando o mundo é desenhado numa resolução menor e esticado (era isso que deixava tudo BORRADO, até no Alto).
+const SHARPEN := """
+shader_type canvas_item;
+uniform float amount = 0.3;
+void fragment() {
+	vec2 px = TEXTURE_PIXEL_SIZE;
+	vec3 c = texture(TEXTURE, UV).rgb;
+	vec3 n = texture(TEXTURE, UV + vec2(0.0, -px.y)).rgb + texture(TEXTURE, UV + vec2(0.0, px.y)).rgb + texture(TEXTURE, UV + vec2(-px.x, 0.0)).rgb + texture(TEXTURE, UV + vec2(px.x, 0.0)).rgb;
+	COLOR = vec4(clamp(c + (c * 4.0 - n) * amount, 0.0, 1.0), 1.0);
+}
+"""
+var _sharpen_mat: ShaderMaterial
+
+func _update_sharpen() -> void:
+	if _tex == null or _vp == null:
+		return
+	var ws := get_window().size
+	var sc := float(_vp.size.x) / maxf(float(ws.x), 1.0)
+	if sc >= 0.98:
+		_tex.material = null
+		return
+	if _sharpen_mat == null:
+		var sh := Shader.new()
+		sh.code = SHARPEN
+		_sharpen_mat = ShaderMaterial.new()
+		_sharpen_mat.shader = sh
+	_sharpen_mat.set_shader_parameter("amount", clampf(0.12 + (1.0 - sc) * 0.5, 0.0, 0.45))
+	_tex.material = _sharpen_mat
 
 ## O Godot em modo Compatibilidade não tem "escala 3D": renderizamos o mundo num SubViewport menor e esticamos na tela.
 func _make_view() -> void:
@@ -42,6 +72,7 @@ func _make_view() -> void:
 	_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tex.texture = _vp.get_texture()
 	cl.add_child(_tex)
+	_update_sharpen()
 	get_window().size_changed.connect(_resize_view)
 	GameSession.settings_changed.connect(_resize_view)
 
