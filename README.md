@@ -45,27 +45,27 @@
 | 41 | D | Corrigido e CONFIRMADO: ver através de pedras, folhas, arbustos e árvores | 50% |  |
 | 42 | E | Chat da Lúcia funcionando no celular (ver pensamentos, escrever, mensagens prontas) CONFIRMADO | 50% |  |
 | 43 | E | Lúcia: pensamentos muito variados, ligados ao que acontece | 50% |  |
-| 44 | E | Lúcia: responde QUALQUER assunto, sem "te ouvi mas não entendi" | 50% |  |
+| 44 | E | Lúcia: responde QUALQUER assunto, sem "te ouvi mas não entendi" | 75% | v4.6: respostas para hora, contas, por quê, como faz, quanto tem, risadas, clima |
 | 45 | E | Lúcia: evolução (nasce perdida, pesquisa, descobre o jogo, aprende, doma voador, cercado) | 50% |  |
 | 46 | E | Lúcia: vem procurar o jogador só depois de domar voador | 75% |  |
-| 47 | E | Comandos de longe ("vem aqui logo", espera, segue, doma, constrói casa, pega madeira) | 50% |  |
+| 47 | E | Comandos de longe ("vem aqui logo", espera, segue, doma, constrói casa, pega madeira) | 75% | v4.6: comandos de longe: construir casa/mansão, pegar madeira/pedra/fibra/fruta, esperar, seguir; Caio pelo nome |
 | 48 | E | Caio muito inteligente, vem formar tribo (pensamentos escondidos) | 50% | v2.6: Caio NÃO vem procurar o jogador e os pensamentos dele ficam ocultos; falta ele construir mansões e domar Giga sem trapaça |
-| 49 | E | Bots: casas bonitas | 25% |  |
+| 49 | E | Bots: casas bonitas | 50% | v4.6: MANSÕES (4x3 e 4x4, mais camas/caixas/fogueiras) para Caio e bots nível 12+ |
 | 50 | E | Bots: demolir o que não usam mais | 25% |  |
-| 51 | E | Bots: subir de nível e gastar pontos de atributo | 25% |  |
+| 51 | E | Bots: subir de nível e gastar pontos de atributo | 75% | v4.6: pontos gastos por personalidade (Caio: dano/vida; Lúcia: velocidade/peso) |
 | 52 | E | Bots: fugir de dinos agressivos, beber água, caçar para comer | 50% |  |
-| 53 | E | Bots: fabricar muitas coisas e cozinhar | 25% |  |
+| 53 | E | Bots: fabricar muitas coisas e cozinhar | 50% | v4.6: bots cozinham ensopado, sopa e ração; faltam mais itens fabricados |
 | 54 | F | Botão "Criar sala" no PC (servidor + jogador) | 0% |  |
 | 55 | F | Botão "Entrar" no celular (digitar o IP) | 0% |  |
 | 56 | F | Sincronizar jogadores, dinos, bots, construções e inventários | 0% |  |
 | 57 | F | Ajuda na tela: Wi-Fi, Tailscale, playit.gg | 0% |  |
-| 58 | G | Recursos do ARK (sílex, couro, pele, metal, cristal, obsidiana, pérola, polímero, quitina, óleo...) | 25% |  |
-| 59 | G | Ferramentas (picareta/machado de pedra e metal, lança, besta, espada, estilingue, bússola, luneta, cantil...) | 50% | v1.6: machado, picareta e lança de sílex, clava reforçada; faltam metal, besta, espada, estilingue, bússola |
-| 60 | G | Armaduras (tecido, couro, fibra, pele, quitina, metal) | 25% |  |
+| 58 | G | Recursos do ARK (sílex, couro, pele, metal, cristal, obsidiana, pérola, polímero, quitina, óleo...) | 50% | v4.6: minério de metal (das rochas), lingote, cristal; faltam couro/pele variada, obsidiana, pérola, polímero, quitina, óleo |
+| 59 | G | Ferramentas (picareta/machado de pedra e metal, lança, besta, espada, estilingue, bússola, luneta, cantil...) | 75% | v4.6: machado, picareta, espada e lança de metal; faltam besta, estilingue, bússola — antes: v1.6: machado, picareta e lança de sílex, clava reforçada; faltam metal, besta, espada, estilingue, bússola |
+| 60 | G | Armaduras (tecido, couro, fibra, pele, quitina, metal) | 50% | v4.6: armadura de metal (capacete, peitoral, calça, botas); faltam tecido, pele, quitina |
 | 61 | G | Estruturas de palha, madeira, pedra e metal (fundação, parede, teto, porta, janela, portão, rampa, escada...) | 25% |  |
 | 62 | G | Móveis e estações (forja, mesa de ferreiro, almofariz, bancada de química, panela, fabricador, cama...) | 25% |  |
-| 63 | G | Consumíveis (sopas, sucos, ração, narcóticos, estimulantes) | 50% | v1.6: sopa de frutas, suco, ração de dino, ensopado; faltam estimulantes e poções |
-| 64 | G | Munição (flecha de pedra, de metal, narcótica, de fogo, virotes, dardos) | 50% | v1.6: flecha de fogo e de sílex; faltam metal, virotes, dardos |
+| 63 | G | Consumíveis (sopas, sucos, ração, narcóticos, estimulantes) | 75% | v4.6: poção de cura; faltam estimulantes — antes: v1.6: sopa de frutas, suco, ração de dino, ensopado; faltam estimulantes e poções |
+| 64 | G | Munição (flecha de pedra, de metal, narcótica, de fogo, virotes, dardos) | 75% | v4.6: flecha de metal; faltam virotes e dardos — antes: v1.6: flecha de fogo e de sílex; faltam metal, virotes, dardos |
 | 66 | G | Itens prioridade 2 (rifle, pistola, torretas, gerador, geladeira, incubadora) | 0% |  |
 | 67 | G | Itens prioridade 3 (Tek, artefatos, troféus, cosméticos, eventos) | 0% |  |
 | 68 | G | Ícones realistas de TODOS os itens como nas referências | 50% |  |
@@ -82,18 +82,18 @@
 | 80 | H | Botão PULAR bem maior | 75% | v2.6: botões reorganizados: Atacar embaixo à direita, Pular e Usar acima, nada cobre a barra de itens (conferido em captura 1280x720) |
 | 81 | H | Botões de ação em retângulo arredondado (NÃO redondos) | 75% | v1.6: botões em retângulo arredondado (analógico continua redondo); confirmar no celular |
 | 82 | H | Barra de itens (atalhos) no lugar certo, embaixo no centro, sem ficar em cima dos botões | 75% | v1.6: barra continua embaixo no centro e os botões Pular/Usar subiram para não ficarem em cima dela; confirmar no celular — v3.3 a v3.6 (ver seções no fim) |
-| 83 | H | Ícones de ação (Inventário, Mapa, Grupo, Emotes, Opções) | 25% | v2.6: criei os desenhos (mochila, mapa, grupo, emotes, engrenagem); falta ligar nos botões |
+| 83 | H | Ícones de ação (Inventário, Mapa, Grupo, Emotes, Opções) | 75% | v4.6 (E+H+G Claude): ícones de Mapa, Tribo, Emotes e Opções ligados (`hud_ext.gd`); conferir no celular — antes: v2.6: criei os desenhos (mochila, mapa, grupo, emotes, engrenagem); falta ligar nos botões |
 | 84 | H | Barras de status à direita com ícones (saúde, estamina, comida, água, peso, frio, calor, veneno) | 50% |  |
 | 85 | H | Avisos na tela ("Você domou um Raptor!", "Nível aumentado!", "LEVEL-UP DISPONÍVEL") | 50% | — v3.3 a v3.6 (ver seções no fim) |
-| 86 | H | Roda de emotes | 0% |  |
-| 87 | H | Tela Inventário (grade, busca, filtros, peso, Soltar tudo) | 50% |  |
+| 86 | H | Roda de emotes | 75% | v4.6: roda de 8 emotes com balão sobre o jogador; sobrevivente por perto reage |
+| 87 | H | Tela Inventário (grade, busca, filtros, peso, Soltar tudo) | 75% | v4.6: busca, filtros por categoria e Soltar tudo do filtro; falta ordenar |
 | 88 | H | Tela Fabricação (categorias, descrição, ingredientes, fila, Criar) | 50% | — v3.3 a v3.6 (ver seções no fim) |
 | 89 | H | Tela Você (nível, XP, pontos de atributo com botões "+") | 25% |  |
 | 90 | H | Tela Engramas | 0% |  |
 | 91 | H | Painel da Estrutura (fogueira: ligar/desligar, dono, vida) | 0% |  |
 | 92 | H | Tela Domar (Efetividade, Domesticação, nome do dino) | 25% |  |
 | 93 | H | Inventário da criatura (nível, atributos "+", itens, sela) | 0% |  |
-| 94 | H | Tela Tribo, Chat de tribo, Missões, Estatísticas | 25% |  |
+| 94 | H | Tela Tribo, Chat de tribo, Missões, Estatísticas | 50% | v4.6: tela Tribo (membros, vida, Seguir/Esperar/Trabalhar); faltam cargos, chat de tribo e missões |
 | 95 | H | Mapa com latitude/longitude e sua seta | 50% |  |
 | 96 | H | Menu principal (Jogar, Criar mundo, Opções, Guia, Sair), Pausa e Opções (Áudio, Gráficos, Controles, Jogo) | 50% |  |
 | 97 | H | Personalizar HUD e trocar itens de slot CONFIRMADOS no celular | 75% |  |
@@ -111,7 +111,7 @@
 | 120 | B | Animações do personagem estão ruins: refazer completas (andar, correr, bater, nadar, pular...) | 50% | v2.5 a v2.10: animações de andar/correr/parado refeitas; faltam as de ação (bater, comer, arco, dormir) |
 | 121 | B | Mãos em 1ª pessoa AINDA não são as do personagem (tem que ser os braços e mãos do mesmo modelo) | 75% | v2.5: braços e mãos de verdade em 1ª pessoa; confirmar no celular |
 | 123 | D | Texturas ambientCG continuam SEM aparecer no jogo (o usuário reclamou de novo): aplicar no chão, rochas, neve, troncos, folhas | 75% | v2.6: chão feito; faltam árvores, pedras e construções — v3.3 a v3.6 (ver seções no fim) |
-| 124 | E | CAIO: NÃO vem até o jogador e os pensamentos dele ficam ocultos. Ele é o MAIS inteligente: constrói MANSÕES, doma GIGAS sem trapaça (sem cheat), fabrica, sobe de nível, etc. | 50% | v2.6: não vem até o jogador, pensamentos ocultos; falta mansões e doma sem trapaça |
+| 124 | E | CAIO: NÃO vem até o jogador e os pensamentos dele ficam ocultos. Ele é o MAIS inteligente: constrói MANSÕES, doma GIGAS sem trapaça (sem cheat), fabrica, sobe de nível, etc. | 75% | v4.6: Caio constrói mansões; falta doma de Giga sem trapaça — antes: v2.6: não vem até o jogador, pensamentos ocultos; falta mansões e doma sem trapaça |
 | 127 | H | Tela de CRAFT: a lista não rola (não consegue descer). Estrutura pedida: Mochila com abas INVENTÁRIO e CONFIGURAÇÕES; dentro de Inventário duas sub-abas: MEU INVENTÁRIO e CRAFTAR. Craftar lista TODOS os crafts do jogo com o nível que libera e quanto de cada recurso o jogador tem | 75% | — v3.3 a v3.6 (ver seções no fim) |
 | 128 | H | HUD AINDA não está igual ao ARK e o botão PULAR está QUADRADO. Conferir com um print do HUD do ARK Mobile (pedir ao usuário) | 50% | — v3.3 a v3.6 (ver seções no fim) |
 | 129 | GERAL | REGRA DO USUÁRIO: cada IA tem que fazer NO MÍNIMO 15 pendências bem feitas (não uma só por limite). Fazer o máximo possível | 0% |  |
@@ -498,3 +498,11 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 
 ## v4.5 (montar e tomar dano)
 - Montar/desmontar: dino se abaixa e levanta (`mount_t`). Tomar dano: recuo e cabeça para cima no shader. Pendências 108 e 149: 100%.
+
+
+## v4.6 (Claude E + H + G)
+- **H:** `scripts/ui/hud_ext.gd` (novo): linha de ícones (Mapa, Tribo, Emotes, Opções), roda de 8 emotes, tela Tribo. Inventário com busca, filtros por categoria e "Soltar tudo do filtro" (`hud.gd`).
+- **E:** `bot_manager.gd`: bots reagem a emotes; mansões (Caio e nível 12+); cozinha (`_cook_step`); atributos por personalidade; comandos de longe (`_remote_cmd`: construir casa/mansão, pegar recurso, esperar, seguir, falar com o Caio pelo nome); respostas livres (`_answer_open`: hora, contas, por quê, como faz).
+- **G:** `data.gd`: era do metal (minério vem das rochas, lingote na fogueira; machado, picareta, espada, lança, flecha, 4 peças de armadura e poção de cura, tudo na bancada, com engramas).
+- **Testes:** `tests/test_ext.tscn` (OK) e `test_all.tscn` (OK). `test_hud2` já falhava em 6 checagens de toque antes (headless).
+- **Falta:** conferir tudo no celular; painel da estrutura, tela Engramas separada, reprodução, itens prioridade 2.
