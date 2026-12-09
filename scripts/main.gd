@@ -42,7 +42,13 @@ func _update_sharpen() -> void:
 		return
 	var ws := get_window().size
 	var sc := float(_vp.size.x) / maxf(float(ws.x), 1.0)
-	if sc >= 0.98:
+	_vp.msaa_3d = Viewport.MSAA_2X if int(GameSession.settings.get("msaa", 0)) >= 2 else Viewport.MSAA_DISABLED
+	# o controle "Nitidez" das opções manda quando existir (0 = desligado)
+	var user_sharp: float = float(GameSession.settings.get("sharpen", -1.0))
+	if sc >= 0.98 and user_sharp <= 0.01:
+		_tex.material = null
+		return
+	if user_sharp == 0.0:
 		_tex.material = null
 		return
 	if _sharpen_mat == null:
@@ -50,7 +56,10 @@ func _update_sharpen() -> void:
 		sh.code = SHARPEN
 		_sharpen_mat = ShaderMaterial.new()
 		_sharpen_mat.shader = sh
-	_sharpen_mat.set_shader_parameter("amount", clampf(0.12 + (1.0 - sc) * 0.5, 0.0, 0.45))
+	var amt := clampf(0.12 + (1.0 - sc) * 0.5, 0.0, 0.45)
+	if user_sharp > 0.0:
+		amt = clampf(user_sharp, 0.0, 0.8)
+	_sharpen_mat.set_shader_parameter("amount", amt)
 	_tex.material = _sharpen_mat
 
 ## O Godot em modo Compatibilidade não tem "escala 3D": renderizamos o mundo num SubViewport menor e esticamos na tela.
@@ -150,6 +159,8 @@ var _scale_now := -1.0
 
 ## Resolução automática: se o FPS cair, o jogo reduz a resolução 3D sozinho; se sobrar FPS, volta a aumentar (até o limite do preset).
 func _adapt_scale(dt: float) -> void:
+	if not bool(GameSession.settings.get("auto_res", true)):
+		return
 	if not in_game or world == null or not world.ready_to_play:
 		return
 	_fps_acc += dt
