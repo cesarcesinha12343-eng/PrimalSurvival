@@ -649,7 +649,7 @@ func close() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _open_inv(tab: String) -> void:
-	inv_tab = tab if tab in ["inv", "craft", "profile", "options"] else "inv"
+	inv_tab = tab if tab in ["inv", "craft", "engrams", "profile", "options"] else "inv"
 	container_cid = -1
 	open("inv")
 
@@ -751,6 +751,7 @@ func _refresh_inv() -> void:
 	_queue_bars.clear()
 	_tab_row.add_child(_tab_btn("Meu inventário", "inv"))
 	_tab_row.add_child(_tab_btn("Craftar", "craft"))
+	_tab_row.add_child(_tab_btn("Engramas", "engrams"))
 	_tab_row.add_child(_tab_btn("Perfil", "profile"))
 	_tab_row.add_child(_tab_btn("Configurações", "options"))
 	var sp := Control.new()
@@ -760,6 +761,7 @@ func _refresh_inv() -> void:
 	match inv_tab:
 		"inv": _tab_inventory()
 		"craft": _tab_craft()
+		"engrams": ext.tab_engrams(_inv_body)
 		"profile": _tab_profile()
 		"options": _tab_options()
 
@@ -1217,6 +1219,11 @@ func _tab_options() -> void:
 
 func _fill_attr(vb: VBoxContainer) -> void:
 	vb.add_child(UIKit.label("Nível %d    XP %d/%d    Pontos de atributo: %d" % [pd.lvl, pd.xp, Data.xp_needed(pd.lvl), pd.stat_pts], 22, UIKit.C_ACC))
+	var xpb := UIKit.bar(Color(0.45, 0.88, 1.0), Vector2(0, 14))
+	xpb.max_value = float(Data.xp_needed(pd.lvl))
+	xpb.value = float(pd.xp)
+	vb.add_child(xpb)
+	vb.add_child(UIKit.label("Pontos de engrama: %d    Para o próximo nível: %d XP" % [pd.eng_pts, Data.xp_needed(pd.lvl) - pd.xp], 17, UIKit.C_DIM))
 	var vals := {"hp": "%d" % pd.max_hp(), "stam": "%d" % pd.max_stam(), "o2": "%d" % pd.max_o2(), "food": "%d" % pd.max_food(), "water": "%d" % pd.max_water(),
 		"weight": "%d kg" % pd.weight_cap(), "melee": "%d%%" % (pd.melee_mul() * 100.0), "speed": "%d%%" % (pd.speed_mul() * 100.0), "fort": "%d" % pd.fort(), "craft": "%d%%" % (pd.craft_mul() * 100.0)}
 	for k in PlayerData.STAT_ORDER:

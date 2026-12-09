@@ -98,5 +98,15 @@ func _ready() -> void:
 		_check(Data.items.has(id) and not Data.recipe(id).is_empty() and Data.engrams.has(id), "item e receita de %s" % id)
 	_check(Data.nodes.rock.extra.has("metal_bruto"), "rochas dão minério de metal")
 	_check(UIKit.icon_tex("lingote_metal") != null and UIKit.icon_tex("peito_metal") != null, "itens de metal têm ícone")
+	# H: tela Engramas
+	w.pd.eng_pts = 50
+	w.pd.lvl = 12
+	h._open_inv("engrams")
+	_check(h.inv_tab == "engrams" and h._inv_body.get_child_count() > 0, "aba Engramas abre")
+	var antes: int = w.pd.learned.size()
+	w.learn("lanca")
+	_check(w.pd.learned.size() == antes + 1, "aprender engrama pela tela funciona")
+	h._open_inv("profile")
+	_check(h.inv_tab == "profile", "aba Você com barra de XP abre")
 	print("RESULTADO: ", "OK" if fails == 0 else "%d falha(s)" % fails)
 	get_tree().quit()

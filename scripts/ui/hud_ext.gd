@@ -157,3 +157,71 @@ func _member_row(b: Dictionary) -> Control:
 			var txt: String = hud.world.bots.converse(id, str(c[1]))
 			hud._on_toast("%s: %s" % [str(b.name), txt], "info"), Vector2(150, 56), 19))
 	return row
+
+# ---------------------------------------------------------------- tela Engramas (pendência 90)
+var _eng_filter := "todos"
+
+func _ingredients_text(id: String) -> String:
+	var r: Dictionary = Data.recipe(id)
+	if r.is_empty():
+		return "Estrutura"
+	var parts: Array = []
+	for k in r["in"]:
+		parts.append("%d %s" % [int(r["in"][k]), str(Data.items[k].name)])
+	return ", ".join(parts)
+
+func tab_engrams(body: HBoxContainer) -> void:
+	var pd := hud.pd
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 8)
+	body.add_child(col)
+	col.add_child(UIKit.label("Engramas   Nível %d   Pontos disponíveis: %d" % [pd.lvl, pd.eng_pts], 24, UIKit.C_ACC))
+	var fr := HBoxContainer.new()
+	fr.add_theme_constant_override("separation", 8)
+	for f in [["Todos", "todos"], ["Aprendidos", "aprendido"], ["Disponíveis", "disponivel"], ["Bloqueados", "bloqueado"]]:
+		var key: String = f[1]
+		fr.add_child(UIKit.button(str(f[0]), func():
+			_eng_filter = key
+			hud._refresh_inv(), Vector2(190, 46), 18, _eng_filter == key))
+	col.add_child(fr)
+	var lv := VBoxContainer.new()
+	lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lv.add_theme_constant_override("separation", 6)
+	var ids := Data.engrams.keys()
+	ids.sort_custom(func(a, b): return int(Data.engrams[a].lvl) < int(Data.engrams[b].lvl))
+	var last_lvl := -1
+	var shown := 0
+	for id in ids:
+		var e: Dictionary = Data.engrams[id]
+		var got := pd.learned.has(id)
+		var can := pd.can_learn(id)
+		var state := "aprendido" if got else ("disponivel" if can else "bloqueado")
+		if _eng_filter != "todos" and state != _eng_filter:
+			continue
+		if int(e.lvl) != last_lvl:
+			last_lvl = int(e.lvl)
+			lv.add_child(UIKit.label("— Nível %d —" % last_lvl, 18, UIKit.C_DIM))
+		shown += 1
+		var nm := str(Data.items[id].name) if Data.items.has(id) else str(Data.structures[id].name)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		row.add_child(UIKit.icon_rect(str(id), 48))
+		var tv := VBoxContainer.new()
+		tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var colr := UIKit.C_GOOD if got else (UIKit.C_TXT if can else UIKit.C_DIM)
+		tv.add_child(UIKit.label("%s   (custo %d)" % [nm, int(e.cost)], 20, colr))
+		tv.add_child(UIKit.label(_ingredients_text(id), 14, UIKit.C_DIM))
+		row.add_child(tv)
+		if got:
+			row.add_child(UIKit.label("Aprendido", 17, UIKit.C_GOOD))
+		else:
+			var b := UIKit.button("Aprender" if int(pd.lvl) >= int(e.lvl) else "Nv %d" % int(e.lvl), func():
+				hud.world.learn(id)
+				hud._refresh_inv(), Vector2(130, 46), 17, can)
+			b.disabled = not can
+			row.add_child(b)
+		lv.add_child(row)
+	if shown == 0:
+		lv.add_child(UIKit.label("Nenhum engrama neste filtro.", 20, UIKit.C_DIM))
+	col.add_child(hud._scroll(lv, "engrams"))
