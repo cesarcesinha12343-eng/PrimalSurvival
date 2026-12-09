@@ -1120,8 +1120,12 @@ func use_action() -> void:
 	if player.mount != null:
 		dismount()
 		return
+	# Mapa na mão: USAR sempre abre o mapa, mesmo com árvore/pedra/água na frente
+	if pd.held_id() != "" and bool(Data.items.get(pd.held_id(), {}).get("map", false)):
+		map_requested.emit()
+		return
 	var t := find_target()
-	if t.is_empty() or (bool(Data.items.get(pd.held_id(), {}).get("map", false)) and t.kind == "water"):
+	if t.is_empty():
 		use_item(pd.sel)
 		return
 	match t.kind:

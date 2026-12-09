@@ -26,7 +26,7 @@ func setup(w: World) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_btn = {
-		"jump": {"label": "Pular", "r": 66.0, "id": -1, "toggle": false, "on": false},
+		"jump": {"label": "Pular", "r": 84.0, "id": -1, "toggle": false, "on": false},
 		"atk": {"label": "Atacar", "r": 72.0, "id": -1, "toggle": false, "on": false},
 		"use": {"label": "Usar", "r": 58.0, "id": -1, "toggle": false, "on": false},
 		"crouch": {"label": "Agachar", "r": 40.0, "id": -1, "toggle": true, "on": false},
@@ -51,7 +51,7 @@ func _centers() -> Dictionary:
 	var W := size.x
 	var H := size.y
 	# todos À DIREITA e ACIMA da barra de itens (que fica embaixo no centro): nada cobre os slots
-	var c := {"atk": Vector2(W - 125, H - 130), "jump": Vector2(W - 125, H - 285), "use": Vector2(W - 275, H - 300), "crouch": Vector2(W - 60, H - 405), "ammo": Vector2(W - 235, H - 420)}
+	var c := {"atk": Vector2(W - 125, H - 130), "jump": Vector2(W - 118, H - 305), "use": Vector2(W - 275, H - 300), "crouch": Vector2(W - 60, H - 405), "ammo": Vector2(W - 235, H - 420)}
 	for k in c:
 		c[k] += _off(k)
 	return c
@@ -193,7 +193,7 @@ func _draw() -> void:
 		sb.bg_color = Color(0.3, 0.8, 1.0, 0.6) if on else Color(0.03, 0.14, 0.22, 0.55)
 		sb.border_color = Color(0.45, 0.88, 1.0, 0.85)
 		sb.set_border_width_all(3)
-		sb.set_corner_radius_all(int(rr * 0.32))
+		sb.set_corner_radius_all(int(rr * 0.58))
 		draw_style_box(sb, Rect2(c[k] - Vector2(rr, rr * 0.8), Vector2(rr * 2.0, rr * 1.6)))
 		var fs := int((22 if b.r > 50.0 else 16) * _scl(k))
 		var w := f.get_string_size(b.label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x

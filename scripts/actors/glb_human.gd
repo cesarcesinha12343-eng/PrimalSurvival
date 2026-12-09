@@ -100,9 +100,17 @@ static func _mat(c: Color, rough := 0.9) -> StandardMaterial3D:
 	m.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT
 	return m
 
+## Aparência de uma pessoa; o jogador (variante 0) usa a pele escolhida no Perfil ("skin_light" nas opções).
+static func look_of(variant: int) -> Dictionary:
+	var look: Dictionary = LOOKS[variant % LOOKS.size()]
+	if variant == 0 and GameSession.settings.has("skin_light"):
+		look = look.duplicate()
+		look["light"] = bool(GameSession.settings.skin_light)
+	return look
+
 static func build(variant: int, shadows: bool = false) -> Node3D:
 	var root_clothes: MeshInstance3D = null
-	var look: Dictionary = LOOKS[variant % LOOKS.size()]
+	var look: Dictionary = look_of(variant)
 	var sex: String = look.sex
 	var scn := _scene(BODY[sex])
 	if scn == null:
@@ -315,7 +323,7 @@ static func _make_arms(sex: String, body: MeshInstance3D) -> ArrayMesh:
 ## Braços e mãos em primeira pessoa (mesmo corpo e roupa do personagem). Tem os pivôs armL/R, foreL/R, fingL/Rn, thumbL/R
 ## com os mesmos nomes do antigo fp_arms; o GlbHumanSync move os ossos.
 static func build_fp(variant: int) -> Node3D:
-	var look: Dictionary = LOOKS[variant % LOOKS.size()]
+	var look: Dictionary = look_of(variant)
 	var sex: String = look.sex
 	var scn := _scene(BODY[sex])
 	if scn == null:

@@ -728,7 +728,7 @@ func _tab_btn(label: String, key: String) -> Button:
 	var b := UIKit.button(label, func():
 		inv_tab = key
 		container_cid = -1
-		_refresh_inv(), Vector2(190, 54), 22, inv_tab == key)
+		_refresh_inv(), Vector2(240, 54), 22, inv_tab == key)
 	return b
 
 func _refresh_inv() -> void:
@@ -739,8 +739,8 @@ func _refresh_inv() -> void:
 	for c in _inv_body.get_children():
 		c.queue_free()
 	_queue_bars.clear()
-	_tab_row.add_child(_tab_btn("Inventário", "inv"))
-	_tab_row.add_child(_tab_btn("Fabricar", "craft"))
+	_tab_row.add_child(_tab_btn("Meu inventário", "inv"))
+	_tab_row.add_child(_tab_btn("Craftar", "craft"))
 	_tab_row.add_child(_tab_btn("Perfil", "profile"))
 	_tab_row.add_child(_tab_btn("Configurações", "options"))
 	var sp := Control.new()
@@ -793,11 +793,20 @@ func _grid(cols: int) -> GridContainer:
 	g.add_theme_constant_override("v_separation", 6)
 	return g
 
-func _scroll(child: Control) -> ScrollContainer:
+var _scroll_pos := {}
+
+## Lista que ROLA com o dedo (mesmo arrastando por cima dos botões) e que NÃO volta ao topo quando a tela é refeita.
+func _scroll(child: Control, key: String = "") -> ScrollContainer:
 	var sc := ScrollContainer.new()
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.scroll_deadzone = 18
 	sc.add_child(child)
+	if key != "":
+		var pos: int = int(_scroll_pos.get(key, 0))
+		if pos > 0:
+			sc.set_deferred("scroll_vertical", pos)
+		sc.get_v_scroll_bar().value_changed.connect(func(v): _scroll_pos[key] = int(v))
 	return sc
 
 func _tab_inventory() -> void:
@@ -959,7 +968,7 @@ func _tab_craft() -> void:
 		hb.add_theme_constant_override("separation", 10)
 		var ic := UIKit.icon_rect(out_id, 54)
 		hb.add_child(ic)
-		var nl := UIKit.label("%s%s" % [Data.items[out_id].name, (" x%d" % int(r.out[out_id])) if int(r.out[out_id]) > 1 else ""], 21, UIKit.C_TXT if can else UIKit.C_DIM)
+		var nl := UIKit.label("%s%s   Nv %d" % [Data.items[out_id].name, (" x%d" % int(r.out[out_id])) if int(r.out[out_id]) > 1 else "", int(r.level)], 21, UIKit.C_TXT if can else UIKit.C_DIM)
 		nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		hb.add_child(nl)
@@ -993,7 +1002,7 @@ func _tab_craft() -> void:
 		lb.disabled = not pd.can_learn(id)
 		er.add_child(lb)
 		lv.add_child(er)
-	left.add_child(_scroll(lv))
+	left.add_child(_scroll(lv, "craft"))
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.add_theme_constant_override("separation", 8)
@@ -1063,6 +1072,19 @@ func _tab_profile() -> void:
 	_inv_body.add_child(right)
 	right.add_child(UIKit.label("Sobrevivente: %s" % pd.pname, 24, UIKit.C_ACC))
 	right.add_child(UIKit.label("Criaturas domadas: %d    Abates: %d" % [pd.tames, pd.kills], 19))
+	# escolha de pele (pendência 18): vale ao entrar de novo no mundo
+	right.add_child(UIKit.label("Pele do seu personagem", 20, UIKit.C_ACC))
+	var skin_row := HBoxContainer.new()
+	skin_row.add_theme_constant_override("separation", 10)
+	var cur_light: bool = bool(GameSession.settings.get("skin_light", false))
+	for opt in [["Pele clara", true], ["Pele escura", false]]:
+		var is_light: bool = opt[1]
+		skin_row.add_child(UIKit.button(str(opt[0]), func():
+			GameSession.settings.skin_light = is_light
+			GameSession.save_settings()
+			_on_toast("Pele salva. Ela muda quando você entrar de novo no mundo.", "info")
+			_refresh_inv(), Vector2(200, 52), 20, cur_light == is_light))
+	right.add_child(skin_row)
 	right.add_child(UIKit.label("Suba de nível para ganhar pontos de atributo e de engrama.", 16, UIKit.C_DIM))
 
 func _tab_options() -> void:

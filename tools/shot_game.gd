@@ -24,5 +24,9 @@ func _ready() -> void:
 		pass
 	for i in 260:
 		await get_tree().process_frame
+	if args.size() > 4 and args[4] == "craft":
+		main.hud._open_inv("craft")
+		for i in 10:
+			await get_tree().process_frame
 	get_viewport().get_texture().get_image().save_png(out)
 	get_tree().quit()
