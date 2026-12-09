@@ -36,7 +36,7 @@ var _t_tor: ProgressBar
 var _t_tame: ProgressBar
 var _flash: ColorRect
 var _full_map: MapDraw
-var map_tex: ImageTexture
+var map_tex: Texture2D
 var sel_slot := -1
 var container_cid := -1
 var cur_creature: Creature
@@ -125,22 +125,24 @@ func setup(w: World) -> void:
 
 # ------------------------------------------------------------------ construção da interface
 func _make_map_texture() -> void:
+	# o minimapa vem pronto (assets/map/minimap.png, gerado junto com o mundo): abrir é instantâneo
+	var path := "res://assets/map/minimap.png"
+	if ResourceLoader.exists(path):
+		map_tex = load(path) as Texture2D
+		return
+	if FileAccess.file_exists(path):
+		map_tex = ImageTexture.create_from_image(Image.load_from_file(path))
+		return
 	var n := WorldGen.N
 	var img := Image.create(n + MAP_PAD * 2, n + MAP_PAD * 2, false, Image.FORMAT_RGB8)
 	img.fill(Color(0.03, 0.12, 0.2))
 	var g := world.gen
-	for cj in n:
-		for ci in n:
+	for cj in range(0, n, 2):
+		for ci in range(0, n, 2):
 			var k := cj * n + ci
-			var h := g.hgt[k]
-			var b := g.bio[k]
+			var b: int = g.bio[k]
 			var c: Color = WorldGen.BIOME_COL[b]
-			if b == WorldGen.Biome.SEA:
-				c = Color(0.1, 0.32, 0.45).lerp(Color(0.03, 0.12, 0.2), clampf(-h / 8.0, 0.0, 1.0))
-			else:
-				var sh := 0.85 + clampf(h / 40.0, 0.0, 0.3)
-				c = Color(c.r * sh, c.g * sh, c.b * sh)
-			img.set_pixel(ci + MAP_PAD, cj + MAP_PAD, c)
+			img.fill_rect(Rect2i(ci + MAP_PAD, cj + MAP_PAD, 2, 2), c)
 	map_tex = ImageTexture.create_from_image(img)
 
 func _build_status() -> void:

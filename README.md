@@ -468,3 +468,10 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 ## v3.8 (derrubar árvore)
 - `resource_field.gd`: `shake`, `thin_to`, `fell` (tronco deitado vira só 1 malha temporária, sem sombra, some em ~25 s).
 - `world.gd::_harvest`: chama os efeitos quando o alvo é árvore. Pendências 69 e 152: 100%.
+
+## v4.0 (celular): MUNDO COM 4 ILHAS (tarefa C, parte 1)
+- **Novo mundo de ~2920 m** (`CHUNKS` 25 → 73): The Island (noroeste), Fjordur (nordeste), Valguero (sudoeste), Ragnarok (sudeste) separadas por oceano, e uma **ilha central** (futura ilha da Indominus) no meio. Spawn na praia ao sul da The Island.
+- **Como foi feito**: `tools/map_ref/make_map.py` lê as imagens de referência (The Island = pergaminho `the_island_pergaminho.png`; as outras três = `composite_4_mapas.png`), separa mar/terra e biomas por cor (`classify.py`, `classify118.py`), cria relevo, zonas, cavernas e vulcões, e grava `island_base.raw` + `assets/map/minimap.png`. Depois `godot --headless --path . --script res://tools/bake_world.gd -- island_base.raw` gera árvores/pedras e grava `assets/map/island.bin` (formato novo ISL2: já traz os vértices suavizados, abre rápido).
+- **Mais leve**: o minimapa vem pronto em PNG (antes o HUD montava 250 mil pixels; seria 2 milhões); os vértices do terreno vêm assados (antes eram calculados na abertura); só ~55% das árvores nascem.
+- `ZONES` (círculos de nascimento e cavernas) agora são gerados do mapa (`world_gen.gd`).
+- **Falta (tarefa C)**: nomes e formato das ilhas no mapa com zonas ainda não desbloqueadas em amarelo; rios/lagos mais fiéis; relevo mais parecido com cada ilha; Fjordur/Valguero/Ragnarok mais detalhados; textura própria por bioma; barcos para atravessar o oceano.
