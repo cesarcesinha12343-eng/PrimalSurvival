@@ -478,3 +478,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 
 ## v3.9 (pernas mais lentas)
 - Passada dos dinos GLB na metade da velocidade (creature.gd), menos "pernas rápidas".
+
+
+## v4.1 (animações mais vivas)
+- Respiração, peito que infla, corpo balançando de lado a lado ao andar, quique leve, cauda com balanço maior, cabeça com mais movimento (glb_anim.gd).

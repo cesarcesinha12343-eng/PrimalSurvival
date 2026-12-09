@@ -77,12 +77,12 @@ void vertex() {
 	d.y -= runv * 0.03 * body_h * smoothstep(0.0, 0.6, u) * y;
 	// cauda
 	float tw = clamp((-u - 0.12) / 0.38, 0.0, 1.0);
-	d += lat * sin(t * 2.4 - u * 7.0 + phase * 0.5) * tw * tw * body_len * (0.018 + 0.05 * walk) * (1.0 - 0.6 * runv);
+	d += lat * sin(t * 2.4 - u * 7.0 + phase * 0.5) * tw * tw * body_len * (0.032 + 0.085 * walk) * (1.0 - 0.5 * runv);
 	d.y += runv * 0.05 * body_h * tw * tw;
 	d += fwd * runv * 0.05 * body_len * clamp((u - 0.2) / 0.3, 0.0, 1.0) * smoothstep(0.3, 0.65, y);
 	// cabeça e pescoço
 	float hw = clamp((u - 0.20) / 0.30, 0.0, 1.0) * smoothstep(0.30, 0.65, y);
-	d.y += (sin(phase * 2.0 + 0.7) * walk * 0.02 + sin(t * 0.9) * 0.008 - eat * 0.22) * body_h * hw;
+	d.y += (sin(phase * 2.0 + 0.7) * walk * 0.045 + sin(t * 0.9) * 0.008 - eat * 0.22) * body_h * hw;
 	d += fwd * (eat * 0.05) * body_len * hw;
 	// ---- COMBATE: preparo (recua) -> golpe (rápido) -> volta
 	float wind = smoothstep(0.0, 0.45, ap) * (1.0 - smoothstep(0.45, 0.5, ap));
@@ -125,6 +125,15 @@ void vertex() {
 	float ww = smoothstep(0.12, 0.9, abs(sn));
 	d.y += sin(flap_ph) * flap * ww * ww * half_w * 0.55;
 	d.y -= sin(flap_ph) * flap * 0.02 * body_h * (1.0 - ww);
+	// VIDA: respiração, peso que passa de um lado a outro, balanço do corpo e olhar curioso
+	float torso = smoothstep(0.25, 0.6, y) * (1.0 - tw * tw);
+	float br = sin(t * 1.9 + phase * 0.0) * (1.0 - sleepv * 0.3);
+	d.y += br * 0.014 * body_h * torso;
+	d += lat * sn * half_w * br * 0.02 * torso;
+	d += lat * sin(phase) * walk * 0.035 * half_w * torso;
+	d.y += abs(cos(phase)) * walk * 0.022 * body_h * smoothstep(0.2, 0.6, y) * (1.0 - runv);
+	d += lat * sin(t * 0.8 + 2.0) * (1.0 - walk) * 0.012 * body_len * clamp((-u) / 0.5, 0.0, 1.0);
+	d += lat * sin(t * 1.3) * (0.04 + 0.03 * walk) * body_len * hw * (1.0 - eat);
 	// dano e sono
 	d += lat * sin(t * 50.0 + y * 6.0) * hurt * 0.012 * body_len;
 	d.y -= sleepv * 0.22 * max(p.y - min_y, 0.0);
