@@ -77,6 +77,7 @@ var _ticker_t := 0.0
 var _chat_btn: Button
 var _cam_btn: Button
 var _log_rt: RichTextLabel
+var ext: HudExt
 const MAP_PAD := 48
 
 func setup(w: World) -> void:
@@ -101,6 +102,8 @@ func setup(w: World) -> void:
 	_build_target()
 	_build_toasts()
 	_build_panels()
+	ext = HudExt.new()
+	ext.setup(self)
 	touch = TouchControls.new()
 	root.add_child(touch)
 	touch.setup(w)
@@ -617,6 +620,7 @@ func open(nm: String) -> void:
 	match nm:
 		"inv": _refresh_inv()
 		"map": _full_map.queue_redraw()
+		"tribe": ext.refresh_tribe()
 		"log":
 			_log_count = -1
 			_refresh_log()

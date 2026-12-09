@@ -1508,6 +1508,35 @@ func speak(b: Dictionary, text: String, force: bool) -> void:
 	if w.player != null and _pd(b) < 70.0:
 		w.npc_speech.emit(int(b.id), str(b.name), text)
 
+## O jogador fez um emote: sobreviventes por perto reagem (e o afeto da Lúcia cresce um pouco).
+func on_player_emote(pos: Vector3, kind: String) -> void:
+	var rep := {
+		"emote_oi": ["Oi, oi! Que bom te ver!", "Eita, um aceno! Oi!", "Oi! Estava com saudade de gente."],
+		"emote_ajuda": ["Calma, estou indo!", "Aguenta aí, já chego!", "Quem te atacou?!"],
+		"emote_venha": ["Já estou indo!", "Tá bom, tô chegando.", "Esperando você me chamar, vou lá!"],
+		"emote_legal": ["Gostei! Mandou bem.", "Boa! Isso aí.", "Também achei!"],
+		"emote_perigo": ["Perigo?! Onde?!", "Ai, ai... vou ficar de olho.", "Sai da frente, vou me esconder!"],
+		"emote_obrig": ["De nada! Estamos juntos.", "Disponha, parceiro.", "Imagina, é um prazer."],
+		"emote_danca": ["Hahaha! Que dança é essa?", "Você dança melhor que eu!", "Bora fazer uma festa na tribo!"],
+		"emote_rir": ["Hehe, você me fez rir também.", "Rá! Boa essa.", "Seu riso é contagiante."],
+	}
+	var lines: Array = rep.get(kind, ["Oi!"])
+	var best: Dictionary = {}
+	var bd := 28.0
+	for b in bots:
+		if float(b.respawn_in) >= 0.0:
+			continue
+		var d := Vector2(float(b.pos.x) - pos.x, float(b.pos.z) - pos.z).length()
+		if d < bd:
+			bd = d
+			best = b
+	if best.is_empty():
+		return
+	best.love = mini(100, int(best.love) + 1)
+	speak(best, _pickr(best, lines), true)
+	if kind == "emote_venha" and bool(best.joined):
+		best.cmd = "follow"
+
 func _ambient(b: Dictionary) -> void:
 	var lines: Array = []
 	if _once(b, "hello") and not bool(b.seeker):
