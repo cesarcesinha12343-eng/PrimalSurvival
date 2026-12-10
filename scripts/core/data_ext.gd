@@ -13,6 +13,19 @@ static func apply(d: Node) -> void:
 	_foods(d)
 	_tools(d)
 	_misc_recipes(d)
+	_more_structures(d)
+	_more_consumables(d)
+	_cosmetics(d)
+
+## Só põe no item os efeitos que existem (zero = não tem), para o jogo saber como usar (comer, curar, nocautear bicho).
+static func _fx(food: float, water: float, heal: float, stam: float, torpor: float, icon: String) -> Dictionary:
+	var e := {"icon": icon}
+	if food != 0.0: e["food"] = food
+	if water != 0.0: e["water"] = water
+	if heal != 0.0: e["heal"] = heal
+	if stam != 0.0: e["stam"] = stam
+	if torpor != 0.0: e["torpor"] = torpor
+	return e
 
 # ------------------------------------------------------------------ de onde vêm os recursos (antes vários eram impossíveis de obter)
 static func _sources(d: Node) -> void:
@@ -178,7 +191,7 @@ static func _foods(d: Node) -> void:
 	for f in [["mejoberry", "Mejobaga", 8, 8, 0, 0, Color(0.85, 0.2, 0.4), "fruta"], ["amarberry", "Amarbaga", 6, 10, 0, 0, Color(0.95, 0.75, 0.2), "fruta"], ["azulberry", "Azulbaga", 4, 16, 0, 0, Color(0.25, 0.4, 0.9), "fruta"],
 			["tintoberry", "Tintobaga", 10, 2, 0, 0, Color(0.6, 0.15, 0.5), "fruta"], ["citronal", "Citronal", 6, 6, 0, 12, Color(0.9, 0.9, 0.3), "fruta"], ["cenoura", "Cenoura-rocha", 14, 2, 0, 0, Color(0.95, 0.5, 0.15), "fruta"],
 			["batata_doce", "Batata-sabor", 16, 0, 0, 0, Color(0.7, 0.4, 0.25), "fruta"], ["cogumelo", "Cogumelo", 9, 2, 0, 0, Color(0.8, 0.75, 0.65), "fruta"]]:
-		d._cat_item(f[0], f[1], "comida", 40, 0.2, f[6], {"food": float(f[2]), "water": float(f[3]), "heal": float(f[4]), "stam": float(f[5]), "icon": f[7]}, {}, 1, "", 1, 0)
+		d._cat_item(f[0], f[1], "comida", 40, 0.2, f[6], _fx(float(f[2]), float(f[3]), float(f[4]), float(f[5]), 0.0, f[7]), {}, 1, "", 1, 0)
 	# pratos e bebidas: id, nome, categoria, comida, água, cura, estamina, ingredientes, nível, estação, ícone
 	for c in [["pao_selvagem", "Pão selvagem", "comida", 40, 0, 0, 0, {"cenoura": 2, "batata_doce": 2}, 4, "fogueira", "fruta_assada"],
 			["geleia_baga", "Geleia de bagas", "comida", 24, 12, 0, 0, {"mejoberry": 3, "amarberry": 2}, 5, "fogueira", "sopa_fruta"],
@@ -200,7 +213,7 @@ static func _foods(d: Node) -> void:
 			["elixir_total", "Elixir completo", "consumível", 40, 60, 100, 100, {"chowder_vida": 1, "cha_energia": 1, "ouro_bruto": 1}, 50, "bancada", "pocao_cura_maior"],
 			["carne_defumada", "Carne defumada", "comida", 58, -6, 0, 0, {"carne_seca": 2, "carvao": 1}, 18, "fogueira", "carne_seca"],
 			["ensopado_dino", "Ensopado de caçador", "comida", 84, 12, 8, 0, {"carne_assada": 3, "batata_doce": 2, "sal": 1, "cenoura": 2}, 26, "fogueira", "ensopado_carne"]]:
-		d._cat_item(c[0], c[1], c[2], 20, 0.4, Color(0.7, 0.45, 0.25), {"food": float(c[3]), "water": float(c[4]), "heal": float(c[5]), "stam": float(c[6]), "icon": c[10]}, c[7], 1, c[9], int(c[8]), 8 + int(c[8]))
+		d._cat_item(c[0], c[1], c[2], 20, 0.4, Color(0.7, 0.45, 0.25), _fx(float(c[3]), float(c[4]), float(c[5]), float(c[6]), 0.0, c[10]), c[7], 1, c[9], int(c[8]), 8 + int(c[8]))
 
 # ------------------------------------------------------------------ ferramentas melhores
 static func _tools(d: Node) -> void:
@@ -217,3 +230,81 @@ static func _misc_recipes(d: Node) -> void:
 	for r in [["pasta_pele", "Pele curtida", "recurso", {"pele": 3, "sal": 1}, 1, "fogueira", 12], ["fio_ouro", "Fio de ouro", "recurso", {"lingote_ouro": 1}, 4, "bancada", 44], ["vidro_estufa", "Vidro", "recurso", {"cristal": 2, "carvao": 1}, 1, "fogueira", 30],
 			["cimento_forte", "Cimento reforçado", "recurso", {"pasta_cimento": 2, "polimero": 1}, 1, "bancada", 40], ["isca_dino", "Isca de bicho", "consumível", {"carne_crua": 2, "narcobaga": 1}, 1, "fogueira", 14]]:
 		d._cat_item(r[0], r[1], r[2], 100, 0.3, Color(0.8, 0.75, 0.6), {"icon": "couro" if r[0] == "pasta_pele" else "pedra"}, r[3], r[4], r[5], int(r[6]), 10 + int(r[6]))
+
+# ------------------------------------------------------------------ v6.2: mais materiais de construção, armários e estantes
+static func _more_structures(d: Node) -> void:
+	var tiers := [["madeira_forte", "de madeira reforçada", Color(0.42, 0.28, 0.16), false, "madeira", 2.2, 8], ["obsidiana", "de obsidiana", Color(0.1, 0.1, 0.14), false, "obsidiana", 1.2, 36],
+		["cristal", "de cristal", Color(0.5, 0.85, 0.95), false, "cristal", 0.7, 52]]
+	for tier in tiers:
+		for b in ["fundacao", "parede", "porta", "teto", "cerca"]:
+			var sid := "%s_%s" % [b, tier[0]]
+			if d.structures.has(sid):
+				continue
+			var d0: Dictionary = d.structures[b]
+			var dd := d0.duplicate(true)
+			dd.name = "%s %s" % [d0.name, tier[1]]
+			dd.base = b
+			dd.tint = tier[2]
+			dd.metal = tier[3]
+			var cost := {tier[4]: maxi(4, int(float(d0.cost.get("madeira", 6)) * float(tier[5])))}
+			if tier[4] == "madeira":
+				cost["fibra"] = 6
+			dd.cost = cost
+			dd.level = int(tier[6]) + int(d0.level)
+			d.structures[sid] = dd
+			d._it(sid, dd.name, "estrutura", 20, 2.0, tier[2], {"struct": sid, "icon": b})
+			d.recipes.append({"id": sid, "in": cost, "out": {sid: 1}, "station": "", "time": 4.0, "level": int(dd.level), "xp": 10})
+			d.engrams[sid] = {"kind": "struct", "lvl": int(dd.level), "cost": maxi(1, int(int(dd.level) / 4))}
+	# armários e estantes (caixas com capacidades diferentes)
+	for bx in [["estante", "Estante", 20, Color(0.5, 0.36, 0.2), false, {"madeira": 14, "fibra": 4}, 6], ["armario", "Armário", 45, Color(0.45, 0.32, 0.18), false, {"madeira": 24, "couro": 4}, 14],
+			["despensa", "Despensa", 70, Color(0.55, 0.42, 0.25), false, {"madeira": 24, "sal": 4, "fibra": 8}, 20], ["arca_pele", "Arca de pele", 35, Color(0.5, 0.35, 0.25), false, {"pele": 10, "madeira": 8}, 18],
+			["cofre_obsidiana", "Cofre de obsidiana", 100, Color(0.1, 0.1, 0.14), true, {"obsidiana": 18, "lingote_metal": 6}, 40], ["cofre_cristal", "Cofre de cristal", 130, Color(0.5, 0.85, 0.95), true, {"cristal": 14, "lingote_metal": 10}, 56],
+			["baú_grande", "Baú grande de metal", 120, Color(0.65, 0.68, 0.74), true, {"lingote_metal": 24, "madeira": 8}, 34], ["caixa_municao", "Caixa de munição", 30, Color(0.35, 0.4, 0.3), true, {"lingote_metal": 6, "madeira": 4}, 24]]:
+		var key: String = str(bx[0]).replace("ú", "u")
+		if d.structures.has(key):
+			continue
+		var db: Dictionary = d.structures["bau"].duplicate(true)
+		db.name = bx[1]
+		db.base = "bau"
+		db.container = bx[2]
+		db.tint = bx[3]
+		db.metal = bx[4]
+		db.cost = bx[5]
+		db.level = bx[6]
+		d.structures[key] = db
+		d._it(key, bx[1], "estrutura", 20, 3.0, bx[3], {"struct": key, "icon": "bau"})
+		d.recipes.append({"id": key, "in": bx[5], "out": {key: 1}, "station": "", "time": 5.0, "level": bx[6], "xp": 14})
+		d.engrams[key] = {"kind": "struct", "lvl": bx[6], "cost": maxi(1, int(int(bx[6]) / 4))}
+
+# ------------------------------------------------------------------ v6.2: poções, drogas e bebidas (cura, estamina, nocaute)
+static func _more_consumables(d: Node) -> void:
+	# id, nome, comida, água, cura, estamina, torpor, ingredientes, nível, estação, ícone
+	for c in [["cura_leve", "Cura leve", 0, 0, 30, 0, 0, {"fibra": 4, "mejoberry": 1}, 3, "", "bandagem"],
+			["cura_total", "Cura total", 0, 0, 250, 0, 0, {"pocao_cura_maior": 2, "cristal": 1}, 60, "bancada", "pocao_cura_maior"],
+			["adrenalina", "Adrenalina", 0, 0, 0, 250, 0, {"estimulante": 2, "citronal": 2}, 36, "bancada", "estimulante"],
+			["pilula_energia", "Pílula de energia", 0, 0, 0, 80, 0, {"citronal": 2, "sal": 1}, 12, "bancada", "estimulante"],
+			["suco_gelado", "Suco gelado", 8, 50, 0, 20, 0, {"azulberry": 3, "sal": 1}, 10, "", "suco_fruta"],
+			["agua_mineral", "Água mineral", 0, 75, 0, 0, 0, {"cantil_agua": 1, "sal": 2}, 14, "", "cantil_agua"],
+			["cantil_grande", "Cantil grande", 0, 90, 0, 0, 0, {"couro": 4, "corda": 2, "cola": 1}, 12, "bancada", "cantil_agua"],
+			["sedativo", "Sedativo", 0, 0, 0, 0, 120, {"narcotico": 3, "seiva": 1}, 22, "bancada", "narcotico"],
+			["sedativo_forte", "Sedativo concentrado", 0, 0, 0, 0, 200, {"sedativo": 2, "obsidiana": 1}, 44, "bancada", "narcotico_forte"],
+			["cogumelo_dormir", "Cogumelo soporífero", 6, 0, 0, 0, 70, {"cogumelo": 3, "narcobaga": 1}, 16, "fogueira", "narcobaga"],
+			["pomada_curativa", "Pomada curativa", 0, 0, 60, 0, 0, {"seiva": 2, "fibra": 4, "sal": 1}, 8, "fogueira", "bandagem"],
+			["kit_medico", "Kit médico", 0, 0, 200, 20, 0, {"bandagem_grande": 2, "antiveneno": 1, "tecido": 2}, 32, "bancada", "bandagem_grande"],
+			["super_racao", "Super ração", 150, 30, 0, 0, 0, {"racao_especial": 1, "ouro_bruto": 1, "cogumelo": 4}, 62, "bancada", "racao_especial"],
+			["energetico", "Energético", 0, 30, 0, 180, 0, {"citronal": 4, "tintoberry": 3, "seiva": 2}, 30, "bancada", "suco_energia"]]:
+		d._cat_item(c[0], c[1], "consumível", 20, 0.3, Color(0.8, 0.5, 0.5), _fx(float(c[2]), float(c[3]), float(c[4]), float(c[5]), float(c[6]), c[10]), c[7], 1, c[9], int(c[8]), 10 + int(c[8]))
+	# efeito de nocaute: usa "torpor" como no resto do jogo; itens sem comida/cura/água só funcionam como consumível de nocaute para bichos
+
+# ------------------------------------------------------------------ v6.2: roupas e chapéus (pouca defesa, mas dão calor ou frescor)
+static func _cosmetics(d: Node) -> void:
+	# id, nome, slot, defesa, calor, ingredientes, nível, ícone
+	for c in [["chapeu_palha", "Chapéu de palha", "head", 0.01, -4.0, {"fibra": 10}, 2, "cap_fibra"], ["bandana", "Bandana", "head", 0.01, 1.0, {"tecido": 2}, 6, "cap_tecido"],
+			["boina", "Boina", "head", 0.01, 2.0, {"tecido": 3}, 8, "cap_tecido"], ["chapeu_cowboy", "Chapéu de vaqueiro", "head", 0.02, 0.0, {"couro": 6, "tecido": 2}, 12, "cap_couro"],
+			["gorro_pele", "Gorro de pele", "head", 0.02, 9.0, {"pele": 5, "fibra": 3}, 16, "cap_pele"], ["oculos_sol", "Óculos de sol", "head", 0.0, -2.0, {"cristal": 1, "lingote_metal": 1}, 20, "cap_metal"],
+			["camisa_xadrez", "Camisa xadrez", "chest", 0.03, 2.0, {"tecido": 8}, 8, "peito_tecido"], ["jaqueta_couro", "Jaqueta de couro", "chest", 0.05, 4.0, {"couro": 10, "tecido": 3}, 14, "peito_couro"],
+			["casaco_pele", "Casaco de pele", "chest", 0.05, 16.0, {"pele": 12, "fibra": 6}, 20, "peito_pele"], ["colete_tatico", "Colete tático", "chest", 0.1, 3.0, {"tecido": 8, "lingote_metal": 4}, 26, "peito_flak"],
+			["bermuda", "Bermuda", "legs", 0.01, -6.0, {"tecido": 4}, 4, "calca_tecido"], ["calca_jeans", "Calça jeans", "legs", 0.03, 2.0, {"tecido": 8, "fibra": 4}, 10, "calca_tecido"],
+			["calca_pele", "Calça de pele grossa", "legs", 0.05, 12.0, {"pele": 9, "fibra": 4}, 18, "calca_pele"], ["sandalia", "Sandálias", "feet", 0.0, -3.0, {"couro": 2, "fibra": 3}, 3, "bota_fibra"],
+			["tenis", "Tênis", "feet", 0.02, 0.0, {"tecido": 4, "couro": 2}, 9, "bota_tecido"], ["botas_neve", "Botas de neve", "feet", 0.03, 10.0, {"pele": 5, "couro": 3}, 18, "bota_pele"]]:
+		d._cat_item(c[0], c[1], "armadura", 1, 1.2, Color(0.6, 0.55, 0.5), {"armor": {"slot": c[2], "def": float(c[3]), "warm": float(c[4])}, "icon": c[7]}, c[5], 1, "", int(c[6]), 8 + int(c[6]))

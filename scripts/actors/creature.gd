@@ -725,8 +725,8 @@ func try_feed(item_id: String) -> Dictionary:
 			return {"ok": true, "msg": "%s comeu e recuperou vida." % cname, "used": true}
 		return {"ok": false, "msg": "Ela não come isso."}
 	if state == S.KO:
-		if item_id == "narcobaga":
-			torpor = minf(torpor_max, torpor + float(Data.items.narcobaga.torpor))
+		if Data.items.has(item_id) and Data.items[item_id].has("torpor") and not Data.items[item_id].has("arrow"):
+			torpor = minf(torpor_max, torpor + float(Data.items[item_id].torpor))
 			return {"ok": true, "msg": "Torpor aumentado (%d/%d)." % [torpor, torpor_max], "used": true}
 		if not def.food.has(item_id):
 			return {"ok": false, "msg": "%s não aceita isso." % str(def.name)}

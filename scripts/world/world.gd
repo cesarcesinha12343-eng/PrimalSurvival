@@ -1280,7 +1280,7 @@ func _use_creature(c: Creature) -> void:
 	if Vector2(c.position.x - player.global_position.x, c.position.z - player.global_position.z).length() > 4.8 + float(c.def.radius):
 		toast.emit("Chegue mais perto para alimentar.", "info")
 		return
-	if held == "" or not (c.def.food.has(held) or held == "narcobaga"):
+	if held == "" or not (c.def.food.has(held) or Data.items[held].has("torpor")):
 		toast.emit("Segure uma comida (%s) na barra de atalhos." % ", ".join(c.def.food.map(func(f): return Data.items[f].name)), "info")
 		creature_panel.emit(c)
 		return

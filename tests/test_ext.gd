@@ -127,7 +127,7 @@ func _ready() -> void:
 	w.player.apply_view()
 	_check(w.player.cam.near >= 0.1, "3ª pessoa: plano de corte normal")
 	# G v6: catalogo funcional
-	_check(Data.items.size() >= 340, "catálogo tem %d itens" % Data.items.size())
+	_check(Data.items.size() >= 395, "catálogo tem %d itens" % Data.items.size())
 	_check(Data.nodes.rock.extra.has("sal") and Data.nodes.rock.extra.has("ouro_bruto") and Data.nodes.bush.extra.has("mejoberry"), "recursos raros e frutas agora existem na natureza")
 	var tem_pele := 0
 	for sid in Data.species:
@@ -148,5 +148,12 @@ func _ready() -> void:
 	_check(w.ammo_kind() == "arrow" and w.current_ammo() != a0, "arco alterna entre flecha e flecha narcótica")
 	for id in ["adaga", "katana", "estilingue", "fuzil_sniper", "peito_flak", "cap_tek", "parede_vidro", "bau_tek", "cha_energia", "machado_tek", "lingote_ouro"]:
 		_check(Data.items.has(id) and not Data.recipe(id).is_empty() and Data.engrams.has(id), "novo item funcional: %s" % id)
+	for id in ["parede_obsidiana", "armario", "cofre_cristal", "adrenalina", "cura_total", "casaco_pele", "chapeu_palha", "caixa_municao"]:
+		_check(Data.items.has(id) and not Data.recipe(id).is_empty() and Data.engrams.has(id), "novo item (v6.2): %s" % id)
+	for id in Data.items:
+		var it: Dictionary = Data.items[id]
+		if it.has("icon") and not Data.items.has(str(it.icon)) and UIKit.icon_tex(id) == null:
+			_check(false, "ícone faltando para %s (%s)" % [id, it.icon])
+	_check(Data.items.sedativo.has("torpor") and not Data.items.cura_leve.has("torpor") and Data.items.suco_gelado.has("water"), "efeitos só existem quando usados")
 	print("RESULTADO: ", "OK" if fails == 0 else "%d falha(s)" % fails)
 	get_tree().quit()
