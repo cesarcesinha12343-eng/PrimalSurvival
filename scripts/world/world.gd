@@ -947,16 +947,37 @@ func primary_action() -> void:
 
 var ammo_sel := "flecha_narc"
 
+## Tipo de munição da arma na mão (flecha, virote, bala, dardo, cartucho, pedra); o arco usa "arrow".
+func ammo_kind() -> String:
+	var h := pd.held_id()
+	return str(Data.items[h].get("ammo", "arrow")) if h != "" and Data.items.has(h) else "arrow"
+
+## Todas as munições do tipo certo que o jogador TEM na mochila, da mais fraca para a mais forte.
+func ammo_owned() -> Array:
+	var k := ammo_kind()
+	var out: Array = []
+	for id in Data.item_ids:
+		var it: Dictionary = Data.items[id]
+		if it.has("arrow") and str(it.get("akind", "arrow")) == k and pd.inv.count(id) > 0:
+			out.append(id)
+	out.sort_custom(func(a, b): return float(Data.items[a].arrow.dmg) + float(Data.items[a].arrow.torpor) < float(Data.items[b].arrow.dmg) + float(Data.items[b].arrow.torpor))
+	return out
+
 func toggle_ammo() -> void:
-	ammo_sel = "flecha" if ammo_sel == "flecha_narc" else "flecha_narc"
+	var own := ammo_owned()
+	if own.is_empty():
+		toast.emit("Sem munição para esta arma.", "bad")
+		return
+	var i := own.find(ammo_sel)
+	ammo_sel = own[(i + 1) % own.size()]
 	toast.emit("Munição: %s" % Data.items[ammo_sel].name, "info")
 	inventory_changed.emit()
 
 func current_ammo() -> String:
-	if pd.inv.count(ammo_sel) > 0:
-		return ammo_sel
-	var other := "flecha" if ammo_sel == "flecha_narc" else "flecha_narc"
-	return other if pd.inv.count(other) > 0 else ""
+	var own := ammo_owned()
+	if own.is_empty():
+		return ""
+	return ammo_sel if own.has(ammo_sel) else own[0]
 
 func ray_creature(o: Vector3, d: Vector3, maxd: float, skip_tamed: bool = true) -> Dictionary:
 	var best := {}
@@ -976,7 +997,7 @@ func ray_creature(o: Vector3, d: Vector3, maxd: float, skip_tamed: bool = true) 
 func _shoot_bow() -> void:
 	var ammo := current_ammo()
 	if ammo == "":
-		toast.emit("Sem flechas. Fabrique flechas (e flechas narcóticas com narcobagas).", "bad")
+		toast.emit("Sem munição (%s). Fabrique mais na bancada." % {"arrow": "flechas", "bolt": "virotes", "bullet": "balas", "dart": "dardos", "shell": "cartuchos", "stone": "pedras lisas"}.get(ammo_kind(), "munição"), "bad")
 		_cd_attack = 0.5
 		return
 	if pd.stam < 4.0:
@@ -994,7 +1015,8 @@ func _shoot_bow() -> void:
 	_tracer(o + d * 0.8 + Vector3(0, -0.15, 0), end)
 	if not hit.is_empty():
 		var c: Creature = hit.c
-		c.on_hit(player.global_position, float(arrow.dmg) * pd.melee_mul(), float(arrow.torpor) * pd.melee_mul())
+		var rm := float(Data.items[pd.held_id()].get("rmul", 1.0)) if pd.held_id() != "" else 1.0
+		c.on_hit(player.global_position, float(arrow.dmg) * pd.melee_mul() * rm, float(arrow.torpor) * pd.melee_mul() * rm)
 	inventory_changed.emit()
 
 func _tracer(a: Vector3, b: Vector3) -> void:
