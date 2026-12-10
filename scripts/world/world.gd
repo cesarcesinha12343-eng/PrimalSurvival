@@ -381,10 +381,17 @@ func creature_died(c: Creature) -> void:
 	var items := {}
 	for k in c.def.drops:
 		items[k] = int(c.def.drops[k]) + int(c.level / 8)
-	for k in c.stolen:
-		items[k] = int(items.get(k, 0)) + int(c.stolen[k])
-	if not items.is_empty() and showcase == false:
-		_make_container("bag", "Restos de %s" % str(c.def.name), c.position, items, 240.0)
+	# o corpo pode ser golpeado para tirar carne, couro e outros recursos (como no ARK)
+	var hpd := float(c.def.hp)
+	items["carne_crua"] = int(items.get("carne_crua", 0)) + clampi(int(hpd / 14.0), 4, 70)
+	if Data.items.has("pele"):
+		items["pele"] = int(items.get("pele", 0)) + clampi(int(hpd / 35.0), 1, 24)
+	if hpd >= 250.0 and Data.items.has("queratina"):
+		items["queratina"] = int(items.get("queratina", 0)) + clampi(int(hpd / 120.0), 1, 12)
+	c.carcass = items.duplicate()
+	c.carcass_total = items.duplicate()
+	if not c.stolen.is_empty() and showcase == false:
+		_make_container("bag", "Restos de %s" % str(c.def.name), c.position, c.stolen.duplicate(), 240.0)
 	if player != null and c.hp <= 0.0 and Vector2(c.position.x - player.global_position.x, c.position.z - player.global_position.z).length() < 40.0 and _last_attacker_player(c):
 		pd.kills += 1
 		_gain_xp(int(10.0 * (1.0 + c.level * 0.5) * (1.0 + float(c.def.hp) / 300.0)), "Abateu %s" % str(c.def.name))
@@ -898,6 +905,8 @@ func prompt_text() -> String:
 			var c: Creature = target.obj
 			if c.tamed:
 				return "[Usar] Abrir painel" + ("  /  Montar" if c.can_mount() else ("  /  Equipar sela" if bool(c.def.mount) and not c.saddled else ""))
+			if c.state == Creature.S.DEAD:
+				return "[Atacar] Colher carne e couro (faca/machado rende mais)"
 			return "[Usar] Alimentar com o item na mão  /  [Atacar] Bater"
 		"bot":
 			return "[Usar] Conversar com %s" % str(target.name)
@@ -938,12 +947,47 @@ func primary_action() -> void:
 		_harvest(int(t.id))
 	elif t.kind == "creature":
 		var c: Creature = t.obj
+		if c.state == Creature.S.DEAD and not c.tamed:
+			if float(t.dist) < 3.8 + float(c.def.radius):
+				_harvest_corpse(c)
+			return
 		if c.tamed:
 			return
 		if float(t.dist) < 3.6 + float(c.def.radius):
 			var w := Data.weapon_of(pd.held_id())
 			c.on_hit(player.global_position, float(w.dmg) * pd.melee_mul(), float(w.torpor) * pd.melee_mul())
 			_wear_tool()
+
+## Bater no corpo do dino: cada golpe tira uma parte (facas/machados rendem mais); no fim o corpo some.
+func _harvest_corpse(c: Creature) -> void:
+	if c.carcass.is_empty():
+		return
+	var hid := pd.held_id()
+	var cutter := hid != "" and (hid.begins_with("faca") or hid.begins_with("adaga") or hid.begins_with("machete") or hid.begins_with("machado") or hid.begins_with("espada") or hid.begins_with("katana") or hid.begins_with("foice") or hid.begins_with("lanca"))
+	var parts := 4 if cutter else 8
+	var got := []
+	for k in c.carcass.keys():
+		var tot := int(c.carcass_total.get(k, 1))
+		var n := mini(int(c.carcass[k]), maxi(1, int(ceil(float(tot) / float(parts)))))
+		if n <= 0:
+			continue
+		var left: int = pd.inv.add(k, n)
+		var taken := n - left
+		c.carcass[k] = int(c.carcass[k]) - taken
+		if c.carcass[k] <= 0:
+			c.carcass.erase(k)
+		if taken > 0:
+			got.append("+%d %s" % [taken, Data.items[k].name])
+		if left > 0:
+			toast.emit("Sem espaço no inventário.", "bad")
+			break
+	c._blood(8, c.position)
+	if not got.is_empty():
+		toast.emit("  ".join(got), "item")
+	_wear_tool()
+	inventory_changed.emit()
+	if c.carcass.is_empty():
+		c.dead_t = 121.0   # corpo vazio: some
 
 var ammo_sel := "flecha_narc"
 

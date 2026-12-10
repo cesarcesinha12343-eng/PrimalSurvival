@@ -50,6 +50,8 @@ var visual: Node3D
 var anim := VoxelAnimator.new()
 var label: Label3D
 var dead_t := 0.0
+var carcass := {}   # o que dá para tirar do corpo batendo (carne, couro...)
+var carcass_total := {}
 var prey: Creature = null
 var hunt_cd := 0.0
 var spit_cd := 0.0
@@ -687,6 +689,7 @@ func on_hit(from: Vector3, damage: float, tor: float) -> void:
 		return
 	hurt_t = 0.35
 	hp -= damage
+	_blood(clampi(int(damage * 0.5) + 4, 4, 18), from)
 	if state == S.KO and not tamed:
 		te = maxf(0.0, te - 0.015)
 	torpor = minf(torpor + tor, torpor_max)
@@ -706,12 +709,65 @@ func on_hit(from: Vector3, damage: float, tor: float) -> void:
 	else:
 		_flee(from)
 
+## Sangue: respingos ao tomar dano (poucas partículas, 1 só disparo; leve para o celular).
+func _blood(n: int, from: Vector3) -> void:
+	if not visible or n <= 0:
+		return
+	var p := CPUParticles3D.new()
+	p.one_shot = true
+	p.emitting = true
+	p.amount = n
+	p.lifetime = 0.7
+	p.explosiveness = 1.0
+	p.direction = Vector3(0, 1, 0)
+	p.spread = 70.0
+	p.initial_velocity_min = 1.5
+	p.initial_velocity_max = 4.0
+	p.gravity = Vector3(0, -12.0, 0)
+	p.scale_amount_min = 0.5
+	p.scale_amount_max = 1.0
+	var m := SphereMesh.new()
+	m.radius = 0.05
+	m.height = 0.1
+	m.radial_segments = 4
+	m.rings = 2
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.6, 0.02, 0.02)
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.material = mat
+	p.mesh = m
+	p.position = Vector3(0, float(def.height) * 0.55 + alt, 0)
+	add_child(p)
+	get_tree().create_timer(1.2).timeout.connect(p.queue_free)
+
+## Poça de sangue no chão debaixo do corpo (some junto com o corpo).
+func _blood_pool() -> void:
+	if not visible:
+		return
+	var q := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	var r := clampf(float(def.radius) * 1.4, 0.6, 4.0)
+	pm.size = Vector2(r * 2.0, r * 2.0)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.45, 0.02, 0.02, 0.0)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	pm.material = mat
+	q.mesh = pm
+	q.position = Vector3(0, 0.06, 0)
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(q)
+	var tw := q.create_tween()
+	tw.tween_property(mat, "albedo_color:a", 0.8, 6.0)   # a poça vai se espalhando devagar
+
 func die() -> void:
 	if state == S.DEAD:
 		return
 	state = S.DEAD
 	speed = 0.0
 	hp = 0.0
+	_blood(26, position + Vector3(0, 2, 0))
+	_blood_pool()
 	if rider != null:
 		world.dismount()
 	if label != null:

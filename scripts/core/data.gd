@@ -19,6 +19,7 @@ func _init() -> void:
 	_add_species_saddles()
 	_build_catalog()
 	DataExt.apply(self)
+	DataArk.apply(self)
 
 func _it(id: String, nm: String, cat: String, stack: int, w: float, col: Color, extra: Dictionary = {}) -> void:
 	var d := {"id": id, "name": nm, "cat": cat, "stack": stack, "w": w, "color": col}

@@ -570,3 +570,8 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - **Barras de status (v4.2):** movidas para o canto superior direito, estilo ARK (barra com o ícone ao lado). Ícones `st_hp`, `st_stam`, `st_food`, `st_water`, `st_weight`, `st_o2` desenhados por nós. Não consegui abrir o jogo novo aqui (ele usa os assets das 4 ilhas), então NÃO conferi em captura: confirme no celular.
 - **Árvore (152):** outra IA já fez a árvore balançar, afinar e cair (v3.8); descartei a minha versão para não duplicar.
 - Ferramentas: `tools/shot_orient.gd`, `tools/shot_yawtest.gd`, `tools/shot_flyer_glb.gd`.
+
+## v6.3 (G: mais itens + corpo de dino)
+- `scripts/core/data_ark.gd` (arquivo novo, não mexe no data_ext.gd da outra IA): decoração (mesa, banco, cadeira, tapete, pilar, viga, escada, rampa, portões, grade, placa, estandarte, totem, vaso, muro, estátua, tocha de parede, poste de luz, barril), estações (fogueira de pedra, churrasqueira, forja, bancada de pedra), pesca (vara, isca, peixe cru/assado, sopa), bússola, saco de dormir, algemas, kit de reparo, esterco, fertilizante, 6 sementes e mais comidas. Total: **481 itens**.
+- Corpo de dino: ao tomar dano sai sangue (respingos), ao morrer a poça de sangue cresce no chão. O corpo fica e dá para BATER nele para colher carne crua, pele e queratina (faca/machado/espada rendem mais, 4 golpes; sem ferramenta 8); quando acaba o corpo some. Antes só nascia uma sacola de restos.
+- Os itens roubados pelo dino ainda caem numa sacola.
