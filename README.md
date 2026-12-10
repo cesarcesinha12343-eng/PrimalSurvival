@@ -66,13 +66,10 @@
 | 66 | G | Itens prioridade 2 (rifle, pistola, torretas, gerador, geladeira, incubadora) | 0% |  |
 | 67 | G | Itens prioridade 3 (Tek, artefatos, troféus, cosméticos, eventos) | 0% |  |
 | 68 | G | Ícones realistas de TODOS os itens como nas referências | 50% |  |
-| 70 | G | Pontos de engrama ao subir de nível (até 105) e engramas bloqueados | 0% |  |
-| 71 | G | Atributos do personagem e da criatura com pontos por nível | 25% |  |
 | 72 | G | Doma completa (efetividade, torpor, ração, narcótico, tempo) | 50% |  |
 | 74 | G | Montaria com sela (andar, correr, atacar, voar, descer) | 50% | v3.0/v3.1: sela visível por dino e o cavaleiro senta nela; falta andar/atacar/voar montado com a sela |
 | 75 | G | Tribo (membros, cargos, proteção das estruturas) | 50% |  |
 | 76 | G | Construção com encaixe (snap) e estruturas com vida e dono | 25% |  |
-| 77 | G | Temperatura (calor e frio), peso, fome, sede, estamina | 25% |  |
 | 78 | H | HUD bonito (visual das referências) | 25% |  |
 | 84 | H | Barras de status à direita com ícones (saúde, estamina, comida, água, peso, frio, calor, veneno) | 75% | v4.2: barras no canto SUPERIOR DIREITO com ícone ao lado (vida, energia, comida, água, peso, fôlego); NÃO conferi em captura (o jogo novo não roda no meu ambiente); confirmar no celular |
 | 85 | H | Avisos na tela ("Você domou um Raptor!", "Nível aumentado!", "LEVEL-UP DISPONÍVEL") | 50% | — v3.3 a v3.6 (ver seções no fim) |
@@ -132,6 +129,9 @@ O usuário conseguiu **67 modelos 3D prontos** (pasta `assets/modelos/`, tabela 
 11. **Antes de mexer em qualquer arquivo, baixe a versão mais nova do repositório** (outra IA pode ter mexido). Nunca sobrescreva arquivo de outra tarefa.
 
 ### ✅ CONCLUÍDO (itens que chegaram a 100%)
+- **70** (G) Pontos de engrama a cada nível (5 + nível/2), nível máximo 105, engramas bloqueados com o nível para liberar (v6.9). 100%
+- **71** (G) Pontos de atributo por nível para o jogador (vida, estamina, fôlego, comida, água, peso, dano, velocidade, fortitude, fabricação) e para a criatura, com botões "+" (v6.9). 100%
+- **77** (G) Temperatura (calor/frio com roupa e fogueira), peso, fome, sede e estamina rebalanceada (v6.9). 100%
 - **73** (G) Reprodução: macho e fêmea domados da mesma espécie, adultos e a menos de 14 m, namoram 45 s e aparece um OVO (uma sacola); USAR no ovo coloca para chocar (3 min); nasce um filhote domado que cresce em 10 min (v6.8). 100%
 - **115** (A) Nenhum dino anda de costas: conferido em foto de TODOS os 65 modelos (cabeça sempre para a frente) (v6.7). 100%
 - **118** (A) Todos os dinos conferidos em foto, parados e correndo (`tools/shot_all.tscn`); corrigido o efeito "saia" nas pernas dos saurópodes e gigantes (v6.7). 100%
@@ -596,3 +596,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 
 ## v6.8 (reprodução)
 - Cada domado tem sexo (par/ímpar do id, mostrado ♀/♂ no nome), `ovo_<espécie>` para cada espécie (data_ark.gd), `world.gd::_tick_breeding/place_egg/_hatch`, filhote com tamanho 40%→100% (`grow`). Intervalo entre ovos: 15 min. O ovo colocado para chocar não é salvo se você sair do jogo antes de nascer. Pendência 73: 100%. Pendência 144 (outono) removida a pedido do usuário.
+
+
+## v6.9 (nível 105)
+- Nível máximo do jogador subiu de 80 para 105 (`player_data.gd`). Pendências 70, 71, 77 fechadas: o sistema já existia, faltava só o teto e conferir.

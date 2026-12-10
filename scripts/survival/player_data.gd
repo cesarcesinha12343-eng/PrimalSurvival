@@ -55,7 +55,7 @@ func encumbered() -> bool:
 func add_xp(n: int) -> bool:
 	xp += n
 	var up := false
-	while xp >= Data.xp_needed(lvl) and lvl < 80:
+	while xp >= Data.xp_needed(lvl) and lvl < 105:
 		xp -= Data.xp_needed(lvl)
 		lvl += 1
 		stat_pts += 1
