@@ -127,7 +127,7 @@ func _ready() -> void:
 	w.player.apply_view()
 	_check(w.player.cam.near >= 0.1, "3ª pessoa: plano de corte normal")
 	# G v6: catalogo funcional
-	_check(Data.items.size() >= 395, "catálogo tem %d itens" % Data.items.size())
+	_check(Data.items.size() >= 430, "catálogo tem %d itens" % Data.items.size())
 	_check(Data.nodes.rock.extra.has("sal") and Data.nodes.rock.extra.has("ouro_bruto") and Data.nodes.bush.extra.has("mejoberry"), "recursos raros e frutas agora existem na natureza")
 	var tem_pele := 0
 	for sid in Data.species:

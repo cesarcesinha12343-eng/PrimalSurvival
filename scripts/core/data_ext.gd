@@ -16,6 +16,8 @@ static func apply(d: Node) -> void:
 	_more_structures(d)
 	_more_consumables(d)
 	_cosmetics(d)
+	_weapon_variants(d)
+	_more_dishes(d)
 
 ## Só põe no item os efeitos que existem (zero = não tem), para o jogo saber como usar (comer, curar, nocautear bicho).
 static func _fx(food: float, water: float, heal: float, stam: float, torpor: float, icon: String) -> Dictionary:
@@ -308,3 +310,31 @@ static func _cosmetics(d: Node) -> void:
 			["calca_pele", "Calça de pele grossa", "legs", 0.05, 12.0, {"pele": 9, "fibra": 4}, 18, "calca_pele"], ["sandalia", "Sandálias", "feet", 0.0, -3.0, {"couro": 2, "fibra": 3}, 3, "bota_fibra"],
 			["tenis", "Tênis", "feet", 0.02, 0.0, {"tecido": 4, "couro": 2}, 9, "bota_tecido"], ["botas_neve", "Botas de neve", "feet", 0.03, 10.0, {"pele": 5, "couro": 3}, 18, "bota_pele"]]:
 		d._cat_item(c[0], c[1], "armadura", 1, 1.2, Color(0.6, 0.55, 0.5), {"armor": {"slot": c[2], "def": float(c[3]), "warm": float(c[4])}, "icon": c[7]}, c[5], 1, "", int(c[6]), 8 + int(c[6]))
+
+# ------------------------------------------------------------------ v6.3: armas em outros materiais (ouro, obsidiana, quitina, queratina)
+static func _weapon_variants(d: Node) -> void:
+	var mats := [["ouro", "de ouro", 1.5, "lingote_ouro", 5, Color(0.95, 0.8, 0.2), 22], ["obsidiana", "de obsidiana", 1.6, "obsidiana", 7, Color(0.1, 0.1, 0.14), 16],
+		["quitina", "de quitina", 1.3, "quitina", 6, Color(0.5, 0.6, 0.35), 10], ["queratina", "de queratina", 1.3, "queratina", 6, Color(0.75, 0.7, 0.55), 10]]
+	for base in ["adaga", "machete", "espada_curta", "pique", "machadinha", "martelo_guerra"]:
+		if not d.items.has(base):
+			continue
+		var b: Dictionary = d.items[base]
+		var lv: int = int(d.engrams[base].lvl)
+		for m in mats:
+			var w: Dictionary = (b.weapon as Dictionary).duplicate()
+			w.dmg = float(w.dmg) * float(m[2])
+			d._cat_item("%s_%s" % [base, m[0]], "%s %s" % [str(b.name), m[1]], "arma", 1, float(b.w), m[5], {"dur": int(float(b.dur) * 1.3), "weapon": w, "model": b.model, "icon": b.icon},
+				{m[3]: int(m[4]), "madeira": 3, "couro": 2}, 1, "bancada", lv + int(m[6]), 20 + lv + int(m[6]))
+
+# ------------------------------------------------------------------ v6.3: mais pratos
+static func _more_dishes(d: Node) -> void:
+	for c in [["espeto_cogumelo", "Espeto de cogumelo", 36, 2, 0, 0, {"cogumelo": 3, "madeira": 1}, 6, "fogueira", "fruta_assada"],
+			["cenoura_assada", "Cenoura assada", 30, 4, 0, 0, {"cenoura": 2}, 3, "fogueira", "fruta_assada"], ["batata_assada", "Batata assada", 38, 0, 0, 0, {"batata_doce": 2}, 3, "fogueira", "fruta_assada"],
+			["salada_baga", "Salada de bagas", 20, 24, 0, 10, {"mejoberry": 2, "azulberry": 2, "amarberry": 2}, 7, "", "sopa_fruta"], ["suco_misto", "Suco misto", 10, 40, 0, 20, {"mejoberry": 2, "citronal": 2, "azulberry": 2}, 9, "", "suco_fruta"],
+			["agua_com_limao", "Água com citronal", 0, 55, 0, 25, {"cantil_agua": 1, "citronal": 2}, 8, "", "cantil_agua"], ["carne_salgada", "Carne salgada", 46, -4, 0, 0, {"carne_assada": 2, "sal": 2}, 10, "fogueira", "carne_seca"],
+			["ensopado_forte", "Ensopado forte", 76, 8, 12, 0, {"carne_assada": 4, "cenoura": 2, "sal": 1}, 22, "fogueira", "ensopado_carne"], ["churrasco_mix", "Churrasco misto", 72, -8, 0, 20, {"churrasco": 2, "pimenta": 0}, 28, "fogueira", "churrasco"],
+			["bolo_baga", "Bolo de bagas", 62, 6, 15, 0, {"mejoberry": 4, "tintoberry": 3, "batata_doce": 2}, 16, "fogueira", "fruta_assada"], ["sopa_pele_dura", "Caldo reforçado", 54, 24, 40, 0, {"caldo_ossos": 1, "cenoura": 2, "cogumelo": 2}, 24, "fogueira", "sopa_cura"],
+			["cha_calmante", "Chá calmante", 0, 28, 25, 0, {"azulberry": 2, "cogumelo": 1}, 9, "fogueira", "suco_fruta"]]:
+		var cost: Dictionary = c[6].duplicate()
+		cost.erase("pimenta")
+		d._cat_item(c[0], c[1], "comida" if int(c[2]) > 0 else "consumível", 20, 0.4, Color(0.75, 0.5, 0.28), _fx(float(c[2]), float(c[3]), float(c[4]), float(c[5]), 0.0, c[9]), cost, 1, c[8], int(c[7]), 8 + int(c[7]))

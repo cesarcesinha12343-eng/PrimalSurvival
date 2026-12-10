@@ -56,7 +56,7 @@
 | 56 | F | Sincronizar jogadores, dinos, bots, construções e inventários | 0% |  |
 | 57 | F | Ajuda na tela: Wi-Fi, Tailscale, playit.gg | 0% |  |
 | 58 | G | Recursos do ARK (sílex, couro, pele, metal, cristal, obsidiana, pérola, polímero, quitina, óleo...) | 50% | v4.6: minério de metal (das rochas), lingote, cristal; faltam couro/pele variada, obsidiana, pérola, polímero, quitina, óleo |
-| 155 | G | Catálogo completo do ARK: 474 itens (construções, armas, consumíveis...) com nível para liberar e visual 3D realista | 45% | v5.4: 214 itens hoje, cada um com nível e engrama; falta ~260 itens e modelos 3D/ícones próprios (usam ícone parecido) |
+| 155 | G | Catálogo completo do ARK: 474 itens (construções, armas, consumíveis...) com nível para liberar e visual 3D realista | 80% | v6 (Claude G): 434 itens (de 214). Recursos raros agora existem na natureza e nos bichos; cada arma usa a sua munição; narcóticos funcionam em bichos nocauteados. Faltam ~40 itens e modelos 3D/ícones próprios (usam ícone parecido). |
 | 59 | G | Ferramentas (picareta/machado de pedra e metal, lança, besta, espada, estilingue, bússola, luneta, cantil...) | 75% | v4.6: machado, picareta, espada e lança de metal; faltam besta, estilingue, bússola — antes: v1.6: machado, picareta e lança de sílex, clava reforçada; faltam metal, besta, espada, estilingue, bússola |
 | 60 | G | Armaduras (tecido, couro, fibra, pele, quitina, metal) | 50% | v4.6: armadura de metal (capacete, peitoral, calça, botas); faltam tecido, pele, quitina |
 | 61 | G | Estruturas de palha, madeira, pedra e metal (fundação, parede, teto, porta, janela, portão, rampa, escada...) | 25% |  |
@@ -116,7 +116,7 @@
 | 144 | D | Visual igual aos prints `docs/referencias/prints_do_usuario/ref_09` e `ref_10` (floresta de outono, luz entre as árvores, folhas) mas SEM encher de árvores (trava). Não tem redwood na The Island | 0% |  |
 | 153 | B | Personagem SEM ARTICULAÇÃO: ao correr só mexe o braço inteiro. Tem que dobrar COTOVELO, DEDOS, costas, JOELHO e PÉ | 75% | v2.9/v2.10: cotovelo, joelho e costas dobram na corrida; confirmar no celular |
 | 154 | E | LÚCIA está BRANCA, sem roupa/textura e PARADA (não anda). Tem que andar, vestir, construir casas e MANSÕES bonitas | 0% |  |
-| 155 | E | LÚCIA muito PRO player: domar SPINO, usar BOLEADEIRA, domar PTERO, ARGENTAVIS, THYLACOLEO, TUDO; aprender com os erros. Hoje ela é burra | 0% |  |
+| 155 | E | LÚCIA muito PRO player: domar SPINO, usar BOLEADEIRA, domar PTERO, ARGENTAVIS, THYLACOLEO, TUDO; aprender com os erros. Hoje ela é burra | 80% | v6 (Claude G): 434 itens (de 214). Recursos raros agora existem na natureza e nos bichos; cada arma usa a sua munição; narcóticos funcionam em bichos nocauteados. Faltam ~40 itens e modelos 3D/ícones próprios (usam ícone parecido). |
 | 156 | C | MAPA do jogo: mostrar só o FORMATO e o NOME de cada mapa; o que ainda NÃO foi desbloqueado fica AMARELO e escondido. Oceano GRANDE entre os mapas. No CENTRO uma ilha com a INDOMINUS (o usuário vai mandar o .glb) | 0% |  |
 | 157 | C | Os QUATRO mapas juntos (The Island, Fjordur, Valguero, Ragnarok) SEM travar: carregar só o que está perto (chunks), com LOD | 0% |  |
 
@@ -553,3 +553,13 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Estamina rebalanceada: correr gasta 5,5/s (antes 14), nadar 2, pular 4, ataque 2–3, recarga 18/s (antes 11).
 - Os ícones de ação (Mapa, Grupo, Emotes, Opções) somem quando uma tela está aberta.
 - Os modelos 3D/ícones próprios ainda não existem para os itens novos: usam o ícone de um item parecido.
+
+
+## v6.0 (Claude G: catálogo funcional, 214 → 434 itens)
+- **Novo arquivo `scripts/core/data_ext.gd`** (chamado no fim de `Data._build_catalog`): separa o catálogo novo do `data.gd`.
+- **Itens antigos agora funcionam:** antes pele, quitina, queratina, enxofre, sal, obsidiana, ouro, petróleo, pérola e lingote de ouro NÃO existiam em lugar nenhum (armaduras e armas que pediam isso eram impossíveis). Agora vêm das rochas (sal, enxofre, obsidiana, ouro, petróleo, pérola), das árvores (seiva) e dos bichos (pele, queratina, quitina). Lingote de ouro ganhou receita.
+- **Munição certa para cada arma:** arco = flecha, besta = virote, pistola/rifle = bala, pistola de dardos = dardo, escopeta = cartucho, estilingue = pedra lisa. O botão Munição alterna só entre as que você tem e que servem. Cada arma tem multiplicador de dano (`rmul`).
+- **Narcóticos funcionam em bichos nocauteados** (narcótico, sedativo, cogumelo soporífero...), não só a narcobaga.
+- **Novos:** 21 armas corpo a corpo + 24 variantes por material (ouro, obsidiana, quitina, queratina); 9 armas de longo alcance e 8 munições; 7 conjuntos de armadura (pelo, deserto, flak, obsidiana, anti-motim, hazmat, energia) + 16 roupas; 7 materiais de construção (palha, adobe, estufa, energia, madeira reforçada, obsidiana, cristal) em 5 peças cada; baús, estantes, armários, cofres e camas novos; 8 vegetais/bagas na natureza e ~45 pratos, chás e poções; 6 ferramentas melhores.
+- **Falta (~40 itens):** granadas/explosivos, selas de plataforma, itens de pesca, corantes, troféus, peças de construção com formas novas (rampa, escada, janela, pilar, portão) que precisam de modelos e encaixe. Todos os itens novos usam ícones e modelos parecidos até ganharem os próprios.
+- Teste: `tests/test_ext.tscn` (OK) e `test_all.tscn` (OK). Lista de itens: `tools/list_items.tscn`.
