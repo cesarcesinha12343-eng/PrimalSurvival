@@ -211,5 +211,54 @@ func _ready() -> void:
 	_check(Data.structures.janela_pedra.level == 28 and Data.structures.portao_metal.level == 51 and Data.structures.pilar_madeira.level == 12, "níveis seguem o ARK (janela pedra 28, portão metal 51, pilar madeira 12)")
 	_check(Data.recipe("lingote_metal").station == "forja", "lingote agora é fundido na forja")
 	_check(Data.items.size() >= 474, "catálogo chegou a %d itens (meta 474)" % Data.items.size())
+	# E v7: ciclo de doma da Lúcia (boleadeira, nocaute, sela)
+	var fly_rid := -1
+	var mnt_rid := -1
+	for rid in w.recs:
+		var spc: Dictionary = Data.species[w.recs[rid].sid]
+		if bool(spc.flying) and fly_rid < 0: fly_rid = int(rid)
+		if bool(spc.mount) and not bool(spc.flying) and Data.recipe("sela_" + str(w.recs[rid].sid)).size() > 0 and mnt_rid < 0: mnt_rid = int(rid)
+	_check(fly_rid >= 0 and mnt_rid >= 0, "o mundo tem voador e montaria para a Lúcia domar")
+	var lu: Dictionary = w.bots.bots[0]
+	lu.inv = Inventory.new(30, 99999.0)
+	var inv2: Inventory = lu.inv
+	inv2.add("arco", 1)
+	inv2.add("fibra", 60)
+	inv2.add("pedra", 10)
+	inv2.add("flecha_narc", 10)
+	inv2.add("carne_crua", 20)
+	if fly_rid >= 0:
+		var fsp: Dictionary = Data.species[w.recs[fly_rid].sid]
+		w.bots._ko_prep(lu, fsp, true)
+		_check(inv2.count("boleadeira") >= 1, "Lúcia fabrica boleadeira antes de caçar voador")
+		inv2.add("boleadeira", 1)
+		lu.goal = "kotame"
+		lu.trec = fly_rid
+		lu.ks = "bola"
+		lu.act_t = 0.0
+		lu.pos = w.recs[fly_rid].pos + Vector3(5, 0, 0)
+		var antes_b: int = inv2.count("boleadeira")
+		w.bots._act_kotame(lu, 0.1)
+		_check(bool(w.recs[fly_rid].get("netted", false)) and inv2.count("boleadeira") == antes_b - 1 and str(lu.ks) == "shoot", "Lúcia joga a boleadeira no voador e depois atira")
+	if mnt_rid >= 0:
+		var rr: Dictionary = w.recs[mnt_rid]
+		rr.tamed = true
+		var rc: Dictionary = Data.recipe("sela_" + str(rr.sid))
+		for k in rc["in"]:
+			inv2.add(k, int(rc["in"][k]) + 2)
+		lu.phase = BotManager.PH_SADDLE
+		lu.saddle_rid = mnt_rid
+		lu.saddle_next = BotManager.PH_SEEK
+		lu.sad_start = Time.get_ticks_msec()
+		w.bots._saddle_step(lu)
+		_check(bool(rr.get("saddled", false)) and int(lu.phase) == BotManager.PH_SEEK, "Lúcia faz e coloca a sela e parte para te procurar")
+	var pteros: Dictionary = {}
+	_check(Data.items.boleadeira.has("throw") and not Data.recipe("boleadeira").is_empty(), "boleadeira existe para o jogador também")
+	w.pd.inv.slots[1] = {"id": "boleadeira", "n": 3, "d": 0}
+	w.cancel_build()
+	w.pd.sel = 1
+	w._cd_attack = 0.0
+	w.primary_action()
+	_check(int(w.pd.inv.slots[1].n) == 2, "jogador arremessa boleadeira (restam %s, held=%s dead=%s)" % [str(w.pd.inv.slots[1]), w.pd.held_id(), str(w.dead)])
 	print("RESULTADO: ", "OK" if fails == 0 else "%d falha(s)" % fails)
 	get_tree().quit()

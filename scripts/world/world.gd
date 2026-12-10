@@ -941,6 +941,9 @@ func primary_action() -> void:
 	if held_id != "" and bool(Data.items[held_id].get("ranged", false)):
 		_shoot_bow()
 		return
+	if held_id != "" and Data.items[held_id].has("throw"):
+		_throw_bola(held_id)
+		return
 	if pd.stam < 3.0:
 		return
 	var t := find_target()
@@ -1044,6 +1047,24 @@ func ray_creature(o: Vector3, d: Vector3, maxd: float, skip_tamed: bool = true) 
 			bt = t
 			best = {"c": c, "t": t}
 	return best
+
+## Joga a boleadeira na mira: prende a criatura (voadora cai) por alguns segundos.
+func _throw_bola(id: String) -> void:
+	_cd_attack = 1.1
+	player.do_action("use")
+	pd.inv.remove(id, 1)
+	var o := player.cam.global_position
+	var d := -player.cam.global_transform.basis.z
+	var hit := ray_creature(o, d, 32.0)
+	_tracer(o + d * 0.8 + Vector3(0, -0.15, 0), o + d * (float(hit.t) if not hit.is_empty() else 25.0))
+	if hit.is_empty():
+		toast.emit("A boleadeira errou o alvo.", "info")
+	else:
+		var c: Creature = hit.c
+		c.snare(float(Data.items[id].throw))
+		toast.emit("Boleadeira acertou %s! Preso por %d s." % [str(c.def.name), int(Data.items[id].throw)], "good")
+	_refresh_hand()
+	inventory_changed.emit()
 
 func _shoot_bow() -> void:
 	var ammo := current_ammo()

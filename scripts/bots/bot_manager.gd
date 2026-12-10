@@ -14,6 +14,7 @@ const PH_FLY := 4
 const PH_SEEK := 5
 const PH_WAIT := 6
 const PH_DONE := 7
+const PH_SADDLE := 8
 const FLYERS := ["pteranodon", "tapejara"]
 const FLYERS_PREF := {0: ["tapejara", "pteranodon"], 1: ["pteranodon", "tapejara"]}
 var w: World
@@ -1161,7 +1162,7 @@ func _pick_tame(b: Dictionary) -> int:
 
 func _tame_need(r: Dictionary) -> int:
 	var sp: Dictionary = Data.species[r.sid]
-	return mini(70, 3 + int(int(r.lvl) * 0.8 * (float(sp.hp) / 150.0 + 0.4)))
+	return mini(40, 2 + int(int(r.lvl) * 0.5 * (float(sp.hp) / 150.0 + 0.4)))
 
 func _start_tame(b: Dictionary) -> void:
 	var rid := _pick_tame(b)
@@ -2198,6 +2199,15 @@ func _ko_prep(b: Dictionary, sp: Dictionary, with_food: bool) -> bool:
 		if _need(b, Data.recipe("arco")["in"]):
 			_craft(b, "arco")
 		return false
+	if bool(sp.flying) and inv.count("boleadeira") < 2:
+		if _need(b, Data.recipe("boleadeira")["in"]):
+			_craft(b, "boleadeira")
+			_log(b, "Fez uma boleadeira para prender o voador")
+		return false
+	if not bool(sp.flying) and inv.count("clava") == 0 and not Data.recipe("clava").is_empty():
+		if _need(b, Data.recipe("clava")["in"]):
+			_craft(b, "clava")
+		return false
 	if inv.count("flecha_narc") < 6:
 		if inv.count("flecha") < 2:
 			if _need(b, Data.recipe("flecha")["in"]):
@@ -2271,6 +2281,57 @@ func _tame_flow(b: Dictionary, sid: String) -> void:
 	b.feed_t = 0.0
 	b.label = "Indo domar %s por nocaute (a %d m)" % [str(sp.name), int(Vector2(r.pos.x - b.pos.x, r.pos.z - b.pos.z).length())]
 
+## Depois de domar: junta o material, fabrica a sela do bicho e coloca nele (couro vem de caça, corda de fibra).
+func _saddle_step(b: Dictionary) -> void:
+	var rid := int(b.get("saddle_rid", -1))
+	var r: Dictionary = w.recs.get(rid, {})
+	var nxt := int(b.get("saddle_next", PH_SEEK))
+	if r.is_empty() or bool(r.get("saddled", false)) or (Time.get_ticks_msec() - int(b.get("sad_start", 0))) > 300000:
+		b.phase = nxt
+		return
+	var id := "sela_" + str(r.sid)
+	var rec := Data.recipe(id)
+	if rec.is_empty():
+		b.phase = nxt
+		return
+	var inv: Inventory = b.inv
+	b.label = "Fazendo a sela de %s" % str(Data.species[r.sid].name)
+	if not _need_mat(b, rec["in"]):
+		return
+	if not _craft(b, id):
+		return
+	inv.remove(id, 1)
+	r.saddled = true
+	if r.node != null and is_instance_valid(r.node):
+		(r.node as Creature).saddled = true
+		(r.node as Creature).refresh_saddle()
+	_log(b, "Fez e colocou a sela em %s" % str(Data.species[r.sid].name))
+	_xp(b, 40)
+	if nxt == PH_SEEK:
+		speak(b, "Sela pronta! Agora vou voando te procurar!", true)
+	b.phase = nxt
+
+## Como _need, mas sabe obter couro (caçando) e corda (fabricando com fibra).
+func _need_mat(b: Dictionary, cost: Dictionary) -> bool:
+	var inv: Inventory = b.inv
+	for k in cost:
+		if inv.count(k) >= int(cost[k]):
+			continue
+		if k == "couro":
+			if _pick_prey(b, true) >= 0:
+				_start_hunt(b)
+			else:
+				_explore(b)
+		elif k == "corda":
+			if _need(b, {"fibra": 6}):
+				_craft(b, "corda")
+		elif ["madeira", "pedra", "fibra", "fruta", "silex", "narcobaga"].has(k):
+			_gather(b, k)
+		else:
+			_explore(b)
+		return false
+	return true
+
 func _has_flyer(b: Dictionary) -> bool:
 	for pid in b.pets:
 		var r: Dictionary = w.recs.get(int(pid), {})
@@ -2290,8 +2351,14 @@ func _fly_flow(b: Dictionary) -> void:
 				bd = d
 				best = str(r.sid)
 	if best == "":
+		b.label = "Olhando pro céu à procura de um voador"
+		if _once(b, "look_sky"):
+			_thought(b, "Preciso de asas. Vou olhar pro céu e procurar um pterodáctilo...")
+			speak(b, "Vou ver se acho um voador por aí!", false)
 		_explore(b)
 		return
+	if _once(b, "sky_" + best):
+		_thought(b, "Lá no alto! Vi um %s. Já sei: boleadeira pra derrubar e flecha narcótica pra dormir." % str(Data.species[best].name))
 	_tame_flow(b, best)
 
 func mates() -> Array:
@@ -2331,10 +2398,45 @@ func _act_kotame(b: Dictionary, dt: float) -> void:
 	match str(b.ks):
 		"stalk":
 			if _move(b, tp, SPEED, dt, 20.0):
+				b.ks = "bola" if bool(sp.flying) and inv.count("boleadeira") > 0 else "shoot"
+		"bola":
+			b.speed = 0.0
+			b.yaw = atan2(tp.x - float(b.pos.x), tp.z - float(b.pos.z))
+			if float(b.act_t) <= 0.0:
+				b.act_t = 1.2
+				inv.remove("boleadeira", 1)
+				b.fx = "hit"
+				b.fx_t = 0.45
+				if r.node != null and is_instance_valid(r.node):
+					(r.node as Creature).snare(10.0)
+				r.netted = true
+				_log(b, "Jogou a boleadeira em %s e derrubou no chão" % str(sp.name))
+				if _rng.randf() < 0.5:
+					_thought(b, "Acertei! Ele caiu. Agora é rápido: flecha narcótica antes que ele se solte.")
+				if b.actor != null:
+					w._tracer(Vector3(b.pos.x, b.pos.y + 1.4, b.pos.z), tp + Vector3(0, float(sp.height) * 0.5, 0))
 				b.ks = "shoot"
 		"shoot":
 			b.speed = 0.0
 			if inv.count("flecha_narc") <= 0:
+				if inv.count("clava") > 0 and not bool(sp.flying):
+					# sem flecha: nocauteia no porrete (mais perto, mais arriscado)
+					if not _move(b, tp, SPEED, dt, 2.6):
+						return
+					b.yaw = atan2(tp.x - float(b.pos.x), tp.z - float(b.pos.z))
+					if _is_ko(r):
+						b.ks = "feed"
+						b.feed_t = 0.0
+						_log(b, "%s caiu em nocaute no porrete! Hora de alimentar." % str(sp.name))
+						return
+					if float(b.act_t) <= 0.0:
+						b.act_t = 1.2
+						b.fx = "hit"
+						b.fx_t = 0.45
+						_rec_hit(b, r, 4.0, 12.0 * (1.0 + float(b.level) * 0.03))
+						if r.node != null and is_instance_valid(r.node) and float(sp.dmg) > 0.0:
+							b.hp = float(b.hp) - float(sp.dmg) * 0.3 * (1.0 - _armor_def(b))
+					return
 				b.goal = "idle"
 				return
 			b.yaw = atan2(tp.x - float(b.pos.x), tp.z - float(b.pos.z))
@@ -2370,7 +2472,7 @@ func _act_kotame(b: Dictionary, dt: float) -> void:
 			b.feed_t = float(b.feed_t) - dt
 			if float(b.feed_t) > 0.0:
 				return
-			b.feed_t = 1.4
+			b.feed_t = 0.9
 			b.fx = "eat"
 			b.fx_t = 0.45
 			var tmax := float(sp.torpor) * (1.0 + (int(r.lvl) - 1) * 0.04)
@@ -2446,13 +2548,19 @@ func _on_tamed(b: Dictionary, rid: int) -> void:
 		b.label = "Levando o dino até você"
 		speak(b, "Domei! Estou indo te mostrar.", true)
 	elif bool(b.seeker) and int(b.phase) == PH_FLY and FLYERS.has(str(w.recs.get(rid, {}).get("sid", ""))):
-		b.phase = PH_SEEK
-		_log(b, "Domou um voador! Agora vai cruzar o mapa para te encontrar.")
-		_thought(b, "Consegui as asas! Agora sim: vou atrás do jogador.")
-		speak(b, "Domei um voador! Estou indo te encontrar!", false)
+		b.phase = PH_SADDLE
+		b.saddle_rid = rid
+		b.saddle_next = PH_SEEK
+		b.sad_start = Time.get_ticks_msec()
+		_log(b, "Domou um voador! Agora vai fazer a sela dele.")
+		_thought(b, "Consegui as asas! Falta a sela e aí vou atrás do jogador.")
+		speak(b, "Domei um voador! Vou fazer a sela e já te encontro!", false)
 	elif bool(b.seeker) and int(b.phase) == PH_PREP:
-		b.phase = PH_PEN
-		_log(b, "Domou um dinossauro! Agora vai fazer um cercado.")
+		b.phase = PH_SADDLE
+		b.saddle_rid = rid
+		b.saddle_next = PH_PEN
+		b.sad_start = Time.get_ticks_msec()
+		_log(b, "Domou um dinossauro! Agora vai fazer a sela dele.")
 		speak(b, "Consegui! Agora preciso de um cercado pra ele.", false)
 
 func _seeker(b: Dictionary) -> void:
@@ -2469,6 +2577,8 @@ func _seeker(b: Dictionary) -> void:
 				_pen_step(b)
 		PH_FLY:
 			_fly_flow(b)
+		PH_SADDLE:
+			_saddle_step(b)
 		PH_SEEK:
 			b.goal = "seek"
 			b.label = "Voando pelo mapa à sua procura"

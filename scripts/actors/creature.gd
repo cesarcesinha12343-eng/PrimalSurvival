@@ -618,6 +618,15 @@ func _hit_wall(fwd: Vector3) -> bool:
 		world.toast.emit("%s bateu a cabeça na parede!" % str(def.name), "info")
 	return true
 
+## Preso por boleadeira: fica tonto/imóvel por t segundos (voadores caem no chão).
+func snare(t: float) -> void:
+	if state == S.DEAD or state == S.KO:
+		return
+	state = S.STUN
+	stun_t = t
+	speed = 0.0
+	prey = null
+
 func _stun(dt: float, _dp: float) -> void:
 	speed = move_toward(speed, 0.0, dt * 12.0)
 	stun_t -= dt

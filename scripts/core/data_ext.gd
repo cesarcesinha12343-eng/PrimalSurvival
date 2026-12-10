@@ -19,6 +19,7 @@ static func apply(d: Node) -> void:
 	_weapon_variants(d)
 	_more_dishes(d)
 	_ark_pieces(d)
+	_bolas(d)
 
 ## Só põe no item os efeitos que existem (zero = não tem), para o jogo saber como usar (comer, curar, nocautear bicho).
 static func _fx(food: float, water: float, heal: float, stam: float, torpor: float, icon: String) -> Dictionary:
@@ -426,3 +427,8 @@ static func _ark_pieces(d: Node) -> void:
 		var r2: Dictionary = d.recipe(rid)
 		if not r2.is_empty():
 			r2.station = "forja"
+
+# ------------------------------------------------------------------ v7: boleadeiras (prendem o bicho, principalmente voadores, para dar tempo de nocautear)
+static func _bolas(d: Node) -> void:
+	for e in [["boleadeira", "Boleadeira", 8.0, 10, {"fibra": 16, "pedra": 2}, 8], ["boleadeira_forte", "Boleadeira reforçada", 14.0, 28, {"corda": 4, "lingote_metal": 1, "pedra": 2}, 24]]:
+		d._cat_item(e[0], e[1], "arma", 10, 0.6, Color(0.75, 0.62, 0.38), {"throw": e[2], "icon": "corda"}, e[4], 1, "", int(e[3]), 14 + int(e[3]))
