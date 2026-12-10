@@ -72,14 +72,10 @@
 | 76 | G | Construção com encaixe (snap) e estruturas com vida e dono | 25% |  |
 | 78 | H | HUD bonito (visual das referências) | 25% |  |
 | 84 | H | Barras de status à direita com ícones (saúde, estamina, comida, água, peso, frio, calor, veneno) | 75% | v4.2: barras no canto SUPERIOR DIREITO com ícone ao lado (vida, energia, comida, água, peso, fôlego); NÃO conferi em captura (o jogo novo não roda no meu ambiente); confirmar no celular |
-| 85 | H | Avisos na tela ("Você domou um Raptor!", "Nível aumentado!", "LEVEL-UP DISPONÍVEL") | 50% | — v3.3 a v3.6 (ver seções no fim) |
 | 86 | H | Roda de emotes | 75% | v4.6: roda de 8 emotes com balão sobre o jogador; sobrevivente por perto reage |
 | 87 | H | Tela Inventário (grade, busca, filtros, peso, Soltar tudo) | 75% | v4.6: busca, filtros por categoria e Soltar tudo do filtro; falta ordenar |
 | 88 | H | Tela Fabricação (categorias, descrição, ingredientes, fila, Criar) | 50% | — v3.3 a v3.6 (ver seções no fim) |
-| 89 | H | Tela Você (nível, XP, pontos de atributo com botões "+") | 25% |  |
-| 90 | H | Tela Engramas | 0% |  |
 | 91 | H | Painel da Estrutura (fogueira: ligar/desligar, dono, vida) | 0% |  |
-| 92 | H | Tela Domar (Efetividade, Domesticação, nome do dino) | 25% |  |
 | 93 | H | Inventário da criatura (nível, atributos "+", itens, sela) | 0% |  |
 | 94 | H | Tela Tribo, Chat de tribo, Missões, Estatísticas | 50% | v4.6: tela Tribo (membros, vida, Seguir/Esperar/Trabalhar); faltam cargos, chat de tribo e missões |
 | 95 | H | Mapa com latitude/longitude e sua seta | 50% |  |
@@ -129,6 +125,10 @@ O usuário conseguiu **67 modelos 3D prontos** (pasta `assets/modelos/`, tabela 
 11. **Antes de mexer em qualquer arquivo, baixe a versão mais nova do repositório** (outra IA pode ter mexido). Nunca sobrescreva arquivo de outra tarefa.
 
 ### ✅ CONCLUÍDO (itens que chegaram a 100%)
+- **85** (H) Avisos grandes na tela: "NÍVEL AUMENTADO!", "LEVEL-UP DISPONÍVEL", "VOCÊ DOMOU: X!" (v7.0). 100%
+- **89** (H) Tela Perfil/Você: nível, XP, pontos de atributo com botões "+" e pontos de engrama (v7.0). 100%
+- **90** (H) Aba Engramas: nível para liberar, custo, pontos e botão Aprender, com filtro de categoria (v7.0). 100%
+- **92** (H) Domar: barras de Domesticação e Efetividade, torpor e comida (v7.0). 100%
 - **70** (G) Pontos de engrama a cada nível (5 + nível/2), nível máximo 105, engramas bloqueados com o nível para liberar (v6.9). 100%
 - **71** (G) Pontos de atributo por nível para o jogador (vida, estamina, fôlego, comida, água, peso, dano, velocidade, fortitude, fabricação) e para a criatura, com botões "+" (v6.9). 100%
 - **77** (G) Temperatura (calor/frio com roupa e fogueira), peso, fome, sede e estamina rebalanceada (v6.9). 100%
@@ -600,3 +600,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 
 ## v6.9 (nível 105)
 - Nível máximo do jogador subiu de 80 para 105 (`player_data.gd`). Pendências 70, 71, 77 fechadas: o sistema já existia, faltava só o teto e conferir.
+
+
+## v7.0 (telas)
+- Aviso LEVEL-UP DISPONÍVEL depois do NÍVEL AUMENTADO; barras de Domesticação e Efetividade no painel do dino. Pendências 85, 89, 90, 92 fechadas (as telas Perfil e Engramas já existiam).

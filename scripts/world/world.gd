@@ -898,6 +898,7 @@ func _gain_xp(n: int, why: String = "") -> void:
 	if up:
 		toast.emit("Você subiu para o nível %d! (+1 ponto de atributo, +pontos de engrama)" % pd.lvl, "good")
 		toast.emit("NÍVEL AUMENTADO!  Nv %d" % pd.lvl, "big")
+		get_tree().create_timer(2.4).timeout.connect(func(): toast.emit("LEVEL-UP DISPONÍVEL  Gaste seus pontos em Perfil e Engramas", "big"))
 		levelled_up.emit()
 	stats_changed.emit()
 

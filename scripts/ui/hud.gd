@@ -704,7 +704,19 @@ func _refresh_creature() -> void:
 		if str(c.def.tame) == "ko":
 			how = "Domesticação por nocaute: acumule torpor com uma clava até derrubá-la; depois alimente com %s (narcobagas mantêm o torpor)." % ", ".join(c.def.food.map(func(f): return Data.items[f].name))
 		_cre_box.add_child(UIKit.label(how, 19, UIKit.C_TXT))
-		_cre_box.add_child(UIKit.label("Progresso: %d/%d    Eficiência: %d%%    Torpor: %d/%d" % [c.tame_fed, c.tame_need, int(c.te * 100.0), c.torpor, c.torpor_max], 20, UIKit.C_GOOD))
+		_cre_box.add_child(UIKit.label("Domesticação: %d/%d    Torpor: %d/%d" % [c.tame_fed, c.tame_need, c.torpor, c.torpor_max], 20, UIKit.C_GOOD))
+		for bar_info in [["Domesticação", float(c.tame_fed) / maxf(1.0, float(c.tame_need)) * 100.0, Color(0.4, 0.85, 0.5)], ["Efetividade %d%%" % int(c.te * 100.0), c.te * 100.0, Color(0.95, 0.8, 0.3)]]:
+			_cre_box.add_child(UIKit.label(str(bar_info[0]), 17, UIKit.C_DIM))
+			var pb := ProgressBar.new()
+			pb.max_value = 100.0
+			pb.value = clampf(float(bar_info[1]), 0.0, 100.0)
+			pb.show_percentage = false
+			pb.custom_minimum_size = Vector2(0, 22)
+			var fill := StyleBoxFlat.new()
+			fill.bg_color = bar_info[2]
+			fill.set_corner_radius_all(6)
+			pb.add_theme_stylebox_override("fill", fill)
+			_cre_box.add_child(pb)
 	else:
 		var hb := HBoxContainer.new()
 		hb.add_theme_constant_override("separation", 12)
