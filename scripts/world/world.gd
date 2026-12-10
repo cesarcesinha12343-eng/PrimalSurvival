@@ -1315,7 +1315,7 @@ func station_near(kind: String) -> bool:
 		return true
 	for sid in structures:
 		var s: Dictionary = structures[sid]
-		if Data.structures[s.type].station == kind and (s.pos as Vector3).distance_to(player.global_position) < 7.0:
+		if Data.structures[s.type].station == kind and (s.pos as Vector3).distance_to(player.global_position) < 7.0 and (kind != "fogueira" or bool(s.get("lit", true))):
 			return true
 	return false
 
@@ -1755,10 +1755,40 @@ func demolish(sid: int, silent: bool = false) -> void:
 	if not silent:
 		inventory_changed.emit()
 
+## Estação (fogueira/bancada) mais perto do jogador (até 7 m); -1 se não houver.
+func nearest_station_sid() -> int:
+	var best := -1
+	var bd := 7.0
+	for sid in structures:
+		var s: Dictionary = structures[sid]
+		if Data.structures[s.type].station == "":
+			continue
+		var d: float = (s.pos as Vector3).distance_to(player.global_position)
+		if d < bd:
+			bd = d
+			best = int(sid)
+	return best
+
+## Liga/desliga a fogueira (apagada não ilumina nem cozinha).
+func set_lit(sid: int, on: bool) -> void:
+	if not structures.has(sid):
+		return
+	var s: Dictionary = structures[sid]
+	if s.type != "fogueira":
+		return
+	s.lit = on
+	var n: Node3D = s.node
+	var l := n.get_node_or_null("fire_light") as OmniLight3D
+	if l != null:
+		l.visible = on
+	for p in n.find_children("*", "CPUParticles3D", true, false):
+		(p as CPUParticles3D).emitting = on
+	toast.emit("Fogueira %s." % ("acesa" if on else "apagada"), "info")
+
 func _tick_fx(_dt: float) -> void:
 	for sid in structures:
 		var s: Dictionary = structures[sid]
-		if s.type == "fogueira":
+		if s.type == "fogueira" and bool(s.get("lit", true)):
 			var l := (s.node as Node3D).get_node_or_null("fire_light") as OmniLight3D
 			if l != null:
 				l.light_energy = 1.7 + sin(play_time * 14.0 + sid) * 0.25 + sin(play_time * 23.0) * 0.15
@@ -1945,7 +1975,7 @@ func serialize() -> Dictionary:
 	var st := []
 	for sid in structures:
 		var s: Dictionary = structures[sid]
-		var e2 := {"type": s.type, "pos": [s.pos.x, s.pos.y, s.pos.z], "yaw": s.yaw, "open": s.open, "edge": s.edge, "fsid": s.fid, "sid": sid, "owner": s.get("owner", -1)}
+		var e2 := {"type": s.type, "pos": [s.pos.x, s.pos.y, s.pos.z], "yaw": s.yaw, "open": s.open, "edge": s.edge, "fsid": s.fid, "sid": sid, "owner": s.get("owner", -1), "lit": s.get("lit", true)}
 		if s.cid >= 0 and containers.has(s.cid):
 			e2["inv"] = (containers[s.cid].inv as Inventory).serialize()
 		st.append(e2)
@@ -1995,6 +2025,14 @@ func _restore_world(d: Dictionary) -> void:
 		var pp: Array = e.pos
 		var sid := int(e.get("sid", _next_sid))
 		_add_structure(sid, str(e.type), Vector3(float(pp[0]), float(pp[1]), float(pp[2])), float(e.yaw), int(e.get("fsid", -1)), int(e.get("edge", -1)), e.get("inv", []), int(e.get("owner", -1)))
+		if str(e.type) == "fogueira" and not bool(e.get("lit", true)):
+			structures[sid].lit = false
+			var nn: Node3D = structures[sid].node
+			var ll := nn.get_node_or_null("fire_light") as OmniLight3D
+			if ll != null:
+				ll.visible = false
+			for fp in nn.find_children("*", "CPUParticles3D", true, false):
+				(fp as CPUParticles3D).emitting = false
 		if bool(e.get("open", false)):
 			_use_structure(sid)
 	_next_sid = maxi(_next_sid, int(d.get("next_sid", 1)))

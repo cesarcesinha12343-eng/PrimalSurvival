@@ -1051,6 +1051,9 @@ func _tab_craft() -> void:
 	left.add_theme_constant_override("separation", 6)
 	_inv_body.add_child(left)
 	left.add_child(UIKit.label("Fabricação (Nv %d)   Pontos de engrama: %d" % [pd.lvl, pd.eng_pts], 22, UIKit.C_ACC))
+	var sbar := ext.struct_bar()
+	if sbar != null:
+		left.add_child(sbar)
 	# categorias (pendência 88): filtram a lista de receitas
 	var cats := []
 	for r0 in Data.recipes:

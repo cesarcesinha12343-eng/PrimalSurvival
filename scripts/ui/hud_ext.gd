@@ -225,3 +225,37 @@ func tab_engrams(body: HBoxContainer) -> void:
 	if shown == 0:
 		lv.add_child(UIKit.label("Nenhum engrama neste filtro.", 20, UIKit.C_DIM))
 	col.add_child(hud._scroll(lv, "engrams"))
+
+# ---------------------------------------------------------------- painel da estrutura (pendência 91)
+func _owner_name(o: int) -> String:
+	if o < 0:
+		return "Você"
+	if hud.world.bots != null:
+		for b in hud.world.bots.bots:
+			if int(b.id) == o:
+				return str(b.name)
+	return "Sobrevivente"
+
+## Barrinha no topo da fabricação com a estação mais perto: nome, dono e (fogueira) acender/apagar.
+func struct_bar() -> Control:
+	var w := hud.world
+	var sid := w.nearest_station_sid()
+	if sid < 0:
+		return null
+	var s: Dictionary = w.structures[sid]
+	var row := UIKit.panel(Color(0.04, 0.13, 0.19, 0.92))
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	row.add_child(h)
+	var lit := bool(s.get("lit", true))
+	var info := VBoxContainer.new()
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.add_child(UIKit.label("%s   Dono: %s" % [str(Data.structures[s.type].name), _owner_name(int(s.get("owner", -1)))], 19, UIKit.C_ACC))
+	if s.type == "fogueira":
+		info.add_child(UIKit.label("Acesa — pode cozinhar" if lit else "Apagada — não ilumina nem cozinha", 15, UIKit.C_GOOD if lit else UIKit.C_BAD))
+	h.add_child(info)
+	if s.type == "fogueira":
+		h.add_child(UIKit.button("Apagar" if lit else "Acender", func():
+			w.set_lit(sid, not lit)
+			hud._refresh_inv(), Vector2(130, 44), 17, not lit))
+	return row
