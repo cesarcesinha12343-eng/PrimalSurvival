@@ -550,7 +550,13 @@ func _tick_creatures(dt: float) -> void:
 		var vis := dd < vd
 		if c.visible != vis:
 			c.visible = vis
-		c.tick(dt, pl, dd)
+		# longe do jogador a IA roda menos vezes (3x e 6x menos), com o tempo acumulado: poupa CPU do celular
+		var every := 1 if dd < 70.0 else (3 if dd < 140.0 else 6)
+		var acc: float = float(c.get_meta("acc", 0.0)) + dt
+		if every == 1 or (Engine.get_process_frames() + int(id)) % every == 0:
+			c.tick(acc, pl, dd)
+			acc = 0.0
+		c.set_meta("acc", acc)
 		if c.state == Creature.S.DEAD and c.dead_t > 120.0:
 			dead_list.append(id)
 		elif not c.rec.is_empty() and Engine.get_process_frames() % 30 == 0:

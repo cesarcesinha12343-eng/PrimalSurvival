@@ -164,12 +164,17 @@ func _update_label() -> void:
 func state_name() -> String:
 	return ["Parado", "Passeando", "Comendo", "Alerta", "Fugindo", "Ameaçando", "Perseguindo", "Atacando", "Recuperando", "Seguindo", "Esperando", "Nocauteado", "Morto", "Montado"][state]
 
+func _roar_fx() -> void:
+	_fx_burst(Color(0.7, 0.65, 0.55, 1.0), 14, 4.5, 90.0, Vector3(0, 0.05, 1.0).rotated(Vector3.UP, rotation.y) * 0.0 + Vector3.UP * 0.1, 0.9, false, 0.12, -1.0)
+
 func _to(s: int, t: float = 2.0) -> void:
 	state = s
 	timer = t
 	atk_t = 0.0
 	atk_done = false
 	blocked = 0.0
+	if s == S.THREAT and not tamed:
+		_roar_fx()
 	if s == S.CHASE and def.pack and not tamed:
 		world.alert_pack(self)
 
@@ -262,6 +267,7 @@ func _ai(dt: float, pl: Player, dp: float) -> void:
 			var atk2 := float(def.atk) + float(def.radius) * 0.7
 			if not atk_done and atk_t >= 0.96:
 				atk_done = true
+				_attack_fx()
 				if prey != null and is_instance_valid(prey):
 					if position.distance_to(prey.position) < atk2 * 1.4:
 						prey.on_hit(position, dmg() * 0.7, 0.0)
@@ -708,6 +714,51 @@ func on_hit(from: Vector3, damage: float, tor: float) -> void:
 		_to(S.CHASE, 10.0)
 	else:
 		_flee(from)
+
+## Efeitos de ataque: poeira no golpe (mais forte nos grandes), jato de fogo ou gelo nos dragões/wyverns.
+func _fx_burst(col: Color, n: int, vel: float, spread: float, dir: Vector3, life: float, glow: bool, size: float, grav: float) -> void:
+	if not visible:
+		return
+	var p := CPUParticles3D.new()
+	p.one_shot = true
+	p.emitting = true
+	p.amount = n
+	p.lifetime = life
+	p.explosiveness = 0.9 if not glow else 0.3
+	p.direction = dir
+	p.spread = spread
+	p.initial_velocity_min = vel * 0.6
+	p.initial_velocity_max = vel
+	p.gravity = Vector3(0, grav, 0)
+	p.local_coords = false
+	var m := SphereMesh.new()
+	m.radius = size
+	m.height = size * 2.0
+	m.radial_segments = 4
+	m.rings = 2
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = col
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	if glow:
+		mat.emission_enabled = true
+		mat.emission = col
+		mat.emission_energy_multiplier = 2.5
+	m.material = mat
+	p.mesh = m
+	var fwd := Vector3(sin(rotation.y), 0, cos(rotation.y))
+	p.position = Vector3(0, 0.3, 0) + fwd * float(def.radius) * 1.1 if not glow else Vector3(0, float(def.height) * 0.7 + alt, 0) + fwd * float(def.radius)
+	add_child(p)
+	get_tree().create_timer(life + 0.4).timeout.connect(p.queue_free)
+
+func _attack_fx() -> void:
+	var big := float(def.length) > 6.0
+	var id := str(def.get("base_id", def.id))
+	_fx_burst(Color(0.55, 0.45, 0.32, 1.0), 16 if big else 8, 3.0 if big else 1.8, 80.0, Vector3.UP, 0.8, false, 0.18 if big else 0.1, -3.0)
+	var fwd3 := Vector3(sin(rotation.y), 0.15, cos(rotation.y))
+	if id.contains("fire") or id.contains("lava") or id.contains("vulcan"):
+		_fx_burst(Color(1.0, 0.5, 0.1), 40, 9.0, 12.0, fwd3, 0.7, true, 0.16, 0.0)
+	elif id.contains("ice") or id.contains("crystal") or id.contains("frost") or id.contains("cryo"):
+		_fx_burst(Color(0.6, 0.9, 1.0), 40, 9.0, 12.0, fwd3, 0.7, true, 0.14, 0.0)
 
 ## Sangue: respingos ao tomar dano (poucas partículas, 1 só disparo; leve para o celular).
 func _blood(n: int, from: Vector3) -> void:

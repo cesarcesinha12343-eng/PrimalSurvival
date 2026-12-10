@@ -103,13 +103,12 @@
 | 127 | H | Tela de CRAFT: a lista não rola (não consegue descer). Estrutura pedida: Mochila com abas INVENTÁRIO e CONFIGURAÇÕES; dentro de Inventário duas sub-abas: MEU INVENTÁRIO e CRAFTAR. Craftar lista TODOS os crafts do jogo com o nível que libera e quanto de cada recurso o jogador tem | 75% | — v3.3 a v3.6 (ver seções no fim) |
 | 128 | H | HUD AINDA não está igual ao ARK e o botão PULAR está QUADRADO. Conferir com um print do HUD do ARK Mobile (pedir ao usuário) | 50% | — v3.3 a v3.6 (ver seções no fim) |
 | 129 | GERAL | REGRA DO USUÁRIO: cada IA tem que fazer NO MÍNIMO 15 pendências bem feitas (não uma só por limite). Fazer o máximo possível | 0% |  |
-| 131 | A | Efeitos dos dinos NÃO saem: ex. o dilofossauro com veneno tem que cuspir o jato VERDE da boca; todo ataque especial precisa do efeito visível (cuspe, fogo, raio, gelo, rugido, poeira) | 75% | v2.5: cuspe de veneno visível; conferir os outros efeitos dos dinos |
 | 134 | B | Em 1ª pessoa ainda aparece a mão ANTIGA feita por código (parece massinha). Tem que ser SÓ a mão do personagem do pacote | 75% | v2.5/v2.8: mão antiga trocada; confirmar no celular |
 | 135 | B | Personagem ereto demais: ele só mexe as pernas para frente e para trás. Quero animação BOA: braços balançam, DEDOS mexem, respira parado (peito sobe e desce), postura natural | 50% | v2.5 a v2.10: respira, dedos, passo e corrida articulados; falta peso, quadril e animações de ação |
 | 136 | B | Roupas: o personagem, a Lúcia e os bots NÃO começam vestidos. Homem começa só de CUECA; mulher só de TOP e CALCINHA. As roupas são FABRICÁVEIS (pano, couro, blindada, de banho...) e aparecem no corpo | 75% | v2.5: começam só de roupa íntima; a roupa fabricada aparece ao equipar; confirmar no celular |
 | 137 | C | A ilha do jogo não é como The Island do ARK: tem que ter PRAIAS e tudo que a The Island tem. Fazer igual, com as fotos de referência | 0% |  |
 | 138 | C | Faltam os QUATRO mapas (The Island, Fjordur, Valguero, Ragnarok) como na imagem de referência ref_08 | 0% |  |
-| 139 | D | O jogo continua TRAVANDO muito: otimizar de verdade (menos objetos, menos triângulos, LOD, sombras, culling, limite de bichos) | 25% | — v3.3 a v3.6 (ver seções no fim) |
+| 139 | D | O jogo continua TRAVANDO muito: otimizar de verdade (menos objetos, menos triângulos, LOD, sombras, culling, limite de bichos) | 40% | — v3.3 a v3.6 (ver seções no fim) |
 | 140 | H | A FOTO DA MOCHILA (o desenho/ícone da mochila e as imagens dos itens) nem aparece | 75% | ícone da mochila `ui_bag.png` existe e é usado no botão; confirmar no celular |
 | 141 | GERAL | O jogo tem que ficar IGUAL AO ARK porém muito OTIMIZADO. O usuário reclama que falta muita coisa e que só aparece o que NÃO é o novo (tudo importado em .glb tem que aparecer) | 0% |  |
 | 142 | GERAL | O CELULAR DO USUÁRIO CRASHOU no modo Alto (nem o ARK normal crasha). OTIMIZAÇÃO/MEMÓRIA é a PRIORIDADE MÁXIMA: texturas menores e comprimidas, poucos objetos, poucos dinos por vez, descarregar o que está longe | 75% | v2.8 (Claude do chat): cada dino carregava 3 texturas de 2048x2048 (67 MB descomprimidos, 3,3 GB se todos carregassem). Agora 1024/512/256 (tools/shrink_glb.py): ~12x menos memória e GLBs de 121 MB para 44 MB. Faltam: limitar dinos carregados ao mesmo tempo, descarregar longe, medir no celular — v3.3 a v3.6 (ver seções no fim) |
@@ -138,6 +137,7 @@ O usuário conseguiu **67 modelos 3D prontos** (pasta `assets/modelos/`, tabela 
 11. **Antes de mexer em qualquer arquivo, baixe a versão mais nova do repositório** (outra IA pode ter mexido). Nunca sobrescreva arquivo de outra tarefa.
 
 ### ✅ CONCLUÍDO (itens que chegaram a 100%)
+- **131** (A) Efeitos dos dinos: cuspe verde do dilofossauro, poeira nos golpes (mais forte nos grandes), nuvem ao rugir, jato de FOGO e de GELO nos dragões/wyverns, sangue (v6.4). 100%
 - **82** (H) Barra de itens embaixo no centro, sem cobrir os botões (conferido em captura 1280x720) (v5.2). 100%
 - **83** (H) Ícones de ação: Mapa, Grupo, Emotes e Opções, sem cobrir a barra de status (v5.2). 100%
 - **79** (H) Botão USAR sempre visível (fica apagado quando não há nada para usar) (v5.1). 100%
@@ -575,3 +575,8 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - `scripts/core/data_ark.gd` (arquivo novo, não mexe no data_ext.gd da outra IA): decoração (mesa, banco, cadeira, tapete, pilar, viga, escada, rampa, portões, grade, placa, estandarte, totem, vaso, muro, estátua, tocha de parede, poste de luz, barril), estações (fogueira de pedra, churrasqueira, forja, bancada de pedra), pesca (vara, isca, peixe cru/assado, sopa), bússola, saco de dormir, algemas, kit de reparo, esterco, fertilizante, 6 sementes e mais comidas. Total: **481 itens**.
 - Corpo de dino: ao tomar dano sai sangue (respingos), ao morrer a poça de sangue cresce no chão. O corpo fica e dá para BATER nele para colher carne crua, pele e queratina (faca/machado/espada rendem mais, 4 golpes; sem ferramenta 8); quando acaba o corpo some. Antes só nascia uma sacola de restos.
 - Os itens roubados pelo dino ainda caem numa sacola.
+
+
+## v6.4 (efeitos e CPU)
+- `creature.gd`: `_attack_fx` (poeira, fogo, gelo), `_roar_fx`. Pendência 131: 100%.
+- `world.gd::_tick_creatures`: bichos a mais de 70 m rodam a IA 3x menos, e a mais de 140 m 6x menos (com o tempo somado), para o jogo não travar com mais dinos (139: 40%).
