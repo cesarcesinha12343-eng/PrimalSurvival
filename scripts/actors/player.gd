@@ -302,6 +302,8 @@ func set_held(model: String) -> void:
 func apply_view() -> void:
 	arm.spring_length = 0.02 if first_person else 4.4
 	rig.visible = not first_person
+	# 1ª pessoa: o braço fica a menos de 12 cm da câmera e era cortado (só a mão aparecia); plano de corte bem perto
+	cam.near = 0.025 if first_person else 0.12
 	if fp != null:
 		fp.visible = first_person
 

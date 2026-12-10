@@ -120,5 +120,11 @@ func _ready() -> void:
 	h._open_inv("craft")
 	_check(h.ext.struct_bar() != null, "painel da estrutura aparece na fabricação")
 	w.set_lit(fsid, true)
+	w.player.first_person = true
+	w.player.apply_view()
+	_check(w.player.cam.near < 0.05, "1ª pessoa: câmera não corta o braço")
+	w.player.first_person = false
+	w.player.apply_view()
+	_check(w.player.cam.near >= 0.1, "3ª pessoa: plano de corte normal")
 	print("RESULTADO: ", "OK" if fails == 0 else "%d falha(s)" % fails)
 	get_tree().quit()
