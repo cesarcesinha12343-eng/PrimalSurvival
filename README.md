@@ -14,7 +14,7 @@
 - As % iniciais são uma ESTIMATIVA feita ao montar este quadro (a partir do histórico das versões). Se achar que está errada, corrija e explique na Obs.
 - Detalhes de cada item: `HANDOFF.md` (tarefas A a H), `docs/FALTANDO_ARK.md` e `docs/PEDIDOS_DO_USUARIO.md`.
 
-**Progresso geral: ~32%** (média de 124 pendências abertas; mais 36 já ✅ concluídas). ATENÇÃO: a % cai quando o usuário pede coisa nova, porque a linha nova entra em 0%: não quer dizer que algo foi desfeito
+**Progresso geral: ~61%** (100 pendências abertas, média 37%; mais 59 já ✅ concluídas). ATENÇÃO: a % cai quando o usuário pede coisa nova, porque a linha nova entra em 0%: não quer dizer que algo foi desfeito
 
 | # | Tarefa | Pendência | % | Obs. |
 |---|---|---|---|---|
@@ -540,3 +540,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 
 ## v5.2 (HUD sem sobreposição)
 - Os ícones Mapa/Grupo/Emotes/Opções cobriam o painel de status; o painel desceu (y=200) e o aviso da Lúcia também. Conferido em captura. Pendências 82 e 83: 100%.
+
+
+## v5.3 (progresso)
+- Progresso geral recalculado: ~61% (itens concluídos valem 100%, abertos valem a própria %).
