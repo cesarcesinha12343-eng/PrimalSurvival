@@ -17,6 +17,7 @@ func _init() -> void:
 	_build()
 	_build_species()
 	_add_species_saddles()
+	_build_catalog()
 
 func _it(id: String, nm: String, cat: String, stack: int, w: float, col: Color, extra: Dictionary = {}) -> void:
 	var d := {"id": id, "name": nm, "cat": cat, "stack": stack, "w": w, "color": col}
@@ -414,3 +415,133 @@ func _add_species_saddles() -> void:
 	# a sela única antiga some das receitas (continua existindo só para saves velhos)
 	recipes = recipes.filter(func(r): return str(r.id) != "sela_simples")
 	engrams.erase("sela_simples")
+
+func base_of(t: String) -> String:
+	return str(structures[t].get("base", t)) if structures.has(t) else t
+
+## Catálogo grande no estilo ARK (v5.4, tarefa G): cada item tem nível para liberar e custo de engrama; ícone parecido até ganhar o próprio.
+func _cat_item(id: String, nm: String, cat: String, stack: int, w: float, col: Color, extra: Dictionary, cost: Dictionary, n: int, station: String, lvl: int, xp: int) -> void:
+	if items.has(id):
+		return
+	_it(id, nm, cat, stack, w, col, extra)
+	if not cost.is_empty():
+		recipes.append({"id": id, "in": cost, "out": {id: n}, "station": station, "time": 4.0 + lvl * 0.15, "level": lvl, "xp": xp})
+		engrams[id] = {"kind": "recipe", "lvl": lvl, "cost": maxi(1, int(lvl / 3.0))}
+
+func _build_catalog() -> void:
+	# --- recursos (alguns só se encontram, outros se fabricam)
+	for r in [["pele", "Pele", Color(0.5, 0.35, 0.25), "couro"], ["quitina", "Quitina", Color(0.5, 0.6, 0.35), "silex"], ["queratina", "Queratina", Color(0.75, 0.7, 0.55), "silex"],
+			["obsidiana", "Obsidiana", Color(0.1, 0.1, 0.14), "pedra"], ["enxofre", "Enxofre", Color(0.9, 0.85, 0.2), "pedra"], ["sal", "Sal", Color(0.92, 0.92, 0.95), "pedra"],
+			["perola", "Pérola de sílica", Color(0.95, 0.95, 0.98), "silex"], ["perola_negra", "Pérola negra", Color(0.1, 0.1, 0.18), "silex"], ["seiva", "Seiva", Color(0.85, 0.6, 0.2), "fibra"],
+			["petroleo", "Petróleo", Color(0.08, 0.08, 0.08), "pedra"], ["ouro_bruto", "Ouro bruto", Color(0.95, 0.8, 0.2), "pedra"], ["lingote_ouro", "Lingote de ouro", Color(0.95, 0.8, 0.2), "pedra"]]:
+		_cat_item(r[0], r[1], "recurso", 100, 0.4, r[2], {"icon": r[3]}, {}, 1, "", 1, 0)
+	_cat_item("carvao", "Carvão", "recurso", 100, 0.4, Color(0.15, 0.15, 0.15), {"icon": "pedra"}, {"madeira": 4}, 1, "fogueira", 3, 6)
+	_cat_item("polvora", "Pólvora", "recurso", 100, 0.2, Color(0.25, 0.25, 0.28), {"icon": "pedra"}, {"carvao": 2, "enxofre": 1}, 2, "bancada", 18, 20)
+	_cat_item("pasta_cimento", "Pasta de cimento", "recurso", 100, 0.4, Color(0.6, 0.6, 0.6), {"icon": "pedra"}, {"pedra": 6, "silex": 2, "fibra": 4}, 1, "bancada", 12, 14)
+	_cat_item("polimero", "Polímero", "recurso", 100, 0.3, Color(0.85, 0.85, 0.9), {"icon": "pedra"}, {"petroleo": 3, "perola": 1}, 1, "bancada", 30, 30)
+	_cat_item("eletronicos", "Eletrônicos", "recurso", 100, 0.3, Color(0.3, 0.6, 0.4), {"icon": "silex"}, {"polimero": 2, "lingote_metal": 1, "silex": 2}, 1, "bancada", 36, 40)
+	_cat_item("tecido", "Tecido", "recurso", 100, 0.2, Color(0.85, 0.82, 0.7), {"icon": "fibra"}, {"fibra": 8}, 1, "", 6, 8)
+	_cat_item("cola", "Cola", "recurso", 50, 0.2, Color(0.85, 0.7, 0.35), {"icon": "fibra"}, {"seiva": 2, "madeira": 1}, 1, "bancada", 14, 12)
+	# --- comidas e consumíveis (nível maior = efeito maior)
+	for c in [
+		["sopa_legumes", "Sopa de legumes", "comida", 30, 0.4, Color(0.45, 0.7, 0.25), {"food": 48.0, "water": 28.0, "icon": "sopa_fruta"}, {"fruta": 4, "fibra": 4}, 2, "fogueira", 8, 14],
+		["sopa_cura", "Sopa de cura", "consumível", 15, 0.4, Color(0.9, 0.3, 0.3), {"food": 20.0, "heal": 60, "icon": "sopa_fruta"}, {"fruta": 6, "bandagem": 1, "carne_assada": 1}, 1, "fogueira", 16, 22],
+		["sopa_energia", "Sopa de energia", "consumível", 15, 0.4, Color(0.95, 0.85, 0.2), {"food": 30.0, "stam": 100.0, "icon": "sopa_fruta"}, {"fruta": 6, "carne_assada": 1}, 1, "fogueira", 20, 24],
+		["sopa_foco", "Sopa de foco", "consumível", 15, 0.4, Color(0.4, 0.5, 0.95), {"food": 30.0, "icon": "sopa_fruta"}, {"fruta": 6, "narcobaga": 2}, 1, "fogueira", 24, 26],
+		["sopa_frio", "Sopa refrescante", "consumível", 15, 0.4, Color(0.45, 0.85, 0.95), {"food": 25.0, "water": 30.0, "icon": "suco_fruta"}, {"fruta": 6, "sal": 1}, 1, "fogueira", 22, 24],
+		["ensopado_quente", "Ensopado quente", "consumível", 15, 0.5, Color(0.85, 0.4, 0.15), {"food": 50.0, "icon": "ensopado_carne"}, {"carne_assada": 3, "fruta": 3, "sal": 1}, 1, "fogueira", 22, 26],
+		["omelete", "Omelete", "comida", 20, 0.3, Color(0.97, 0.85, 0.4), {"food": 42.0, "icon": "fruta_assada"}, {"carne_crua": 2, "fruta": 2}, 1, "fogueira", 10, 14],
+		["churrasco", "Churrasco", "comida", 20, 0.4, Color(0.55, 0.25, 0.12), {"food": 60.0, "water": -6.0, "icon": "carne_assada"}, {"carne_crua": 3, "sal": 1}, 2, "fogueira", 14, 18],
+		["suco_energia", "Suco energético", "consumível", 10, 0.3, Color(0.95, 0.9, 0.2), {"water": 30.0, "stam": 60.0, "icon": "suco_fruta"}, {"fruta": 4, "seiva": 1}, 2, "fogueira", 15, 18],
+		["racao_pequena", "Ração pequena", "comida", 30, 0.3, Color(0.7, 0.4, 0.2), {"food": 30.0, "icon": "racao_dino"}, {"carne_seca": 1, "fruta": 1}, 2, "fogueira", 6, 8],
+		["racao_grande", "Ração grande", "comida", 30, 0.8, Color(0.65, 0.35, 0.18), {"food": 90.0, "icon": "racao_dino"}, {"carne_seca": 3, "fruta": 3, "sal": 1}, 1, "fogueira", 28, 30],
+		["racao_especial", "Ração especial", "comida", 20, 1.0, Color(0.8, 0.5, 0.2), {"food": 120.0, "icon": "racao_dino"}, {"racao_grande": 2, "ouro_bruto": 1}, 1, "bancada", 44, 50],
+		["antiveneno", "Antiveneno", "consumível", 10, 0.2, Color(0.4, 0.9, 0.5), {"heal": 25, "icon": "bandagem"}, {"fibra": 6, "seiva": 1}, 2, "fogueira", 12, 14],
+		["estimulante", "Estimulante", "droga", 10, 0.1, Color(0.95, 0.4, 0.5), {"stam": 100.0, "icon": "narcotico"}, {"narcobaga": 2, "fruta": 2}, 1, "bancada", 26, 28],
+		["bandagem_grande", "Bandagem reforçada", "consumível", 20, 0.2, Color(0.95, 0.95, 0.9), {"heal": 90, "icon": "bandagem"}, {"tecido": 2, "seiva": 1}, 2, "", 18, 16],
+		["pocao_cura_maior", "Poção de cura maior", "consumível", 10, 0.3, Color(0.95, 0.2, 0.4), {"heal": 150, "icon": "bandagem"}, {"pocao_cura": 2, "ouro_bruto": 1}, 1, "bancada", 42, 44],
+		["agua_filtrada", "Água filtrada", "consumível", 10, 0.5, Color(0.4, 0.7, 0.95), {"water": 60.0, "icon": "cantil_agua"}, {"cantil_agua": 1, "carvao": 1}, 1, "bancada", 20, 14],
+		["narcotico_forte", "Narcótico forte", "consumível", 20, 0.1, Color(0.6, 0.25, 0.85), {"torpor": 90, "icon": "narcotico"}, {"narcotico": 2, "seiva": 1}, 1, "bancada", 34, 30],
+		["bio_toxina", "Bio-toxina", "consumível", 10, 0.1, Color(0.4, 0.8, 0.2), {"torpor": 140, "icon": "narcotico"}, {"narcotico_forte": 2, "enxofre": 1}, 1, "bancada", 46, 46]]:
+		_cat_item(c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8], c[9], c[10], c[11])
+	# --- ferramentas e armas (reusam os modelos de mão existentes)
+	for w in [
+		["faca_pedra", "Faca de pedra", "arma", 1, 0.8, Color(0.6, 0.6, 0.64), {"dur": 80, "weapon": {"dmg": 16.0, "torpor": 1.0}, "model": "tool_spear", "icon": "lanca"}, {"madeira": 2, "pedra": 2, "fibra": 2}, 1, "", 3, 10],
+		["machado_guerra", "Machado de guerra", "arma", 1, 3.0, Color(0.6, 0.6, 0.66), {"dur": 200, "weapon": {"dmg": 44.0, "torpor": 3.0}, "model": "tool_axe", "icon": "machado_silex"}, {"madeira": 8, "lingote_metal": 4, "couro": 2}, 1, "bancada", 15, 36],
+		["lanca_ouro", "Lança de ouro", "arma", 1, 2.4, Color(0.95, 0.8, 0.2), {"dur": 160, "weapon": {"dmg": 62.0, "torpor": 2.0}, "model": "tool_spear", "icon": "lanca_silex"}, {"madeira": 6, "lingote_ouro": 4, "fibra": 4}, 1, "bancada", 30, 50],
+		["maca_pesada", "Maça pesada", "arma", 1, 4.0, Color(0.5, 0.5, 0.55), {"dur": 220, "weapon": {"dmg": 30.0, "torpor": 40.0}, "model": "tool_club", "icon": "clava_forte"}, {"madeira": 10, "lingote_metal": 4, "cola": 1}, 1, "bancada", 26, 40],
+		["foice", "Foice", "ferramenta", 1, 1.6, Color(0.7, 0.72, 0.78), {"tool": "axe", "power": 6, "dur": 200, "weapon": {"dmg": 18.0, "torpor": 1.0}, "model": "tool_axe", "icon": "machado_silex"}, {"madeira": 4, "lingote_metal": 3, "fibra": 4}, 1, "bancada", 17, 30],
+		["martelo", "Martelo", "ferramenta", 1, 2.0, Color(0.6, 0.6, 0.65), {"tool": "pick", "power": 6, "dur": 250, "weapon": {"dmg": 14.0, "torpor": 8.0}, "model": "tool_pick", "icon": "picareta_silex"}, {"madeira": 4, "lingote_metal": 3, "fibra": 2}, 1, "bancada", 13, 26],
+		["picareta_ouro", "Picareta de ouro", "ferramenta", 1, 2.6, Color(0.95, 0.8, 0.2), {"tool": "pick", "power": 10, "dur": 400, "weapon": {"dmg": 20.0, "torpor": 2.0}, "model": "tool_pick", "icon": "picareta_silex"}, {"madeira": 6, "lingote_ouro": 5, "fibra": 4}, 1, "bancada", 32, 52],
+		["machado_ouro", "Machado de ouro", "ferramenta", 1, 2.6, Color(0.95, 0.8, 0.2), {"tool": "axe", "power": 10, "dur": 400, "weapon": {"dmg": 22.0, "torpor": 2.0}, "model": "tool_axe", "icon": "machado_silex"}, {"madeira": 6, "lingote_ouro": 5, "fibra": 4}, 1, "bancada", 32, 52],
+		["lanterna", "Lanterna", "ferramenta", 1, 0.8, Color(0.9, 0.85, 0.5), {"dur": 600, "model": "tool_torch", "torch": true, "icon": "tocha"}, {"lingote_metal": 2, "cristal": 1, "polimero": 1}, 1, "bancada", 28, 30],
+		["tocha_longa", "Tocha longa", "ferramenta", 1, 0.8, Color(0.95, 0.6, 0.2), {"dur": 600, "model": "tool_torch", "torch": true, "icon": "tocha"}, {"madeira": 4, "fibra": 4, "seiva": 1}, 1, "", 8, 12],
+		["binoculos", "Binóculos", "ferramenta", 1, 1.0, Color(0.3, 0.3, 0.35), {"spy": true, "model": "tool_luneta", "icon": "luneta"}, {"lingote_metal": 3, "cristal": 2, "polimero": 1}, 1, "bancada", 34, 34],
+		["arco_composto", "Arco composto", "arma", 1, 1.8, Color(0.55, 0.38, 0.2), {"dur": 200, "ranged": true, "weapon": {"dmg": 0.0, "torpor": 0.0}, "model": "tool_bow", "icon": "arco"}, {"madeira": 10, "fibra": 10, "cola": 2}, 1, "bancada", 12, 30],
+		["besta", "Besta", "arma", 1, 2.5, Color(0.5, 0.4, 0.3), {"dur": 260, "ranged": true, "weapon": {"dmg": 0.0, "torpor": 0.0}, "model": "tool_bow", "icon": "arco"}, {"madeira": 10, "lingote_metal": 4, "corda": 4}, 1, "bancada", 22, 40],
+		["pistola", "Pistola", "arma", 1, 2.0, Color(0.3, 0.3, 0.34), {"dur": 300, "ranged": true, "weapon": {"dmg": 0.0, "torpor": 0.0}, "model": "tool_bow", "icon": "arco"}, {"lingote_metal": 10, "polvora": 4, "madeira": 4}, 1, "bancada", 38, 60],
+		["rifle", "Rifle", "arma", 1, 4.0, Color(0.3, 0.3, 0.34), {"dur": 400, "ranged": true, "weapon": {"dmg": 0.0, "torpor": 0.0}, "model": "tool_bow", "icon": "arco"}, {"lingote_metal": 20, "polvora": 8, "madeira": 8}, 1, "bancada", 48, 80],
+		["escudo_madeira", "Escudo de madeira", "ferramenta", 1, 3.0, Color(0.55, 0.38, 0.2), {"dur": 150, "model": "tool_club", "icon": "madeira"}, {"madeira": 12, "fibra": 6}, 1, "", 7, 14],
+		["escudo_metal", "Escudo de metal", "ferramenta", 1, 5.0, Color(0.7, 0.72, 0.8), {"dur": 400, "model": "tool_club", "icon": "pedra"}, {"lingote_metal": 8, "madeira": 4}, 1, "bancada", 24, 40]]:
+		_cat_item(w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7], w[8], w[9], w[10], w[11])
+	# --- munição
+	for m in [
+		["virote", "Virote de besta", 24.0, 1.0, "flecha", {"madeira": 2, "lingote_metal": 1}, 3, 22], ["virote_narc", "Virote narcótico", 5.0, 50.0, "flecha_narc", {"virote": 2, "narcobaga": 2}, 3, 26],
+		["flecha_veneno", "Flecha venenosa", 26.0, 8.0, "flecha", {"flecha": 2, "seiva": 1, "antiveneno": 1}, 2, 24], ["flecha_ouro", "Flecha de ouro", 52.0, 1.0, "flecha_silex", {"madeira": 2, "lingote_ouro": 1, "fibra": 2}, 4, 34],
+		["bala_simples", "Bala simples", 40.0, 1.0, "flecha", {"lingote_metal": 1, "polvora": 1}, 38, 36], ["bala_grande", "Bala de rifle", 75.0, 1.0, "flecha", {"lingote_metal": 2, "polvora": 2}, 48, 44],
+		["bala_narc", "Bala tranquilizante", 4.0, 90.0, "flecha_narc", {"bala_simples": 2, "narcotico_forte": 1}, 42, 40], ["dardo_narc", "Dardo narcótico", 3.0, 70.0, "flecha_narc", {"fibra": 2, "narcotico": 1, "madeira": 1}, 30, 28]]:
+		var lv := int(m[6]) if int(m[6]) > 10 else 20 + int(m[6]) * 2
+		var out := 4 if lv < 30 else 6
+		_cat_item(m[0], m[1], "munição", 60, 0.15, Color(0.7, 0.7, 0.75), {"arrow": {"dmg": m[2], "torpor": m[3]}, "icon": m[4]}, m[5], out, "bancada", int(m[6]) if int(m[6]) > 10 else lv, m[7])
+	# --- armaduras: tecido, pele, quitina, ghillie, ouro
+	var sets := [["tecido", "Tecido", Color(0.85, 0.82, 0.7), 1.5, 4, "tecido", 6], ["pele", "Pele", Color(0.5, 0.35, 0.25), 2.6, 12, "pele", 14], ["quitina", "Quitina", Color(0.5, 0.6, 0.35), 3.0, 22, "quitina", 24],
+		["ghillie", "Ghillie", Color(0.3, 0.5, 0.25), 2.4, 30, "fibra", 32], ["ouro", "Ouro", Color(0.95, 0.8, 0.2), 3.8, 40, "lingote_ouro", 42]]
+	for st in sets:
+		for pc in [["cap", "Capuz", "head", 0.04, 1.0, 6, "cap_couro"], ["peito", "Peitoral", "chest", 0.08, 2.0, 14, "peito_couro"], ["calca", "Calça", "legs", 0.06, 1.5, 10, "calca_couro"], ["bota", "Botas", "feet", 0.04, 1.0, 6, "bota_couro"]]:
+			var q: float = st[3]
+			var nres := int(pc[5]) if st[5] != "lingote_ouro" else int(pc[5]) * 2 / 3 + 2
+			_cat_item("%s_%s" % [pc[0], st[0]], "%s de %s" % [pc[1], st[1]], "armadura", 1, 1.0 + q, st[2], {"armor": {"slot": pc[2], "def": float(pc[3]) * q, "warm": float(pc[4]) * q * (1.6 if st[0] == "pele" else 1.0)}, "icon": pc[6]},
+				{st[5]: nres, "fibra": 4} if st[5] != "fibra" else {"fibra": nres * 2, "tecido": 4}, 1, "bancada" if int(st[4]) > 10 else "", int(st[4]) + int(float(pc[5]) * 0.2), 14 + int(st[4]))
+	# --- estruturas em pedra e metal (mesmos modelos, cor/brilho diferentes) e baús maiores
+	var tiers := [["pedra", "de pedra", Color(0.55, 0.55, 0.58), false, "pedra", 1.6, 10], ["metal", "de metal", Color(0.65, 0.68, 0.74), true, "lingote_metal", 0.9, 26], ["ouro", "de ouro", Color(0.95, 0.8, 0.2), true, "lingote_ouro", 0.6, 44]]
+	for tier in tiers:
+		for b in ["fundacao", "parede", "porta", "teto", "cerca"]:
+			var d0: Dictionary = structures[b]
+			var d := d0.duplicate(true)
+			d.name = "%s %s" % [d0.name, tier[1]]
+			d.base = b
+			d.tint = tier[2]
+			d.metal = tier[3]
+			var cost := {}
+			for k in d0.cost:
+				cost[k] = int(d0.cost[k])
+			cost = {tier[4]: maxi(4, int(float(d0.cost.get("madeira", 6)) * float(tier[5])))}
+			d.cost = cost
+			d.level = int(tier[6]) + int(d0.level)
+			var sid := "%s_%s" % [b, tier[0]]
+			structures[sid] = d
+			_it(sid, d.name, "estrutura", 20, 2.0, tier[2], {"struct": sid, "icon": b})
+			recipes.append({"id": sid, "in": cost, "out": {sid: 1}, "station": "", "time": 4.0, "level": int(d.level), "xp": 10})
+			engrams[sid] = {"kind": "struct", "lvl": int(d.level), "cost": maxi(1, int(int(d.level) / 4))}
+	for bx in [["bau_pedra", "Caixa de pedra", 40, Color(0.55, 0.55, 0.58), false, {"pedra": 20, "madeira": 6}, 14], ["bau_metal", "Caixa de metal", 60, Color(0.65, 0.68, 0.74), true, {"lingote_metal": 12, "madeira": 4}, 28]]:
+		var db: Dictionary = structures["bau"].duplicate(true)
+		db.name = bx[1]
+		db.base = "bau"
+		db.container = bx[2]
+		db.tint = bx[3]
+		db.metal = bx[4]
+		db.cost = bx[5]
+		db.level = bx[6]
+		structures[bx[0]] = db
+		_it(bx[0], bx[1], "estrutura", 20, 3.0, bx[3], {"struct": bx[0], "icon": "bau"})
+		recipes.append({"id": bx[0], "in": bx[5], "out": {bx[0]: 1}, "station": "", "time": 5.0, "level": bx[6], "xp": 14})
+		engrams[bx[0]] = {"kind": "struct", "lvl": bx[6], "cost": maxi(1, int(int(bx[6]) / 4))}
+	var db2: Dictionary = structures["cama"].duplicate(true)
+	db2.name = "Cama de couro"
+	db2.base = "cama"
+	db2.cost = {"couro": 20, "fibra": 20, "madeira": 10}
+	db2.level = 10
+	structures["cama_couro"] = db2
+	_it("cama_couro", "Cama de couro", "estrutura", 20, 3.0, Color(0.62, 0.42, 0.28), {"struct": "cama_couro", "icon": "cama"})
+	recipes.append({"id": "cama_couro", "in": db2.cost, "out": {"cama_couro": 1}, "station": "", "time": 5.0, "level": 10, "xp": 14})
+	engrams["cama_couro"] = {"kind": "struct", "lvl": 10, "cost": 3}

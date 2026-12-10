@@ -746,14 +746,14 @@ func _survival(dt: float) -> void:
 	var sprint_move := p.sprinting and p.speed_h > 1.0
 	_stam_delay = maxf(0.0, _stam_delay - dt)
 	if sprint_move or (p.swimming and p.speed_h > 0.5):
-		pd.stam = maxf(0.0, pd.stam - (14.0 if sprint_move else 5.0) * dt)
-		_stam_delay = 1.2
+		pd.stam = maxf(0.0, pd.stam - (5.5 if sprint_move else 2.0) * dt)
+		_stam_delay = 0.9
 	elif _stam_delay <= 0.0:
-		pd.stam = minf(pd.max_stam(), pd.stam + 11.0 * dt)
+		pd.stam = minf(pd.max_stam(), pd.stam + 18.0 * dt)
 	if _jump_cost:
 		_jump_cost = false
-		pd.stam = maxf(0.0, pd.stam - 9.0)
-		_stam_delay = 1.0
+		pd.stam = maxf(0.0, pd.stam - 4.0)
+		_stam_delay = 0.6
 	if gen.biome_at(p.global_position.x, p.global_position.z) == WorldGen.Biome.LAVA:
 		pd.hp -= 25.0 * dt
 		if pd.hp <= 0.0:
@@ -870,7 +870,7 @@ func find_target() -> Dictionary:
 	for sid in structures:
 		var st: Dictionary = structures[sid]
 		var sz: Vector3 = Data.structures[st.type].size
-		var cen3: Vector3 = (st.pos as Vector3) + Vector3(0, sz.y * 0.5 + (1.3 if st.type == "parede" or st.type == "porta" else 0.0), 0)
+		var cen3: Vector3 = (st.pos as Vector3) + Vector3(0, sz.y * 0.5 + (1.3 if Data.base_of(st.type) == "parede" or Data.base_of(st.type) == "porta" else 0.0), 0)
 		var t4 := (cen3 - o).dot(d)
 		if t4 > 0.0 and t4 < 12.0 and (cen3 - (o + d * t4)).length() < maxf(sz.x, sz.y) * 0.55 and pp.distance_to(st.pos) < 4.6 and t4 < best_t:
 			best_t = t4
@@ -905,7 +905,7 @@ func prompt_text() -> String:
 			return "[Usar] Abrir %s" % target.name
 		"structure":
 			var t: String = structures[target.id].type
-			return "[Usar] %s   (segure para demolir)" % ("Abrir/fechar porta" if t == "porta" else ("Abrir %s" % target.name if Data.structures[t].has("container") else target.name))
+			return "[Usar] %s   (segure para demolir)" % ("Abrir/fechar porta" if Data.base_of(t) == "porta" else ("Abrir %s" % target.name if Data.structures[t].has("container") else target.name))
 		"water":
 			return "[Usar] Beber água"
 	return ""
@@ -930,8 +930,8 @@ func primary_action() -> void:
 	var t := find_target()
 	_cd_attack = 0.5
 	player.do_action("hit")
-	pd.stam = maxf(0.0, pd.stam - 3.0)
-	_stam_delay = 0.8
+	pd.stam = maxf(0.0, pd.stam - 2.0)
+	_stam_delay = 0.6
 	if t.is_empty():
 		return
 	if t.kind == "resource" and float(t.dist) < 4.4:
@@ -982,8 +982,8 @@ func _shoot_bow() -> void:
 	if pd.stam < 4.0:
 		return
 	_cd_attack = 0.95
-	pd.stam = maxf(0.0, pd.stam - 4.0)
-	_stam_delay = 0.8
+	pd.stam = maxf(0.0, pd.stam - 3.0)
+	_stam_delay = 0.6
 	player.do_action("use")
 	pd.inv.remove(ammo, 1)
 	var arrow: Dictionary = Data.items[ammo].arrow
@@ -1183,12 +1183,18 @@ func use_item(slot_i: int) -> void:
 	elif d.has("food"):
 		pd.food = minf(pd.max_food(), pd.food + float(d.food))
 		pd.water = minf(pd.max_water(), pd.water + float(d.get("water", 0.0)))
+		if d.has("heal"):
+			pd.hp = minf(pd.max_hp(), pd.hp + float(d.heal))
+		if d.has("stam"):
+			pd.stam = minf(pd.max_stam(), pd.stam + float(d.stam))
 		pd.inv.remove(s.id, 1)
 		player.do_action("eat")
 		inventory_changed.emit()
 		stats_changed.emit()
-	elif d.has("heal"):
-		pd.hp = minf(pd.max_hp(), pd.hp + float(d.heal))
+	elif d.has("heal") or d.has("stam") or d.has("water"):
+		pd.hp = minf(pd.max_hp(), pd.hp + float(d.get("heal", 0.0)))
+		pd.stam = minf(pd.max_stam(), pd.stam + float(d.get("stam", 0.0)))
+		pd.water = minf(pd.max_water(), pd.water + float(d.get("water", 0.0)))
 		pd.inv.remove(s.id, 1)
 		player.do_action("use")
 		toast.emit("Você se curou.", "good")
@@ -1435,7 +1441,7 @@ func _update_ghost() -> void:
 func found_at(x: float, z: float) -> int:
 	for sid in structures:
 		var s: Dictionary = structures[sid]
-		if s.type == "fundacao" and absf(s.pos.x - x) < 1.25 and absf(s.pos.z - z) < 1.25:
+		if Data.base_of(s.type) == "fundacao" and absf(s.pos.x - x) < 1.25 and absf(s.pos.z - z) < 1.25:
 			return sid
 	return -1
 
@@ -1503,7 +1509,7 @@ func plan_placement(type: String, raw: Vector3, yaw: float, origin: Vector3 = Ve
 			var best_yaw := 0.0
 			for sid in structures:
 				var s: Dictionary = structures[sid]
-				if s.type != "fundacao":
+				if Data.base_of(s.type) != "fundacao":
 					continue
 				for e in 4:
 					var dirv: Vector2 = [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)][e]
@@ -1528,7 +1534,7 @@ func plan_placement(type: String, raw: Vector3, yaw: float, origin: Vector3 = Ve
 			var bd := 1e9
 			for sid in structures:
 				var s2: Dictionary = structures[sid]
-				if s2.type != "fundacao" or roofs.has(sid):
+				if Data.base_of(s2.type) != "fundacao" or roofs.has(sid):
 					continue
 				var has_wall := false
 				for e in 4:
@@ -1637,8 +1643,16 @@ func _build_struct_node(type: String, pos: Vector3, yaw: float) -> Node3D:
 	if tmat is ShaderMaterial:
 		for n in smod.find_children("*", "MeshInstance3D", true, false):
 			(n as MeshInstance3D).material_override = tmat
+	var def_t: Dictionary = Data.structures[type]
+	if def_t.has("tint"):   # pedra / metal: cor e brilho próprios
+		var tm := StandardMaterial3D.new()
+		tm.albedo_color = def_t.tint
+		tm.roughness = 0.5 if def_t.get("metal", false) else 0.9
+		tm.metallic = 0.7 if def_t.get("metal", false) else 0.0
+		for n in smod.find_children("*", "MeshInstance3D", true, false):
+			(n as MeshInstance3D).material_override = tm
 	body.add_child(smod)
-	match type:
+	match Data.base_of(type):
 		"fundacao": _box_col(body, Vector3(2.5, 0.3, 2.5), Vector3(0, 0.15, 0))
 		"parede": _box_col(body, Vector3(2.5, 2.6, 0.2), Vector3(0, 1.3, 0))
 		"porta":
@@ -1686,7 +1700,7 @@ func _build_struct_node(type: String, pos: Vector3, yaw: float) -> Node3D:
 
 func _use_structure(sid: int) -> void:
 	var s: Dictionary = structures[sid]
-	match s.type:
+	match Data.base_of(s.type):
 		"porta":
 			s.open = not s.open
 			var mdl: Node3D = (s.node as Node3D).get_child(0)

@@ -626,6 +626,8 @@ func open(nm: String) -> void:
 	_hide_all()
 	cur_panel = nm
 	panels[nm].visible = true
+	if ext != null and ext._icons != null:
+		ext._icons.visible = false   # os ícones de ação não ficam por cima das telas
 	world.player.input_enabled = false
 	touch.release_all()
 	touch.enabled = false
@@ -641,6 +643,8 @@ func open(nm: String) -> void:
 func _hide_all() -> void:
 	for k in panels:
 		panels[k].visible = false
+	if ext != null and ext._icons != null:
+		ext._icons.visible = true
 	get_tree().paused = false
 
 func close() -> void:
@@ -1106,6 +1110,10 @@ func _tab_craft() -> void:
 	for id in ids:
 		if pd.learned.has(id):
 			continue
+		if _craft_cat != "":
+			var ecat := str(Data.items[id].cat) if Data.items.has(id) else "estrutura"
+			if ecat != _craft_cat:
+				continue
 		if not header_done:
 			lv.add_child(UIKit.label("Engramas para aprender", 19, UIKit.C_DIM))
 			header_done = true

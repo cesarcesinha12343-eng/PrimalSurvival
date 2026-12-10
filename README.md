@@ -56,6 +56,7 @@
 | 56 | F | Sincronizar jogadores, dinos, bots, construções e inventários | 0% |  |
 | 57 | F | Ajuda na tela: Wi-Fi, Tailscale, playit.gg | 0% |  |
 | 58 | G | Recursos do ARK (sílex, couro, pele, metal, cristal, obsidiana, pérola, polímero, quitina, óleo...) | 50% | v4.6: minério de metal (das rochas), lingote, cristal; faltam couro/pele variada, obsidiana, pérola, polímero, quitina, óleo |
+| 155 | G | Catálogo completo do ARK: 474 itens (construções, armas, consumíveis...) com nível para liberar e visual 3D realista | 45% | v5.4: 214 itens hoje, cada um com nível e engrama; falta ~260 itens e modelos 3D/ícones próprios (usam ícone parecido) |
 | 59 | G | Ferramentas (picareta/machado de pedra e metal, lança, besta, espada, estilingue, bússola, luneta, cantil...) | 75% | v4.6: machado, picareta, espada e lança de metal; faltam besta, estilingue, bússola — antes: v1.6: machado, picareta e lança de sílex, clava reforçada; faltam metal, besta, espada, estilingue, bússola |
 | 60 | G | Armaduras (tecido, couro, fibra, pele, quitina, metal) | 50% | v4.6: armadura de metal (capacete, peitoral, calça, botas); faltam tecido, pele, quitina |
 | 61 | G | Estruturas de palha, madeira, pedra e metal (fundação, parede, teto, porta, janela, portão, rampa, escada...) | 25% |  |
@@ -544,3 +545,11 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 
 ## v5.3 (progresso)
 - Progresso geral recalculado: ~61% (itens concluídos valem 100%, abertos valem a própria %).
+
+
+## v5.4 (catálogo grande + estamina)
+- Itens: de 113 para **214**, receitas 191, todos com NÍVEL para liberar e custo de engrama. Novos: recursos (pele, quitina, obsidiana, enxofre, polímero, eletrônicos...), sopas/rações/antiveneno/estimulante, armas (faca, machado de guerra, maça, besta, pistola, rifle), ferramentas (foice, martelo, lanterna, binóculos, ouro), munição (virote, bala, flecha de ouro/veneno), armaduras de tecido/pele/quitina/ghillie/ouro (+20 peças) e construções em PEDRA, METAL e OURO (fundação, parede, porta, teto, cerca) + baús e cama de couro.
+- Aba Craftar: os engramas que ainda não aprendeu aparecem com o nível, e os filtros de categoria valem para eles também.
+- Estamina rebalanceada: correr gasta 5,5/s (antes 14), nadar 2, pular 4, ataque 2–3, recarga 18/s (antes 11).
+- Os ícones de ação (Mapa, Grupo, Emotes, Opções) somem quando uma tela está aberta.
+- Os modelos 3D/ícones próprios ainda não existem para os itens novos: usam o ícone de um item parecido.
