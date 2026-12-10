@@ -14,7 +14,7 @@
 - As % iniciais são uma ESTIMATIVA feita ao montar este quadro (a partir do histórico das versões). Se achar que está errada, corrija e explique na Obs.
 - Detalhes de cada item: `HANDOFF.md` (tarefas A a H), `docs/FALTANDO_ARK.md` e `docs/PEDIDOS_DO_USUARIO.md`.
 
-**Progresso geral: ~61%** (100 pendências abertas, média 37%; mais 59 já ✅ concluídas). ATENÇÃO: a % cai quando o usuário pede coisa nova, porque a linha nova entra em 0%: não quer dizer que algo foi desfeito
+**Progresso geral: ~62%** (99 pendências abertas, média 38%; mais 61 já ✅ concluídas). ATENÇÃO: a % cai quando o usuário pede coisa nova, porque a linha nova entra em 0%
 
 | # | Tarefa | Pendência | % | Obs. |
 |---|---|---|---|---|
@@ -584,3 +584,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 
 ## v6.5 (colisão dos dinos)
 - `creature.gd::_build_col`: cápsula do corpo + esfera da cabeça + cápsula da cauda (camada 4), ligadas só quando o dino selvagem está a menos de 40 m, vivo e solto. Jogador com máscara 1+4. Domados, nocauteados, mortos e voadores não colidem. Pendência 106: 100%.
+
+
+## v6.6 (progresso)
+- Progresso geral recalculado: ~62%.
