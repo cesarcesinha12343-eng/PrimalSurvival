@@ -18,6 +18,10 @@ func _ready() -> void:
 		await get_tree().process_frame
 		guard += 1
 	var w: World = main.world
+	if args.size() > 6:
+		var tx := float(args[5])
+		var tz := float(args[6])
+		w.player.global_position = Vector3(tx, w.gen.height_at(tx, tz) + 2.0, tz)
 	if args.size() > 2:
 		w.player.rotation.y = deg_to_rad(float(args[2]))
 	if args.size() > 3 and w.player.has_node("Cam"):

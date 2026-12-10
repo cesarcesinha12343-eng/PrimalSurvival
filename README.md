@@ -509,3 +509,4 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 
 - v4.1 (mapa): tela do mapa mostra o nome de cada ilha; ilhas NÃO visitadas aparecem só com o formato em amarelo (`assets/map/mapa_trancado.png`); ao chegar perto de uma ilha ela é descoberta ("Nova ilha descoberta") e fica salva no jogo (`unlocked_islands`, chave `isl`). Rótulos de zona só nas ilhas descobertas e só as principais.
 - v4.1: corrigido erro "Invalid array format" nas roupas/braços do personagem (superfície sem triângulos).
+- v4.2: testes novos `tests/test_load_time.tscn` (abrir o mundo de 4 ilhas leva ~3,7 s no PC, sem travar) e `tools/shot_game.tscn` aceita teletransporte (`-- saida.png qualidade yaw 0 mapa|jogo X Z`) para tirar foto de qualquer ilha. Conferido por foto: spawn na praia da The Island, tela do mapa com ilhas amarelas, interior da Ragnarok.
