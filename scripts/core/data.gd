@@ -317,7 +317,7 @@ func _build_species() -> void:
 		d.alpha = true
 		species[d.id] = d
 		species_ids.append(d.id)
-	for base in ["rex", "raptor"]:
+	for base in ["rex", "raptor", "giganotosaurus", "carnotaurus", "stegosaurus", "triceratops", "spinosaurus"]:
 		var b2: Dictionary = species[base]
 		var t := b2.duplicate(true)
 		t.id = "tek_" + base
@@ -329,7 +329,7 @@ func _build_species() -> void:
 		t.hp = float(b2.hp) * 1.9
 		t.torpor = float(b2.torpor) * 1.8
 		t.dmg = float(b2.dmg) * 1.7
-		t.zones = [["CAVERNA_TEK", 0.8]]
+		t.zones = [["CAVERNA_TEK", 0.8 if int(b2.power) >= 4 else 0.5]]
 		t.lvl = [45, 75]
 		species[t.id] = t
 		species_ids.append(t.id)
