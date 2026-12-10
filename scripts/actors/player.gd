@@ -176,10 +176,11 @@ func _fp_update(dt: float) -> void:
 		rx_R = -0.5
 		rx_L = -0.5
 	elif sprint_held and speed_h > 5.0:
-		rx_R = 0.2 + sin(_t * 11.0) * 0.55
-		rx_L = 0.2 - sin(_t * 11.0) * 0.55
-		frx_R = -0.9
-		frx_L = -0.9
+		# correndo em 1ª pessoa: braços ficam firmes no mesmo lugar (só um balanço leve), sem irem pra frente e pra trás
+		rx_R = 0.3 + sin(_t * 11.0) * 0.07
+		rx_L = 0.3 - sin(_t * 11.0) * 0.07
+		frx_R = -0.35 if not holding else -0.55
+		frx_L = -0.35
 	if bow:
 		rx_L = -0.35
 		frx_L = -0.05
