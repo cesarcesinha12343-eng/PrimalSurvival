@@ -506,3 +506,6 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - **G:** `data.gd`: era do metal (minério vem das rochas, lingote na fogueira; machado, picareta, espada, lança, flecha, 4 peças de armadura e poção de cura, tudo na bancada, com engramas).
 - **Testes:** `tests/test_ext.tscn` (OK) e `test_all.tscn` (OK). `test_hud2` já falhava em 6 checagens de toque antes (headless).
 - **Falta:** conferir tudo no celular; painel da estrutura, tela Engramas separada, reprodução, itens prioridade 2.
+
+- v4.1 (mapa): tela do mapa mostra o nome de cada ilha; ilhas NÃO visitadas aparecem só com o formato em amarelo (`assets/map/mapa_trancado.png`); ao chegar perto de uma ilha ela é descoberta ("Nova ilha descoberta") e fica salva no jogo (`unlocked_islands`, chave `isl`). Rótulos de zona só nas ilhas descobertas e só as principais.
+- v4.1: corrigido erro "Invalid array format" nas roupas/braços do personagem (superfície sem triângulos).

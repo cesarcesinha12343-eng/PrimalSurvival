@@ -87,6 +87,8 @@ static func _make_clothes(sex: String, body: MeshInstance3D) -> ArrayMesh:
 		for v in vs.size():
 			nv[v] = vs[v] + ns[v] * float(p[2])
 		a2[Mesh.ARRAY_VERTEX] = nv
+		if keep.is_empty():
+			keep = PackedInt32Array([0, 0, 0])   # superfície sem triângulos (ex.: peça que o corpo não tem): triângulo vazio
 		a2[Mesh.ARRAY_INDEX] = keep
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a2)
 		am.surface_set_name(am.get_surface_count() - 1, str(p[0]))
@@ -315,6 +317,8 @@ static func _make_arms(sex: String, body: MeshInstance3D) -> ArrayMesh:
 			for v in vs.size():
 				nv[v] = vs[v] + ns[v] * 0.010
 			a2[Mesh.ARRAY_VERTEX] = nv
+		if keep.is_empty():
+			keep = PackedInt32Array([0, 0, 0])   # superfície sem triângulos (ex.: peça que o corpo não tem): triângulo vazio
 		a2[Mesh.ARRAY_INDEX] = keep
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a2)
 	_arms[sex] = am

@@ -37,6 +37,7 @@ var _t_tame: ProgressBar
 var _flash: ColorRect
 var _full_map: MapDraw
 var map_tex: Texture2D
+var locked_tex: Texture2D
 var sel_slot := -1
 var container_cid := -1
 var cur_creature: Creature
@@ -131,7 +132,15 @@ func setup(w: World) -> void:
 	_on_toast("Dica: segure uma fruta e use (E) perto de um Dodô calmo para domesticá-lo. Dinossauros carnívoros precisam de nocaute (clava).", "info")
 
 # ------------------------------------------------------------------ construção da interface
+func _load_locked_tex() -> void:
+	var lp := "res://assets/map/mapa_trancado.png"
+	if ResourceLoader.exists(lp):
+		locked_tex = load(lp) as Texture2D
+	elif FileAccess.file_exists(lp):
+		locked_tex = ImageTexture.create_from_image(Image.load_from_file(lp))
+
 func _make_map_texture() -> void:
+	_load_locked_tex()
 	# o minimapa vem pronto (assets/map/minimap.png, gerado junto com o mundo): abrir é instantâneo
 	var path := "res://assets/map/minimap.png"
 	if ResourceLoader.exists(path):
@@ -1470,6 +1479,22 @@ func draw_map(c: Control, full: bool) -> void:
 		var tex_n := N + MAP_PAD * 2.0
 		c.draw_texture_rect_region(map_tex, Rect2(org, Vector2(s, s)), Rect2(MAP_PAD, MAP_PAD, N, N))
 		to_px = func(p: Vector3) -> Vector2: return org + Vector2(p.x / W, p.z / W) * s
+		# ilhas que você ainda não visitou: só o formato, em amarelo, com o nome
+		if locked_tex != null:
+			for b in WorldGen.ISLAND_BOXES:
+				if world.is_island_unlocked(str(b[0])):
+					continue
+				var p0: Vector2 = to_px.call(Vector3(float(b[1]), 0, float(b[2])))
+				var p1: Vector2 = to_px.call(Vector3(float(b[1]) + float(b[3]), 0, float(b[2]) + float(b[4])))
+				var cell := WorldGen.CELL
+				c.draw_texture_rect_region(locked_tex, Rect2(p0, p1 - p0), Rect2(MAP_PAD + float(b[1]) / cell, MAP_PAD + float(b[2]) / cell, float(b[3]) / cell, float(b[4]) / cell))
+		for b in WorldGen.ISLAND_BOXES:
+			var pc: Vector2 = to_px.call(Vector3(float(b[1]) + float(b[3]) * 0.5, 0, float(b[2]) - 6.0))
+			var nm := str(b[0]).to_upper()
+			var fs0 := 22
+			var tw := ThemeDB.fallback_font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs0).x
+			c.draw_string(ThemeDB.fallback_font, pc + Vector2(-tw * 0.5 + 1, 1), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs0, Color(0, 0, 0, 0.8))
+			c.draw_string(ThemeDB.fallback_font, pc + Vector2(-tw * 0.5, 0), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs0, Color(1, 1, 1, 0.95))
 	else:
 		var r := 46.0
 		var cx := pp.x / WorldGen.CELL + MAP_PAD
@@ -1478,12 +1503,15 @@ func draw_map(c: Control, full: bool) -> void:
 		c.draw_texture_rect_region(map_tex, Rect2(Vector2.ZERO, c.size), Rect2(cx - r, cz - r, r * 2.0, r * 2.0))
 		to_px = func(p: Vector3) -> Vector2: return Vector2((p.x / WorldGen.CELL - (cx - MAP_PAD) + r) * sc, (p.z / WorldGen.CELL - (cz - MAP_PAD) + r) * sc)
 	if full:
-		var zl := {"LITORAL": "Litoral", "CAMPO": "Campos", "SEQUOIA": "Floresta de Sequoias", "PANTANO": "Pântano", "MONTANHA": "Montanhas", "NEVE": "Região Gelada", "PICOS": "Picos Nevados", "VULCAO": "Vulcão", "CAVERNA": "Caverna", "CAVERNA_TEK": "Caverna Tek"}
+		var zl := {"SEQUOIA": "Sequoias", "PANTANO": "Pântano", "NEVE": "Gelo", "VULCAO": "Vulcão", "PICOS": "Picos"}
 		for zn in zl:
 			var circ: Array = WorldGen.ZONES[zn][2]
+			var seen_isl := {}
 			for cc in circ:
-				if zn in ["LITORAL", "CAMPO"] and circ.find(cc) > 0:
+				var isl_n := world.island_at(cc.x, cc.y, 30.0)
+				if isl_n == "" or not world.is_island_unlocked(isl_n) or seen_isl.has(isl_n):
 					continue
+				seen_isl[isl_n] = true
 				var zp: Vector2 = to_px.call(Vector3(cc.x, 0, cc.y))
 				var fs := 13 if zn.begins_with("CAVERNA") else 16
 				c.draw_string(ThemeDB.fallback_font, zp + Vector2(-30, 4), str(zl[zn]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 1, 1, 0.85))

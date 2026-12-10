@@ -59,6 +59,8 @@ var _next_cid := 1
 var _next_sid := 1
 var _next_rid := 1
 var _creature_root: Node3D
+var unlocked_islands := {"The Island": true}   # ilhas já visitadas (as outras aparecem amarelas no mapa)
+var _isl_t := 0.0
 var _struct_root: Node3D
 var _cont_root: Node3D
 var _ghost: Node3D
@@ -435,7 +437,27 @@ func bot_pos(id: int) -> Vector3:
 	return bots.pos_of(id) if bots != null else Vector3.ZERO
 
 # ------------------------------------------------------------------ laço principal
+func island_at(x: float, z: float, margin: float = 0.0) -> String:
+	for b in WorldGen.ISLAND_BOXES:
+		if x >= float(b[1]) - margin and x <= float(b[1]) + float(b[3]) + margin and z >= float(b[2]) - margin and z <= float(b[2]) + float(b[4]) + margin:
+			return str(b[0])
+	return ""
+
+func is_island_unlocked(n: String) -> bool:
+	return bool(unlocked_islands.get(n, false))
+
+func _check_islands(dt: float) -> void:
+	_isl_t -= dt
+	if _isl_t > 0.0 or player == null or showcase:
+		return
+	_isl_t = 1.0
+	var n := island_at(player.global_position.x, player.global_position.z, 40.0)
+	if n != "" and not is_island_unlocked(n):
+		unlocked_islands[n] = true
+		toast.emit("Nova ilha descoberta: %s!" % n, "good")
+
 func _process(dt: float) -> void:
+	_check_islands(dt)
 	if not ready_to_play:
 		return
 	play_time += dt
@@ -1920,7 +1942,7 @@ func serialize() -> Dictionary:
 		ct.append({"kind": c2.kind, "name": c2.name, "pos": [c2.pos.x, c2.pos.y, c2.pos.z], "items": items, "life": c2.life, "opened": c2.opened})
 	return {"save_version": GameSession.SAVE_VERSION, "game_version": GameSession.GAME_VERSION, "seed": seed_, "tod": tod, "day": day, "weather": weather, "play_time": play_time,
 		"player": pd.serialize(), "player_pos": [player.global_position.x, player.global_position.y, player.global_position.z], "yaw": player.yaw,
-		"res_dead": rdead, "res_part": rpart, "recs": rl, "next_rid": _next_rid, "structures": st, "containers": ct, "next_sid": _next_sid, "queue": queue.duplicate(true),
+		"res_dead": rdead, "res_part": rpart, "recs": rl, "next_rid": _next_rid, "isl": unlocked_islands.keys(), "structures": st, "containers": ct, "next_sid": _next_sid, "queue": queue.duplicate(true),
 		"bots": bots.serialize() if bots != null else {}}
 
 func save_game() -> bool:
@@ -1964,6 +1986,8 @@ func _restore_world(d: Dictionary) -> void:
 		if bool(e.opened) and containers[cid].has("beam"):
 			containers[cid].beam.queue_free()
 			containers[cid].erase("beam")
+	for n_isl in d.get("isl", ["The Island"]):
+		unlocked_islands[str(n_isl)] = true
 	for e in d.get("recs", []):
 		if not Data.species.has(str(e.sid)):
 			continue

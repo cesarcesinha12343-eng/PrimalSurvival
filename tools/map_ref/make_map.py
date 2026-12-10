@@ -226,6 +226,15 @@ def main(src, outdir):
     mm[PAD:PAD + N, PAD:PAD + N] = colm
     os.makedirs("/tmp/ps/assets/map", exist_ok=True)
     Image.fromarray((np.clip(mm, 0, 1) * 255).astype(np.uint8)).save("/tmp/ps/assets/map/minimap.png", optimize=True)
+    # silhueta amarela (ilhas ainda não descobertas aparecem só com o formato)
+    PADY = 48
+    ly = np.zeros((N + 2 * PADY, N + 2 * PADY, 4), np.uint8)
+    landm = H > 0.0
+    ly[PADY:PADY + N, PADY:PADY + N, 0] = np.where(landm, 238, 0)
+    ly[PADY:PADY + N, PADY:PADY + N, 1] = np.where(landm, 196, 0)
+    ly[PADY:PADY + N, PADY:PADY + N, 2] = np.where(landm, 70, 0)
+    ly[PADY:PADY + N, PADY:PADY + N, 3] = np.where(landm, 255, 0)
+    Image.fromarray(ly, "RGBA").save("/tmp/ps/assets/map/mapa_trancado.png", optimize=True)
     # pré-visualização
     pal = np.array([(20, 70, 140), (240, 220, 150), (60, 150, 60), (80, 120, 90), (200, 170, 80), (250, 250, 255), (140, 140, 145), (130, 200, 70), (20, 90, 40), (60, 55, 60), (255, 110, 20)], np.uint8)
     col = pal[B].astype(float)
