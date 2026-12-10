@@ -317,7 +317,7 @@ func _build_species() -> void:
 		d.alpha = true
 		species[d.id] = d
 		species_ids.append(d.id)
-	for base in ["rex", "raptor", "giganotosaurus", "carnotaurus", "stegosaurus", "triceratops", "spinosaurus"]:
+	for base in ["rex", "raptor", "giganotosaurus", "carnotaurus", "stegosaurus", "triceratops", "spinosaurus", "ankylosaurus", "therizinosaur", "allosaurus", "carcharodontosaurus", "utahraptor", "quetzal", "pteranodon", "argentavis", "mammoth", "smilodon"]:
 		var b2: Dictionary = species[base]
 		var t := b2.duplicate(true)
 		t.id = "tek_" + base

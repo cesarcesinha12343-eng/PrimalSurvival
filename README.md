@@ -522,3 +522,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 
 ## v4.8 (farejar e fugir em grupo)
 - Dino selvagem parado fareja o chão a cada 9–20 s; quando um foge, os da mesma espécie por perto (30 m) fogem junto. Pendência 109: 100%.
+
+
+## v4.9 (Tek: 17 espécies)
+- Tek ampliado para 17: + anquilossauro, terizinossauro, alossauro, carcarodontossauro, utahraptor, quetzal, pteranodon, argentavis, mamute, smilodon.
