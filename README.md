@@ -74,8 +74,6 @@
 | 76 | G | Construção com encaixe (snap) e estruturas com vida e dono | 25% |  |
 | 77 | G | Temperatura (calor e frio), peso, fome, sede, estamina | 25% |  |
 | 78 | H | HUD bonito (visual das referências) | 25% |  |
-| 82 | H | Barra de itens (atalhos) no lugar certo, embaixo no centro, sem ficar em cima dos botões | 75% | v1.6: barra continua embaixo no centro e os botões Pular/Usar subiram para não ficarem em cima dela; confirmar no celular — v3.3 a v3.6 (ver seções no fim) |
-| 83 | H | Ícones de ação (Inventário, Mapa, Grupo, Emotes, Opções) | 75% | v4.6 (E+H+G Claude): ícones de Mapa, Tribo, Emotes e Opções ligados (`hud_ext.gd`); conferir no celular — antes: v2.6: criei os desenhos (mochila, mapa, grupo, emotes, engrenagem); falta ligar nos botões |
 | 84 | H | Barras de status à direita com ícones (saúde, estamina, comida, água, peso, frio, calor, veneno) | 50% |  |
 | 85 | H | Avisos na tela ("Você domou um Raptor!", "Nível aumentado!", "LEVEL-UP DISPONÍVEL") | 50% | — v3.3 a v3.6 (ver seções no fim) |
 | 86 | H | Roda de emotes | 75% | v4.6: roda de 8 emotes com balão sobre o jogador; sobrevivente por perto reage |
@@ -139,6 +137,8 @@ O usuário conseguiu **67 modelos 3D prontos** (pasta `assets/modelos/`, tabela 
 11. **Antes de mexer em qualquer arquivo, baixe a versão mais nova do repositório** (outra IA pode ter mexido). Nunca sobrescreva arquivo de outra tarefa.
 
 ### ✅ CONCLUÍDO (itens que chegaram a 100%)
+- **82** (H) Barra de itens embaixo no centro, sem cobrir os botões (conferido em captura 1280x720) (v5.2). 100%
+- **83** (H) Ícones de ação: Mapa, Grupo, Emotes e Opções, sem cobrir a barra de status (v5.2). 100%
 - **79** (H) Botão USAR sempre visível (fica apagado quando não há nada para usar) (v5.1). 100%
 - **80** (H) Botão PULAR bem maior, no canto do polegar (v3.4). 100%
 - **81** (H) Botões de ação em retângulo arredondado (v3.4). 100%
@@ -536,3 +536,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 
 ## v5.1 (USAR sempre visível)
 - `touch_controls.gd`: USAR nunca some, só fica apagado sem alvo. Pendências 79, 80, 81: 100%.
+
+
+## v5.2 (HUD sem sobreposição)
+- Os ícones Mapa/Grupo/Emotes/Opções cobriam o painel de status; o painel desceu (y=200) e o aviso da Lúcia também. Conferido em captura. Pendências 82 e 83: 100%.

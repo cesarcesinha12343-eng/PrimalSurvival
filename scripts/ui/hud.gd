@@ -164,7 +164,7 @@ func _make_map_texture() -> void:
 func _build_status() -> void:
 	var p := UIKit.panel(Color(0.02, 0.08, 0.12, 0.6))
 	p.offset_left = 14
-	p.offset_top = 108
+	p.offset_top = 200
 	p.offset_right = 300
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_status_panel = p
@@ -212,7 +212,7 @@ func _build_top() -> void:
 	_chat_btn.add_theme_stylebox_override("normal", UIKit.sb(Color(0.04, 0.16, 0.24, 0.85), 16, UIKit.C_ACC, 3))
 	root.add_child(_chat_btn)
 	_ticker = UIKit.panel(Color(0.04, 0.03, 0.1, 0.62))
-	_ticker.position = Vector2(14, 330)
+	_ticker.position = Vector2(14, 420)
 	_ticker.custom_minimum_size = Vector2(300, 0)
 	_ticker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ticker.visible = false
