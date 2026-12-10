@@ -28,6 +28,9 @@ var _bonk_cd := 0.0
 var ground_y := 0.0
 var alt := 0.0
 var atk_t := 0.0
+var _group_flee := false
+var _sniff := 0.0
+var _sniff_cd := 6.0
 var mount_t := 0.0
 var _shore_t := 0.0
 var atk_done := false
@@ -364,6 +367,13 @@ func _flee(from: Vector3) -> void:
 	dest.x = clampf(dest.x, 4.0, WorldGen.WORLD - 4.0)
 	dest.z = clampf(dest.z, 4.0, WorldGen.WORLD - 4.0)
 	_to(S.FLEE, 7.0)
+	if not _group_flee and not tamed:
+		_group_flee = true
+		for id in world.creatures:
+			var o: Creature = world.creatures[id]
+			if o != self and o.sid == sid and not o.tamed and not o._group_flee and o.state in [S.IDLE, S.WANDER, S.EAT, S.ALERT] and o.position.distance_to(position) < 30.0:
+				o._flee(from)
+		_group_flee = false
 
 func _next_idle() -> void:
 	var r := world.rng.randf()
@@ -603,6 +613,15 @@ func _animate(dt: float) -> void:
 		if st != "ko" and st != "dead" and st != "attack":
 			st = "hurt"
 	anim.hurt_t = hurt_t
+	if state == S.IDLE and speed < 0.1 and not _flying and st == "idle" and not tamed:
+		_sniff_cd -= dt
+		if _sniff_cd <= 0.0:
+			_sniff = 2.4
+			_sniff_cd = world.rng.randf_range(9.0, 20.0)
+	if _sniff > 0.0:
+		_sniff -= dt
+		if state == S.IDLE and st == "idle":
+			st = "eat"   # cabeça baixa farejando o chão
 	if state == S.IDLE and speed < 0.1 and not _flying and (world.tod < 5.5 or world.tod > 19.0):
 		st = "sleep"
 	if bool(def.swims) and not _flying and world.gen.smooth_height(position.x, position.z) < WorldGen.WATER_Y - 0.3 and st != "ko" and st != "dead":

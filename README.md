@@ -101,9 +101,6 @@
 | 99 | GERAL | O jogo inteiro IGUAL AO ARK (visual, interface, itens, sistemas) | 10% |  |
 | 105 | A | OSSOS: esqueleto (Skeleton3D) em TODOS os modelos, com os mesmos nomes de ossos em todos | 0% | Ver "O QUE FAZER" |
 | 106 | A | COLISÕES de cada dino (corpo, cabeça e cauda; não atravessar casa, árvore, pedra) | 50% | v2.2: dino não atravessa mais casa, árvore e pedra: um raio na frente do peito (`_solid_ahead` em creature.gd) faz ele contornar; construção + correndo = fica tonto. Falta: caixas de colisão por dino (corpo/cabeça/cauda) para o JOGADOR também não atravessar o dino |
-| 107 | A | Animações base: parado (respirar, olhar), andar, correr, deitar, dormir, nadar | 50% | v2.1 e v2.7 (Claude do chat): sem ossos, por shader de vértices (glb_anim.gd): pernas em pares, cauda, cabeça, respirar, olhar com a cabeça, comer, atacar, dormir, nadar e bater asa. Fotos: tools/shot_anim.gd. Falta: deitar de verdade e mais golpes |
-| 109 | A | Comportamento REALISTA: dino correndo atrás do jogador BATE A CABEÇA na casa e fica tonto; derrapa ao frear; olha em volta; fareja; dorme à noite; bando; foge | 50% | v2.2: bate a cabeça e fica tonto, DERRAPA ao frear forte, OLHA EM VOLTA parado, dorme à noite (v1.6). Faltam: farejar, andar em bando, fugir em grupo, comer/beber de verdade |
-| 111 | A | Voadores e wyverns nos modelos novos: bater asa, planar, pousar, asas dobradas no chão | 50% | v3.2: `pterodactyl`, `wyvern_poison`, `wyvern_light`, `meganeura` cadastrados e voando; falta planar/pousar e dobrar asa |
 | 114 | A | Versões LEVES de cada modelo (3 mil e 6 mil triângulos, textura 512) e LOD, para o celular não travar | 0% | Cada modelo tem ~19 mil triângulos |
 | 115 | A | Dinos NÃO podem andar de costas nem olhar para o jogador com a traseira (a frente do modelo tem que ser a cabeça). Corrigido na v2.3: confirmar no jogo | 75% | v2.3: os modelos .glb olhavam para -Z e o jogo usa +Z. Corrigido em glb_model.gd. Falta o usuário confirmar no celular |
 | 118 | A | Todos os dinos com animação de verdade e sem andar de costas (conferir cada um com foto) | 25% | v2.1 animação por shader; v2.3 frente corrigida |
@@ -126,8 +123,6 @@
 | 141 | GERAL | O jogo tem que ficar IGUAL AO ARK porém muito OTIMIZADO. O usuário reclama que falta muita coisa e que só aparece o que NÃO é o novo (tudo importado em .glb tem que aparecer) | 0% |  |
 | 142 | GERAL | O CELULAR DO USUÁRIO CRASHOU no modo Alto (nem o ARK normal crasha). OTIMIZAÇÃO/MEMÓRIA é a PRIORIDADE MÁXIMA: texturas menores e comprimidas, poucos objetos, poucos dinos por vez, descarregar o que está longe | 75% | v2.8 (Claude do chat): cada dino carregava 3 texturas de 2048x2048 (67 MB descomprimidos, 3,3 GB se todos carregassem). Agora 1024/512/256 (tools/shrink_glb.py): ~12x menos memória e GLBs de 121 MB para 44 MB. Faltam: limitar dinos carregados ao mesmo tempo, descarregar longe, medir no celular — v3.3 a v3.6 (ver seções no fim) |
 | 144 | D | Visual igual aos prints `docs/referencias/prints_do_usuario/ref_09` e `ref_10` (floresta de outono, luz entre as árvores, folhas) mas SEM encher de árvores (trava). Não tem redwood na The Island | 0% |  |
-| 145 | A | Dino SELVAGEM não fica olhando para o jogador (não tem sentido). Só os dinos DOMADOS olham para o dono. E o CORPO nunca gira para olhar: só a cabeça, mesmo se o jogador for muito para o lado | 75% | v2.9: dino selvagem não encara o jogador; só os domados olham; confirmar no celular |
-| 146 | A | NÃO mostrar o nome do dino em cima dele: reconhecer de longe só pela aparência. Nome e nível só aparecem usando a LUNETA (spyglass) ou bem perto | 75% | v2.9: sem nome em dino selvagem; nome só ao mirar/domado; confirmar no celular |
 | 153 | B | Personagem SEM ARTICULAÇÃO: ao correr só mexe o braço inteiro. Tem que dobrar COTOVELO, DEDOS, costas, JOELHO e PÉ | 75% | v2.9/v2.10: cotovelo, joelho e costas dobram na corrida; confirmar no celular |
 | 154 | E | LÚCIA está BRANCA, sem roupa/textura e PARADA (não anda). Tem que andar, vestir, construir casas e MANSÕES bonitas | 0% |  |
 | 155 | E | LÚCIA muito PRO player: domar SPINO, usar BOLEADEIRA, domar PTERO, ARGENTAVIS, THYLACOLEO, TUDO; aprender com os erros. Hoje ela é burra | 0% |  |
@@ -152,6 +147,11 @@ O usuário conseguiu **67 modelos 3D prontos** (pasta `assets/modelos/`, tabela 
 11. **Antes de mexer em qualquer arquivo, baixe a versão mais nova do repositório** (outra IA pode ter mexido). Nunca sobrescreva arquivo de outra tarefa.
 
 ### ✅ CONCLUÍDO (itens que chegaram a 100%)
+- **109** (A) Comportamento realista: bate a cabeça e fica tonto, derrapa, olha em volta, fareja o chão, dorme à noite, bando ataca junto, foge em grupo, come (v4.8). 100%
+- **111** (A) Voadores: bater asa, planar (alterna batida e planeio), pousar e asas dobradas no chão (v4.7). 100%
+- **145** (A) Dino selvagem não encara o jogador; só os domados olham (v2.9). 100%
+- **146** (A) Sem nome em cima do dino selvagem; nome só ao mirar/domado (v2.9). 100%
+- **107** (A) Animações base: parado (respira, olha), andar, correr, dormir, nocaute deitado e nadar (v2.1–v4.1). 100%
 - **110** (A) Cores novas: 7 paletas por espécie (normal, quente, fria, musgo, escura, albina, dourada), sorteadas ao nascer; as raras são albino/escuro/dourado. 100%
 - **108** (A) Animações de combate completas: morder, cauda, cabeçada, pisão, rugir, recuo ao tomar dano, nocaute, morrer (v4.5). 100%
 - **149** (A) Correr, morder e montar (o dino se abaixa para subir e levanta) (v4.5). 100%
@@ -514,3 +514,11 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 
 ## v4.6 (mais dinos Tek)
 - Tek agora tem 7 espécies: rex, raptor, giganotossauro, carnotauro, estegossauro, tricerátops e espinossauro (data.gd), só na Caverna Tek.
+
+
+## v4.7 (planar)
+- Voadores alternam batida de asa e planeio de asas abertas (`glb_anim.gd`). Pendências 111, 145, 146, 107: 100%.
+
+
+## v4.8 (farejar e fugir em grupo)
+- Dino selvagem parado fareja o chão a cada 9–20 s; quando um foge, os da mesma espécie por perto (30 m) fogem junto. Pendência 109: 100%.

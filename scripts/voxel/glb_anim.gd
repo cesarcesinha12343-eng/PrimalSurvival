@@ -125,8 +125,10 @@ void vertex() {
 	d += lat * sin(t * 3.2 - u * 7.5 + phase) * sw * body_len * 0.045;
 	// asas
 	float ww = smoothstep(0.12, 0.9, abs(sn));
-	d.y += sin(flap_ph) * flap * ww * ww * half_w * 0.55;
-	d.y -= sin(flap_ph) * flap * 0.02 * body_h * (1.0 - ww);
+	float glide = smoothstep(-0.15, 0.35, sin(t * 0.5 + phase * 0.0));   // bate asa, depois PLANA de asas abertas
+	float flap_e = flap * (0.15 + 0.85 * glide);
+	d.y += (sin(flap_ph) * flap_e + (1.0 - glide) * flap * 0.22) * ww * ww * half_w * 0.55;
+	d.y -= sin(flap_ph) * flap_e * 0.02 * body_h * (1.0 - ww);
 	// VIDA: respiração, peso que passa de um lado a outro, balanço do corpo e olhar curioso
 	float torso = smoothstep(0.25, 0.6, y) * (1.0 - tw * tw);
 	float br = sin(t * 1.9 + phase * 0.0) * (1.0 - sleepv * 0.3);
