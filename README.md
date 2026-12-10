@@ -74,9 +74,6 @@
 | 76 | G | Construção com encaixe (snap) e estruturas com vida e dono | 25% |  |
 | 77 | G | Temperatura (calor e frio), peso, fome, sede, estamina | 25% |  |
 | 78 | H | HUD bonito (visual das referências) | 25% |  |
-| 79 | H | Botão USAR sempre visível | 75% | v1.6: Usar aparece SEMPRE; confirmar no celular |
-| 80 | H | Botão PULAR bem maior | 75% | v2.6: botões reorganizados: Atacar embaixo à direita, Pular e Usar acima, nada cobre a barra de itens (conferido em captura 1280x720) |
-| 81 | H | Botões de ação em retângulo arredondado (NÃO redondos) | 75% | v1.6: botões em retângulo arredondado (analógico continua redondo); confirmar no celular |
 | 82 | H | Barra de itens (atalhos) no lugar certo, embaixo no centro, sem ficar em cima dos botões | 75% | v1.6: barra continua embaixo no centro e os botões Pular/Usar subiram para não ficarem em cima dela; confirmar no celular — v3.3 a v3.6 (ver seções no fim) |
 | 83 | H | Ícones de ação (Inventário, Mapa, Grupo, Emotes, Opções) | 75% | v4.6 (E+H+G Claude): ícones de Mapa, Tribo, Emotes e Opções ligados (`hud_ext.gd`); conferir no celular — antes: v2.6: criei os desenhos (mochila, mapa, grupo, emotes, engrenagem); falta ligar nos botões |
 | 84 | H | Barras de status à direita com ícones (saúde, estamina, comida, água, peso, frio, calor, veneno) | 50% |  |
@@ -142,6 +139,9 @@ O usuário conseguiu **67 modelos 3D prontos** (pasta `assets/modelos/`, tabela 
 11. **Antes de mexer em qualquer arquivo, baixe a versão mais nova do repositório** (outra IA pode ter mexido). Nunca sobrescreva arquivo de outra tarefa.
 
 ### ✅ CONCLUÍDO (itens que chegaram a 100%)
+- **79** (H) Botão USAR sempre visível (fica apagado quando não há nada para usar) (v5.1). 100%
+- **80** (H) Botão PULAR bem maior, no canto do polegar (v3.4). 100%
+- **81** (H) Botões de ação em retângulo arredondado (v3.4). 100%
 - **35** (D) Texturas aplicadas: chão, troncos, folhas, rochas e construções (v3.3/v5.0). 100%
 - **37** (D) Modo Alto: sombras, névoa, céu, água com espuma e normais, vegetação texturizada (v3.3). 100%
 - **38** (D) Níveis gráficos com números no README (v1.6). 100%
@@ -532,3 +532,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - `GlbModel.GLB_ALIAS`: as 25 espécies sem .glb próprio usam o modelo realista parecido (ex.: kentrossauro→estegossauro). Nenhum dino de blocos aparece mais.
 - Construções (parede, porta, bancada...) usam o material texturizado de madeira/pedra.
 - Achado em `_guardado/modelos_sem_especie/`: `ninho_ovos.glb` e `sem_nome.glb` ainda sem uso (ninho serve para a reprodução, pendência 73).
+
+
+## v5.1 (USAR sempre visível)
+- `touch_controls.gd`: USAR nunca some, só fica apagado sem alvo. Pendências 79, 80, 81: 100%.

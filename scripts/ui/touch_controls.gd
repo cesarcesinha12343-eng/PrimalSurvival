@@ -71,7 +71,7 @@ func rect_of(n: String) -> Rect2:
 func _hit_button(p: Vector2) -> String:
 	var c := _centers()
 	for k in _btn:
-		if (k == "use" and not use_visible) or (k == "ammo" and not ammo_visible):
+		if k == "ammo" and not ammo_visible:
 			continue
 		if p.distance_to(c[k]) <= _rad(k) + 14.0:
 			return k
@@ -183,18 +183,19 @@ func _draw() -> void:
 	draw_arc(base, sr, 0, TAU, 48, Color(0.45, 0.88, 1.0, 0.55), 3.0)
 	draw_circle(p, sr * 0.42, Color(0.45, 0.88, 1.0, 0.5 if _stick_id >= 0 else 0.28))
 	for k in _btn:
-		if not edit_mode and ((k == "use" and not use_visible) or (k == "ammo" and not ammo_visible)):
+		if not edit_mode and (k == "ammo" and not ammo_visible):
 			continue
 		var b: Dictionary = _btn[k]
 		var on: bool = b.id >= 0 or (b.toggle and b.on)
 		var rr := _rad(k)
 		# ARK mobile: botões em retângulo arredondado (não redondos)
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.3, 0.8, 1.0, 0.6) if on else Color(0.03, 0.14, 0.22, 0.55)
-		sb.border_color = Color(0.45, 0.88, 1.0, 0.85)
+		var dim := 0.45 if (k == "use" and not use_visible) else 1.0   # USAR sempre aparece; apagado quando não há nada para usar
+		sb.bg_color = (Color(0.3, 0.8, 1.0, 0.6) if on else Color(0.03, 0.14, 0.22, 0.55)) * Color(1, 1, 1, dim)
+		sb.border_color = Color(0.45, 0.88, 1.0, 0.85 * dim)
 		sb.set_border_width_all(3)
 		sb.set_corner_radius_all(int(rr * 0.58))
 		draw_style_box(sb, Rect2(c[k] - Vector2(rr, rr * 0.8), Vector2(rr * 2.0, rr * 1.6)))
 		var fs := int((22 if b.r > 50.0 else 16) * _scl(k))
 		var w := f.get_string_size(b.label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		draw_string(f, c[k] + Vector2(-w * 0.5, fs * 0.35), b.label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 1, 1, 0.95))
+		draw_string(f, c[k] + Vector2(-w * 0.5, fs * 0.35), b.label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 1, 1, 0.95 * dim))
