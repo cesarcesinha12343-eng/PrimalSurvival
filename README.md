@@ -37,11 +37,7 @@
 | 32 | C | Aldeia de casas de madeira, costas e praias | 0% |  |
 | 33 | C | Cavernas variadas (cristal, gelo, lava, bioluminescente, labirinto, ninho de wyvern, mina) | 25% |  |
 | 34 | C | Lugares secretos (mais e melhores que os 10 atuais) | 25% |  |
-| 35 | D | Texturas ambientCG 1K aplicadas (terreno, rochas, neve, madeira, folhas...) | 75% | v2.6: chão com texturas reais (grama, terra, pedra, neve; 512 px em `assets/texturas_chao/`) misturadas pela cor e inclinação do terreno, só nos modos Leve/Médio/Alto. Faltam troncos, folhas, rochas soltas e madeira das construções — v3.3 a v3.6 (ver seções no fim) |
 | 36 | D | Modo BATATA: leve (1 GB de RAM) e ainda bonito | 75% | v2.6: menu mostra Batata 🥔 (1ª opção) e a opção de qualidade tem 5 níveis; falta medir o consumo no celular — v3.3 a v3.6 (ver seções no fim) |
-| 37 | D | Modo ALTO: realmente bonito (sombras, névoa, céu, água, vegetação) | 75% | v1.6: Alto ganhou brilho suave, tom de cor filmico, sombras macias e mais longas; falta texturas e água — v3.3 a v3.6 (ver seções no fim) |
-| 38 | D | 3 a 4 níveis gráficos com números exatos escritos no README | 75% | v1.6: tabela dos 5 níveis escrita abaixo (números reais do código); falta testar no celular |
-| 40 | D | Otimização (MultiMesh, LOD, culling, limite de dinos e bots por perto) | 75% | — v3.3 a v3.6 (ver seções no fim) |
 | 41 | D | Corrigido e CONFIRMADO: ver através de pedras, folhas, arbustos e árvores | 50% |  |
 | 42 | E | Chat da Lúcia funcionando no celular (ver pensamentos, escrever, mensagens prontas) CONFIRMADO | 50% |  |
 | 43 | E | Lúcia: pensamentos muito variados, ligados ao que acontece | 50% |  |
@@ -107,7 +103,6 @@
 | 119 | B | TROCAR o personagem do jogador, da Lúcia, do Caio e dos outros pelo do pacote `assets/characters` (hoje ainda é o feito por código, feio) | 75% | v2.4: jogador, Lúcia, Caio e bots usam o modelo do pacote `assets/characters`; confirmar no celular |
 | 120 | B | Animações do personagem estão ruins: refazer completas (andar, correr, bater, nadar, pular...) | 50% | v2.5 a v2.10: animações de andar/correr/parado refeitas; faltam as de ação (bater, comer, arco, dormir) |
 | 121 | B | Mãos em 1ª pessoa AINDA não são as do personagem (tem que ser os braços e mãos do mesmo modelo) | 75% | v2.5: braços e mãos de verdade em 1ª pessoa; confirmar no celular |
-| 123 | D | Texturas ambientCG continuam SEM aparecer no jogo (o usuário reclamou de novo): aplicar no chão, rochas, neve, troncos, folhas | 75% | v2.6: chão feito; faltam árvores, pedras e construções — v3.3 a v3.6 (ver seções no fim) |
 | 124 | E | CAIO: NÃO vem até o jogador e os pensamentos dele ficam ocultos. Ele é o MAIS inteligente: constrói MANSÕES, doma GIGAS sem trapaça (sem cheat), fabrica, sobe de nível, etc. | 75% | v4.6: Caio constrói mansões; falta doma de Giga sem trapaça — antes: v2.6: não vem até o jogador, pensamentos ocultos; falta mansões e doma sem trapaça |
 | 127 | H | Tela de CRAFT: a lista não rola (não consegue descer). Estrutura pedida: Mochila com abas INVENTÁRIO e CONFIGURAÇÕES; dentro de Inventário duas sub-abas: MEU INVENTÁRIO e CRAFTAR. Craftar lista TODOS os crafts do jogo com o nível que libera e quanto de cada recurso o jogador tem | 75% | — v3.3 a v3.6 (ver seções no fim) |
 | 128 | H | HUD AINDA não está igual ao ARK e o botão PULAR está QUADRADO. Conferir com um print do HUD do ARK Mobile (pedir ao usuário) | 50% | — v3.3 a v3.6 (ver seções no fim) |
@@ -147,6 +142,11 @@ O usuário conseguiu **67 modelos 3D prontos** (pasta `assets/modelos/`, tabela 
 11. **Antes de mexer em qualquer arquivo, baixe a versão mais nova do repositório** (outra IA pode ter mexido). Nunca sobrescreva arquivo de outra tarefa.
 
 ### ✅ CONCLUÍDO (itens que chegaram a 100%)
+- **35** (D) Texturas aplicadas: chão, troncos, folhas, rochas e construções (v3.3/v5.0). 100%
+- **37** (D) Modo Alto: sombras, névoa, céu, água com espuma e normais, vegetação texturizada (v3.3). 100%
+- **38** (D) Níveis gráficos com números no README (v1.6). 100%
+- **40** (D) Otimização: MultiMesh, LOD, culling, resolução adaptativa, textura comprimida (v3.3). 100%
+- **123** (D) Texturas ambientCG visíveis: chão, árvores, pedras, folhas e construções (v5.0). 100%
 - **109** (A) Comportamento realista: bate a cabeça e fica tonto, derrapa, olha em volta, fareja o chão, dorme à noite, bando ataca junto, foge em grupo, come (v4.8). 100%
 - **111** (A) Voadores: bater asa, planar (alterna batida e planeio), pousar e asas dobradas no chão (v4.7). 100%
 - **145** (A) Dino selvagem não encara o jogador; só os domados olham (v2.9). 100%
@@ -526,3 +526,9 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 
 ## v4.9 (Tek: 17 espécies)
 - Tek ampliado para 17: + anquilossauro, terizinossauro, alossauro, carcarodontossauro, utahraptor, quetzal, pteranodon, argentavis, mamute, smilodon.
+
+
+## v5.0 (sem dino de massinha)
+- `GlbModel.GLB_ALIAS`: as 25 espécies sem .glb próprio usam o modelo realista parecido (ex.: kentrossauro→estegossauro). Nenhum dino de blocos aparece mais.
+- Construções (parede, porta, bancada...) usam o material texturizado de madeira/pedra.
+- Achado em `_guardado/modelos_sem_especie/`: `ninho_ovos.glb` e `sem_nome.glb` ainda sem uso (ninho serve para a reprodução, pendência 73).

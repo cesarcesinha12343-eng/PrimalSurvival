@@ -7,11 +7,22 @@ extends RefCounted
 
 # giro extra por espécie (graus), caso a cabeça saia para o lado errado: preencher conferindo as fotos
 const YAW_FIX := {"stegosaurus": 180.0, "spinosaurus": 180.0, "tylosaurus": 180.0, "microraptor": 90.0, "pteranodon": 90.0, "tapejara": 90.0, "wyvern_ice": 90.0, "pterodactyl": -90.0, "meganeura": -90.0, "wyvern_poison": 90.0, "plesiosaurus": -90.0, "shonisaurus": -90.0}
+# espécies sem .glb próprio usam o modelo realista PARECIDO (nunca mais o dino de blocos)
+const GLB_ALIAS := {"dodo": "terror_bird", "archaeopteryx": "microraptor", "pegomastax": "compy", "oviraptor": "ornitholestes",
+	"gallimimus": "eoraptor", "pachy": "troodon", "kentrosaurus": "stegosaurus", "megalosaurus": "ceratosaurus", "velonasaur": "deinonychus",
+	"morellatops": "centrosaurus", "amargasaurus": "mamenchisaurus", "argentavis": "pteranodon", "gigantoraptor": "feathered_raptor",
+	"dreadnoughtus": "titanosaur", "concavenator": "baryonyx", "cryolophosaurus": "yutyrannus", "megaraptor": "allosaurus",
+	"acrocanthosaurus": "allosaurus", "quetzal": "pterodactyl", "dimorphodon": "tapejara", "wyvern_fire": "wyvern_light",
+	"wyvern_crystal": "wyvern_ice", "griffin": "tapejara", "fjordhawk": "pteranodon", "vampire_bat": "pterodactyl"}
 static var _cache := {}
+
+static func resolve(id: String) -> String:
+	return str(GLB_ALIAS.get(id, id))
 # modelos que vieram com uma base de exposição colada: fração da altura (de baixo para cima) a recortar
 const CUT_BASE := {"allosaurus": 0.075}
 
 static func has(id: String) -> bool:
+	id = resolve(id)
 	return ResourceLoader.exists("res://assets/modelos/%s.glb" % id) or FileAccess.file_exists("res://assets/modelos/%s.glb" % id)
 
 ## Remove os triângulos da base redonda (tudo abaixo de frac da altura).
@@ -114,6 +125,7 @@ static func _measure(id: String, m: Node3D) -> Dictionary:
 
 ## length = comprimento da espécie em metros (data.gd). Devolve null se não houver modelo.
 static func build(id: String, length: float, shadows: bool) -> Node3D:
+	id = resolve(id)
 	var path := "res://assets/modelos/%s.glb" % id
 	var m: Node3D = _load_scene(path)
 	if m == null:

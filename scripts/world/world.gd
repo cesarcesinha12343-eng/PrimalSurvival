@@ -1632,7 +1632,12 @@ func _build_struct_node(type: String, pos: Vector3, yaw: float) -> Node3D:
 	body.position = pos
 	body.rotation.y = yaw
 	body.set_meta("struct", true)   # dinos que batem aqui ficam tontos
-	body.add_child(VoxelModel.instantiate(def.model, bool(GameSession.settings.shadows)))
+	var smod := VoxelModel.instantiate(def.model, bool(GameSession.settings.shadows))
+	var tmat := SmoothProps.prop_material()   # madeira/pedra das construções com textura (Leve/Médio/Alto)
+	if tmat is ShaderMaterial:
+		for n in smod.find_children("*", "MeshInstance3D", true, false):
+			(n as MeshInstance3D).material_override = tmat
+	body.add_child(smod)
 	match type:
 		"fundacao": _box_col(body, Vector3(2.5, 0.3, 2.5), Vector3(0, 0.15, 0))
 		"parede": _box_col(body, Vector3(2.5, 2.6, 0.2), Vector3(0, 1.3, 0))
