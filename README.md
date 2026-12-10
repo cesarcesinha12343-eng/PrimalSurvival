@@ -92,7 +92,6 @@
 | 98 | H | Analógico (anel parado, só a bolinha mexe) CONFIRMADO no celular | 75% |  |
 | 99 | GERAL | O jogo inteiro IGUAL AO ARK (visual, interface, itens, sistemas) | 10% |  |
 | 105 | A | OSSOS: esqueleto (Skeleton3D) em TODOS os modelos, com os mesmos nomes de ossos em todos | 0% | Ver "O QUE FAZER" |
-| 106 | A | COLISÕES de cada dino (corpo, cabeça e cauda; não atravessar casa, árvore, pedra) | 50% | v2.2: dino não atravessa mais casa, árvore e pedra: um raio na frente do peito (`_solid_ahead` em creature.gd) faz ele contornar; construção + correndo = fica tonto. Falta: caixas de colisão por dino (corpo/cabeça/cauda) para o JOGADOR também não atravessar o dino |
 | 114 | A | Versões LEVES de cada modelo (3 mil e 6 mil triângulos, textura 512) e LOD, para o celular não travar | 0% | Cada modelo tem ~19 mil triângulos |
 | 115 | A | Dinos NÃO podem andar de costas nem olhar para o jogador com a traseira (a frente do modelo tem que ser a cabeça). Corrigido na v2.3: confirmar no jogo | 75% | v2.3: os modelos .glb olhavam para -Z e o jogo usa +Z. Corrigido em glb_model.gd. Falta o usuário confirmar no celular |
 | 118 | A | Todos os dinos com animação de verdade e sem andar de costas (conferir cada um com foto) | 25% | v2.1 animação por shader; v2.3 frente corrigida |
@@ -137,6 +136,7 @@ O usuário conseguiu **67 modelos 3D prontos** (pasta `assets/modelos/`, tabela 
 11. **Antes de mexer em qualquer arquivo, baixe a versão mais nova do repositório** (outra IA pode ter mexido). Nunca sobrescreva arquivo de outra tarefa.
 
 ### ✅ CONCLUÍDO (itens que chegaram a 100%)
+- **106** (A) Colisões do dino: corpo, cabeça e cauda (caixas por dino); o jogador não atravessa; o dino contorna casa, árvore e pedra (v6.5). 100%
 - **131** (A) Efeitos dos dinos: cuspe verde do dilofossauro, poeira nos golpes (mais forte nos grandes), nuvem ao rugir, jato de FOGO e de GELO nos dragões/wyverns, sangue (v6.4). 100%
 - **82** (H) Barra de itens embaixo no centro, sem cobrir os botões (conferido em captura 1280x720) (v5.2). 100%
 - **83** (H) Ícones de ação: Mapa, Grupo, Emotes e Opções, sem cobrir a barra de status (v5.2). 100%
@@ -580,3 +580,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 ## v6.4 (efeitos e CPU)
 - `creature.gd`: `_attack_fx` (poeira, fogo, gelo), `_roar_fx`. Pendência 131: 100%.
 - `world.gd::_tick_creatures`: bichos a mais de 70 m rodam a IA 3x menos, e a mais de 140 m 6x menos (com o tempo somado), para o jogo não travar com mais dinos (139: 40%).
+
+
+## v6.5 (colisão dos dinos)
+- `creature.gd::_build_col`: cápsula do corpo + esfera da cabeça + cápsula da cauda (camada 4), ligadas só quando o dino selvagem está a menos de 40 m, vivo e solto. Jogador com máscara 1+4. Domados, nocauteados, mortos e voadores não colidem. Pendência 106: 100%.

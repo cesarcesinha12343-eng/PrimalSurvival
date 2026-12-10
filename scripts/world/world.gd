@@ -1375,7 +1375,7 @@ func dismount() -> void:
 	c.end_ride()
 	player.mount = null
 	player.collision_layer = 2
-	player.collision_mask = 1
+	player.collision_mask = 5
 	player.global_position = p
 	player.velocity = Vector3.ZERO
 	player.arm.spring_length = 4.4

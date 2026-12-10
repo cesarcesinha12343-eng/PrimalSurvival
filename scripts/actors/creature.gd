@@ -69,6 +69,7 @@ func setup(w: World, p_cid: int, p_sid: String, p_level: int, pos: Vector3, rng:
 	def = Data.species[sid]
 	level = p_level
 	_flying = bool(def.flying)
+	_build_col()
 	match str(def.temper):
 		"aggressive", "extreme", "night": cat = "aggr"
 		"territorial", "hot": cat = "terr"
@@ -179,7 +180,49 @@ func _to(s: int, t: float = 2.0) -> void:
 		world.alert_pack(self)
 
 # ------------------------------------------------------------------ ciclo
+## Colisão do corpo (corpo + cabeça + cauda) para o JOGADOR não atravessar o dino selvagem. Camada 4; só liga perto, vivo e solto.
+var _col: StaticBody3D = null
+
+func _build_col() -> void:
+	if _flying or float(def.length) < 1.4:
+		return
+	_col = StaticBody3D.new()
+	_col.collision_layer = 0
+	_col.collision_mask = 0
+	var L := float(def.length)
+	var H := float(def.height)
+	var body := CapsuleShape3D.new()
+	body.radius = clampf(H * 0.34, 0.25, 3.0)
+	body.height = maxf(L * 0.55, body.radius * 2.2)
+	_add_col_shape(body, Vector3(0, maxf(H * 0.45, body.radius), 0), true)
+	if L >= 3.0:
+		var head := SphereShape3D.new()
+		head.radius = clampf(H * 0.17, 0.2, 1.4)
+		_add_col_shape(head, Vector3(0, H * 0.7, L * 0.42), false)
+		var tail := CapsuleShape3D.new()
+		tail.radius = clampf(H * 0.11, 0.15, 1.0)
+		tail.height = L * 0.38
+		_add_col_shape(tail, Vector3(0, H * 0.38, -L * 0.42), true)
+	add_child(_col)
+
+func _add_col_shape(sh: Shape3D, pos: Vector3, along_z: bool) -> void:
+	var cs := CollisionShape3D.new()
+	cs.shape = sh
+	cs.position = pos
+	if along_z:
+		cs.rotation.x = PI * 0.5
+	_col.add_child(cs)
+
+func _sync_col(dp: float) -> void:
+	if _col == null:
+		return
+	var want := dp < 40.0 and visible and not tamed and rider == null and state != S.KO and state != S.DEAD and state != S.MOUNTED
+	var layer := 4 if want else 0
+	if _col.collision_layer != layer:
+		_col.collision_layer = layer
+
 func tick(dt: float, pl: Player, dp: float) -> void:
+	_sync_col(dp)
 	feed_cd = maxf(0.0, feed_cd - dt)
 	calm = maxf(0.0, calm - dt)
 	hunt_cd = maxf(0.0, hunt_cd - dt)

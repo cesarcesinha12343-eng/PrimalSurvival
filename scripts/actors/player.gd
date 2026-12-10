@@ -55,7 +55,7 @@ var _body_rest := Vector3.ZERO
 func setup(w: World) -> void:
 	world = w
 	collision_layer = 2
-	collision_mask = 1
+	collision_mask = 5
 	floor_snap_length = 0.7
 	floor_max_angle = deg_to_rad(58.0)
 	var cs := CollisionShape3D.new()
