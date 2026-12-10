@@ -155,5 +155,61 @@ func _ready() -> void:
 		if it.has("icon") and not Data.items.has(str(it.icon)) and UIKit.icon_tex(id) == null:
 			_check(false, "ícone faltando para %s (%s)" % [id, it.icon])
 	_check(Data.items.sedativo.has("torpor") and not Data.items.cura_leve.has("torpor") and Data.items.suco_gelado.has("water"), "efeitos só existem quando usados")
+	# v7: construcoes do ARK funcionais
+	for k in ["madeira", "fibra", "pedra", "lingote_metal", "pasta_cimento", "polvora"]:
+		w.pd.inv.add(k, 400)
+	w.pd.add_xp(0)
+	var base := w.player.global_position + Vector3(8, 0, 0)
+	var f1: int = w.place_structure_for(w.pd.inv, "fundacao", base, 0.0, w.player.global_position, -1)
+	if f1 < 0:
+		for dx in [10, 12, 14, -8, -10]:
+			f1 = w.place_structure_for(w.pd.inv, "fundacao", w.player.global_position + Vector3(dx, 0, 3), 0.0, w.player.global_position, -1)
+			if f1 >= 0: break
+	_check(f1 >= 0, "fundação colocada para testar peças")
+	if f1 >= 0:
+		var fp: Vector3 = w.structures[f1].pos
+		for pid in ["janela_madeira", "vao_pedra", "portal_metal", "portao_madeira"]:
+			var pl: Dictionary = w.plan_placement(pid, fp + Vector3(1.25, 0, 0), 0.0)
+			_check(bool(pl.ok), "%s encaixa na borda da fundação" % pid)
+		var ps: int = w.place_structure_for(w.pd.inv, "portao_madeira", fp + Vector3(1.25, 0, 0), 0.0, w.player.global_position, -1)
+		_check(ps >= 0 and w.structures[ps].node.get_node_or_null("leaf_col") != null, "portão de dino tem folha com colisão")
+		w._use_structure(ps)
+		_check(bool(w.structures[ps].open) and (w.structures[ps].node.get_node("leaf_col") as CollisionShape3D).disabled, "portão abre")
+		for k in ["pedra", "madeira", "fibra", "lingote_metal"]:
+			w.pd.inv.add(k, 50)
+		var js: int = w.place_structure_for(w.pd.inv, "janela_pedra", fp + Vector3(-1.25, 0, 0), 0.0, w.player.global_position, -1)
+		_check(js >= 0, "janela colocada (pedra %d madeira %d cost %s)" % [w.pd.inv.count("pedra"), w.pd.inv.count("madeira"), str(Data.structures.janela_pedra.cost)] + "")
+	var fr: Vector3 = (w.structures[f1].pos if f1 >= 0 else w.player.global_position) + Vector3(0, 0, 7)
+	for pid in ["rampa_madeira", "escada_pedra", "pilar_metal", "corrimao_palha", "lampiao", "tanque_madeira", "forja", "torreta", "espinhos_madeira", "canteiro_p"]:
+		var sid2: int = -1
+		var bigi := Inventory.new(80, 999999.0)
+		for k in ["pedra", "madeira", "fibra", "lingote_metal", "polvora", "pasta_cimento"]:
+			bigi.add(k, 90)
+		var cx0: Vector3 = fr
+		for ix in range(-8, 9):
+			for iz in range(-8, 9):
+				if sid2 >= 0: break
+				var cand: Vector3 = cx0 + Vector3(float(ix) * 2.5, 0, float(iz) * 2.5)
+				if bool(w.plan_placement(pid, cand, 0.0, cand).ok):
+					sid2 = w.place_structure_for(bigi, pid, cand, 0.0, cand, -1)
+		_check(sid2 >= 0 and w.structures.has(sid2), "%s pode ser construída" % pid)
+		if pid == "canteiro_p" and sid2 >= 0:
+			w.pd.inv.add("fruta", 3)
+			w._use_structure(sid2)
+			_check(str(w.structures[sid2].plant) == "fruta", "canteiro: plantou")
+			w._tick_structs(200.0)
+			var antes2: int = w.pd.inv.count("fruta")
+			w._use_structure(sid2)
+			_check(w.pd.inv.count("fruta") > antes2 and str(w.structures[sid2].plant) == "", "canteiro: colheu")
+		if pid == "forja" and sid2 >= 0:
+			w.player.global_position = w.structures[sid2].pos + Vector3(1.5, 0, 0)
+			_check(w.station_near("forja"), "forja vira estação de fabricação")
+		if pid == "torreta" and sid2 >= 0:
+			var tcid: int = int(w.structures[sid2].cid)
+			w.containers[tcid].inv.add("flecha", 5)
+			_check(w.containers[tcid].inv.count("flecha") == 5, "torreta guarda munição")
+	_check(Data.structures.janela_pedra.level == 28 and Data.structures.portao_metal.level == 51 and Data.structures.pilar_madeira.level == 12, "níveis seguem o ARK (janela pedra 28, portão metal 51, pilar madeira 12)")
+	_check(Data.recipe("lingote_metal").station == "forja", "lingote agora é fundido na forja")
+	_check(Data.items.size() >= 474, "catálogo chegou a %d itens (meta 474)" % Data.items.size())
 	print("RESULTADO: ", "OK" if fails == 0 else "%d falha(s)" % fails)
 	get_tree().quit()

@@ -18,6 +18,7 @@ static func apply(d: Node) -> void:
 	_cosmetics(d)
 	_weapon_variants(d)
 	_more_dishes(d)
+	_ark_pieces(d)
 
 ## Só põe no item os efeitos que existem (zero = não tem), para o jogo saber como usar (comer, curar, nocautear bicho).
 static func _fx(food: float, water: float, heal: float, stam: float, torpor: float, icon: String) -> Dictionary:
@@ -338,3 +339,90 @@ static func _more_dishes(d: Node) -> void:
 		var cost: Dictionary = c[6].duplicate()
 		cost.erase("pimenta")
 		d._cat_item(c[0], c[1], "comida" if int(c[2]) > 0 else "consumível", 20, 0.4, Color(0.75, 0.5, 0.28), _fx(float(c[2]), float(c[3]), float(c[4]), float(c[5]), 0.0, c[9]), cost, 1, c[8], int(c[7]), 8 + int(c[7]))
+
+# ------------------------------------------------------------------ v7: peças de construção do ARK (funcionais) e níveis como no ARK
+## Nível base de cada material (ARK: palha 1, madeira ~9-12, pedra ~26-30, adobe ~34, metal ~44, energia ~70); a peça soma um pequeno extra.
+const TIER_BASE := {"palha": 1, "madeira": 9, "pedra": 26, "adobe": 34, "metal": 44, "tek": 70}
+const TIERS := {
+	"palha": ["de palha", Color(0.78, 0.7, 0.35), false, "fibra", 2.0, {}],
+	"madeira": ["de madeira", Color(0.6, 0.42, 0.25), false, "madeira", 1.0, {"fibra": 2}],
+	"pedra": ["de pedra", Color(0.55, 0.55, 0.58), false, "pedra", 1.1, {"madeira": 2}],
+	"adobe": ["de adobe", Color(0.72, 0.5, 0.35), false, "pasta_cimento", 0.6, {"pedra": 2}],
+	"metal": ["de metal", Color(0.65, 0.68, 0.74), true, "lingote_metal", 0.45, {}],
+	"tek": ["de energia", Color(0.4, 0.9, 0.95), true, "eletronicos", 0.3, {"lingote_ouro": 1}],
+}
+# peça: [nome, custo base (em madeira), tipo, tamanho, extra de nível, materiais permitidos]
+const PIECES := {
+	"vao": ["Vão de porta", 6, "wall", Vector3(2.5, 2.6, 0.2), 0, ["palha", "madeira", "pedra", "adobe", "metal", "tek"]],
+	"janela": ["Janela", 8, "wall", Vector3(2.5, 2.6, 0.2), 2, ["palha", "madeira", "pedra", "adobe", "metal", "tek"]],
+	"portal": ["Portal de dino", 18, "wall", Vector3(2.5, 2.6, 0.2), 6, ["madeira", "pedra", "metal", "tek"]],
+	"portao": ["Portão de dino", 20, "door", Vector3(2.5, 2.6, 0.2), 7, ["madeira", "pedra", "metal", "tek"]],
+	"pilar": ["Pilar", 6, "free", Vector3(0.4, 2.6, 0.4), 3, ["palha", "madeira", "pedra", "adobe", "metal", "tek"]],
+	"rampa": ["Rampa", 14, "free", Vector3(1.6, 0.3, 4.2), 3, ["palha", "madeira", "pedra", "adobe", "metal", "tek"]],
+	"escada": ["Escada", 18, "free", Vector3(1.4, 2.9, 4.1), 4, ["madeira", "pedra", "adobe", "metal", "tek"]],
+	"corrimao": ["Corrimão", 4, "free", Vector3(2.2, 1.0, 0.1), 2, ["palha", "madeira", "pedra", "adobe", "metal", "tek"]],
+}
+
+static func _reg(d: Node, sid: String, def: Dictionary, lvl: int, xp: int = 12, time: float = 5.0) -> void:
+	def.level = lvl
+	d.structures[sid] = def
+	d._it(sid, str(def.name), "estrutura", 20, 2.5, def.get("tint", Color(0.6, 0.5, 0.4)), {"struct": sid, "icon": str(def.get("icon", "parede"))})
+	d.recipes.append({"id": sid, "in": def.cost, "out": {sid: 1}, "station": "", "time": time, "level": lvl, "xp": xp})
+	d.engrams[sid] = {"kind": "struct", "lvl": lvl, "cost": maxi(1, lvl / 4)}
+
+static func _ark_pieces(d: Node) -> void:
+	# 1) níveis dos materiais que já existiam passam a seguir o ARK
+	var off := {"fundacao": 0, "parede": 0, "porta": 1, "teto": 1, "cerca": 1}
+	for t in TIER_BASE:
+		if t == "madeira":
+			continue
+		for b in off:
+			var sid := "%s_%s" % [b, t]
+			if d.structures.has(sid):
+				var lv: int = int(TIER_BASE[t]) + int(off[b])
+				d.structures[sid].level = lv
+				var r: Dictionary = d.recipe(sid)
+				if not r.is_empty():
+					r.level = lv
+				if d.engrams.has(sid):
+					d.engrams[sid].lvl = lv
+					d.engrams[sid].cost = maxi(1, lv / 4)
+	# 2) peças novas em cada material permitido
+	for pid in PIECES:
+		var pc: Array = PIECES[pid]
+		for t in pc[5]:
+			var tr: Array = TIERS[t]
+			var sid := "%s_%s" % [pid, t]
+			if d.structures.has(sid):
+				continue
+			var cost: Dictionary = {}
+			cost[tr[3]] = maxi(3, int(float(pc[1]) * float(tr[4])))
+			for k in tr[5]:
+				cost[k] = int(tr[5][k]) * (2 if pid in ["portal", "portao", "escada"] else 1)
+			var def := {"name": "%s %s" % [pc[0], tr[0]], "cost": cost, "kind": pc[2], "station": "", "model": "s_wall", "proc": pid, "size": pc[3], "base": pid, "tint": tr[1], "metal": tr[2], "icon": "porta" if pc[2] == "door" else ("parede" if pc[2] == "wall" else "fundacao")}
+			_reg(d, sid, def, int(TIER_BASE[t]) + int(pc[4]))
+	# 3) peças especiais: espinhos, lampião, tanque, canteiros, forja, torreta
+	var sp := [
+		["espinhos_madeira", "Parede de espinhos (madeira)", {"madeira": 14, "fibra": 6}, "free", "espinhos", Vector3(2.2, 0.9, 0.3), "espinhos", 24, Color(0.5, 0.38, 0.22), false, 0],
+		["espinhos_metal", "Parede de espinhos (metal)", {"lingote_metal": 12, "madeira": 4}, "free", "espinhos", Vector3(2.2, 0.9, 0.3), "espinhos", 40, Color(0.65, 0.68, 0.74), true, 0],
+		["lampiao", "Lampião", {"madeira": 6, "lingote_metal": 2, "fibra": 4}, "free", "lampiao", Vector3(0.3, 2.4, 0.3), "lampiao", 14, Color(0.4, 0.3, 0.2), false, 0],
+		["tanque_madeira", "Tanque de água (madeira)", {"madeira": 30, "fibra": 10}, "free", "tanque", Vector3(1.2, 1.0, 1.2), "tanque", 20, Color(0.55, 0.4, 0.24), false, 0],
+		["tanque_metal", "Tanque de água (metal)", {"lingote_metal": 14, "madeira": 6}, "free", "tanque", Vector3(1.2, 1.0, 1.2), "tanque", 38, Color(0.65, 0.68, 0.74), true, 0],
+		["canteiro_p", "Canteiro pequeno", {"madeira": 6, "fibra": 8}, "free", "canteiro", Vector3(1.6, 0.3, 1.6), "canteiro", 4, Color(0.5, 0.36, 0.2), false, 0],
+		["canteiro_m", "Canteiro médio", {"madeira": 14, "fibra": 12, "pedra": 6}, "free", "canteiro", Vector3(1.6, 0.3, 1.6), "canteiro", 18, Color(0.5, 0.36, 0.2), false, 0],
+		["canteiro_g", "Canteiro grande", {"lingote_metal": 8, "madeira": 16, "fibra": 16}, "free", "canteiro", Vector3(1.6, 0.3, 1.6), "canteiro", 34, Color(0.6, 0.62, 0.66), true, 0],
+		["forja", "Forja de refino", {"pedra": 40, "madeira": 10, "fibra": 10}, "free", "forja", Vector3(1.1, 1.0, 1.1), "forja", 12, Color(0.45, 0.45, 0.48), false, 0],
+		["torreta", "Torreta automática", {"lingote_metal": 14, "madeira": 8, "fibra": 10}, "free", "torreta", Vector3(0.7, 1.0, 0.7), "torreta", 29, Color(0.5, 0.52, 0.56), true, 6],
+	]
+	for e in sp:
+		if d.structures.has(e[0]):
+			continue
+		var def := {"name": e[1], "cost": e[2], "kind": e[3], "station": "forja" if e[0] == "forja" else "", "model": "s_wall", "proc": e[4], "size": e[5], "base": e[6], "tint": e[8], "metal": e[9], "icon": "bau" if e[0] == "torreta" else "bancada"}
+		if int(e[10]) > 0:
+			def.container = int(e[10])
+		_reg(d, e[0], def, int(e[7]), 18)
+	# 4) lingotes passam a ser fundidos na forja
+	for rid in ["lingote_metal", "lingote_ouro"]:
+		var r2: Dictionary = d.recipe(rid)
+		if not r2.is_empty():
+			r2.station = "forja"

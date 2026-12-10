@@ -506,6 +506,7 @@ func _process(dt: float) -> void:
 	_tick_queue(dt)
 	_tick_regrow(dt)
 	_tick_fx(dt)
+	_tick_structs(dt)
 	_tick_drops(dt)
 	_tick_containers(dt)
 	if _use_down:
@@ -1396,7 +1397,7 @@ func can_craft(rid: String) -> String:
 	if r.is_empty() or not pd.learned.has(rid):
 		return "Engrama não aprendido"
 	if not station_near(str(r.station)):
-		return "Precisa estar perto de: %s" % ("Fogueira" if r.station == "fogueira" else "Bancada")
+		return "Precisa estar perto de: %s" % {"fogueira": "Fogueira", "bancada": "Bancada", "forja": "Forja de refino"}.get(str(r.station), "Bancada")
 	if not pd.inv.has_all(r["in"]):
 		return "Faltam ingredientes"
 	if queue.size() >= 8:
@@ -1471,8 +1472,15 @@ func cancel_build() -> void:
 func rotate_build() -> void:
 	build_yaw = fposmod(build_yaw + PI * 0.5, TAU)
 
+## Modelo de uma construção: voxel pré-assado ou caixas feitas em código (peças novas, def.proc).
+func _struct_model(type: String, shadows: bool) -> Node3D:
+	var def: Dictionary = Data.structures[type]
+	if def.has("proc"):
+		return StructModels.build(str(def.proc), def.tint, bool(def.get("metal", false)))
+	return VoxelModel.instantiate(def.model, shadows)
+
 func _make_ghost(type: String) -> void:
-	_ghost = VoxelModel.instantiate(Data.structures[type].model, false)
+	_ghost = _struct_model(type, false)
 	_ghost_type = type
 	var gm := StandardMaterial3D.new()
 	gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -1710,13 +1718,14 @@ func _build_struct_node(type: String, pos: Vector3, yaw: float) -> Node3D:
 	body.position = pos
 	body.rotation.y = yaw
 	body.set_meta("struct", true)   # dinos que batem aqui ficam tontos
-	var smod := VoxelModel.instantiate(def.model, bool(GameSession.settings.shadows))
+	var smod := _struct_model(type, bool(GameSession.settings.shadows))
+	var is_proc: bool = def.has("proc")
 	var tmat := SmoothProps.prop_material()   # madeira/pedra das construções com textura (Leve/Médio/Alto)
-	if tmat is ShaderMaterial:
+	if tmat is ShaderMaterial and not is_proc:
 		for n in smod.find_children("*", "MeshInstance3D", true, false):
 			(n as MeshInstance3D).material_override = tmat
 	var def_t: Dictionary = Data.structures[type]
-	if def_t.has("tint"):   # pedra / metal: cor e brilho próprios
+	if def_t.has("tint") and not is_proc:   # pedra / metal: cor e brilho próprios
 		var tm := StandardMaterial3D.new()
 		tm.albedo_color = def_t.tint
 		tm.roughness = 0.5 if def_t.get("metal", false) else 0.9
@@ -1768,6 +1777,32 @@ func _build_struct_node(type: String, pos: Vector3, yaw: float) -> Node3D:
 				body.add_child(p)
 		"bancada": _box_col(body, Vector3(1.8, 0.95, 0.9), Vector3(0, 0.47, 0))
 		"bau": _box_col(body, Vector3(0.9, 0.6, 0.6), Vector3(0, 0.3, 0))
+		"vao":
+			_box_col(body, Vector3(0.6, 2.6, 0.2), Vector3(-0.95, 1.3, 0))
+			_box_col(body, Vector3(0.6, 2.6, 0.2), Vector3(0.95, 1.3, 0))
+			_box_col(body, Vector3(2.5, 0.6, 0.2), Vector3(0, 2.3, 0))
+		"portal", "portao":
+			_box_col(body, Vector3(0.45, 2.6, 0.2), Vector3(-1.025, 1.3, 0))
+			_box_col(body, Vector3(0.45, 2.6, 0.2), Vector3(1.025, 1.3, 0))
+			_box_col(body, Vector3(2.5, 0.3, 0.2), Vector3(0, 2.45, 0))
+			if Data.base_of(type) == "portao":
+				_box_col(body, Vector3(1.6, 2.1, 0.12), Vector3(0, 1.05, 0), "leaf_col")
+		"janela":
+			_box_col(body, Vector3(2.5, 0.9, 0.2), Vector3(0, 0.45, 0))
+			_box_col(body, Vector3(2.5, 0.7, 0.2), Vector3(0, 2.25, 0))
+			_box_col(body, Vector3(0.55, 1.0, 0.2), Vector3(-0.975, 1.4, 0))
+			_box_col(body, Vector3(0.55, 1.0, 0.2), Vector3(0.975, 1.4, 0))
+		"pilar": _box_col(body, Vector3(0.4, 2.6, 0.4), Vector3(0, 1.3, 0))
+		"rampa", "escada":
+			var rc := _box_col(body, Vector3(1.6, 0.15, StructModels.RAMP_LEN), Vector3.ZERO)
+			rc.transform = StructModels.ramp_transform()
+		"corrimao": _box_col(body, Vector3(2.2, 1.0, 0.12), Vector3(0, 0.5, 0))
+		"espinhos": _box_col(body, Vector3(2.2, 0.8, 0.3), Vector3(0, 0.4, 0))
+		"lampiao": _box_col(body, Vector3(0.3, 2.4, 0.3), Vector3(0, 1.2, 0))
+		"tanque": _box_col(body, Vector3(1.2, 1.0, 1.2), Vector3(0, 0.5, 0))
+		"canteiro": _box_col(body, Vector3(1.6, 0.3, 1.6), Vector3(0, 0.15, 0))
+		"forja": _box_col(body, Vector3(1.1, 1.0, 1.1), Vector3(0, 0.5, 0))
+		"torreta": _box_col(body, Vector3(0.7, 1.0, 0.7), Vector3(0, 0.5, 0))
 	return body
 
 func _use_structure(sid: int) -> void:
@@ -1783,6 +1818,26 @@ func _use_structure(sid: int) -> void:
 			open_container(int(s.cid))
 		"fogueira", "bancada":
 			station_used.emit("fogueira" if s.type == "fogueira" else "bancada")
+		"forja":
+			station_used.emit("forja")
+		"torreta":
+			open_container(int(s.cid))
+		"portao":
+			s.open = not s.open
+			var mdl2: Node3D = (s.node as Node3D).get_child(0)
+			var leaf2: Node3D = mdl2.get_meta("pivots")["leaf"]
+			create_tween().tween_property(leaf2, "rotation:y", -1.7 if s.open else 0.0, 0.25)
+			((s.node as Node3D).get_node("leaf_col") as CollisionShape3D).disabled = s.open
+		"tanque":
+			if pd.water >= 99.0:
+				toast.emit("Você já está hidratado.", "info")
+			else:
+				pd.water = minf(100.0, pd.water + 45.0)
+				player.do_action("eat")
+				toast.emit("Você bebeu água do tanque.", "good")
+				stats_changed.emit()
+		"canteiro":
+			_use_crop(s)
 		"cama":
 			pd.bed_pos = (s.pos as Vector3) + Vector3(0, 0.5, 0)
 			toast.emit("Ponto de reaparecimento definido.", "good")
@@ -1856,6 +1911,92 @@ func set_lit(sid: int, on: bool) -> void:
 	for p in n.find_children("*", "CPUParticles3D", true, false):
 		(p as CPUParticles3D).emitting = on
 	toast.emit("Fogueira %s." % ("acesa" if on else "apagada"), "info")
+
+# ------------------------------------------------------------------ peças que fazem algo sozinhas (v7)
+const CROP_SEEDS := ["fruta", "cenoura", "batata_doce", "mejoberry", "amarberry", "azulberry", "tintoberry", "citronal", "cogumelo"]
+const CROP_YIELD := {"canteiro_p": 4, "canteiro_m": 8, "canteiro_g": 14}
+
+func _use_crop(s: Dictionary) -> void:
+	var yield_n: int = int(CROP_YIELD.get(str(s.type), 4))
+	if str(s.get("plant", "")) == "":
+		for it in CROP_SEEDS:
+			if pd.inv.count(it) > 0:
+				pd.inv.remove(it, 1)
+				s.plant = it
+				s.pt = 0.0
+				toast.emit("Plantou %s. Volte em alguns minutos para colher." % str(Data.items[it].name).to_lower(), "good")
+				inventory_changed.emit()
+				return
+		toast.emit("Para plantar, tenha uma fruta, cenoura, batata ou baga na mochila.", "bad")
+		return
+	var grow := 150.0
+	if float(s.get("pt", 0.0)) < grow:
+		toast.emit("Ainda crescendo: faltam %d s." % int(grow - float(s.get("pt", 0.0))), "info")
+		return
+	var it2: String = str(s.plant)
+	var got := yield_n + _rng_int(yield_n / 2 + 1)
+	pd.inv.add(it2, got)
+	pd.inv.add("fibra", 1)
+	s.plant = ""
+	s.pt = 0.0
+	(s.node as Node3D).get_child(0).get_meta("pivots")["crop"].visible = false
+	_gain_xp(6, "Colheita")
+	toast.emit("Colheu %d de %s." % [got, str(Data.items[it2].name).to_lower()], "good")
+	inventory_changed.emit()
+
+func _rng_int(n: int) -> int:
+	return randi() % maxi(1, n)
+
+func _tick_structs(dt: float) -> void:
+	for sid in structures:
+		var s: Dictionary = structures[sid]
+		var b := Data.base_of(s.type)
+		if b == "canteiro":
+			if str(s.get("plant", "")) != "":
+				s.pt = float(s.get("pt", 0.0)) + dt
+				var crop: Node3D = (s.node as Node3D).get_child(0).get_meta("pivots")["crop"]
+				crop.visible = true
+				crop.scale.y = clampf(float(s.pt) / 150.0, 0.15, 1.0)
+		elif b == "espinhos" or b == "torreta":
+			s.t = float(s.get("t", 0.0)) - dt
+			if float(s.t) > 0.0:
+				continue
+			s.t = 0.5 if b == "espinhos" else 1.4
+			var sp: Vector3 = s.pos
+			var best: Creature = null
+			var bd := 24.0 if b == "torreta" else 1.7
+			for cid in creatures:
+				var c: Creature = creatures[cid]
+				if c == null or not is_instance_valid(c) or c.hp <= 0.0 or c.tamed:
+					continue
+				if b == "torreta" and c.cat != "aggr":
+					continue
+				var dd := Vector2(c.global_position.x - sp.x, c.global_position.z - sp.z).length()
+				if dd < bd:
+					bd = dd
+					best = c
+			if best == null:
+				continue
+			if b == "espinhos":
+				best.on_hit(sp, 7.0, 0.0)
+			else:
+				var ci: int = int(s.cid)
+				if not containers.has(ci):
+					continue
+				var inv: Inventory = containers[ci].inv
+				var ammo := ""
+				for aid in Data.item_ids:
+					var ai: Dictionary = Data.items[aid]
+					if ai.has("arrow") and str(ai.get("akind", "arrow")) == "arrow" and inv.count(aid) > 0:
+						ammo = aid
+						break
+				if ammo == "":
+					continue
+				inv.remove(ammo, 1)
+				best.on_hit(sp, float(Data.items[ammo].arrow.dmg) * 1.1, float(Data.items[ammo].arrow.torpor))
+				var gun: Node3D = (s.node as Node3D).get_child(0).get_meta("pivots")["gun"]
+				var dirv: Vector3 = best.global_position - sp
+				gun.rotation.y = atan2(dirv.x, dirv.z) - (s.node as Node3D).rotation.y
 
 func _tick_fx(_dt: float) -> void:
 	for sid in structures:
@@ -2047,7 +2188,7 @@ func serialize() -> Dictionary:
 	var st := []
 	for sid in structures:
 		var s: Dictionary = structures[sid]
-		var e2 := {"type": s.type, "pos": [s.pos.x, s.pos.y, s.pos.z], "yaw": s.yaw, "open": s.open, "edge": s.edge, "fsid": s.fid, "sid": sid, "owner": s.get("owner", -1), "lit": s.get("lit", true)}
+		var e2 := {"type": s.type, "pos": [s.pos.x, s.pos.y, s.pos.z], "yaw": s.yaw, "open": s.open, "edge": s.edge, "fsid": s.fid, "sid": sid, "owner": s.get("owner", -1), "lit": s.get("lit", true), "plant": s.get("plant", ""), "pt": s.get("pt", 0.0)}
 		if s.cid >= 0 and containers.has(s.cid):
 			e2["inv"] = (containers[s.cid].inv as Inventory).serialize()
 		st.append(e2)
@@ -2097,6 +2238,9 @@ func _restore_world(d: Dictionary) -> void:
 		var pp: Array = e.pos
 		var sid := int(e.get("sid", _next_sid))
 		_add_structure(sid, str(e.type), Vector3(float(pp[0]), float(pp[1]), float(pp[2])), float(e.yaw), int(e.get("fsid", -1)), int(e.get("edge", -1)), e.get("inv", []), int(e.get("owner", -1)))
+		if str(e.get("plant", "")) != "":
+			structures[sid].plant = str(e.plant)
+			structures[sid].pt = float(e.get("pt", 0.0))
 		if str(e.type) == "fogueira" and not bool(e.get("lit", true)):
 			structures[sid].lit = false
 			var nn: Node3D = structures[sid].node
