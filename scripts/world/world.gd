@@ -891,7 +891,11 @@ func _fire_near(p: Vector3, r: float) -> bool:
 			return true
 	return false
 
+## XP mais generoso (v7): tudo rende 2,5x e cada nível pede menos (Data.xp_needed), para subir de nível sem moer.
+const XP_MULT := 2.5
+
 func _gain_xp(n: int, why: String = "") -> void:
+	n = int(ceil(float(n) * XP_MULT))
 	var up := pd.add_xp(n)
 	if why != "":
 		toast.emit("%s  +%d XP" % [why, n], "xp")
@@ -903,7 +907,7 @@ func _gain_xp(n: int, why: String = "") -> void:
 	stats_changed.emit()
 
 func _gain_xp_quiet(n: int) -> void:
-	if pd.add_xp(n):
+	if pd.add_xp(int(ceil(float(n) * XP_MULT))):
 		toast.emit("Você subiu para o nível %d! (+1 ponto de atributo, +pontos de engrama)" % pd.lvl, "good")
 		levelled_up.emit()
 	stats_changed.emit()

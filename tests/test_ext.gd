@@ -260,5 +260,28 @@ func _ready() -> void:
 	w._cd_attack = 0.0
 	w.primary_action()
 	_check(int(w.pd.inv.slots[1].n) == 2, "jogador arremessa boleadeira (restam %s, held=%s dead=%s)" % [str(w.pd.inv.slots[1]), w.pd.held_id(), str(w.dead)])
+	# E v7: falas variadas, humor e repetição
+	var lu2: Dictionary = w.bots.bots[0]
+	lu2.rep = {}
+	lu2.mad_until = 0
+	lu2.said = []
+	var seen := {}
+	for g in ["oi", "ola", "e ai", "opa", "salve", "bom dia", "hey"]:
+		seen[w.bots._chat_reply(lu2, g)] = true
+	_check(seen.size() >= 6, "7 cumprimentos diferentes geraram %d respostas distintas" % seen.size())
+	lu2.rep = {}
+	var q1: String = w.bots._chat_reply(lu2, "bom papo")
+	var q2: String = w.bots._chat_reply(lu2, "bom papo")
+	var q3: String = w.bots._chat_reply(lu2, "bom papo")
+	var q4: String = w.bots._chat_reply(lu2, "bom papo")
+	var q5: String = w.bots._chat_reply(lu2, "bom papo")
+	_check(Dialogue.REPEAT1.has(q2) and Dialogue.REPEAT2.has(q3) and Dialogue.REPEAT3.has(q4) and Dialogue.REPEAT4.has(q5), "repetir a mesma frase deixa a Lúcia cada vez mais brava")
+	var q6: String = w.bots._chat_reply(lu2, "qualquer coisa")
+	_check(Dialogue.MAD.has(q6), "depois de ignorar, ela fica de mau humor e responde seco")
+	var q7: String = w.bots._chat_reply(lu2, "desculpa por favor")
+	_check(Dialogue.FORGIVE.has(q7), "pedir desculpa faz ela perdoar")
+	var q8: String = w.bots._chat_reply(lu2, "como voce esta")
+	_check(q8 != "" and not Dialogue.MAD.has(q8), "e voltam a conversar normalmente")
+	_check(Dialogue.GREET.size() + Dialogue.HOW.size() + Dialogue.NAME.size() + Dialogue.GAME.size() + Dialogue.OPEN.size() >= 55, "falas novas somadas às antigas")
 	print("RESULTADO: ", "OK" if fails == 0 else "%d falha(s)" % fails)
 	get_tree().quit()

@@ -28,7 +28,7 @@ func _it(id: String, nm: String, cat: String, stack: int, w: float, col: Color, 
 	item_ids.append(id)
 
 func xp_needed(level: int) -> int:
-	return 60 * level
+	return 40 * level
 
 func recipe(id: String) -> Dictionary:
 	for r in recipes:

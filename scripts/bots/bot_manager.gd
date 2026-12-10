@@ -1782,65 +1782,113 @@ func _topic(s: String) -> String:
 			best = t
 	return best
 
+## Conversa com memória e humor: percebe repetição (brinca, irrita, ignora), fica de mau humor até você pedir desculpa e nunca repete a fala anterior.
 func _chat_reply(b: Dictionary, s: String) -> String:
+	return _chat_mood(b, s).replace("Lúcia", str(b.name))
+
+func _chat_mood(b: Dictionary, s: String) -> String:
+	var now := Time.get_ticks_msec()
+	var key := s.strip_edges()
+	var apology := _has(s, ["desculp", "perdao", "foi mal", "sinto muito", "me perdoa"])
+	if now < int(b.get("mad_until", 0)):
+		if apology or _has(s, ["te amo", "presente", "toma uma fruta", "linda", "obrigad"]):
+			b.mad_until = 0
+			b.rep = {}
+			return _pickr(b, Dialogue.FORGIVE)
+		return _pickr(b, Dialogue.MAD)
+	var rep: Dictionary = b.get("rep", {})
+	var e: Dictionary = rep.get(key, {"n": 0, "t": 0})
+	if now - int(e.t) > 240000:
+		e.n = 0
+	e.n = int(e.n) + 1
+	e.t = now
+	rep[key] = e
+	if rep.size() > 40:
+		rep.erase(rep.keys()[0])
+	b.rep = rep
+	var n := int(e.n)
+	if n >= 2 and key.length() >= 2 and not apology:
+		if n == 2:
+			return _pickr(b, Dialogue.REPEAT1)
+		if n == 3:
+			return _pickr(b, Dialogue.REPEAT2)
+		if n == 4:
+			b.love = maxi(0, int(b.love) - 2)
+			return _pickr(b, Dialogue.REPEAT3)
+		b.love = maxi(0, int(b.love) - 3)
+		b.mad_until = now + 40000
+		return _pickr(b, Dialogue.REPEAT4)
+	var last: String = str(b.get("last_reply", ""))
+	var out := _chat_core(b, s)
+	var tries := 0
+	while out == last and tries < 4:
+		out = _chat_core(b, s)
+		tries += 1
+	b.last_reply = out
+	return out
+
+func _chat_core(b: Dictionary, s: String) -> String:
 	var nm := str(b.name)
 	var love := int(b.love)
 	var out := ""
 	if _has(s, ["te amo", "amo voce", "amo vc", "gosto de voce", "gosto de vc", "namor", "beij", "casa comigo", "casar", "paixao", "apaixon", "quer ficar comigo"]):
 		b.love = mini(100, love + 12)
 		love = int(b.love)
-		out = _pickr(b, R_LOVE2 if love >= 55 else (R_LOVE1 if love >= 25 else R_LOVE0))
+		out = _pickr(b, (R_LOVE2 + Dialogue.LOVE2) if love >= 55 else ((R_LOVE1 + Dialogue.LOVE1) if love >= 25 else (R_LOVE0 + Dialogue.LOVE0)))
 	elif _has(s, ["filho", "bebe", "crianca", "familia", "ter filhos", "casal"]):
 		b.love = mini(100, love + 5)
-		out = _pickr(b, R_KIDS)
+		out = _pickr(b, (R_KIDS + Dialogue.KIDS))
 	elif _has(s, ["linda", "bonita", "inteligente", "incrivel", "fofa", "gata", "legal", "melhor", "parabens", "orgulho"]):
 		b.love = mini(100, love + 4)
-		out = _pickr(b, R_COMP)
+		out = _pickr(b, (R_COMP + Dialogue.COMP))
 	elif _has(s, ["burra", "idiota", "feia", "odeio", "chata", "inutil", "estupida", "lixo"]):
 		b.love = maxi(0, love - 8)
-		out = _pickr(b, R_INSULT)
+		out = _pickr(b, (R_INSULT + Dialogue.INSULT))
 	elif _has(s, ["obrigad", "valeu", "agradeco", "brigadao"]):
-		out = _pickr(b, R_THANKS)
+		out = _pickr(b, (R_THANKS + Dialogue.THANKS))
 	elif _has(s, ["desculp", "perdao", "foi mal", "sinto muito"]):
-		out = _pickr(b, R_SORRY)
+		out = _pickr(b, (R_SORRY + Dialogue.SORRY))
 	elif _has(s, ["piada", "engracad", "me faz rir", "conta uma"]):
-		out = _pickr(b, R_JOKE)
+		out = _pickr(b, (R_JOKE + Dialogue.JOKE))
 	elif _has(s, ["fome", "comida", "comer", "almoc", "janta", "cafe"]):
-		out = _pickr(b, R_FOOD)
+		out = _pickr(b, (R_FOOD + Dialogue.FOOD))
 	elif _has(s, ["sono", "dormir", "cansad", "descans", "noite"]):
-		out = _pickr(b, R_SLEEP)
+		out = _pickr(b, (R_SLEEP + Dialogue.SLEEP))
 	elif _has(s, ["triste", "chorand", "deprim", "sozinh", "saudade", "mal hoje", "machucad"]):
-		out = _pickr(b, R_SAD)
+		out = _pickr(b, (R_SAD + Dialogue.SAD))
 	elif _has(s, ["feliz", "contente", "animad", "alegre", "uhul", "otimo", "maravilh"]):
-		out = _pickr(b, R_HAPPY)
+		out = _pickr(b, (R_HAPPY + Dialogue.HAPPY))
 	elif _has(s, ["medo", "assust", "perigo", "pavor"]):
-		out = _pickr(b, R_FEAR)
+		out = _pickr(b, (R_FEAR + Dialogue.FEAR))
 	elif _has(s, ["como voce esta", "como vai", "tudo bem", "tudo certo", "como ta"]):
-		out = _pickr(b, R_HOW)
+		out = _pickr(b, (R_HOW + Dialogue.HOW))
 	elif _has(s, ["quem e voce", "seu nome", "como voce se chama", "quem eh voce"]):
-		out = _pickr(b, R_NAME) % nm
+		out = _pickr(b, (R_NAME + Dialogue.NAME)) % nm
 	elif _has(s, ["jogo", "ark", "jogador", "programad", "criador", "simulac", "real", "inteligencia artificial", "robo"]):
-		out = _pickr(b, R_GAME)
+		out = _pickr(b, (R_GAME + Dialogue.GAME))
 	elif _has(s, ["plano", "futuro", "objetivo", "sonho", "quer fazer", "vai fazer"]):
-		out = _pickr(b, R_PLAN)
+		out = _pickr(b, (R_PLAN + Dialogue.PLAN))
 	elif _has(s, ["ilha", "mapa", "mundo", "caverna", "segredo", "vulcao", "neve", "praia", "floresta", "pantano", "tesouro"]):
-		out = _pickr(b, R_WORLD)
+		out = _pickr(b, (R_WORLD + Dialogue.WORLD))
+	elif _has(s, ["tchau", "ate logo", "ate mais", "falou", "fui nessa", "vou indo"]):
+		out = _pickr(b, Dialogue.BYE)
 	elif _has(s, ["oi", "ola", "e ai", "opa", "bom dia", "boa tarde", "boa noite", "salve", "hey"]):
-		out = _pickr(b, R_GREET) % nm if _pickr(b, R_GREET).contains("%s") else _pickr(b, R_GREET)
+		var gl := _pickr(b, (R_GREET + Dialogue.GREET))
+		out = gl % nm if gl.contains("%s") else gl
 	else:
 		var oa := _answer_open(b, s)
 		var sid := _find_species(s) if oa == "" else ""
 		if oa != "":
 			out = oa
 		elif sid != "":
-			out = _pickr(b, R_DINO) % str(Data.species[sid].name)
+			out = _pickr(b, (R_DINO + Dialogue.DINO)) % str(Data.species[sid].name)
 		else:
 			var tp := _topic(s)
 			if tp != "":
-				var mid := _pickr(b, R_MID)
-				out = (_pickr(b, R_OPEN) % tp) + " " + mid.substr(0, 1).to_upper() + mid.substr(1) + " " + _pickr(b, R_ASK)
+				var mid := _pickr(b, (R_MID + Dialogue.MID))
+				out = (_pickr(b, (R_OPEN + Dialogue.OPEN)) % tp) + " " + mid.substr(0, 1).to_upper() + mid.substr(1) + " " + _pickr(b, (R_ASK + Dialogue.ASK))
 			else:
-				out = _pickr(b, R_ASK)
+				out = _pickr(b, (R_ASK + Dialogue.ASK))
 	if str(b.name) == "Caio" and _rng.randf() < 0.35:
 		out = ["Hehe, ", "Olha só: ", "Na moral: "][_rng.randi() % 3] + out.substr(0, 1).to_lower() + out.substr(1)
 	return out
