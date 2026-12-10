@@ -75,7 +75,7 @@
 | 76 | G | Construção com encaixe (snap) e estruturas com vida e dono | 25% |  |
 | 77 | G | Temperatura (calor e frio), peso, fome, sede, estamina | 25% |  |
 | 78 | H | HUD bonito (visual das referências) | 25% |  |
-| 84 | H | Barras de status à direita com ícones (saúde, estamina, comida, água, peso, frio, calor, veneno) | 50% |  |
+| 84 | H | Barras de status à direita com ícones (saúde, estamina, comida, água, peso, frio, calor, veneno) | 75% | v4.2: barras no canto SUPERIOR DIREITO com ícone ao lado (vida, energia, comida, água, peso, fôlego); NÃO conferi em captura (o jogo novo não roda no meu ambiente); confirmar no celular |
 | 85 | H | Avisos na tela ("Você domou um Raptor!", "Nível aumentado!", "LEVEL-UP DISPONÍVEL") | 50% | — v3.3 a v3.6 (ver seções no fim) |
 | 86 | H | Roda de emotes | 75% | v4.6: roda de 8 emotes com balão sobre o jogador; sobrevivente por perto reage |
 | 87 | H | Tela Inventário (grade, busca, filtros, peso, Soltar tudo) | 75% | v4.6: busca, filtros por categoria e Soltar tudo do filtro; falta ordenar |
@@ -563,3 +563,10 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - **Novos:** 21 armas corpo a corpo + 24 variantes por material (ouro, obsidiana, quitina, queratina); 9 armas de longo alcance e 8 munições; 7 conjuntos de armadura (pelo, deserto, flak, obsidiana, anti-motim, hazmat, energia) + 16 roupas; 7 materiais de construção (palha, adobe, estufa, energia, madeira reforçada, obsidiana, cristal) em 5 peças cada; baús, estantes, armários, cofres e camas novos; 8 vegetais/bagas na natureza e ~45 pratos, chás e poções; 6 ferramentas melhores.
 - **Falta (~40 itens):** granadas/explosivos, selas de plataforma, itens de pesca, corantes, troféus, peças de construção com formas novas (rampa, escada, janela, pilar, portão) que precisam de modelos e encaixe. Todos os itens novos usam ícones e modelos parecidos até ganharem os próprios.
 - Teste: `tests/test_ext.tscn` (OK) e `test_all.tscn` (OK). Lista de itens: `tools/list_items.tscn`.
+
+## v4.1 e v4.2 (Claude do chat do GitHub)
+- **Voadores pousados (v4.1):** pteranodon, tapejara e pterodactyl agora DOBRAM as asas quando não estão voando e abrem ao voar (`fold` no shader de `scripts/voxel/glb_anim.gd`). Conferi por captura. Falta o planar e um pouso com as patas esticando.
+- **Modelos olhando de lado (v4.1):** `pterodactyl`, `meganeura`, `wyvern_poison`, `plesiosaurus` e `shonisaurus` estavam virados de lado; corrigi em `YAW_FIX` (`glb_model.gd`) e conferi com `tools/shot_orient.gd` (cabeça à esquerda = olhando para a frente).
+- **Barras de status (v4.2):** movidas para o canto superior direito, estilo ARK (barra com o ícone ao lado). Ícones `st_hp`, `st_stam`, `st_food`, `st_water`, `st_weight`, `st_o2` desenhados por nós. Não consegui abrir o jogo novo aqui (ele usa os assets das 4 ilhas), então NÃO conferi em captura: confirme no celular.
+- **Árvore (152):** outra IA já fez a árvore balançar, afinar e cair (v3.8); descartei a minha versão para não duplicar.
+- Ferramentas: `tools/shot_orient.gd`, `tools/shot_yawtest.gd`, `tools/shot_flyer_glb.gd`.
