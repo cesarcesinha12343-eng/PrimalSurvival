@@ -7,6 +7,7 @@ static func apply(d: Node) -> void:
 	_stations(d)
 	_fishing_and_tools(d)
 	_seeds_and_foods(d)
+	_eggs(d)
 
 static func _add_struct(d: Node, id: String, nm: String, base: String, cost: Dictionary, lvl: int, tint: Color, metal: bool, extra: Dictionary = {}) -> void:
 	if d.structures.has(id) or not d.structures.has(base):
@@ -72,3 +73,11 @@ static func _seeds_and_foods(d: Node) -> void:
 	d._cat_item("geleia_amora", "Geleia de amora", "comida", 20, 0.3, Color(0.5, 0.15, 0.4), {"food": 28.0, "icon": "suco_fruta"}, {"fruta": 6, "sal": 1}, 1, "fogueira", 10, 12)
 	d._cat_item("pao_assado", "Pão assado", "comida", 20, 0.3, Color(0.8, 0.6, 0.3), {"food": 34.0, "icon": "fruta_assada"}, {"cenoura": 2, "fibra": 4}, 2, "fogueira", 7, 8)
 	d._cat_item("sopa_osso_forte", "Caldo de ossos forte", "consumível", 10, 0.5, Color(0.8, 0.75, 0.6), {"food": 30.0, "heal": 80, "icon": "ensopado_carne"}, {"carne_assada": 2, "sal": 1, "seiva": 1}, 1, "fogueira", 24, 22)
+
+## Um ovo por espécie (pendência 73): sai quando macho e fêmea domados namoram; USAR no ovo coloca para chocar.
+static func _eggs(d: Node) -> void:
+	for sid in d.species:
+		var sp: Dictionary = d.species[sid]
+		if str(sp.get("cat_kind", "")) == "boss":
+			continue
+		d._it("ovo_" + str(sid), "Ovo de " + str(sp.name), "ovo", 5, 1.5, Color(0.9, 0.88, 0.78), {"icon": "fruta_assada"})

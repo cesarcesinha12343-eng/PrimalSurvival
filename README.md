@@ -69,7 +69,6 @@
 | 70 | G | Pontos de engrama ao subir de nível (até 105) e engramas bloqueados | 0% |  |
 | 71 | G | Atributos do personagem e da criatura com pontos por nível | 25% |  |
 | 72 | G | Doma completa (efetividade, torpor, ração, narcótico, tempo) | 50% |  |
-| 73 | G | Reprodução: ovos, chocar, cruzar, imprint | 0% |  |
 | 74 | G | Montaria com sela (andar, correr, atacar, voar, descer) | 50% | v3.0/v3.1: sela visível por dino e o cavaleiro senta nela; falta andar/atacar/voar montado com a sela |
 | 75 | G | Tribo (membros, cargos, proteção das estruturas) | 50% |  |
 | 76 | G | Construção com encaixe (snap) e estruturas com vida e dono | 25% |  |
@@ -109,7 +108,6 @@
 | 140 | H | A FOTO DA MOCHILA (o desenho/ícone da mochila e as imagens dos itens) nem aparece | 75% | ícone da mochila `ui_bag.png` existe e é usado no botão; confirmar no celular |
 | 141 | GERAL | O jogo tem que ficar IGUAL AO ARK porém muito OTIMIZADO. O usuário reclama que falta muita coisa e que só aparece o que NÃO é o novo (tudo importado em .glb tem que aparecer) | 0% |  |
 | 142 | GERAL | O CELULAR DO USUÁRIO CRASHOU no modo Alto (nem o ARK normal crasha). OTIMIZAÇÃO/MEMÓRIA é a PRIORIDADE MÁXIMA: texturas menores e comprimidas, poucos objetos, poucos dinos por vez, descarregar o que está longe | 75% | v2.8 (Claude do chat): cada dino carregava 3 texturas de 2048x2048 (67 MB descomprimidos, 3,3 GB se todos carregassem). Agora 1024/512/256 (tools/shrink_glb.py): ~12x menos memória e GLBs de 121 MB para 44 MB. Faltam: limitar dinos carregados ao mesmo tempo, descarregar longe, medir no celular — v3.3 a v3.6 (ver seções no fim) |
-| 144 | D | Visual igual aos prints `docs/referencias/prints_do_usuario/ref_09` e `ref_10` (floresta de outono, luz entre as árvores, folhas) mas SEM encher de árvores (trava). Não tem redwood na The Island | 0% |  |
 | 153 | B | Personagem SEM ARTICULAÇÃO: ao correr só mexe o braço inteiro. Tem que dobrar COTOVELO, DEDOS, costas, JOELHO e PÉ | 75% | v2.9/v2.10: cotovelo, joelho e costas dobram na corrida; confirmar no celular |
 | 154 | E | LÚCIA está BRANCA, sem roupa/textura e PARADA (não anda). Tem que andar, vestir, construir casas e MANSÕES bonitas | 0% |  |
 | 155 | E | LÚCIA muito PRO player: domar SPINO, usar BOLEADEIRA, domar PTERO, ARGENTAVIS, THYLACOLEO, TUDO; aprender com os erros. Hoje ela é burra | 80% | v6 (Claude G): 434 itens (de 214). Recursos raros agora existem na natureza e nos bichos; cada arma usa a sua munição; narcóticos funcionam em bichos nocauteados. Faltam ~40 itens e modelos 3D/ícones próprios (usam ícone parecido). |
@@ -134,6 +132,7 @@ O usuário conseguiu **67 modelos 3D prontos** (pasta `assets/modelos/`, tabela 
 11. **Antes de mexer em qualquer arquivo, baixe a versão mais nova do repositório** (outra IA pode ter mexido). Nunca sobrescreva arquivo de outra tarefa.
 
 ### ✅ CONCLUÍDO (itens que chegaram a 100%)
+- **73** (G) Reprodução: macho e fêmea domados da mesma espécie, adultos e a menos de 14 m, namoram 45 s e aparece um OVO (uma sacola); USAR no ovo coloca para chocar (3 min); nasce um filhote domado que cresce em 10 min (v6.8). 100%
 - **115** (A) Nenhum dino anda de costas: conferido em foto de TODOS os 65 modelos (cabeça sempre para a frente) (v6.7). 100%
 - **118** (A) Todos os dinos conferidos em foto, parados e correndo (`tools/shot_all.tscn`); corrigido o efeito "saia" nas pernas dos saurópodes e gigantes (v6.7). 100%
 - **106** (A) Colisões do dino: corpo, cabeça e cauda (caixas por dino); o jogador não atravessa; o dino contorna casa, árvore e pedra (v6.5). 100%
@@ -593,3 +592,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 ## v6.7 (conferência de todos os dinos)
 - Nova ferramenta `tools/shot_all.tscn` (folha de contato de todos os .glb, parados ou correndo): `xvfb-run godot --rendering-driver opengl3 res://tools/shot_all.tscn -- /tmp/folha.png run`.
 - Gigantes (saurópodes, mamute, preguiça): passo mais curto e só a parte de baixo da perna mexe. Pendências 115 e 118: 100%.
+
+
+## v6.8 (reprodução)
+- Cada domado tem sexo (par/ímpar do id, mostrado ♀/♂ no nome), `ovo_<espécie>` para cada espécie (data_ark.gd), `world.gd::_tick_breeding/place_egg/_hatch`, filhote com tamanho 40%→100% (`grow`). Intervalo entre ovos: 15 min. O ovo colocado para chocar não é salvo se você sair do jogo antes de nascer. Pendência 73: 100%. Pendência 144 (outono) removida a pedido do usuário.

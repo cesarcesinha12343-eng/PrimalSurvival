@@ -50,6 +50,10 @@ var visual: Node3D
 var anim := VoxelAnimator.new()
 var label: Label3D
 var dead_t := 0.0
+var mate_cd := 0.0
+var mate_t := 0.0      # tempo de namoro com um parceiro do sexo oposto por perto
+var grow := 0.0        # filhote: segundos que faltam para crescer (0 = adulto)
+var _base_scale := Vector3.ZERO
 var carcass := {}   # o que dá para tirar do corpo batendo (carne, couro...)
 var carcass_total := {}
 var prey: Creature = null
@@ -155,11 +159,22 @@ func carry() -> float:
 func is_predator() -> bool:
 	return cat == "aggr" and str(def.diet) != "H"
 
+func is_female() -> bool:
+	return (int(rec.get("id", cid)) % 2) == 0
+
+func _apply_grow() -> void:
+	if visual == null:
+		return
+	if _base_scale == Vector3.ZERO:
+		_base_scale = visual.scale
+	var k := 1.0 if grow <= 0.0 else lerpf(0.4, 1.0, 1.0 - clampf(grow / 600.0, 0.0, 1.0))
+	visual.scale = _base_scale * k
+
 func _update_label() -> void:
 	if label == null:
 		return
 	var nm := cname if tamed and cname != "" else str(def.name)
-	label.text = "%s  Nv %d%s" % [nm, level, " (+%d)" % bonus if bonus > 0 else ""]
+	label.text = "%s  Nv %d%s%s%s" % [nm, level, " (+%d)" % bonus if bonus > 0 else "", ("  ♀" if is_female() else "  ♂") if tamed else "", "  (filhote)" if grow > 0.0 else ""]
 	label.modulate = Color(0.55, 1.0, 0.55) if tamed else (Color(1.0, 0.55, 0.45) if is_predator() else Color(1, 1, 1))
 
 func state_name() -> String:
@@ -223,6 +238,13 @@ func _sync_col(dp: float) -> void:
 
 func tick(dt: float, pl: Player, dp: float) -> void:
 	_sync_col(dp)
+	if grow > 0.0:
+		grow = maxf(0.0, grow - dt)
+		if int(grow) % 20 == 0:
+			_apply_grow()
+		if grow <= 0.0:
+			_label_dirty = true
+	mate_cd = maxf(0.0, mate_cd - dt)
 	feed_cd = maxf(0.0, feed_cd - dt)
 	calm = maxf(0.0, calm - dt)
 	hunt_cd = maxf(0.0, hunt_cd - dt)
@@ -1036,6 +1058,8 @@ func sync_rec() -> void:
 	rec.yaw = yaw
 	rec.ko = state == S.KO
 	rec.home = home
+	rec.grow = grow
+	rec.mate_cd = mate_cd
 
 func apply_rec(r: Dictionary) -> void:
 	rec = r
@@ -1054,6 +1078,9 @@ func apply_rec(r: Dictionary) -> void:
 	saddled = bool(r.get("saddle", false))
 	refresh_saddle()
 	tame_fed = int(r.get("fed", 0))
+	grow = float(r.get("grow", 0.0))
+	mate_cd = float(r.get("mate_cd", 0.0))
+	_apply_grow()
 	te = float(r.get("te", 1.0))
 	tame_need = mini(70, 3 + int(maxi(1, level - bonus) * 0.8 * (float(def.hp) / 150.0 + 0.4)))
 	home = r.get("home", position)

@@ -487,6 +487,7 @@ func _process(dt: float) -> void:
 		_rec_t = 0.0
 		_manage_recs()
 	_tick_creatures(dt)
+	_tick_breeding(dt)
 	if showcase:
 		return
 	if bots != null:
@@ -539,6 +540,73 @@ func _do_weather(dt: float) -> void:
 
 func hours_text() -> String:
 	return "Dia %d  %02d:%02d" % [day, int(tod), int((tod - floorf(tod)) * 60.0)]
+
+## ---- REPRODUÇÃO: macho + fêmea domados da mesma espécie, adultos, perto um do outro, namoram e aparece um OVO.
+var hatching: Array = []   # [sid, pos, segundos restantes]
+var _breed_acc := 0.0
+
+func _tick_breeding(dt: float) -> void:
+	for i in range(hatching.size() - 1, -1, -1):
+		hatching[i][2] = float(hatching[i][2]) - dt
+		if float(hatching[i][2]) <= 0.0:
+			_hatch(str(hatching[i][0]), hatching[i][1] as Vector3)
+			hatching.remove_at(i)
+	_breed_acc += dt
+	if _breed_acc < 2.0:
+		return
+	var step := _breed_acc
+	_breed_acc = 0.0
+	var tamed_list: Array = []
+	for id in creatures:
+		var c: Creature = creatures[id]
+		if c.tamed and c.grow <= 0.0 and c.state != Creature.S.KO and c.state != Creature.S.DEAD and c.state != Creature.S.MOUNTED:
+			tamed_list.append(c)
+	for c in tamed_list:
+		if not c.is_female() or c.mate_cd > 0.0:
+			continue
+		var partner: Creature = null
+		for o in tamed_list:
+			if o != c and o.sid == c.sid and not o.is_female() and o.mate_cd <= 0.0 and o.position.distance_to(c.position) < 14.0:
+				partner = o
+				break
+		if partner == null:
+			c.mate_t = 0.0
+			continue
+		c.mate_t += step
+		partner.mate_t = c.mate_t
+		if c.mate_t >= 45.0:
+			c.mate_t = 0.0
+			c.mate_cd = 900.0
+			partner.mate_cd = 900.0
+			var egg: String = "ovo_" + str(c.sid)
+			if Data.items.has(egg):
+				_make_container("bag", "Ovo de %s" % str(c.def.name), (c.position + partner.position) * 0.5, {egg: 1}, 900.0)
+				toast.emit("Um ovo de %s apareceu!" % str(c.def.name), "good")
+
+func place_egg(egg_id: String) -> void:
+	var sid := egg_id.trim_prefix("ovo_")
+	if not Data.species.has(sid):
+		return
+	var pos := player.global_position + Vector3(0, 0, 0)
+	hatching.append([sid, pos, 180.0])
+	pd.inv.remove(egg_id, 1)
+	inventory_changed.emit()
+	toast.emit("Ovo no chão. Fique por perto: choca em 3 minutos.", "info")
+
+func _hatch(sid: String, pos: Vector3) -> void:
+	var lv := int(Data.species[sid].lvl[0])
+	var r := spawn_rec(sid, lv, pos, "")
+	r.tamed = true
+	r.owner = -1
+	r.follow = true
+	r.grow = 600.0
+	r.te = 1.0
+	_activate(r)
+	toast.emit("O ovo chocou: nasceu um filhote de %s!" % str(Data.species[sid].name), "good")
+	_big_toast_hatch(sid)
+
+func _big_toast_hatch(sid: String) -> void:
+	toast.emit("NASCEU: %s!" % str(Data.species[sid].name), "big")
 
 func _tick_creatures(dt: float) -> void:
 	var pl := player
@@ -1272,7 +1340,9 @@ func use_item(slot_i: int) -> void:
 	if s.is_empty():
 		return
 	var d: Dictionary = Data.items[s.id]
-	if bool(d.get("map", false)):
+	if str(s.id).begins_with("ovo_"):
+		place_egg(str(s.id))
+	elif bool(d.get("map", false)):
 		map_requested.emit()   # USAR com o mapa na mão abre o mapa (antes só funcionava no botão de atacar)
 	elif d.has("food"):
 		pd.food = minf(pd.max_food(), pd.food + float(d.food))
