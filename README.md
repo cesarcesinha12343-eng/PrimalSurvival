@@ -93,8 +93,6 @@
 | 99 | GERAL | O jogo inteiro IGUAL AO ARK (visual, interface, itens, sistemas) | 10% |  |
 | 105 | A | OSSOS: esqueleto (Skeleton3D) em TODOS os modelos, com os mesmos nomes de ossos em todos | 0% | Ver "O QUE FAZER" |
 | 114 | A | Versões LEVES de cada modelo (3 mil e 6 mil triângulos, textura 512) e LOD, para o celular não travar | 0% | Cada modelo tem ~19 mil triângulos |
-| 115 | A | Dinos NÃO podem andar de costas nem olhar para o jogador com a traseira (a frente do modelo tem que ser a cabeça). Corrigido na v2.3: confirmar no jogo | 75% | v2.3: os modelos .glb olhavam para -Z e o jogo usa +Z. Corrigido em glb_model.gd. Falta o usuário confirmar no celular |
-| 118 | A | Todos os dinos com animação de verdade e sem andar de costas (conferir cada um com foto) | 25% | v2.1 animação por shader; v2.3 frente corrigida |
 | 119 | B | TROCAR o personagem do jogador, da Lúcia, do Caio e dos outros pelo do pacote `assets/characters` (hoje ainda é o feito por código, feio) | 75% | v2.4: jogador, Lúcia, Caio e bots usam o modelo do pacote `assets/characters`; confirmar no celular |
 | 120 | B | Animações do personagem estão ruins: refazer completas (andar, correr, bater, nadar, pular...) | 50% | v2.5 a v2.10: animações de andar/correr/parado refeitas; faltam as de ação (bater, comer, arco, dormir) |
 | 121 | B | Mãos em 1ª pessoa AINDA não são as do personagem (tem que ser os braços e mãos do mesmo modelo) | 75% | v2.5: braços e mãos de verdade em 1ª pessoa; confirmar no celular |
@@ -136,6 +134,8 @@ O usuário conseguiu **67 modelos 3D prontos** (pasta `assets/modelos/`, tabela 
 11. **Antes de mexer em qualquer arquivo, baixe a versão mais nova do repositório** (outra IA pode ter mexido). Nunca sobrescreva arquivo de outra tarefa.
 
 ### ✅ CONCLUÍDO (itens que chegaram a 100%)
+- **115** (A) Nenhum dino anda de costas: conferido em foto de TODOS os 65 modelos (cabeça sempre para a frente) (v6.7). 100%
+- **118** (A) Todos os dinos conferidos em foto, parados e correndo (`tools/shot_all.tscn`); corrigido o efeito "saia" nas pernas dos saurópodes e gigantes (v6.7). 100%
 - **106** (A) Colisões do dino: corpo, cabeça e cauda (caixas por dino); o jogador não atravessa; o dino contorna casa, árvore e pedra (v6.5). 100%
 - **131** (A) Efeitos dos dinos: cuspe verde do dilofossauro, poeira nos golpes (mais forte nos grandes), nuvem ao rugir, jato de FOGO e de GELO nos dragões/wyverns, sangue (v6.4). 100%
 - **82** (H) Barra de itens embaixo no centro, sem cobrir os botões (conferido em captura 1280x720) (v5.2). 100%
@@ -588,3 +588,8 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 
 ## v6.6 (progresso)
 - Progresso geral recalculado: ~62%.
+
+
+## v6.7 (conferência de todos os dinos)
+- Nova ferramenta `tools/shot_all.tscn` (folha de contato de todos os .glb, parados ou correndo): `xvfb-run godot --rendering-driver opengl3 res://tools/shot_all.tscn -- /tmp/folha.png run`.
+- Gigantes (saurópodes, mamute, preguiça): passo mais curto e só a parte de baixo da perna mexe. Pendências 115 e 118: 100%.

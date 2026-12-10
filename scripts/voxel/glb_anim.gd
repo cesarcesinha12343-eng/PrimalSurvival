@@ -69,7 +69,8 @@ void vertex() {
 	d.x += rr.x * cs + rr.y * sg - rr.x;
 	d.z += -rr.x * sg + rr.y * cs - rr.y;
 	// pernas
-	float lw = (1.0 - smoothstep(0.0, 0.46, y)) * smoothstep(0.10, 0.30, abs(sn)) * legs;
+	float heavy = step(2.5, akind);   // gigantes (saurópodes, mamute...): só a parte de baixo da perna mexe, passo curto (sem efeito 'saia')
+	float lw = (1.0 - smoothstep(0.0, 0.46 - 0.26 * heavy, y)) * smoothstep(0.10, 0.30, abs(sn)) * legs * (1.0 - 0.55 * heavy);
 	float ph = phase + (sn > 0.0 ? 0.0 : 3.14159) + ((quad > 0.5 && u < 0.0) ? 3.14159 : 0.0);
 	d += fwd * (sin(ph) * walk * (0.11 + 0.10 * runv) * body_h * lw);
 	d.y += max(0.0, cos(ph)) * walk * (0.07 + 0.11 * runv) * body_h * lw * (1.0 - y);
