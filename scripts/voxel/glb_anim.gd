@@ -40,6 +40,7 @@ uniform float legs = 1.0;
 uniform float swim = 0.0;
 uniform float flap = 0.0;
 uniform float flap_ph = 0.0;
+uniform float fold = 0.0;   // asas DOBRADAS no chão (pousado): 0 = abertas, 1 = fechadas junto ao corpo
 uniform float eat = 0.0;
 uniform float atk = 0.0;
 uniform float hurt = 0.0;
@@ -138,6 +139,21 @@ void vertex() {
 	// tomar dano: o corpo recua de susto, a cabeça sacode para cima
 	d += fwd * (-hurt * 0.05) * body_len * smoothstep(-0.3, 0.5, u);
 	d.y += hurt * 0.10 * body_h * hw;
+	// asas dobradas quando pousado: cada asa gira em torno do ombro, para baixo e para trás, junto ao corpo
+	if (fold > 0.001) {
+		float fside = sn >= 0.0 ? 1.0 : -1.0;
+		vec3 sh = center + lat * (fside * half_w * 0.14);
+		sh.y = min_y + body_h * 0.62;
+		vec3 rv = p - sh;
+		float srad = dot(rv, lat) * fside;
+		float ang = fold * 1.35 * ww;
+		float ca = cos(ang);
+		float sa = sin(ang);
+		float ns = srad * ca + rv.y * sa;
+		float ny = -srad * sa + rv.y * ca;
+		d += lat * fside * (ns - srad) + vec3(0.0, 1.0, 0.0) * (ny - rv.y);
+		d -= fwd * fold * ww * ww * body_len * 0.1;   // e um pouco para trás
+	}
 	// dano e sono
 	d += lat * sin(t * 50.0 + y * 6.0) * hurt * 0.012 * body_len;
 	d.y -= sleepv * 0.22 * max(p.y - min_y, 0.0);
@@ -284,7 +300,7 @@ static func apply(root: Node3D, m: Node3D, info: Dictionary, def: Dictionary) ->
 			mi.extra_cull_margin = margin
 	root.set_meta("glb_mats", mats)
 	root.set_meta("glb_cfg", {"snake": snake, "water": water, "flyer": kind == "ptera", "run": maxf(float(def.get("run", 6.0)), 1.0)})
-	root.set_meta("glb_st", {"walk": 0.0, "eat": 0.0, "atk": 0.0, "hurt": 0.0, "sleep": 0.0, "swim": 0.0, "flap": 0.0})
+	root.set_meta("glb_st", {"walk": 0.0, "eat": 0.0, "atk": 0.0, "hurt": 0.0, "sleep": 0.0, "swim": 0.0, "flap": 0.0, "fold": 0.0})
 
 static func _tgt(cur: float, target: float, k: float) -> float:
 	return lerpf(cur, target, k)
@@ -317,6 +333,8 @@ static func update(root: Node3D, st: String, spd: float, t: float, phase: float)
 	cur.sleep = _tgt(float(cur.sleep), 1.0 if st == "sleep" else 0.0, 0.05)
 	cur.swim = _tgt(float(cur.swim), swim_t, 0.1)
 	cur.flap = _tgt(float(cur.flap), flap_t, 0.1)
+	# pousado = asas dobradas; voando = abertas
+	cur["fold"] = _tgt(float(cur.get("fold", 0.0)), 1.0 if (bool(cfg.get("flyer", false)) and st != "fly") else 0.0, 0.07)
 	root.set_meta("glb_st", cur)
 	var flap_ph := t * (6.0 if st == "fly" else 2.0)
 	var look_v: float = float(root.get_meta("glb_look", 0.0))
@@ -335,4 +353,5 @@ static func update(root: Node3D, st: String, spd: float, t: float, phase: float)
 		m.set_shader_parameter("swim", float(cur.swim))
 		m.set_shader_parameter("flap", float(cur.flap))
 		m.set_shader_parameter("flap_ph", flap_ph)
+		m.set_shader_parameter("fold", float(cur.get("fold", 0.0)))
 		m.set_shader_parameter("look", look_v)

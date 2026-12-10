@@ -6,7 +6,7 @@ extends RefCounted
 ## Se o .glb não existir, devolve null (o jogo usa o dino antigo, nunca quebra).
 
 # giro extra por espécie (graus), caso a cabeça saia para o lado errado: preencher conferindo as fotos
-const YAW_FIX := {"stegosaurus": 180.0, "spinosaurus": 180.0, "tylosaurus": 180.0, "microraptor": 90.0, "pteranodon": 90.0, "tapejara": 90.0, "wyvern_ice": 90.0}
+const YAW_FIX := {"stegosaurus": 180.0, "spinosaurus": 180.0, "tylosaurus": 180.0, "microraptor": 90.0, "pteranodon": 90.0, "tapejara": 90.0, "wyvern_ice": 90.0, "pterodactyl": -90.0, "meganeura": -90.0, "wyvern_poison": 90.0, "plesiosaurus": -90.0, "shonisaurus": -90.0}
 static var _cache := {}
 # modelos que vieram com uma base de exposição colada: fração da altura (de baixo para cima) a recortar
 const CUT_BASE := {"allosaurus": 0.075}
