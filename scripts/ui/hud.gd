@@ -163,9 +163,12 @@ func _make_map_texture() -> void:
 
 func _build_status() -> void:
 	var p := UIKit.panel(Color(0.02, 0.08, 0.12, 0.6))
-	p.offset_left = 14
-	p.offset_top = 200
-	p.offset_right = 300
+	# ARK: barras com o ÍCONE ao lado, no canto SUPERIOR DIREITO (embaixo do relógio)
+	p.anchor_left = 1.0
+	p.anchor_right = 1.0
+	p.offset_left = -262
+	p.offset_right = -10
+	p.offset_top = 86
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_status_panel = p
 	root.add_child(p)
@@ -173,6 +176,7 @@ func _build_status() -> void:
 	vb.add_theme_constant_override("separation", 2)
 	p.add_child(vb)
 	var top := HBoxContainer.new()
+	top.alignment = BoxContainer.ALIGNMENT_END
 	_lvl_label = UIKit.label("Nv 1", 18, UIKit.C_ACC)
 	top.add_child(_lvl_label)
 	_hint_label = UIKit.label("", 14, UIKit.C_GOOD)
@@ -183,14 +187,21 @@ func _build_status() -> void:
 	for r in [["hp", "Vida", Color(0.9, 0.2, 0.2)], ["stam", "Estam.", Color(0.3, 0.85, 0.35)], ["food", "Comida", Color(0.95, 0.6, 0.15)], ["water", "Água", Color(0.25, 0.6, 0.95)], ["weight", "Peso", Color(0.7, 0.72, 0.8)], ["o2", "Fôlego", Color(0.5, 0.85, 1.0)]]:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 5)
-		var nm := UIKit.label(r[1], 13, UIKit.C_DIM)
-		nm.custom_minimum_size = Vector2(54, 0)
-		row.add_child(nm)
-		var bar := UIKit.bar(r[2], Vector2(130, 11))
-		row.add_child(bar)
-		var val := UIKit.label("", 13)
-		val.custom_minimum_size = Vector2(60, 0)
+		row.alignment = BoxContainer.ALIGNMENT_END
+		var val := UIKit.label("", 12)
+		val.custom_minimum_size = Vector2(70, 0)
+		val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		row.add_child(val)
+		var bar := UIKit.bar(r[2], Vector2(120, 14))
+		row.add_child(bar)
+		var ico := TextureRect.new()
+		ico.custom_minimum_size = Vector2(26, 26)
+		ico.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ico.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var ip := "res://assets/icons/st_%s.png" % str(r[0])
+		if ResourceLoader.exists(ip):
+			ico.texture = load(ip)
+		row.add_child(ico)
 		vb.add_child(row)
 		_bars[r[0]] = {"bar": bar, "val": val, "row": row}
 
