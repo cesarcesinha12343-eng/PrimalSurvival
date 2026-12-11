@@ -63,9 +63,18 @@ static func bar(col: Color, min_size: Vector2 = Vector2(220, 16)) -> ProgressBar
 	b.add_theme_stylebox_override("fill", sb(col, 4, Color(1, 1, 1, 0.0), 0))
 	return b
 
+## Nome do item inteiro quando cabe ("Picareta", não "Pic"); nome longo vira a primeira palavra (ou o começo) com ponto no fim.
+static func short_name(nm: String) -> String:
+	if nm.length() <= 9:
+		return nm
+	var w := nm.split(" ")[0]
+	if w.length() >= 4 and w.length() <= 9:
+		return w
+	return nm.substr(0, 8) + "."
+
 static func item_text(id: String, n: int, dur: int) -> String:
 	var d: Dictionary = Data.items[id]
-	var ab := str(d.name).substr(0, 3)
+	var ab := short_name(str(d.name))
 	var line2 := "x%d" % n if int(d.stack) > 1 else ("%d%%" % int(100.0 * float(dur) / float(d.get("dur", 1))) if d.has("dur") else "")
 	return "%s\n%s" % [ab, line2]
 
@@ -182,7 +191,9 @@ static func slot_button(s: Dictionary, size: float, selected: bool, cb: Callable
 	else:
 		var ic: Color = it.color
 		b.add_theme_stylebox_override("normal", sb(Color(ic.r * 0.55, ic.g * 0.55, ic.b * 0.55, 0.97), 8, border, 2))
-		b.text = str(it.name).substr(0, 3)
+		b.text = short_name(str(it.name))
+		b.add_theme_font_size_override("font_size", 12)
+		b.clip_text = true
 	if int(it.stack) > 1:
 		var n := label("x%d" % int(s.n), int(maxf(13.0, size * 0.2)), C_TXT, HORIZONTAL_ALIGNMENT_RIGHT)
 		n.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)

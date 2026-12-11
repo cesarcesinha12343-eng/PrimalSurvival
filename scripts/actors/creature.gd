@@ -331,7 +331,13 @@ func _ai(dt: float, pl: Player, dp: float) -> void:
 			_face(tp, dt)
 			atk_t += dt
 			var atk2 := float(def.atk) + float(def.radius) * 0.7
-			if not atk_done and atk_t >= 0.96:
+			# dino com animação pronta: o dano sai na hora da mordida da animação e o ataque dura o tempo dela
+			var a_len := 1.6
+			var a_hit := 0.96
+			if visual != null and visual.has_meta("glb_ap"):
+				a_len = float(visual.get_meta("glb_atk_len", 1.6))
+				a_hit = a_len * float(visual.get_meta("glb_atk_hit", 0.45))
+			if not atk_done and atk_t >= a_hit:
 				atk_done = true
 				_attack_fx()
 				if prey != null and is_instance_valid(prey):
@@ -343,7 +349,7 @@ func _ai(dt: float, pl: Player, dp: float) -> void:
 						_flee(pp)
 					else:
 						world.hurt_player(dmg(), self)
-			if atk_t >= 1.6 and state == S.ATTACK:
+			if atk_t >= a_len and state == S.ATTACK:
 				_to(S.RECOVER, 1.0)
 		S.RECOVER:
 			speed = 0.0
@@ -715,7 +721,10 @@ func _animate(dt: float) -> void:
 		st = "run"
 	anim.attack_t = atk_t if state == S.ATTACK else 0.0
 	_atk_pitch = 0.0
-	if state == S.ATTACK:
+	if state == S.ATTACK and visual != null and visual.has_meta("glb_ap"):
+		# modelo com animação pronta: a animação faz tudo (abre a boca, mexe o pescoço). Nada de investida nem de esticar.
+		visual.position.z = lerpf(visual.position.z, 0.0, clampf(dt * 10.0, 0.0, 1.0))
+	elif state == S.ATTACK:
 		# ataque com o CORPO TODO (rígido, sem esticar a malha): recua e levanta o focinho, investe para a frente baixando, volta devagar
 		var ap := clampf(atk_t / 1.6, 0.0, 1.0)
 		var wind := smoothstep(0.0, 0.5, ap) * (1.0 - smoothstep(0.5, 0.6, ap))

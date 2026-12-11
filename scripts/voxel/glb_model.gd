@@ -6,7 +6,7 @@ extends RefCounted
 ## Se o .glb não existir, devolve null (o jogo usa o dino antigo, nunca quebra).
 
 # giro extra por espécie (graus), caso a cabeça saia para o lado errado: preencher conferindo as fotos
-const YAW_FIX := {"stegosaurus": 180.0, "spinosaurus": 180.0, "tylosaurus": 180.0, "microraptor": 90.0, "pteranodon": 90.0, "tapejara": 270.0, "wyvern_ice": 90.0, "pterodactyl": -90.0, "meganeura": -90.0, "wyvern_poison": 90.0, "plesiosaurus": -90.0, "shonisaurus": -90.0}
+const YAW_FIX := {"triceratops": 180.0, "stegosaurus": 180.0, "spinosaurus": 180.0, "tylosaurus": 180.0, "microraptor": 90.0, "pteranodon": 90.0, "tapejara": 270.0, "wyvern_ice": 90.0, "pterodactyl": -90.0, "meganeura": -90.0, "wyvern_poison": 90.0, "plesiosaurus": -90.0, "shonisaurus": -90.0}
 # espécies sem .glb próprio usam o modelo realista PARECIDO (nunca mais o dino de blocos)
 const GLB_ALIAS := {"dodo": "terror_bird", "archaeopteryx": "microraptor", "pegomastax": "compy", "oviraptor": "ornitholestes",
 	"gallimimus": "eoraptor", "pachy": "troodon", "kentrosaurus": "stegosaurus", "megalosaurus": "ceratosaurus", "velonasaur": "deinonychus",
@@ -19,6 +19,7 @@ static var _cache := {}
 static func resolve(id: String) -> String:
 	return str(GLB_ALIAS.get(id, id))
 # modelos que vieram com uma base de exposição colada: fração da altura (de baixo para cima) a recortar
+const ROT_FIX := {"triceratops": Vector3(-90, 0, 0)}
 const CUT_BASE := {}   # (o allosaurus novo, com esqueleto, não tem base de exposição)
 
 static func has(id: String) -> bool:
@@ -141,8 +142,13 @@ static func build(id: String, length: float, shadows: bool) -> Node3D:
 		return null
 	if CUT_BASE.has(id):
 		_cut_base(m, float(CUT_BASE[id]))
+	if ROT_FIX.has(id):   # modelo exportado "deitado" (eixo Z para cima): endireita antes de medir
+		var rb := Basis.from_euler(Vector3(ROT_FIX[id]) * (PI / 180.0))
+		for c in m.get_children():
+			if c is Node3D:
+				(c as Node3D).transform = Transform3D(rb, Vector3.ZERO) * (c as Node3D).transform
 	var info := _measure(id, m)
-	var k: float = length / maxf(float(info.long), 0.01)
+	var k: float = length / maxf(float(info.long), 0.000001)
 	var root := Node3D.new()
 	var inner := Node3D.new()
 	root.add_child(inner)
@@ -391,6 +397,21 @@ static func _setup_skeletal(root: Node3D, m: Node3D, id: String) -> void:
 			if roles[r] == nm:
 				looped = true
 		an.loop_mode = Animation.LOOP_LINEAR if (looped or names.size() == 1) else Animation.LOOP_NONE
+	# duração do ataque = duração da animação de ataque (entre 0.9 e 2.6 s); o dano sai em ~45% dela (a mordida)
+	var atk_anim: String = str(roles["attack"])
+	var alen := ap.get_animation(atk_anim).length if (atk_anim != "" and names.size() > 1) else 1.6
+	root.set_meta("glb_atk_len", clampf(alen, 0.9, 2.6))
+	root.set_meta("glb_atk_hit", 0.45)
+	# modelo SEM animação de ataque própria (só tem ciclo de andar): o ataque baixa a cabeça e o pescoço (ossos girando, sem esticar nada)
+	var real_atk := names.size() > 1 and str(roles["attack"]) != "" and str(roles["attack"]) != str(roles["walk"]) and str(roles["attack"]) != str(roles["run"]) and str(roles["attack"]) != str(roles["idle"])
+	if not real_atk:
+		var sks := m.find_children("*", "Skeleton3D", true, false)
+		if not sks.is_empty():
+			var dip := HeadDip.new()
+			dip.setup(sks[0] as Skeleton3D, DIP_AXIS.get(id, Vector3(0, 1, 0)))
+			(sks[0] as Skeleton3D).add_child(dip)
+			root.set_meta("glb_dip", dip)
+			root.set_meta("glb_atk_len", 1.4)
 	root.set_meta("glb_ap", ap)
 	root.set_meta("glb_roles", roles)
 	root.set_meta("glb_role", "")
@@ -419,6 +440,13 @@ static func _play(root: Node3D, st: String, spd: float) -> void:
 		_: role = "walk" if spd > 0.12 else "idle"
 	if role == "walk" and spd > 4.5 and str(roles["run"]) != "":
 		role = "run"
+	if root.has_meta("glb_dip"):
+		var dp: HeadDip = root.get_meta("glb_dip")
+		dp.target = 0.0
+		if st == "attack":
+			var tt: float = float(root.get_meta("glb_atk", 0.0)) / float(root.get_meta("glb_atk_len", 1.4))
+			# levanta a cabeça um pouco, baixa forte na hora da mordida (45%), volta
+			dp.target = -0.25 * smoothstep(0.0, 0.3, tt) * (1.0 - smoothstep(0.3, 0.42, tt)) + 1.0 * smoothstep(0.38, 0.48, tt) * (1.0 - smoothstep(0.62, 0.95, tt))
 	var cur: String = root.get_meta("glb_role")
 	var nm: String = str(roles.get(role, ""))
 	if nm == "":
@@ -497,6 +525,7 @@ static func _skinned_verts(mi: MeshInstance3D, sk: Skeleton3D) -> PackedVector3A
 	var key := mi.mesh.get_instance_id()
 	if _skin_cache.has(key):
 		return _skin_cache[key]
+	_pose_first_frame(sk)
 	var skin := mi.skin
 	var xf := []
 	for b in skin.get_bind_count():
@@ -527,3 +556,59 @@ static func _skinned_verts(mi: MeshInstance3D, sk: Skeleton3D) -> PackedVector3A
 			res.append(acc / tw if tw > 0.0 else vs[v])
 	_skin_cache[key] = res
 	return res
+
+
+## Põe o esqueleto na pose do 1º quadro da animação (é como o bicho aparece de verdade). Alguns modelos têm a pose de descanso bem diferente.
+static func _pose_first_frame(sk: Skeleton3D) -> void:
+	var top: Node = sk
+	while top.get_parent() != null:
+		top = top.get_parent()
+	var aps := top.find_children("*", "AnimationPlayer", true, false)
+	if aps.is_empty():
+		return
+	var ap: AnimationPlayer = aps[0]
+	var nm := ""
+	for a in ap.get_animation_list():
+		if a != "RESET":
+			nm = a
+			if a.to_lower().find("idle") >= 0:
+				break
+	if nm == "":
+		return
+	var an := ap.get_animation(nm)
+	for i in an.get_track_count():
+		var path := str(an.track_get_path(i))
+		var bone := sk.find_bone(path.get_slice(":", path.get_slice_count(":") - 1))
+		if bone < 0:
+			continue
+		match an.track_get_type(i):
+			Animation.TYPE_POSITION_3D: sk.set_bone_pose_position(bone, an.position_track_interpolate(i, 0.0))
+			Animation.TYPE_ROTATION_3D: sk.set_bone_pose_rotation(bone, an.rotation_track_interpolate(i, 0.0))
+			Animation.TYPE_SCALE_3D: sk.set_bone_pose_scale(bone, an.scale_track_interpolate(i, 0.0))
+
+
+## Eixo (no osso) em que a cabeça baixa, por espécie (sem esticar a malha: só gira os ossos do pescoço e da cabeça).
+const DIP_AXIS := {"triceratops": Vector3(0, 0, 1)}
+
+class HeadDip extends SkeletonModifier3D:
+	var sk: Skeleton3D
+	var bones: Array = []      # [osso, peso]
+	var axis := Vector3(1, 0, 0)
+	var target := 0.0
+	var amount := 0.0
+	func setup(s: Skeleton3D, ax: Vector3) -> void:
+		sk = s
+		axis = ax
+		for i in s.get_bone_count():
+			var n := s.get_bone_name(i).to_lower()
+			if n.find("head") >= 0 and n.find("end") < 0 and n.find("top") < 0:
+				bones.append([i, 0.55])
+			elif n.find("neck") >= 0:
+				bones.append([i, 0.35])
+	func _process_modification() -> void:
+		amount = lerpf(amount, target, 0.25)
+		if absf(amount) < 0.002:
+			return
+		for b in bones:
+			var q := sk.get_bone_pose_rotation(b[0])
+			sk.set_bone_pose_rotation(b[0], q * Quaternion(axis.normalized(), amount * float(b[1]) * 0.9))

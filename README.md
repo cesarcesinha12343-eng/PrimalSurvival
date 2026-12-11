@@ -99,7 +99,7 @@
 | 157 | C | Os QUATRO mapas juntos (The Island, Fjordur, Valguero, Ragnarok) SEM travar: carregar só o que está perto (chunks), com LOD | 50% | v4.0: mundo 2920 m com chunks, mapa assado (abre em ~3,7 s), minimapa em PNG, 55% das árvores |
 | 158 | A | EXIGÊNCIA: animações de ataque de VERDADE (abrir/fechar a boca, mexer o pescoço) sem esticar o modelo como massinha. Corpo todo se move rígido; no futuro trocar pelos modelos NOVOS COM ANIMAÇÃO PRONTA que o usuário vai mandar | 60% | v7.1: ataque agora é do corpo inteiro (recuo, investida, volta), cabeça rígida, sem respiração. Falta boca abrir/fechar (só com esqueleto) |
 | 159 | A | Montar no dino: animação de subir e sentar em CADA dino; hoje o jogador fica 'voando' acima do dino | 0% | |
-| 160 | A | Trocar os dinos pelos NOVOS modelos com animação que o usuário mandou; remover os antigos duplicados | 80% | v7.3: 10 dinos novos no jogo e ligados à IA (rex, giganotosaurus, allosaurus, stegosaurus, mammoth, raptor, parasaur, pteranodon, tapejara, titanoboa). FALTAM: triceratops (medida do tamanho sai errada, ficou o antigo), ankylosaurus (60 mil triângulos e sem esqueleto), deinonychus (veio .blend, precisa converter para .glb) |
+| 160 | A | Trocar os dinos pelos NOVOS modelos com animação que o usuário mandou; remover os antigos duplicados | 90% | v7.5: 11 dinos novos no jogo (rex, giganotosaurus, allosaurus, stegosaurus, mammoth, raptor, parasaur, pteranodon, tapejara, titanoboa, triceratops). FALTAM: ankylosaurus (60 mil triângulos, sem esqueleto) e deinonychus (veio .blend) |
 | 161 | D | Texturas de tronco/folha/pedra aparecerem no CELULAR (antes só no editor: o .jpg cru não existe no app) | 80% | v7.1: carregamento corrigido; falta o usuário confirmar no celular |
 | 162 | D | Menos flores/grama pesando; flores só em manchas pequenas | 80% | v7.1: flores 4x mais raras e só em ~15% do terreno |
 | 163 | D | Árvore cortada duplicava (uma caía e outra ficava em pé) | 90% | v7.1: corrigido; confirmar no celular |
@@ -668,3 +668,11 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - O dono mandou 4 fotos (1 The Island, 2 Fjordur, 3 Valguero, 4 Ragnarok). Ficou assim: The Island = foto 1 (a versão antiga usava o pergaminho, que é da RAGNAROK); Ragnarok = pergaminho; Fjordur = foto 2; Valguero = foto 3. Classificadores em `tools/map_ref/classify_refs.py`. Sequoias (Redwood) voltaram (zona SEQUOIA e árvores gigantes).
 - PEDIDO NOVO: CAVERNA = BURACO PARA BAIXO (não portal). Pendência para a tarefa C/G. Foto de como está hoje: `tools/map_ref/refs/caverna_atual.jpg`.
 - Prompt para continuar em conversa nova: `docs/PROMPT_NOVA_CONVERSA_MAPA.md`.
+
+
+## v7.5 (A: ataque sem investida e sem esticar nos dinos novos; Triceratops; ícones)
+- **Ataque dos dinos novos = só a animação do modelo** (abre a boca, mexe o pescoço). Tirei a investida para frente e o esticar da malha desses dinos (`creature.gd`). O ataque dura o tempo da animação e o dano sai na hora da mordida (45% dela; `glb_atk_len`/`glb_atk_hit`).
+- **Dinos com uma animação só** (triceratops, allosaurus, raptor, tapejara, pteranodon): o ataque baixa a cabeça e o pescoço girando os OSSOS (`GlbModel.HeadDip`, um `SkeletonModifier3D`). Nada de esticar.
+- **Triceratops novo** entrou: de pé (`ROT_FIX`), tamanho certo (a conta do tamanho tinha um piso que quebrava modelos pequenos) e mede o esqueleto no 1º quadro da animação.
+- **Ícones:** 64 itens que estavam sem foto agora têm (selas novas renderizadas do modelo 3D; armas, poções, roupas, munição e sementes desenhadas com `tools/draw_icons.py`). Nome do item inteiro quando não há foto (`UIKit.short_name`).
+- Dinos antigos (sem esqueleto) continuam com a animação antiga até chegarem modelos novos.

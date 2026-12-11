@@ -26,6 +26,8 @@ func _ready() -> void:
 	cam.make_current()
 	for i in 70:
 		for m in ms:
+			if OS.get_environment("ATK") != "":
+				m.set_meta("glb_atk", float(OS.get_environment("ATK")))
 			GlbModel.animate(m, st, spd, i * 0.016, i * 0.1)
 		await get_tree().process_frame
 	get_viewport().get_texture().get_image().save_png(OS.get_environment("SHOT") if OS.get_environment("SHOT") != "" else "/tmp/new.png")
