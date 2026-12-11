@@ -307,5 +307,12 @@ func _ready() -> void:
 		w.field.set_alive(ti, false)
 		await get_tree().create_timer(0.7).timeout
 		_check(w.field.bad_puts == 0 and not w.field._shaking.has(ti), "árvore derrubada não é redesenhada em pé depois do balanço")
+	# escolher onde renascer
+	var opts: Array = w.spawn_options()
+	_check(opts.size() >= 1 and str(opts[0].name).begins_with("Praia"), "tela de morte oferece %d lugares para renascer" % opts.size())
+	w.dead = true
+	var alvo: Vector3 = opts[opts.size() - 1].pos
+	w.respawn(alvo)
+	_check(w.player.global_position.distance_to(alvo + Vector3(0, 1.5, 0)) < 0.5, "renasce no lugar escolhido")
 	print("RESULTADO: ", "OK" if fails == 0 else "%d falha(s)" % fails)
 	get_tree().quit()

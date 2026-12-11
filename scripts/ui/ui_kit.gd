@@ -79,8 +79,20 @@ static func icon_tex(id: String) -> Texture2D:
 		src = str(Data.items[id].icon)  # item novo reaproveita ícone parecido
 	var path := "res://assets/icons/%s.png" % src
 	var t: Texture2D = load(path) if ResourceLoader.exists(path) else null
+	if t == null:
+		# build sem importação (.import/.ctex ausentes): tenta ler o PNG cru
+		var img := Image.new()
+		if img.load(path) == OK:
+			t = ImageTexture.create_from_image(img)
+		elif not _warned_icons:
+			_warned_icons = true
+			push_warning("Ícone não carregou (%s). Reimporte o projeto no Godot antes de exportar." % path)
 	_icons[id] = t
 	return t
+
+static var _warned_icons := false
+static func icons_ok() -> bool:
+	return icon_tex("ui_bag") != null
 
 static func icon_rect(id: String, size: float) -> TextureRect:
 	var tr := TextureRect.new()

@@ -787,7 +787,24 @@ func _die() -> void:
 	toast.emit("Você morreu%s." % (" (%s)" % _last_hurt_by if _last_hurt_by != "" else ""), "bad")
 	player_died.emit()
 
-func respawn() -> void:
+## Lugares onde dá para renascer (estilo ARK): praia, camas suas e companheiros da tribo.
+func spawn_options() -> Array:
+	var out: Array = [{"name": "Praia (renascer de novo)", "pos": spawn_pos}]
+	var n := 0
+	for sid in structures:
+		var st: Dictionary = structures[sid]
+		if str(st.type).begins_with("cama") and int(st.get("owner", -1)) == -1:
+			n += 1
+			out.append({"name": "Minha cama %d" % n, "pos": (st.pos as Vector3) + Vector3(0, 0.2, 1.4)})
+	if n == 0 and pd.bed_pos.x >= 0.0:
+		out.append({"name": "Minha cama", "pos": pd.bed_pos})
+	if bots != null:
+		for b in bots.bots:
+			if bool(b.joined) and float(b.respawn_in) < 0.0:
+				out.append({"name": "Perto de %s" % str(b.name), "pos": (b.pos as Vector3) + Vector3(2.0, 0.5, 0)})
+	return out
+
+func respawn(where: Vector3 = Vector3(-1, -1, -1)) -> void:
 	if not dead:
 		return
 	pd.hp = pd.max_hp()
@@ -801,6 +818,8 @@ func respawn() -> void:
 	var at := spawn_pos
 	if pd.bed_pos.x >= 0.0:
 		at = pd.bed_pos
+	if where.y > -0.5:
+		at = where
 	player.global_position = at + Vector3(0, 1.5, 0)
 	player.velocity = Vector3.ZERO
 	terrain.update_view([at], [at], 20)

@@ -45,6 +45,7 @@ var _queue_bars: Array = []
 var _acc := 0.0
 var _name_edit: LineEdit
 var _death_btn: Button
+var _death_opts: VBoxContainer
 var _cre_box: VBoxContainer
 var _cached_inv_sig := ""
 var _mt_t := 0.0
@@ -552,9 +553,12 @@ func _build_panels() -> void:
 	var dv := _new_panel("death", 200)
 	dv.add_child(UIKit.label("VOCÊ MORREU", 54, UIKit.C_BAD, HORIZONTAL_ALIGNMENT_CENTER))
 	dv.add_child(UIKit.label("Sua mochila ficou onde você caiu. Recupere seus itens!", 22, UIKit.C_TXT, HORIZONTAL_ALIGNMENT_CENTER))
-	_death_btn = UIKit.button("Reaparecer", func():
-		world.respawn()
-		close(), Vector2(0, 66), 26, true)
+	dv.add_child(UIKit.label("Escolha onde renascer:", 24, UIKit.C_ACC, HORIZONTAL_ALIGNMENT_CENTER))
+	_death_opts = VBoxContainer.new()
+	_death_opts.add_theme_constant_override("separation", 8)
+	dv.add_child(_death_opts)
+	_death_btn = Button.new()   # (mantido só para o bloqueio de 2,5 s depois de morrer)
+	_death_btn.visible = false
 	dv.add_child(_death_btn)
 	var lv := _new_panel("log", 50)
 	var lh := HBoxContainer.new()
@@ -749,9 +753,22 @@ func _ask_name(c: Creature) -> void:
 	open("name")
 
 func _on_died() -> void:
+	for c in _death_opts.get_children():
+		c.queue_free()
+	var opt_btns: Array = []
+	for o in world.spawn_options():
+		var pos: Vector3 = o.pos
+		var bt := UIKit.button(str(o.name), func():
+			world.respawn(pos)
+			close(), Vector2(0, 62), 24, true)
+		bt.disabled = true
+		_death_opts.add_child(bt)
+		opt_btns.append(bt)
 	open("death")
-	_death_btn.disabled = true
-	get_tree().create_timer(2.5).timeout.connect(func(): _death_btn.disabled = false)
+	get_tree().create_timer(2.5).timeout.connect(func():
+		for bt2 in opt_btns:
+			if is_instance_valid(bt2):
+				(bt2 as Button).disabled = false)
 
 # ------------------------------------------------------------------ inventário
 func _desc(id: String) -> String:

@@ -12,6 +12,8 @@ func _ready() -> void:
 	w.player.apply_view()
 	w.pd.inv.slots[0] = {"id": "machado_pedra", "n": 1, "d": 100}
 	w.pd.sel = 0
+	if OS.get_environment("PANEL") != "":
+		h.open(OS.get_environment("PANEL"))
 	for i in 40:
 		await get_tree().process_frame
 	var img := get_viewport().get_texture().get_image()
