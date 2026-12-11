@@ -612,3 +612,10 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - **E:** Lúcia doma voadores e outros bichos (olha o céu, boleadeira, nocaute com flecha ou porrete, alimenta, faz e coloca a sela, vai te procurar); falas variadas, humor, fica brava ao repetir; XP 2,5x e níveis mais baratos.
 - **H:** craft e engramas em páginas com busca (antes travavam), escolha de onde renascer ao morrer, ícones com plano B se o build não importou.
 - **Pendências novas (0%):** ícones de HUD no estilo ARK (estamina/peso/vida) | item certo na mão | modelos 3D próprios dos itens novos | Fjordur detalhado (C) | montaria com animação por dino (A/B).
+
+## v4.3 (Claude do chat do GitHub: montaria)
+- **Flutuava ao montar:** o ponto do assento era para os PÉS do jogador, mas eu tinha posto na altura da sela; o corpo ficava ~90 cm no ar. Agora o assento é onde ficam os quadris. Corrigido em `creature.gd` (`refresh_saddle`).
+- **Animação de subir:** ao montar, o jogador escala em arco até a sela em 0,8 s (braços agarram, pernas alternam) e depois fica na pose de cavalgar, inclinando para a frente quando o bicho corre (`Player.begin_mount`, `_mounted`).
+- **Ícones de status:** refeitos em azul, estilo ARK: cruz (vida), raio (energia), coxa (comida), gota (água), peso KG e bolhas (fôlego). Nada de texto.
+- **Ícones sem figura:** o carregador de ícones lê o PNG direto quando o Godot ainda não importou o arquivo (`UIKit.tex`).
+- Prompt para trocar de conversa: `docs/PROMPT_CONTINUAR.md`.
