@@ -7,8 +7,22 @@ signal quit_to_menu
 class MapDraw extends Control:
 	var hud: HUD
 	var full := false
+	var tap := Vector3(-1, -1, -1)   # ponto tocado no mapa (mundo), para ver latitude/longitude
+	var org := Vector2.ZERO
+	var scale_px := 1.0
 	func _draw() -> void:
 		hud.draw_map(self, full)
+	func _gui_input(ev: InputEvent) -> void:
+		if not full:
+			return
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			var w := WorldGen.WORLD
+			var q := ((ev as InputEventMouseButton).position - org) / scale_px
+			if q.x >= 0.0 and q.y >= 0.0 and q.x <= 1.0 and q.y <= 1.0:
+				tap = Vector3(q.x * w, 0, q.y * w)
+			else:
+				tap = Vector3(-1, -1, -1)
+			queue_redraw()
 
 var world: World
 var pd: PlayerData
@@ -1584,6 +1598,9 @@ func draw_map(c: Control, full: bool) -> void:
 		var tex_n := N + MAP_PAD * 2.0
 		c.draw_texture_rect_region(map_tex, Rect2(org, Vector2(s, s)), Rect2(MAP_PAD, MAP_PAD, N, N))
 		to_px = func(p: Vector3) -> Vector2: return org + Vector2(p.x / W, p.z / W) * s
+		if c is MapDraw:
+			(c as MapDraw).org = org
+			(c as MapDraw).scale_px = s
 		# ilhas que você ainda não visitou: só o formato, em amarelo, com o nome
 		if locked_tex != null:
 			for b in WorldGen.ISLAND_BOXES:
@@ -1640,6 +1657,8 @@ func draw_map(c: Control, full: bool) -> void:
 	var f := Vector2(-sin(yaw), -cos(yaw))
 	var rt := Vector2(-f.y, f.x)
 	c.draw_colored_polygon(PackedVector2Array([me + f * 9.0, me - f * 6.0 + rt * 6.0, me - f * 6.0 - rt * 6.0]), Color(1.0, 0.85, 0.2))
+	if full:
+		HudExt.draw_coords(c, pp, (c as MapDraw).tap if c is MapDraw else Vector3(-1, -1, -1), to_px)
 	c.draw_rect(Rect2(Vector2.ZERO, c.size), Color(1, 1, 1, 0.5), false, 2.0)
 
 # ------------------------------------------------------------------ laço

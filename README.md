@@ -44,7 +44,7 @@
 | 45 | E | Lúcia: evolução (nasce perdida, pesquisa, descobre o jogo, aprende, doma voador, cercado) | 50% |  |
 | 48 | E | Caio muito inteligente, vem formar tribo (pensamentos escondidos) | 50% | v2.6: Caio NÃO vem procurar o jogador e os pensamentos dele ficam ocultos; falta ele construir mansões e domar Giga sem trapaça |
 | 49 | E | Bots: casas bonitas | 75% | v7: MANSÕES (4x3 e 4x4, mais camas, caixas e fogueiras) para o Caio e bots nível 12+ |
-| 50 | E | Bots: demolir o que não usam mais | 25% |  |
+| 50 | E | Bots: demolir o que não usam mais | 75% | v7: bot demole acampamentos velhos longe da casa (recupera metade do material) e demole a casa quando você manda ("demole a casa"); falta decidir sozinho quando uma casa não serve mais |
 | 52 | E | Bots: fugir de dinos agressivos, beber água, caçar para comer | 50% |  |
 | 53 | E | Bots: fabricar muitas coisas e cozinhar | 75% | v7: bots cozinham ensopado, sopa e ração; falta fabricar mais itens |
 | 54 | F | Botão "Criar sala" no PC (servidor + jogador) | 0% |  |
@@ -70,7 +70,7 @@
 | 91 | H | Painel da Estrutura (fogueira: ligar/desligar, dono, vida) | 75% | v7: painel na Fabricação com a estação mais perto, dono e acender/apagar a fogueira (salvo no save); falta mostrar vida da estrutura |
 | 93 | H | Inventário da criatura (nível, atributos "+", itens, sela) | 0% |  |
 | 94 | H | Tela Tribo, Chat de tribo, Missões, Estatísticas | 50% | v4.6: tela Tribo (membros, vida, Seguir/Esperar/Trabalhar); faltam cargos, chat de tribo e missões |
-| 95 | H | Mapa com latitude/longitude e sua seta | 50% |  |
+| 95 | H | Mapa com latitude/longitude e sua seta | 75% | v7: mapa mostra Lat/Lon (0 a 100 dentro de cada ilha, como no ARK) com a sua posição e, ao tocar no mapa, o ponto tocado com a latitude e longitude; a seta já existia |
 | 96 | H | Menu principal (Jogar, Criar mundo, Opções, Guia, Sair), Pausa e Opções (Áudio, Gráficos, Controles, Jogo) | 50% |  |
 | 97 | H | Personalizar HUD e trocar itens de slot CONFIRMADOS no celular | 75% |  |
 | 98 | H | Analógico (anel parado, só a bolinha mexe) CONFIRMADO no celular | 75% |  |

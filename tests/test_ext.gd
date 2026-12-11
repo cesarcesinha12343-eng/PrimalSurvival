@@ -314,5 +314,41 @@ func _ready() -> void:
 	var alvo: Vector3 = opts[opts.size() - 1].pos
 	w.respawn(alvo)
 	_check(w.player.global_position.distance_to(alvo + Vector3(0, 1.5, 0)) < 0.5, "renasce no lugar escolhido")
+	# E: demolir o que não usa mais
+	var db: Dictionary = w.bots.bots[1]
+	db.bdone = true
+	db.base = w.player.global_position + Vector3(0, 0, 40)
+	db.pen = Vector3(-1, -1, -1)
+	var bigb := Inventory.new(80, 999999.0)
+	for k in ["madeira", "fibra", "pedra"]:
+		bigb.add(k, 200)
+	var sid_far := -1
+	var sid_near := -1
+	for ix in range(-6, 7):
+		for iz in range(-6, 7):
+			var cp: Vector3 = w.player.global_position + Vector3(float(ix) * 2.5, 0, float(iz) * 2.5)
+			if sid_far < 0 and bool(w.plan_placement("fogueira", cp, 0.0, cp).ok) and cp.distance_to(db.base) > 25.0:
+				sid_far = w.place_structure_for(bigb, "fogueira", cp, 0.0, cp, int(db.id))
+	var cb: Vector3 = db.base
+	for ix in range(-3, 4):
+		for iz in range(-3, 4):
+			var cp2: Vector3 = cb + Vector3(float(ix) * 2.5 + 1.25, 0, float(iz) * 2.5 + 1.25)
+			if sid_near < 0 and bool(w.plan_placement("bancada", cp2, 0.0, cp2).ok):
+				sid_near = w.place_structure_for(bigb, "bancada", cp2, 0.0, cp2, int(db.id))
+	var madeira0: int = db.inv.count("madeira")
+	var n_rem: int = w.bots._cleanup_strays(db)
+	_check(sid_far >= 0 and n_rem >= 1 and not w.structures.has(sid_far), "bot demole acampamento velho longe da casa (%d peça)" % n_rem)
+	if sid_near >= 0:
+		_check(w.structures.has(sid_near), "bot mantém as peças perto da casa")
+	_check(db.inv.count("madeira") > madeira0, "bot recupera metade do material")
+	db.joined = true
+	var rd: String = w.bots._remote_cmd(db, "demole a casa")
+	_check(rd.contains("demoli") and (db.base as Vector3).x < 0.0, "comando de longe: demolir a casa")
+	db.joined = false
+	# H: latitude e longitude no mapa
+	var ci1: Dictionary = HudExt.coords(Vector3(170.0 + 500.0, 0, 110.0 + 514.0))
+	_check(str(ci1.island) == "The Island" and absf(float(ci1.lat) - 50.0) < 0.5 and absf(float(ci1.lon) - 50.0) < 0.5, "centro da The Island = Lat 50 Lon 50")
+	_check(HudExt.coords(Vector3(1750.0, 0, 150.0 + 379.0)).island == "Fjordur", "coordenada reconhece o Fjordur")
+	_check(HudExt.coords(Vector3(1460, 0, 1300)).island != "The Island", "mar aberto não vira ilha")
 	print("RESULTADO: ", "OK" if fails == 0 else "%d falha(s)" % fails)
 	get_tree().quit()

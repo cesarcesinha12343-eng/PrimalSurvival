@@ -451,6 +451,13 @@ func _remote_cmd(b: Dictionary, s: String) -> String:
 		b.want_mansion = _has(s, ["mansao", "grande", "luxo"])
 		_thought(b, "Vou construir %s. Ordem do chefe!" % ("uma MANSÃO" if bool(b.want_mansion) else "uma casa nova"))
 		return "Pode deixar! Vou escolher um terreno e construir %s." % ("uma mansão" if bool(b.want_mansion) else "uma casa")
+	if _has(s, ["demol", "destroi", "derruba", "desfaz"]) and _has(s, ["casa", "base", "mansao", "abrigo"]):
+		if not joined:
+			return "Só demolho a minha casa se a gente for da mesma tribo."
+		if (b.base as Vector3).x < 0.0:
+			return "Ainda não tenho casa para demolir."
+		_abandon_base(b)
+		return "Pronto, demoli a casa velha. Quer que eu faça uma nova?"
 	if _has(s, ["pega", "pegue", "junta", "colet", "traz", "corta", "busca"]):
 		for it in ORDER_ITEMS:
 			if _has(s, ORDER_ITEMS[it]):
@@ -758,6 +765,9 @@ func _plan(b: Dictionary) -> void:
 	if str(b.mission) != "":
 		_mission(b)
 		return
+	if bool(b.bdone) and w.play_time - float(b.get("clean_t", 0.0)) > 120.0:
+		b.clean_t = w.play_time
+		_cleanup_strays(b)
 	if str(b.get("order_item", "")) != "":
 		var oi: String = str(b.order_item)
 		if inv.count(oi) < int(b.order_n):
@@ -1075,6 +1085,32 @@ func _should_relocate(b: Dictionary) -> bool:
 		if int(w.field.rtype[i]) == 0 and w.field.alive[i] == 1:
 			trees += 1
 	return trees < 5
+
+## Limpeza: peças soltas do bot (fogueira/bancada/caixa de um acampamento antigo) longe da casa atual e longe do cercado são demolidas; ele recupera metade do material.
+func _cleanup_strays(b: Dictionary) -> int:
+	var removed := 0
+	var center := _base_center(b)
+	var pen: Vector3 = b.pen
+	var inv: Inventory = b.inv
+	for sid in w.structures.keys():
+		var st: Dictionary = w.structures[sid]
+		if int(st.get("owner", -1)) != int(b.id):
+			continue
+		var pos: Vector3 = st.pos
+		if Vector2(pos.x - center.x, pos.z - center.z).length() <= 16.0:
+			continue
+		if pen.x >= 0.0 and Vector2(pos.x - pen.x, pos.z - pen.z).length() <= 22.0:
+			continue
+		var cost: Dictionary = Data.structures[st.type].cost
+		w.demolish(int(sid), true)
+		if not w.structures.has(sid):
+			removed += 1
+			for k in cost:
+				inv.add(k, maxi(1, int(cost[k]) / 2))
+	if removed > 0:
+		_log(b, "Demoliu %d peça(s) velha(s) que não usava mais e recuperou metade do material" % removed)
+		_thought(b, "Esse acampamento antigo só ocupa espaço. Demolir e reaproveitar a madeira.")
+	return removed
 
 func _abandon_base(b: Dictionary) -> void:
 	var removed := 0

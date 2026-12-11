@@ -286,3 +286,35 @@ func struct_bar() -> Control:
 			w.set_lit(sid, not lit)
 			hud._refresh_inv(), Vector2(130, 44), 17, not lit))
 	return row
+
+# ---------------------------------------------------------------- latitude e longitude no mapa (pendência 95)
+## Coordenadas como no ARK: 0 a 100 dentro da ilha onde a posição está (lat = norte/sul, lon = leste/oeste).
+static func coords(pos: Vector3) -> Dictionary:
+	for b in WorldGen.ISLAND_BOXES:
+		var x0 := float(b[1])
+		var z0 := float(b[2])
+		var w := float(b[3])
+		var h := float(b[4])
+		if pos.x >= x0 and pos.x <= x0 + w and pos.z >= z0 and pos.z <= z0 + h:
+			return {"island": str(b[0]), "lat": (pos.z - z0) / h * 100.0, "lon": (pos.x - x0) / w * 100.0}
+	return {"island": "Mar aberto", "lat": pos.z / WorldGen.WORLD * 100.0, "lon": pos.x / WorldGen.WORLD * 100.0}
+
+static func coords_text(pos: Vector3) -> String:
+	var c := coords(pos)
+	return "Lat %.1f  Lon %.1f  (%s)" % [float(c.lat), float(c.lon), str(c.island)]
+
+## Desenha "Você: Lat/Lon" no canto do mapa e, se houver toque, o ponto tocado com a latitude e longitude dele.
+static func draw_coords(c: Control, me: Vector3, tap: Vector3, to_px: Callable) -> void:
+	var f := ThemeDB.fallback_font
+	var txt := "Você: " + coords_text(me)
+	c.draw_rect(Rect2(Vector2(8, c.size.y - 40), Vector2(f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x + 16, 32)), Color(0, 0, 0, 0.6))
+	c.draw_string(f, Vector2(16, c.size.y - 17), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(1.0, 0.9, 0.4))
+	if tap.x >= 0.0:
+		var q: Vector2 = to_px.call(tap)
+		c.draw_line(q + Vector2(-9, 0), q + Vector2(9, 0), Color(1, 0.3, 0.3), 2.0)
+		c.draw_line(q + Vector2(0, -9), q + Vector2(0, 9), Color(1, 0.3, 0.3), 2.0)
+		var t2 := coords_text(tap)
+		var wv := f.get_string_size(t2, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 12
+		var pos2 := Vector2(clampf(q.x + 10, 4, c.size.x - wv - 4), clampf(q.y - 30, 4, c.size.y - 30))
+		c.draw_rect(Rect2(pos2, Vector2(wv, 26)), Color(0, 0, 0, 0.7))
+		c.draw_string(f, pos2 + Vector2(6, 19), t2, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 0.6, 0.6))
