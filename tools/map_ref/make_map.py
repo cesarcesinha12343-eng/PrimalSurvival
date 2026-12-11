@@ -12,6 +12,7 @@ CELL = 2.0
 N = 1460
 ISLAND_W_M = 1000.0
 # nome, caixa na imagem (x0,y0,x1,y1), cantos de corte (bordas coladas em outro mapa), posição no mundo (x,z em metros do canto sup. esq.)
+GEO = {}
 ISLANDS = [
     ("The Island", None, (), (170, 110)),
     ("Fjordur", (610, 0, 1200, 445), ("l", "b"), (1750, 150)),
@@ -64,12 +65,14 @@ def build_island(cls, rng):
     sea_floor = -(0.6 + 2.4 * smoothstep(0, 160, dout))
     h = np.where(land, h, sea_floor)
     bio = cls.copy()
+    mask8 = (bio == 8)
+    bio[mask8] = 2      # sem sequoias gigantes (pedido do usuário): vira floresta normal; a zona de fauna continua
     # bioma final por altura
     bio[land & (h > 50) & (bio != 9) & (bio != 10)] = 5
     bio[land & (h > 30) & (h <= 50) & ((bio == 2) | (bio == 7) | (bio == 4))] = 6
     sea_dist = ndi.distance_transform_edt(~land) * CELL
     bio[land & (sea_dist < 12) & (h < 2.8) & (bio != 5)] = 1
-    return h, bio, volc, din, dout
+    return h, bio, volc, din, dout, mask8
 
 def main(src, outdir):
     os.makedirs(outdir, exist_ok=True)
@@ -78,6 +81,7 @@ def main(src, outdir):
     rng = np.random.default_rng(2024)
     H = np.full((N, N), -3.0, np.float32)
     B = np.zeros((N, N), np.uint8)
+    M8 = np.zeros((N, N), bool)
     Z = np.zeros((N, N), np.uint8)
     meta = {"islands": [], "N": N, "cell": CELL}
     allcells = {}
@@ -106,11 +110,27 @@ def main(src, outdir):
         nw, nh = int(round(c.shape[1] * scale)), int(round(c.shape[0] * scale))
         cs = np.asarray(Image.fromarray(c).resize((nw, nh), Image.NEAREST))
         cs = ndi.median_filter(cs, size=3)
-        h, bio, volc, din, dout = build_island(cs, rng)
+        h, bio, volc, din, dout, m8 = build_island(cs, rng)
         cx0, cz0 = int(wx / CELL), int(wz / CELL)
         sl = (slice(cz0, cz0 + nh), slice(cx0, cx0 + nw))
         H[sl] = h
         B[sl] = bio
+        M8[sl] = m8
+        # lat/lon do ARK (0 a 100) -> metros do nosso mundo
+        bxc, byc = max(bx0, 0), max(by0, 0)
+        if box is None:
+            pxa, pxb = 17.5, 10.05           # grade do pergaminho: lon 10 em x=118, 10,05 px por unidade
+            pza, pzb = 119 - 10 * 9.96, 9.96   # lat 10 em y=119
+            qx0, qy0 = 0, 0
+        else:
+            qx0, qy0 = x0, y0
+            pxa, pxb = 0.0, (x1 - x0) / 100.0      # relativo ao recorte do quadrante
+            pza, pzb = 0.0, (y1 - y0) / 100.0
+        gx_ = wx + (pxa - bxc) * scale * CELL
+        gxs = pxb * scale * CELL
+        gz_ = wz + (pza - byc) * scale * CELL
+        gzs = pzb * scale * CELL
+        GEO[name] = (gx_, gxs, gz_, gzs)
         meta["islands"].append({"name": name, "x": wx, "z": wz, "w": nw * CELL, "h": nh * CELL, "volcanoes": [[float(wx + vx * CELL), float(wz + vy * CELL), float(r)] for (vx, vy, r) in volc]})
         allcells[name] = (cx0, cz0, nw, nh)
     # ilha central (a da Indominus)
@@ -135,7 +155,7 @@ def main(src, outdir):
     Z[land & (B == 2) | (B == 7)] = 2
     Z[land & ((B == 6) | (B == 4)) & (H > 12)] = 5
     Z[land & (B == 4) & (H <= 12)] = 2
-    Z[land & (B == 8)] = 3
+    Z[land & M8] = 3
     Z[land & (B == 3)] = 4
     Z[land & (H > 40) & (B != 5) & (B != 9) & (B != 10)] = 8
     Z[land & (B == 5)] = 6
@@ -175,6 +195,91 @@ def main(src, outdir):
         caves += [[round(p[0]), round(p[1]), 25] for p in picked[:3]]
         if name in ("Fjordur", "Ragnarok", "Valguero", "The Island") and len(picked) > 3:
             tek.append([round(picked[3][0]), round(picked[3][1]), 25])
+    def ll(name, lat, lon):
+        gx_, gxs, gz_, gzs = GEO[name]
+        return gx_ + gxs * lon, gz_ + gzs * lat
+    def nearest_land(x, z, rmax=260.0):
+        ci, cj = int(x / CELL), int(z / CELL)
+        best, bd = None, 1e9
+        R = int(rmax / CELL)
+        for dj in range(-R, R + 1, 2):
+            for di in range(-R, R + 1, 2):
+                i, j = ci + di, cj + dj
+                if 0 <= i < N and 0 <= j < N and H[j, i] > 1.8 and slope[j, i] < 0.6 and sea_dist[j, i] > 10:
+                    d = (di * di + dj * dj)
+                    if d < bd:
+                        bd, best = d, (i * CELL, j * CELL)
+        return best if best else (x, z)
+    OB = {"The Island": [("Vermelho", 79.8, 17.4), ("Verde", 59.0, 72.3), ("Azul", 25.5, 25.6)],
+          "Ragnarok": [("Vermelho", 35.0, 85.7), ("Verde", 57.0, 38.2), ("Azul", 18.1, 17.3)],
+          "Valguero": [("Vermelho", 76.1, 17.1), ("Verde", 48.8, 76.1), ("Azul", 9.3, 17.3)],
+          "Fjordur": [("Vermelho", 79.3, 96.3), ("Verde", 17.7, 80.7), ("Azul", 74.6, 7.4)]}
+    obelisks = []
+    for isl, lst in OB.items():
+        for (cor, lat, lon) in lst:
+            x, z = ll(isl, lat, lon)
+            x, z = nearest_land(x, z)
+            obelisks.append([isl, cor, round(x), round(z)])
+    meta["obelisks"] = obelisks
+    # cavernas reais da The Island (nome, lat, lon): artefatos e chefes entram depois
+    CV = [("Caverna do Meio (Pântano)", 39.5, 45.9), ("Caverna do Céu (Noroeste)", 19.5, 18.3), ("Caverna do Caçador (Sul Inferior)", 83.5, 56.0),
+          ("Caverna da Neve", 29.1, 31.8), ("Cavernas da Esperança Perdida", 45.9, 88.9), ("Cavernas da Fé Perdida", 53.7, 10.4),
+          ("Caverna Nordeste", 14.7, 85.4), ("Caverna Sul Superior", 68.2, 56.2)]
+    named = []
+    caves = []
+    for nm, lat, lon in CV:
+        x, z = ll("The Island", lat, lon)
+        x, z = nearest_land(x, z, 320.0)
+        named.append(["The Island", nm, round(x), round(z)])
+        caves.append([round(x), round(z), 25])
+    tx, tz = nearest_land(*ll("The Island", 43.1, 39.1), 320.0)
+    tek = [[round(tx), round(tz), 25]]
+    named.append(["The Island", "Caverna Tek", round(tx), round(tz)])
+    for name, (cx0, cz0, nw, nh) in allcells.items():
+        if name == "The Island":
+            continue
+        sub = (slice(cz0, cz0 + nh), slice(cx0, cx0 + nw))
+        ok = ((Z[sub] == 5) | (Z[sub] == 8)) & (slope[sub] < 0.7) & (sea_dist[sub] > 60)
+        ys, xs = np.where(ok)
+        picked = []
+        for k in rng.permutation(len(xs)):
+            p = ((xs[k] + cx0) * CELL, (ys[k] + cz0) * CELL)
+            if all(np.hypot(p[0] - q[0], p[1] - q[1]) > 150 for q in picked):
+                picked.append(p)
+            if len(picked) >= 4:
+                break
+        for i, p in enumerate(picked[:3]):
+            caves.append([round(p[0]), round(p[1]), 25])
+            named.append([name, "Caverna %d" % (i + 1), round(p[0]), round(p[1])])
+        if len(picked) > 3:
+            tek.append([round(picked[3][0]), round(picked[3][1]), 25])
+            named.append([name, "Caverna Tek", round(picked[3][0]), round(picked[3][1])])
+    meta["caves"] = caves
+    meta["caves_tek"] = tek
+    meta["caves_named"] = named
+    # regiões para renascer: 3 praias em cada lado (Sul, Oeste, Norte, Leste) de cada ilha
+    regions = []
+    for name, (cx0, cz0, nw, nh) in allcells.items():
+        sub = (slice(cz0, cz0 + nh), slice(cx0, cx0 + nw))
+        beach = (B[sub] == 1) & (H[sub] > 0.6) & (slope[sub] < 0.35) & (sea_dist[sub] < 16)
+        ys, xs = np.where(beach)
+        if len(xs) == 0:
+            continue
+        for side, label in (("S", "Sul"), ("W", "Oeste"), ("N", "Norte"), ("E", "Leste")):
+            if side == "S": sel = ys > np.percentile(ys, 70)
+            elif side == "N": sel = ys < np.percentile(ys, 30)
+            elif side == "W": sel = xs < np.percentile(xs, 30)
+            else: sel = xs > np.percentile(xs, 70)
+            sx, sy = xs[sel], ys[sel]
+            if len(sx) < 3:
+                continue
+            key = sx if side in ("S", "N") else sy
+            order = np.argsort(key)
+            for t in range(3):
+                idx = order[int(len(order) * (t + 0.5) / 3.0)]
+                regions.append([name, "Zona %s %d" % (label, t + 1), round((sx[idx] + cx0) * CELL), round((sy[idx] + cz0) * CELL)])
+    meta["regions"] = regions
+    meta["geo"] = {k: [float(a) for a in v] for k, v in GEO.items()}
     meta["zones"] = zones
     meta["caves"] = caves
     meta["caves_tek"] = tek

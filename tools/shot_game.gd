@@ -30,6 +30,7 @@ func _ready() -> void:
 		await get_tree().process_frame
 	if args.size() > 4 and args[4] == "mapa":
 		main.hud.open("map")
+		print("MAPDBG tex=", main.hud.map_tex, " locked=", main.hud.locked_tex, " size=", main.hud._full_map.size, " vis=", main.hud._full_map.is_visible_in_tree())
 		for i in 20:
 			await get_tree().process_frame
 	if args.size() > 4 and args[4] == "big":

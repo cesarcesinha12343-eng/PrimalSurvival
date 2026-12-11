@@ -26,7 +26,7 @@
 | 21 | B | Animações de montar, construir, conversar, acenar, sentar | 0% |  |
 | 22 | B | Mãos e braços de VERDADE em 1ª pessoa (do mesmo modelo do personagem) | 75% | v2.5: braços, mangas e mãos de verdade em 1ª pessoa (mesmo corpo do personagem), dedos fecham no cabo (`GlbHuman.build_fp`). Falta afinar o encaixe de cada ferramenta |
 | 23 | B | Ferramentas na mão do jeito certo (lâmina para frente, arco na esquerda) | 75% | v2.4: ferramenta presa no osso da mão (`GlbHuman.hold`, poses em `HAND_POSE`); falta conferir cada ferramenta no jogo |
-| 24 | C | Ilha com as 4 regiões (Island, Fjordur, Valguero, Ragnarok) como na ref_08 | 0% |  |
+| 24 | C | Ilha com as 4 regiões (Island, Fjordur, Valguero, Ragnarok) como na ref_08 | 75% | v4.0: 4 ilhas + ilha central no mundo (`tools/map_ref/make_map.py`); falta mais detalhe nas 3 ilhas de fora |
 | 25 | C | Cachoeiras grandes com lago | 0% |  |
 | 26 | C | Floresta de sequoias vermelhas e bosque de árvores rosa | 0% |  |
 | 27 | C | Vulcão com lava e desfiladeiros de basalto | 0% |  |
@@ -95,8 +95,8 @@
 | 134 | B | Em 1ª pessoa ainda aparece a mão ANTIGA feita por código (parece massinha). Tem que ser SÓ a mão do personagem do pacote | 75% | v2.5/v2.8: mão antiga trocada; confirmar no celular |
 | 135 | B | Personagem ereto demais: ele só mexe as pernas para frente e para trás. Quero animação BOA: braços balançam, DEDOS mexem, respira parado (peito sobe e desce), postura natural | 50% | v2.5 a v2.10: respira, dedos, passo e corrida articulados; falta peso, quadril e animações de ação |
 | 136 | B | Roupas: o personagem, a Lúcia e os bots NÃO começam vestidos. Homem começa só de CUECA; mulher só de TOP e CALCINHA. As roupas são FABRICÁVEIS (pano, couro, blindada, de banho...) e aparecem no corpo | 75% | v2.5: começam só de roupa íntima; a roupa fabricada aparece ao equipar; confirmar no celular |
-| 137 | C | A ilha do jogo não é como The Island do ARK: tem que ter PRAIAS e tudo que a The Island tem. Fazer igual, com as fotos de referência | 0% |  |
-| 138 | C | Faltam os QUATRO mapas (The Island, Fjordur, Valguero, Ragnarok) como na imagem de referência ref_08 | 0% |  |
+| 137 | C | A ilha do jogo não é como The Island do ARK: tem que ter PRAIAS e tudo que a The Island tem. Fazer igual, com as fotos de referência | 50% | v4.0: The Island sai do PERGAMINHO (foto 118), com praias; relevo por bioma. Falta rios/lagos e detalhes |
+| 138 | C | Faltam os QUATRO mapas (The Island, Fjordur, Valguero, Ragnarok) como na imagem de referência ref_08 | 75% | v4.0: os 4 mapas existem (Island pelo pergaminho; Fjordur/Valguero/Ragnarok pela imagem dos 4 mapas) |
 | 139 | D | O jogo continua TRAVANDO muito: otimizar de verdade (menos objetos, menos triângulos, LOD, sombras, culling, limite de bichos) | 40% | — v3.3 a v3.6 (ver seções no fim) |
 | 140 | H | A FOTO DA MOCHILA (o desenho/ícone da mochila e as imagens dos itens) nem aparece | 75% | ícone da mochila `ui_bag.png` existe e é usado no botão; confirmar no celular |
 | 141 | GERAL | O jogo tem que ficar IGUAL AO ARK porém muito OTIMIZADO. O usuário reclama que falta muita coisa e que só aparece o que NÃO é o novo (tudo importado em .glb tem que aparecer) | 0% |  |
@@ -104,8 +104,8 @@
 | 153 | B | Personagem SEM ARTICULAÇÃO: ao correr só mexe o braço inteiro. Tem que dobrar COTOVELO, DEDOS, costas, JOELHO e PÉ | 75% | v2.9/v2.10: cotovelo, joelho e costas dobram na corrida; confirmar no celular |
 | 154 | E | LÚCIA está BRANCA, sem roupa/textura e PARADA (não anda). Tem que andar, vestir, construir casas e MANSÕES bonitas | 0% |  |
 | 155 | E | LÚCIA muito PRO player: domar SPINO, usar BOLEADEIRA, domar PTERO, ARGENTAVIS, THYLACOLEO, TUDO; aprender com os erros. Hoje ela é burra | 80% | v6 (Claude G): 434 itens (de 214). Recursos raros agora existem na natureza e nos bichos; cada arma usa a sua munição; narcóticos funcionam em bichos nocauteados. Faltam ~40 itens e modelos 3D/ícones próprios (usam ícone parecido). |
-| 156 | C | MAPA do jogo: mostrar só o FORMATO e o NOME de cada mapa; o que ainda NÃO foi desbloqueado fica AMARELO e escondido. Oceano GRANDE entre os mapas. No CENTRO uma ilha com a INDOMINUS (o usuário vai mandar o .glb) | 0% |  |
-| 157 | C | Os QUATRO mapas juntos (The Island, Fjordur, Valguero, Ragnarok) SEM travar: carregar só o que está perto (chunks), com LOD | 0% |  |
+| 156 | C | MAPA do jogo: mostrar só o FORMATO e o NOME de cada mapa; o que ainda NÃO foi desbloqueado fica AMARELO e escondido. Oceano GRANDE entre os mapas. No CENTRO uma ilha com a INDOMINUS (o usuário vai mandar o .glb) | 50% | v4.1: nome + formato; não visitadas em amarelo. Falta neblina que revela andando e ilha central secreta oculta |
+| 157 | C | Os QUATRO mapas juntos (The Island, Fjordur, Valguero, Ragnarok) SEM travar: carregar só o que está perto (chunks), com LOD | 50% | v4.0: mundo 2920 m com chunks, mapa assado (abre em ~3,7 s), minimapa em PNG, 55% das árvores |
 | 158 | A | EXIGÊNCIA: animações de ataque de VERDADE (abrir/fechar a boca, mexer o pescoço) sem esticar o modelo como massinha. Corpo todo se move rígido; no futuro trocar pelos modelos NOVOS COM ANIMAÇÃO PRONTA que o usuário vai mandar | 40% | v7.1: ataque agora é do corpo inteiro (recuo, investida, volta), cabeça rígida, sem respiração. Falta boca abrir/fechar (só com esqueleto) |
 | 159 | A | Montar no dino: animação de subir e sentar em CADA dino; hoje o jogador fica 'voando' acima do dino | 0% | |
 | 160 | A | Trocar os dinos pelos NOVOS modelos com animação (T-Rex etc.) que o usuário vai mandar; remover os antigos duplicados e usar as animações como referência para os outros | 0% | aguardando arquivos |
@@ -639,3 +639,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 
 ## v7.2
 - H: todo item sem foto ganha ícone gerado (forma por categoria + cor do item), nenhum slot fica vazio (165 a 50%; faltam fotos reais).
+
+## v4.4 (C, celular): mapa vazio corrigido
+- **Causa do "mapa abre vazio" (167)**: o `minimap.png.import` estava no repositório mas o arquivo importado não existia no build; `load()` devolvia nulo e o HUD desistia. Agora `hud.gd` (`_tex_from`) e `terrain.gd` tentam: importado -> ler o PNG direto -> montar na hora. O mesmo cuidado vale para QUALQUER textura nova: sempre ter plano B.
+- Tarefa C marcada no HANDOFF como MINHA (4 ilhas, mapa assado, minimapa, ilhas amarelas, regiões/obeliscos/cavernas por lat/lon já em `world_gen.gd`: `REGIONS`, `OBELISKS`, `CAVES_NAMED`, `GEO`, `geo_of()`). Falta ligar no jogo: obeliscos, lat/lon na tela, regiões na tela de morte (a tela de morte é da H), neblina e ilha secreta.

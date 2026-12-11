@@ -136,22 +136,25 @@ func setup(w: World) -> void:
 	_on_toast("Dica: segure uma fruta e use (E) perto de um Dodô calmo para domesticá-lo. Dinossauros carnívoros precisam de nocaute (clava).", "info")
 
 # ------------------------------------------------------------------ construção da interface
+## Carrega uma textura: pelo importador; se o build não importou (só existe o .import), lê o PNG direto; senão devolve null.
+func _tex_from(path: String) -> Texture2D:
+	var t: Texture2D = null
+	if ResourceLoader.exists(path):
+		t = load(path) as Texture2D
+	if t == null and FileAccess.file_exists(path):
+		var im := Image.load_from_file(path)
+		if im != null:
+			t = ImageTexture.create_from_image(im)
+	return t
+
 func _load_locked_tex() -> void:
-	var lp := "res://assets/map/mapa_trancado.png"
-	if ResourceLoader.exists(lp):
-		locked_tex = load(lp) as Texture2D
-	elif FileAccess.file_exists(lp):
-		locked_tex = ImageTexture.create_from_image(Image.load_from_file(lp))
+	locked_tex = _tex_from("res://assets/map/mapa_trancado.png")
 
 func _make_map_texture() -> void:
 	_load_locked_tex()
 	# o minimapa vem pronto (assets/map/minimap.png, gerado junto com o mundo): abrir é instantâneo
-	var path := "res://assets/map/minimap.png"
-	if ResourceLoader.exists(path):
-		map_tex = load(path) as Texture2D
-		return
-	if FileAccess.file_exists(path):
-		map_tex = ImageTexture.create_from_image(Image.load_from_file(path))
+	map_tex = _tex_from("res://assets/map/minimap.png")
+	if map_tex != null:
 		return
 	var n := WorldGen.N
 	var img := Image.create(n + MAP_PAD * 2, n + MAP_PAD * 2, false, Image.FORMAT_RGB8)

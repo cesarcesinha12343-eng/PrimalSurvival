@@ -205,7 +205,9 @@ func _noise_tex(size: int, seed_: int, contrast: float) -> ImageTexture:
 func _ground_tex(nm: String) -> Texture2D:
 	var path := "res://assets/texturas_chao/%s.jpg" % nm
 	if ResourceLoader.exists(path):
-		return load(path) as Texture2D
+		var t0 := load(path) as Texture2D
+		if t0 != null:
+			return t0
 	if FileAccess.file_exists(path):
 		var img := Image.load_from_file(path)
 		if img != null:
