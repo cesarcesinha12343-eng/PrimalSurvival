@@ -23,13 +23,13 @@ func setup(h: HUD) -> void:
 # ---------------------------------------------------------------- linha de ícones (pendência 83)
 func _icon_btn(icon: String, tip: String, cb: Callable) -> Button:
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(80, 80)
+	b.custom_minimum_size = Vector2(84, 84)
 	b.focus_mode = Control.FOCUS_NONE
 	b.tooltip_text = tip
 	for st in ["normal", "hover", "pressed"]:
 		var k := {"normal": 0.85, "hover": 0.9, "pressed": 0.95}[st] as float
 		b.add_theme_stylebox_override(st, UIKit.sb(Color(0.04, 0.16, 0.24, k), 16, UIKit.C_ACC, 3))
-	var ic := UIKit.icon_rect(icon, 62)
+	var ic := UIKit.icon_rect(icon, 66)
 	ic.position = Vector2(9, 9)
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(ic)
@@ -38,7 +38,7 @@ func _icon_btn(icon: String, tip: String, cb: Callable) -> Button:
 
 func _build_icons() -> void:
 	_icons = HBoxContainer.new()
-	_icons.position = Vector2(14, 108)
+	_icons.position = Vector2(308, 14)
 	_icons.add_theme_constant_override("separation", 8)
 	hud.root.add_child(_icons)
 	_icons.add_child(_icon_btn("ui_map", "Mapa", func(): hud._toggle("map")))
