@@ -1471,6 +1471,7 @@ func _use_creature(c: Creature) -> void:
 
 func mount(c: Creature) -> void:
 	player.mount = c
+	player.begin_mount()
 	c.start_ride(player)
 	player.collision_layer = 0
 	player.collision_mask = 0

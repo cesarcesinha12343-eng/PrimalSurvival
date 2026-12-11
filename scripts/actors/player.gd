@@ -48,6 +48,13 @@ var action_t := 0.0
 var action_kind := ""
 var hurt_t := 0.0
 var mount: Creature = null
+var _mount_blend := 1.0     # 0..1: subindo no bicho
+var _mount_from := Vector3.ZERO
+
+## chamado quando o jogador SOBE num bicho: começa a animação de escalar até a sela
+func begin_mount() -> void:
+	_mount_blend = 0.0
+	_mount_from = global_position
 var _phase := 0.0
 var _t := 0.0
 var _body_rest := Vector3.ZERO
@@ -410,7 +417,14 @@ func _mounted(dt: float) -> void:
 	var sp := sprint_held or Input.is_action_pressed("sprint")
 	mount.ride(dir, sp, up, dt)
 	jump_req = false
-	global_position = mount.seat_global()
+	var seat := mount.seat_global()
+	if _mount_blend < 1.0:
+		# sobe pelo flanco do bicho em ~0,8 s (em arco) em vez de aparecer de repente na sela
+		_mount_blend = minf(1.0, _mount_blend + dt / 0.8)
+		var e := _mount_blend * _mount_blend * (3.0 - 2.0 * _mount_blend)
+		global_position = _mount_from.lerp(seat, e) + Vector3(0, sin(e * PI) * 0.6, 0)
+	else:
+		global_position = seat
 	rig.rotation.y = mount.yaw
 	speed_h = mount.speed
 	swimming = false
@@ -445,8 +459,22 @@ func _animate(dt: float) -> void:
 	hips.rotation = Vector3(0.0, sw * 0.07 * a if moving else 0.0, 0.0)
 	torso.rotation = Vector3(0.08 + (0.28 if crouching else 0.0), -sw * 0.1 * a if moving else 0.0, 0.0)
 	torso.scale = Vector3.ONE if moving else Vector3(1, 1.0 + 0.012 * sin(_t * 1.8), 1)
-	if mount != null:
+	if mount != null and _mount_blend < 1.0:
+		# escalando: braços agarram, pernas sobem alternadas
+		var cp := _mount_blend * TAU * 1.5
+		hips.position = _body_rest + Vector3(0, -0.05, 0)
+		torso.rotation = Vector3(0.3, 0, 0)
+		armL.rotation = Vector3(-2.4 + 0.5 * sin(cp), 0, 0.15)
+		armR.rotation = Vector3(-2.4 - 0.5 * sin(cp), 0, -0.15)
+		foreL.rotation = Vector3(-0.5, 0, 0)
+		foreR.rotation = Vector3(-0.5, 0, 0)
+		legL.rotation = Vector3(-1.0 + 0.6 * sin(cp), 0, -0.2)
+		legR.rotation = Vector3(-1.0 - 0.6 * sin(cp), 0, 0.2)
+		shinL.rotation = Vector3(1.2 - 0.6 * sin(cp), 0, 0)
+		shinR.rotation = Vector3(1.2 + 0.6 * sin(cp), 0, 0)
+	elif mount != null:
 		hips.position = _body_rest + Vector3(0, -0.12, 0)
+		torso.rotation = Vector3(0.12 + minf(speed_h * 0.025, 0.3), 0.0, 0.0)   # inclina para a frente quando o bicho corre
 		legL.rotation = Vector3(-1.15, 0, -0.35)
 		legR.rotation = Vector3(-1.15, 0, 0.35)
 		shinL.rotation = Vector3(1.0, 0, 0)

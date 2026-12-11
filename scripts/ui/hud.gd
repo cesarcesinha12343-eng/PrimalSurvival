@@ -203,8 +203,7 @@ func _build_status() -> void:
 		ico.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ico.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		var ip := "res://assets/icons/st_%s.png" % str(r[0])
-		if ResourceLoader.exists(ip):
-			ico.texture = load(ip)
+		ico.texture = UIKit.tex(ip)
 		row.add_child(ico)
 		vb.add_child(row)
 		_bars[r[0]] = {"bar": bar, "val": val, "row": row}

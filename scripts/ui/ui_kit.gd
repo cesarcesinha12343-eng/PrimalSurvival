@@ -71,6 +71,22 @@ static func item_text(id: String, n: int, dur: int) -> String:
 
 static var _icons := {}
 
+static var _tex_cache := {}
+
+## Carrega uma imagem do jogo; se o Godot ainda não importou o arquivo, lê o PNG direto (a figura aparece mesmo assim).
+static func tex(path: String) -> Texture2D:
+	if _tex_cache.has(path) and _tex_cache[path] != null:
+		return _tex_cache[path]
+	var t: Texture2D = null
+	if ResourceLoader.exists(path):
+		t = load(path) as Texture2D
+	elif FileAccess.file_exists(path):
+		var img := Image.load_from_file(path)
+		if img != null and not img.is_empty():
+			t = ImageTexture.create_from_image(img)
+	_tex_cache[path] = t
+	return t
+
 static func icon_tex(id: String) -> Texture2D:
 	if _icons.has(id):
 		return _icons[id]
