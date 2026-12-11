@@ -401,7 +401,7 @@ func _add_species(r: Array) -> void:
 func _add_species_saddles() -> void:
 	for sid in species_ids:
 		var d: Dictionary = species[sid]
-		if not bool(d.mount) or bool(d.get("legacy", false)) or str(sid).begins_with("alfa_") or str(sid).begins_with("tek_"):
+		if not bool(d.mount) or bool(d.get("legacy", false)) or str(sid).begins_with("alfa_") or str(sid).begins_with("tek_") or not GlbModel.has(str(d.get("base_id", sid))):
 			continue
 		var id := "sela_" + str(sid)
 		var tier := int(d.power)

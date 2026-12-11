@@ -657,3 +657,9 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - **Item na mão:** a pose de cada ferramenta foi conferida em fotos (`tools/shot_hold.gd` testa várias poses de uma vez). Agora a mão fecha em volta do cabo e a ferramenta aponta para frente e para cima (`GlbHuman.FP_POSE`). O arco fica na mão esquerda, em pé e menor.
 - **Braços prontos em arquivo:** `assets/characters/fp_arms_m.res` e `fp_arms_f.res` (gerados por `tools/bake_fp_arms.gd`). O celular só carrega o arquivo em vez de recortar o corpo na hora (isso podia falhar e esconder a mão). Se o arquivo faltar, usa o jeito antigo.
 - No computador a mão sempre apareceu; precisa o usuário confirmar no celular (pendência 166).
+
+## v4.4 (conferência entre IAs, Claude do chat do GitHub)
+- Conferi o que várias IAs fizeram na mesma coisa. Sem funções nem classes repetidas no código; receitas e engramas sem item inexistente (`tools/audit_data.gd`: 640 itens, 110 espécies, 498 receitas).
+- Duplicado removido: meu `docs/PROMPT_CONTINUAR.md` (já existe `docs/PROMPT_NOVA_CONVERSA.md`).
+- Duas IAs corrigiram o mesmo bug da árvore (D e G); no código só existe uma lógica (`resource_field.gd`, guarda contra a árvore cortada "ressuscitar"). OK.
+- Selas só para bicho com modelo .glb (antes saíam selas de dinos escondidos); ícones das selas do rinoceronte lanoso e do pterodáctilo criados.
