@@ -51,6 +51,7 @@ var anim := VoxelAnimator.new()
 var label: Label3D
 var dead_t := 0.0
 var mate_cd := 0.0
+var _atk_pitch := 0.0
 var mate_t := 0.0      # tempo de namoro com um parceiro do sexo oposto por perto
 var grow := 0.0        # filhote: segundos que faltam para crescer (0 = adulto)
 var _base_scale := Vector3.ZERO
@@ -713,9 +714,16 @@ func _animate(dt: float) -> void:
 	elif speed > float(def.walk) * 1.4 and st == "walk":
 		st = "run"
 	anim.attack_t = atk_t if state == S.ATTACK else 0.0
+	_atk_pitch = 0.0
 	if state == S.ATTACK:
-		var u := clampf((atk_t - 0.75) / 0.6, 0.0, 1.0)
-		visual.position.z = lerpf(visual.position.z, sin(u * PI) * (0.5 + float(def.radius) * 0.9), clampf(dt * 18.0, 0.0, 1.0))
+		# ataque com o CORPO TODO (rígido, sem esticar a malha): recua e levanta o focinho, investe para a frente baixando, volta devagar
+		var ap := clampf(atk_t / 1.6, 0.0, 1.0)
+		var wind := smoothstep(0.0, 0.5, ap) * (1.0 - smoothstep(0.5, 0.6, ap))
+		var strike := smoothstep(0.48, 0.6, ap) * (1.0 - smoothstep(0.66, 1.0, ap))
+		var reach := 0.5 + float(def.radius) * 0.9
+		var goal_z := -wind * reach * 0.35 + strike * reach
+		visual.position.z = lerpf(visual.position.z, goal_z, clampf(dt * 14.0, 0.0, 1.0))
+		_atk_pitch = -wind * 0.22 + strike * 0.30
 	else:
 		visual.position.z = lerpf(visual.position.z, 0.0, clampf(dt * 8.0, 0.0, 1.0))
 	anim.update(dt, st, speed)
@@ -751,7 +759,7 @@ func _animate(dt: float) -> void:
 	if state == S.STUN:
 		visual.rotation = Vector3(0.05 * sin(anim.t * 3.1), 0.12 * sin(anim.t * 2.0), 0.10 * sin(anim.t * 4.3))
 	else:
-		var goal := Vector3(skid_pitch, 0.0, 0.0)
+		var goal := Vector3(skid_pitch + _atk_pitch, 0.0, 0.0)
 		visual.rotation = visual.rotation.lerp(goal, clampf(dt * (2.5 if skid_t <= 0.0 else 10.0), 0.0, 1.0))
 	var lie := state == S.KO or state == S.DEAD
 	rotation.z = lerp_angle(rotation.z, PI * 0.5 if lie else 0.0, clampf(dt * 3.0, 0.0, 1.0))

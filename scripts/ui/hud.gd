@@ -643,6 +643,8 @@ func open(nm: String) -> void:
 	_hide_all()
 	cur_panel = nm
 	panels[nm].visible = true
+	if nm in ["inv", "craft", "engrams", "profile", "options"] and get_parent() != null and get_parent().has_method("set_world_render"):
+		get_parent().set_world_render(false)
 	if ext != null and ext._icons != null:
 		ext._icons.visible = false   # os ícones de ação não ficam por cima das telas
 	world.player.input_enabled = false
@@ -660,6 +662,8 @@ func open(nm: String) -> void:
 func _hide_all() -> void:
 	for k in panels:
 		panels[k].visible = false
+	if get_parent() != null and get_parent().has_method("set_world_render"):
+		get_parent().set_world_render(true)
 	if ext != null and ext._icons != null:
 		ext._icons.visible = true
 	get_tree().paused = false

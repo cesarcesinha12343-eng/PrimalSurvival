@@ -83,8 +83,8 @@ void vertex() {
 	d.y += runv * 0.05 * body_h * tw * tw;
 	d += fwd * runv * 0.05 * body_len * clamp((u - 0.2) / 0.3, 0.0, 1.0) * smoothstep(0.3, 0.65, y);
 	// cabeça e pescoço
-	float hw = clamp((u - 0.20) / 0.30, 0.0, 1.0) * smoothstep(0.30, 0.65, y);
-	d.y += (sin(phase * 2.0 + 0.7) * walk * 0.045 + sin(t * 0.9) * 0.008 - eat * 0.22) * body_h * hw;
+	float hw = smoothstep(0.34, 0.44, u) * smoothstep(0.30, 0.52, y);   // CABEÇA RÍGIDA: transição curta no pescoço, a cabeça inteira se move junto (sem esticar como massinha)
+	d.y += (sin(phase * 2.0 + 0.7) * walk * 0.045 + sin(t * 0.9) * 0.008 - eat * 0.12) * body_h * hw;
 	d += fwd * (eat * 0.05) * body_len * hw;
 	// ---- COMBATE: preparo (recua) -> golpe (rápido) -> volta
 	float wind = smoothstep(0.0, 0.5, ap) * (1.0 - smoothstep(0.5, 0.6, ap));
@@ -92,10 +92,10 @@ void vertex() {
 	if (ap > 0.001) {
 		if (akind < 0.5) {
 			// mordida: cabeça sobe e recua, depois avança e desce com sacudida
-			d.y += (wind * 0.34 - strike * 0.40) * body_h * hw + wind * 0.10 * body_h * smoothstep(0.0, 0.5, u) * y;
-			d += fwd * (-wind * 0.20 + strike * 0.40) * body_len * hw;
+			d.y += (wind * 0.04 - strike * 0.05) * body_h * hw;
+			d += fwd * (-wind * 0.02 + strike * 0.05) * body_len * hw;
 			d += fwd * -wind * 0.05 * body_len * smoothstep(-0.2, 0.4, u);
-			d += lat * sin(t * 30.0) * strike * 0.07 * body_len * hw;
+			d += lat * sin(t * 30.0) * strike * 0.03 * body_len * hw;
 			// o corpo todo se joga um pouco para frente no golpe
 			d += fwd * strike * 0.04 * body_len * smoothstep(-0.2, 0.4, u);
 		} else if (akind < 1.5) {
@@ -117,8 +117,8 @@ void vertex() {
 		}
 	}
 	// rugido: cabeça sobe e recua, peito e corpo tremem
-	d.y += roar_v * 0.20 * body_h * hw;
-	d += fwd * (-roar_v * 0.07) * body_len * hw;
+	d.y += roar_v * 0.05 * body_h * hw;
+	d += fwd * (-roar_v * 0.015) * body_len * hw;
 	d += lat * sin(t * 32.0) * roar_v * 0.006 * body_len * smoothstep(-0.3, 0.5, u);
 	d += lat * sin(t * 0.55 + 1.0) * 0.03 * body_len * hw * (1.0 - walk);
 	// nadar / cobra
@@ -132,16 +132,13 @@ void vertex() {
 	d.y -= sin(flap_ph) * flap_e * 0.02 * body_h * (1.0 - ww);
 	// VIDA: respiração, peso que passa de um lado a outro, balanço do corpo e olhar curioso
 	float torso = smoothstep(0.25, 0.6, y) * (1.0 - tw * tw);
-	float br = sin(t * 1.9 + phase * 0.0) * (1.0 - sleepv * 0.3);
-	d.y += br * 0.014 * body_h * torso;
-	d += lat * sn * half_w * br * 0.02 * torso;
 	d += lat * sin(phase) * walk * 0.035 * half_w * torso;
 	d.y += abs(cos(phase)) * walk * 0.022 * body_h * smoothstep(0.2, 0.6, y) * (1.0 - runv);
 	d += lat * sin(t * 0.8 + 2.0) * (1.0 - walk) * 0.012 * body_len * clamp((-u) / 0.5, 0.0, 1.0);
 	d += lat * sin(t * 1.3) * (0.04 + 0.03 * walk) * body_len * hw * (1.0 - eat);
 	// tomar dano: o corpo recua de susto, a cabeça sacode para cima
 	d += fwd * (-hurt * 0.05) * body_len * smoothstep(-0.3, 0.5, u);
-	d.y += hurt * 0.10 * body_h * hw;
+	d.y += hurt * 0.03 * body_h * hw;
 	// asas dobradas quando pousado: cada asa gira em torno do ombro, para baixo e para trás, junto ao corpo
 	if (fold > 0.001) {
 		float fside = sn >= 0.0 ? 1.0 : -1.0;

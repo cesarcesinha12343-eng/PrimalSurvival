@@ -37,6 +37,11 @@ void fragment() {
 """
 var _sharpen_mat: ShaderMaterial
 
+## Com inventário/craft/engramas abertos o mundo 3D não precisa ser desenhado: congela a imagem e a tela de itens fica rápida.
+func set_world_render(on: bool) -> void:
+	if _vp != null:
+		_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
+
 func _update_sharpen() -> void:
 	if _tex == null or _vp == null:
 		return

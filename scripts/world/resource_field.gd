@@ -71,6 +71,8 @@ var bad_puts := 0   # quantas vezes tentaram redesenhar em pé uma árvore já c
 
 func _put(i: int, b: Transform3D) -> void:
 	if alive[i] == 0:
+		return   # árvore já cortada: o balanço NÃO pode ressuscitá-la (bug da árvore duplicada)
+	if alive[i] == 0:
 		bad_puts += 1
 		return
 	if _near[i] != null:

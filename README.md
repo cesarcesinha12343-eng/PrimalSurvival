@@ -106,6 +106,18 @@
 | 155 | E | LÚCIA muito PRO player: domar SPINO, usar BOLEADEIRA, domar PTERO, ARGENTAVIS, THYLACOLEO, TUDO; aprender com os erros. Hoje ela é burra | 80% | v6 (Claude G): 434 itens (de 214). Recursos raros agora existem na natureza e nos bichos; cada arma usa a sua munição; narcóticos funcionam em bichos nocauteados. Faltam ~40 itens e modelos 3D/ícones próprios (usam ícone parecido). |
 | 156 | C | MAPA do jogo: mostrar só o FORMATO e o NOME de cada mapa; o que ainda NÃO foi desbloqueado fica AMARELO e escondido. Oceano GRANDE entre os mapas. No CENTRO uma ilha com a INDOMINUS (o usuário vai mandar o .glb) | 0% |  |
 | 157 | C | Os QUATRO mapas juntos (The Island, Fjordur, Valguero, Ragnarok) SEM travar: carregar só o que está perto (chunks), com LOD | 0% |  |
+| 158 | A | EXIGÊNCIA: animações de ataque de VERDADE (abrir/fechar a boca, mexer o pescoço) sem esticar o modelo como massinha. Corpo todo se move rígido; no futuro trocar pelos modelos NOVOS COM ANIMAÇÃO PRONTA que o usuário vai mandar | 40% | v7.1: ataque agora é do corpo inteiro (recuo, investida, volta), cabeça rígida, sem respiração. Falta boca abrir/fechar (só com esqueleto) |
+| 159 | A | Montar no dino: animação de subir e sentar em CADA dino; hoje o jogador fica 'voando' acima do dino | 0% | |
+| 160 | A | Trocar os dinos pelos NOVOS modelos com animação (T-Rex etc.) que o usuário vai mandar; remover os antigos duplicados e usar as animações como referência para os outros | 0% | aguardando arquivos |
+| 161 | D | Texturas de tronco/folha/pedra aparecerem no CELULAR (antes só no editor: o .jpg cru não existe no app) | 80% | v7.1: carregamento corrigido; falta o usuário confirmar no celular |
+| 162 | D | Menos flores/grama pesando; flores só em manchas pequenas | 80% | v7.1: flores 4x mais raras e só em ~15% do terreno |
+| 163 | D | Árvore cortada duplicava (uma caía e outra ficava em pé) | 90% | v7.1: corrigido; confirmar no celular |
+| 164 | D/H | Inventário/Engramas/Craftar travando 10-20 s ao abrir ou aprender; meta 90 FPS | 50% | v7.1: mundo 3D congela com a tela de itens aberta; falta medir no celular |
+| 165 | H | Fotos (ícones) em TODOS os itens: só 96 ícones para ~640 itens. Mochila, engrenagem e construções sem foto. Gerar ícones a partir dos modelos 3D | 0% | |
+| 166 | B | Mão em primeira pessoa não aparece; item na mão (clava etc.) segurado errado | 0% | |
+| 167 | C | Mapa-múndi com a imagem do mapa, reconhecível; tela de escolher onde renascer ao morrer; mapa do Island muito confuso; ver Redwood/outros lugares com dinos diferentes | 0% | letra C |
+| 168 | H | HUD igual ao ARK: ÍCONES (coração de saúde, peso em kg, RAIO azul de estamina etc.), não barrinhas. PESQUISAR o HUD real do ARK antes. O usuário vai mandar fotos para uma pasta | 0% | |
+| 169 | G | Itens com modelo 3D realista e foto 2D no inventário; nome sem cortar ('Picareta' não 'Pica') | 0% | |
 
 Legenda das tarefas: A = dinossauros | B = personagens, animação e mãos | C = mapa | D = texturas, gráficos e otimização | E = inteligência (Lúcia, Caio, bots) | F = online | G = itens, craftings e sistemas | H = interface (HUD e telas)
 
@@ -619,3 +631,8 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - **Ícones de status:** refeitos em azul, estilo ARK: cruz (vida), raio (energia), coxa (comida), gota (água), peso KG e bolhas (fôlego). Nada de texto.
 - **Ícones sem figura:** o carregador de ícones lê o PNG direto quando o Godot ainda não importou o arquivo (`UIKit.tex`).
 - Prompt para trocar de conversa: `docs/PROMPT_CONTINUAR.md`.
+
+## v7.1 (correções pedidas pelo usuário)
+- Ataques sem esticar a malha (corpo rígido), respiração removida (pendência 158).
+- Texturas de árvore/pedra agora carregam no celular (161). Flores raras (162). Árvore cortada não duplica mais (163). Mundo 3D congela com inventário aberto (164).
+- Novas pendências 158 a 169 adicionadas com o que o usuário exigiu. PROMPT_NOVA_CONVERSA.md tem o resumo para abrir outra conversa.

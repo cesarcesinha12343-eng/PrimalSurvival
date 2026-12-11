@@ -69,21 +69,23 @@ void fragment() {
 }
 """
 
+const _AVG := {"casca": Vector3(0.486, 0.478, 0.451), "rocha": Vector3(0.459, 0.451, 0.424), "folhas": Vector3(0.306, 0.392, 0.231)}
+
+## No celular (app exportado) o .jpg cru NÃO existe, só a versão importada: carregar SEMPRE com load().
+## A cor média é fixa (antes era lida do arquivo cru e por isso tronco/folha ficavam de uma cor só no celular).
 static func _prop_tex(nm: String) -> Array:
 	var path := "res://assets/texturas_chao/%s.jpg" % nm
-	var img: Image = null
-	if FileAccess.file_exists(path) or ResourceLoader.exists(path):
-		img = Image.load_from_file(path)
-	if img == null:
-		return []
-	var one := img.duplicate() as Image
-	one.resize(1, 1, Image.INTERPOLATE_BILINEAR)
-	var a := one.get_pixel(0, 0)
-	var t: Texture2D = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	var t: Texture2D = null
+	if ResourceLoader.exists(path):
+		t = load(path) as Texture2D
+	if t == null and FileAccess.file_exists(path):
+		var img := Image.load_from_file(path)
+		if img != null:
+			img.generate_mipmaps()
+			t = ImageTexture.create_from_image(img)
 	if t == null:
-		img.generate_mipmaps()
-		t = ImageTexture.create_from_image(img)
-	return [t, Vector3(a.r, a.g, a.b)]
+		return []
+	return [t, _AVG[nm]]
 
 ## Material das árvores/pedras: texturizado em Leve/Médio/Alto; Batata e Muito leve usam só cor (mais leve).
 static func prop_material() -> Material:

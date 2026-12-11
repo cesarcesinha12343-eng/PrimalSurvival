@@ -456,13 +456,15 @@ static func grass_arrays(job: Job) -> void:
 		if b == WorldGen.Biome.PLATEAU:
 			tone = -tone
 		job.grass.append_array([x, h, z, rng.randf() * TAU, s, s * rng.randf_range(0.8, 1.5), tone])
-	var fc := int(WorldGen.CHUNK_SIZE * WorldGen.CHUNK_SIZE * job.dens * 0.2)
+	var fc := int(WorldGen.CHUNK_SIZE * WorldGen.CHUNK_SIZE * job.dens * 0.05)   # flores são RARAS e só em manchas (antes pesavam o jogo)
 	for i in fc:
 		var x := ox + rng.randf() * WorldGen.CHUNK_SIZE
 		var z := oz + rng.randf() * WorldGen.CHUNK_SIZE
 		var b := gen.biome_at(x, z)
 		if b != WorldGen.Biome.FOREST and b != WorldGen.Biome.PLATEAU:
 			continue
+		if Util.hash2(int(x / 11.0), int(z / 11.0), 4242) < 0.85:
+			continue   # só em ~15% dos lugares
 		var h := gen.height_at(x, z)
 		if h < 0.6 or gen.slope_at(x, z) > 0.6:
 			continue
