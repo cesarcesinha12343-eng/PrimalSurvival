@@ -114,7 +114,7 @@
 | 163 | D | Árvore cortada duplicava (uma caía e outra ficava em pé) | 90% | v7.1: corrigido; confirmar no celular |
 | 164 | D/H | Inventário/Engramas/Craftar travando 10-20 s ao abrir ou aprender; meta 90 FPS | 50% | v7.1: mundo 3D congela com a tela de itens aberta; falta medir no celular |
 | 165 | H | Fotos (ícones) em TODOS os itens: só 96 ícones para ~640 itens. Mochila, engrenagem e construções sem foto. Gerar ícones a partir dos modelos 3D | 50% | |
-| 166 | B | Mão em primeira pessoa não aparece; item na mão (clava etc.) segurado errado | 0% | |
+| 166 | B | Mão em primeira pessoa não aparece; item na mão (clava etc.) segurado errado | 75% | v7.4: item na mão corrigido (clava, machado, picareta, lança, tocha, arco: a mão fecha em volta do cabo) e braços gravados em arquivo pronto para o celular (`fp_arms_m/f.res`). Falta o usuário CONFIRMAR no celular que a mão aparece; se ainda sumir, mandar print |
 | 167 | C | Mapa-múndi com a imagem do mapa, reconhecível; tela de escolher onde renascer ao morrer; mapa do Island muito confuso; ver Redwood/outros lugares com dinos diferentes | 0% | letra C |
 | 168 | H | HUD igual ao ARK: ÍCONES (coração de saúde, peso em kg, RAIO azul de estamina etc.), não barrinhas. PESQUISAR o HUD real do ARK antes. O usuário vai mandar fotos para uma pasta | 0% | |
 | 169 | G | Itens com modelo 3D realista e foto 2D no inventário; nome sem cortar ('Picareta' não 'Pica') | 0% | |
@@ -651,3 +651,9 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - **Textura:** os arquivos ficam com a textura CHEIA (até 2048). No modo **Alto** não diminui nada. Em Batata/Muito leve (256), Leve (512) e Médio (1024) o jogo diminui sozinho ao criar o bicho (`GlbModel._limit_textures`).
 - Medida do tamanho agora usa a pose real do esqueleto (`_skinned_verts`). `tools/prep_dino.py` prepara um modelo novo (tira animações que não usa e limita textura); `tools/shot_new.gd` tira a foto de lado.
 - Ainda sem os novos: triceratops, ankylosaurus, deinonychus (ver pendência 160).
+
+
+## v7.4 (B: mão em 1ª pessoa e item na mão)
+- **Item na mão:** a pose de cada ferramenta foi conferida em fotos (`tools/shot_hold.gd` testa várias poses de uma vez). Agora a mão fecha em volta do cabo e a ferramenta aponta para frente e para cima (`GlbHuman.FP_POSE`). O arco fica na mão esquerda, em pé e menor.
+- **Braços prontos em arquivo:** `assets/characters/fp_arms_m.res` e `fp_arms_f.res` (gerados por `tools/bake_fp_arms.gd`). O celular só carrega o arquivo em vez de recortar o corpo na hora (isso podia falhar e esconder a mão). Se o arquivo faltar, usa o jeito antigo.
+- No computador a mão sempre apareceu; precisa o usuário confirmar no celular (pendência 166).

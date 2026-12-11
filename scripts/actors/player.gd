@@ -297,7 +297,7 @@ func set_held(model: String) -> void:
 		fp_held = VoxelModel.instantiate(model, false)
 		if fp_rig != null:
 			GlbHuman.hold_fp(fp_rig, fp_held, model, model == "tool_bow")
-			fp_held.scale = Vector3.ONE * 0.9
+			fp_held.scale = Vector3.ONE * (0.75 if model == "tool_bow" else 0.9)
 		else:
 			var hand: Node3D = fp_arms["foreL"] if model == "tool_bow" else fp_arms["foreR"]
 			hand.add_child(fp_held)

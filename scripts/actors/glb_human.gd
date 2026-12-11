@@ -277,6 +277,17 @@ static func _is_arm_bone(nm: String) -> bool:
 static func _make_arms(sex: String, body: MeshInstance3D) -> ArrayMesh:
 	if _arms.has(sex):
 		return _arms[sex]
+	# malha já pronta (tools/bake_fp_arms.gd): no celular só carrega o arquivo, não precisa ler os vértices do corpo
+	var baked := "res://assets/characters/fp_arms_%s.res" % sex
+	if ResourceLoader.exists(baked):
+		var bm = load(baked)
+		if bm is ArrayMesh and (bm as ArrayMesh).get_surface_count() >= 2:
+			_arms[sex] = bm
+			return bm
+	return _make_arms_runtime(sex, body)
+
+## Recorta os braços do corpo na hora (plano B, e usado por tools/bake_fp_arms.gd para gravar o arquivo pronto).
+static func _make_arms_runtime(sex: String, body: MeshInstance3D) -> ArrayMesh:
 	var arr: Array = body.mesh.surface_get_arrays(0)
 	var skin: Skin = body.skin
 	var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
@@ -425,8 +436,11 @@ static func _body_mat(sex: String, look: Dictionary) -> Material:
 	return bm
 
 ## Ferramenta na mão em 1ª pessoa (mão direita; arco na esquerda).
+## (conferido com tools/shot_hold.gd: a mão fecha em volta do cabo, ferramenta aponta para frente e para cima)
 const FP_POSE := {
-	"default": {"pos": Vector3(0, 0.03, 0), "rot": Vector3(40, 0, 0)},
+	"default": {"pos": Vector3(-0.03, 0.03, 0), "rot": Vector3(50, 0, 0)},
+	"tool_bow": {"pos": Vector3(0.03, 0.03, 0), "rot": Vector3(25, 0, 0)},
+	"tool_torch": {"pos": Vector3(-0.03, 0.03, 0), "rot": Vector3(35, 0, 0)},
 }
 static func hold_fp(rig: Node3D, item: Node3D, model: String, left: bool = false) -> void:
 	var att: Node3D = rig.get_meta("hand_l" if left else "hand_r")
