@@ -604,3 +604,11 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 
 ## v7.0 (telas)
 - Aviso LEVEL-UP DISPONÍVEL depois do NÍVEL AUMENTADO; barras de Domesticação e Efetividade no painel do dino. Pendências 85, 89, 90, 92 fechadas (as telas Perfil e Engramas já existiam).
+
+
+## v7 (Claude E + H + G, dez/2026) e EXIGÊNCIAS DO USUÁRIO
+- **Prompt para abrir conversa nova:** `docs/PROMPT_NOVA_CONVERSA.md` (exigências completas do usuário: animações sem "massinha", texturas, FPS 90, ícones com foto, HUD estilo ARK, item certo na mão, Fjordur detalhado, etc.).
+- **G:** construções do ARK funcionais (janela, vão, portal e portão de dino, pilar, rampa, escada, corrimão em 6 materiais; espinhos, lampião, tanque, canteiros, forja, torreta) com níveis do ARK; boleadeira; árvore derrubada não duplica mais; catálogo com 530 itens.
+- **E:** Lúcia doma voadores e outros bichos (olha o céu, boleadeira, nocaute com flecha ou porrete, alimenta, faz e coloca a sela, vai te procurar); falas variadas, humor, fica brava ao repetir; XP 2,5x e níveis mais baratos.
+- **H:** craft e engramas em páginas com busca (antes travavam), escolha de onde renascer ao morrer, ícones com plano B se o build não importou.
+- **Pendências novas (0%):** ícones de HUD no estilo ARK (estamina/peso/vida) | item certo na mão | modelos 3D próprios dos itens novos | Fjordur detalhado (C) | montaria com animação por dino (A/B).
