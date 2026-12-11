@@ -103,8 +103,46 @@ static func icon_tex(id: String) -> Texture2D:
 		elif not _warned_icons:
 			_warned_icons = true
 			push_warning("Ícone não carregou (%s). Reimporte o projeto no Godot antes de exportar." % path)
+	if t == null and Data.items.has(id):
+		t = _gen_icon(Data.items[id])
 	_icons[id] = t
 	return t
+
+# Ícone gerado (item sem foto): fundo arredondado na cor do item, formato por categoria e inicial.
+static func _gen_icon(d: Dictionary) -> Texture2D:
+	var n := 64
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var col: Color = d.get("color", Color(0.6, 0.6, 0.6))
+	var cat := str(d.get("cat", ""))
+	var dark := col.darkened(0.55)
+	var cx := n * 0.5
+	for y in n:
+		for x in n:
+			var dx := absf(x - cx + 0.5)
+			var dy := absf(y - cx + 0.5)
+			var inside := false
+			match cat:
+				"arma", "ferramenta":  # losango (lâmina)
+					inside = dx + dy < 28.0
+				"armadura", "roupa":  # escudo
+					inside = dx < 22.0 and dy < 26.0 and (dy < 12.0 or dx + (dy - 12.0) * 0.7 < 22.0)
+				"estrutura", "construcao":  # quadrado
+					inside = dx < 24.0 and dy < 24.0
+				"comida", "consumivel", "semente":  # círculo
+					inside = dx * dx + dy * dy < 26.0 * 26.0
+				_:  # recurso/outros: octógono
+					inside = dx < 26.0 and dy < 26.0 and dx + dy < 36.0
+			if inside:
+				var edge := col.lightened(0.25) if (dx + dy) > 30.0 else col
+				img.set_pixel(x, y, edge if (x + y) % 2 == 0 or true else col)
+				if dx > 21.0 or dy > 21.0 or dx + dy > 34.0:
+					img.set_pixel(x, y, dark)
+	# faixa de brilho no topo para dar volume
+	for y in range(14, 22):
+		for x in range(14, 50):
+			if img.get_pixel(x, y).a > 0.0 and img.get_pixel(x, y) != dark:
+				img.set_pixel(x, y, img.get_pixel(x, y).lightened(0.18))
+	return ImageTexture.create_from_image(img)
 
 static var _warned_icons := false
 static func icons_ok() -> bool:

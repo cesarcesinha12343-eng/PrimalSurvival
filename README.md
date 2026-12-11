@@ -113,7 +113,7 @@
 | 162 | D | Menos flores/grama pesando; flores só em manchas pequenas | 80% | v7.1: flores 4x mais raras e só em ~15% do terreno |
 | 163 | D | Árvore cortada duplicava (uma caía e outra ficava em pé) | 90% | v7.1: corrigido; confirmar no celular |
 | 164 | D/H | Inventário/Engramas/Craftar travando 10-20 s ao abrir ou aprender; meta 90 FPS | 50% | v7.1: mundo 3D congela com a tela de itens aberta; falta medir no celular |
-| 165 | H | Fotos (ícones) em TODOS os itens: só 96 ícones para ~640 itens. Mochila, engrenagem e construções sem foto. Gerar ícones a partir dos modelos 3D | 0% | |
+| 165 | H | Fotos (ícones) em TODOS os itens: só 96 ícones para ~640 itens. Mochila, engrenagem e construções sem foto. Gerar ícones a partir dos modelos 3D | 50% | |
 | 166 | B | Mão em primeira pessoa não aparece; item na mão (clava etc.) segurado errado | 0% | |
 | 167 | C | Mapa-múndi com a imagem do mapa, reconhecível; tela de escolher onde renascer ao morrer; mapa do Island muito confuso; ver Redwood/outros lugares com dinos diferentes | 0% | letra C |
 | 168 | H | HUD igual ao ARK: ÍCONES (coração de saúde, peso em kg, RAIO azul de estamina etc.), não barrinhas. PESQUISAR o HUD real do ARK antes. O usuário vai mandar fotos para uma pasta | 0% | |
@@ -636,3 +636,6 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Ataques sem esticar a malha (corpo rígido), respiração removida (pendência 158).
 - Texturas de árvore/pedra agora carregam no celular (161). Flores raras (162). Árvore cortada não duplica mais (163). Mundo 3D congela com inventário aberto (164).
 - Novas pendências 158 a 169 adicionadas com o que o usuário exigiu. PROMPT_NOVA_CONVERSA.md tem o resumo para abrir outra conversa.
+
+## v7.2
+- H: todo item sem foto ganha ícone gerado (forma por categoria + cor do item), nenhum slot fica vazio (165 a 50%; faltam fotos reais).
