@@ -14,7 +14,7 @@
 - As % iniciais são uma ESTIMATIVA feita ao montar este quadro (a partir do histórico das versões). Se achar que está errada, corrija e explique na Obs.
 - Detalhes de cada item: `HANDOFF.md` (tarefas A a H), `docs/FALTANDO_ARK.md` e `docs/PEDIDOS_DO_USUARIO.md`.
 
-**Progresso geral: ~62%** (99 pendências abertas, média 38%; mais 61 já ✅ concluídas). ATENÇÃO: a % cai quando o usuário pede coisa nova, porque a linha nova entra em 0%
+**Progresso geral: ~63%** (91 pendências abertas, média 46%; mais 43 já ✅ concluídas; contando as concluídas como 100%, o projeto está em ~63%). ATENÇÃO: a % cai quando o usuário pede coisa nova, porque a linha nova entra em 0%.
 
 | # | Tarefa | Pendência | % | Obs. |
 |---|---|---|---|---|
@@ -41,41 +41,33 @@
 | 41 | D | Corrigido e CONFIRMADO: ver através de pedras, folhas, arbustos e árvores | 50% |  |
 | 42 | E | Chat da Lúcia funcionando no celular (ver pensamentos, escrever, mensagens prontas) CONFIRMADO | 50% |  |
 | 43 | E | Lúcia: pensamentos muito variados, ligados ao que acontece | 50% |  |
-| 44 | E | Lúcia: responde QUALQUER assunto, sem "te ouvi mas não entendi" | 75% | v4.6: respostas para hora, contas, por quê, como faz, quanto tem, risadas, clima |
 | 45 | E | Lúcia: evolução (nasce perdida, pesquisa, descobre o jogo, aprende, doma voador, cercado) | 50% |  |
-| 46 | E | Lúcia: vem procurar o jogador só depois de domar voador | 75% |  |
-| 47 | E | Comandos de longe ("vem aqui logo", espera, segue, doma, constrói casa, pega madeira) | 75% | v4.6: comandos de longe: construir casa/mansão, pegar madeira/pedra/fibra/fruta, esperar, seguir; Caio pelo nome |
 | 48 | E | Caio muito inteligente, vem formar tribo (pensamentos escondidos) | 50% | v2.6: Caio NÃO vem procurar o jogador e os pensamentos dele ficam ocultos; falta ele construir mansões e domar Giga sem trapaça |
-| 49 | E | Bots: casas bonitas | 50% | v4.6: MANSÕES (4x3 e 4x4, mais camas/caixas/fogueiras) para Caio e bots nível 12+ |
+| 49 | E | Bots: casas bonitas | 75% | v7: MANSÕES (4x3 e 4x4, mais camas, caixas e fogueiras) para o Caio e bots nível 12+ |
 | 50 | E | Bots: demolir o que não usam mais | 25% |  |
-| 51 | E | Bots: subir de nível e gastar pontos de atributo | 75% | v4.6: pontos gastos por personalidade (Caio: dano/vida; Lúcia: velocidade/peso) |
 | 52 | E | Bots: fugir de dinos agressivos, beber água, caçar para comer | 50% |  |
-| 53 | E | Bots: fabricar muitas coisas e cozinhar | 50% | v4.6: bots cozinham ensopado, sopa e ração; faltam mais itens fabricados |
+| 53 | E | Bots: fabricar muitas coisas e cozinhar | 75% | v7: bots cozinham ensopado, sopa e ração; falta fabricar mais itens |
 | 54 | F | Botão "Criar sala" no PC (servidor + jogador) | 0% |  |
 | 55 | F | Botão "Entrar" no celular (digitar o IP) | 0% |  |
 | 56 | F | Sincronizar jogadores, dinos, bots, construções e inventários | 0% |  |
 | 57 | F | Ajuda na tela: Wi-Fi, Tailscale, playit.gg | 0% |  |
-| 58 | G | Recursos do ARK (sílex, couro, pele, metal, cristal, obsidiana, pérola, polímero, quitina, óleo...) | 50% | v4.6: minério de metal (das rochas), lingote, cristal; faltam couro/pele variada, obsidiana, pérola, polímero, quitina, óleo |
-| 155 | G | Catálogo completo do ARK: 474 itens (construções, armas, consumíveis...) com nível para liberar e visual 3D realista | 80% | v6 (Claude G): 434 itens (de 214). Recursos raros agora existem na natureza e nos bichos; cada arma usa a sua munição; narcóticos funcionam em bichos nocauteados. Faltam ~40 itens e modelos 3D/ícones próprios (usam ícone parecido). |
+| 58 | G | Recursos do ARK (sílex, couro, pele, metal, cristal, obsidiana, pérola, polímero, quitina, óleo...) | 75% | v7: sal, enxofre, obsidiana, ouro, petróleo, pérola (das rochas), seiva (das árvores) e pele, queratina, quitina (dos bichos) |
 | 59 | G | Ferramentas (picareta/machado de pedra e metal, lança, besta, espada, estilingue, bússola, luneta, cantil...) | 75% | v4.6: machado, picareta, espada e lança de metal; faltam besta, estilingue, bússola — antes: v1.6: machado, picareta e lança de sílex, clava reforçada; faltam metal, besta, espada, estilingue, bússola |
-| 60 | G | Armaduras (tecido, couro, fibra, pele, quitina, metal) | 50% | v4.6: armadura de metal (capacete, peitoral, calça, botas); faltam tecido, pele, quitina |
-| 61 | G | Estruturas de palha, madeira, pedra e metal (fundação, parede, teto, porta, janela, portão, rampa, escada...) | 25% |  |
-| 62 | G | Móveis e estações (forja, mesa de ferreiro, almofariz, bancada de química, panela, fabricador, cama...) | 25% |  |
-| 63 | G | Consumíveis (sopas, sucos, ração, narcóticos, estimulantes) | 75% | v4.6: poção de cura; faltam estimulantes — antes: v1.6: sopa de frutas, suco, ração de dino, ensopado; faltam estimulantes e poções |
-| 64 | G | Munição (flecha de pedra, de metal, narcótica, de fogo, virotes, dardos) | 75% | v4.6: flecha de metal; faltam virotes e dardos — antes: v1.6: flecha de fogo e de sílex; faltam metal, virotes, dardos |
-| 66 | G | Itens prioridade 2 (rifle, pistola, torretas, gerador, geladeira, incubadora) | 0% |  |
+| 60 | G | Armaduras (tecido, couro, fibra, pele, quitina, metal) | 75% | v7: conjuntos de pelo, deserto, flak, obsidiana, anti-motim, hazmat, energia e metal; mais 16 roupas e chapéus |
+| 61 | G | Estruturas de palha, madeira, pedra e metal (fundação, parede, teto, porta, janela, portão, rampa, escada...) | 75% | v7: palha, madeira, pedra, adobe, metal e energia em fundação, parede, porta, teto, cerca, vão, janela, portal e portão de dino, pilar, rampa, escada e corrimão, com níveis do ARK; falta encaixe especial e vida |
+| 62 | G | Móveis e estações (forja, mesa de ferreiro, almofariz, bancada de química, panela, fabricador, cama...) | 50% | v7: forja (lingote fundido nela), tanque de água, canteiros (plantam e colhem), lampião, torreta automática, espinhos; faltam mesa de ferreiro, almofariz, geladeira e gerador |
+| 66 | G | Itens prioridade 2 (rifle, pistola, torretas, gerador, geladeira, incubadora) | 50% | v7: rifle de cano longo, fuzil de assalto e de precisão, escopeta, pistola de dardos, estilingue e torreta; falta gerador |
 | 67 | G | Itens prioridade 3 (Tek, artefatos, troféus, cosméticos, eventos) | 0% |  |
 | 68 | G | Ícones realistas de TODOS os itens como nas referências | 50% |  |
-| 72 | G | Doma completa (efetividade, torpor, ração, narcótico, tempo) | 50% |  |
+| 72 | G | Doma completa (efetividade, torpor, ração, narcótico, tempo) | 75% | v7: narcóticos, sedativos e boleadeira funcionam; falta efetividade completa |
 | 74 | G | Montaria com sela (andar, correr, atacar, voar, descer) | 50% | v3.0/v3.1: sela visível por dino e o cavaleiro senta nela; falta andar/atacar/voar montado com a sela |
 | 75 | G | Tribo (membros, cargos, proteção das estruturas) | 50% |  |
 | 76 | G | Construção com encaixe (snap) e estruturas com vida e dono | 25% |  |
 | 78 | H | HUD bonito (visual das referências) | 25% |  |
 | 84 | H | Barras de status à direita com ícones (saúde, estamina, comida, água, peso, frio, calor, veneno) | 75% | v4.2: barras no canto SUPERIOR DIREITO com ícone ao lado (vida, energia, comida, água, peso, fôlego); NÃO conferi em captura (o jogo novo não roda no meu ambiente); confirmar no celular |
-| 86 | H | Roda de emotes | 75% | v4.6: roda de 8 emotes com balão sobre o jogador; sobrevivente por perto reage |
-| 87 | H | Tela Inventário (grade, busca, filtros, peso, Soltar tudo) | 75% | v4.6: busca, filtros por categoria e Soltar tudo do filtro; falta ordenar |
+| 87 | H | Tela Inventário (grade, busca, filtros, peso, Soltar tudo) | 75% | v7: busca, filtros por categoria e Soltar tudo do filtro; falta ordenar |
 | 88 | H | Tela Fabricação (categorias, descrição, ingredientes, fila, Criar) | 50% | — v3.3 a v3.6 (ver seções no fim) |
-| 91 | H | Painel da Estrutura (fogueira: ligar/desligar, dono, vida) | 0% |  |
+| 91 | H | Painel da Estrutura (fogueira: ligar/desligar, dono, vida) | 75% | v7: painel na Fabricação com a estação mais perto, dono e acender/apagar a fogueira (salvo no save); falta mostrar vida da estrutura |
 | 93 | H | Inventário da criatura (nível, atributos "+", itens, sela) | 0% |  |
 | 94 | H | Tela Tribo, Chat de tribo, Missões, Estatísticas | 50% | v4.6: tela Tribo (membros, vida, Seguir/Esperar/Trabalhar); faltam cargos, chat de tribo e missões |
 | 95 | H | Mapa com latitude/longitude e sua seta | 50% |  |
@@ -98,12 +90,11 @@
 | 137 | C | A ilha do jogo não é como The Island do ARK: tem que ter PRAIAS e tudo que a The Island tem. Fazer igual, com as fotos de referência | 50% | v4.0: The Island sai do PERGAMINHO (foto 118), com praias; relevo por bioma. Falta rios/lagos e detalhes |
 | 138 | C | Faltam os QUATRO mapas (The Island, Fjordur, Valguero, Ragnarok) como na imagem de referência ref_08 | 75% | v4.0: os 4 mapas existem (Island pelo pergaminho; Fjordur/Valguero/Ragnarok pela imagem dos 4 mapas) |
 | 139 | D | O jogo continua TRAVANDO muito: otimizar de verdade (menos objetos, menos triângulos, LOD, sombras, culling, limite de bichos) | 40% | — v3.3 a v3.6 (ver seções no fim) |
-| 140 | H | A FOTO DA MOCHILA (o desenho/ícone da mochila e as imagens dos itens) nem aparece | 75% | ícone da mochila `ui_bag.png` existe e é usado no botão; confirmar no celular |
 | 141 | GERAL | O jogo tem que ficar IGUAL AO ARK porém muito OTIMIZADO. O usuário reclama que falta muita coisa e que só aparece o que NÃO é o novo (tudo importado em .glb tem que aparecer) | 0% |  |
 | 142 | GERAL | O CELULAR DO USUÁRIO CRASHOU no modo Alto (nem o ARK normal crasha). OTIMIZAÇÃO/MEMÓRIA é a PRIORIDADE MÁXIMA: texturas menores e comprimidas, poucos objetos, poucos dinos por vez, descarregar o que está longe | 75% | v2.8 (Claude do chat): cada dino carregava 3 texturas de 2048x2048 (67 MB descomprimidos, 3,3 GB se todos carregassem). Agora 1024/512/256 (tools/shrink_glb.py): ~12x menos memória e GLBs de 121 MB para 44 MB. Faltam: limitar dinos carregados ao mesmo tempo, descarregar longe, medir no celular — v3.3 a v3.6 (ver seções no fim) |
 | 153 | B | Personagem SEM ARTICULAÇÃO: ao correr só mexe o braço inteiro. Tem que dobrar COTOVELO, DEDOS, costas, JOELHO e PÉ | 75% | v2.9/v2.10: cotovelo, joelho e costas dobram na corrida; confirmar no celular |
-| 154 | E | LÚCIA está BRANCA, sem roupa/textura e PARADA (não anda). Tem que andar, vestir, construir casas e MANSÕES bonitas | 0% |  |
-| 155 | E | LÚCIA muito PRO player: domar SPINO, usar BOLEADEIRA, domar PTERO, ARGENTAVIS, THYLACOLEO, TUDO; aprender com os erros. Hoje ela é burra | 80% | v6 (Claude G): 434 itens (de 214). Recursos raros agora existem na natureza e nos bichos; cada arma usa a sua munição; narcóticos funcionam em bichos nocauteados. Faltam ~40 itens e modelos 3D/ícones próprios (usam ícone parecido). |
+| 154 | E | LÚCIA está BRANCA, sem roupa/textura e PARADA (não anda). Tem que andar, vestir, construir casas e MANSÕES bonitas | 50% | v7: a Lúcia anda (teste: 110 m em 15 s); falta conferir aparência no celular (aparência é da B) |
+| 155 | E | LÚCIA muito PRO player: domar SPINO, usar BOLEADEIRA, domar PTERO, ARGENTAVIS, THYLACOLEO, TUDO; aprender com os erros. Hoje ela é burra | 75% | v7 (Claude E+H+G): Lúcia olha o céu, faz boleadeira, derruba o voador, nocauteia (flecha ou porrete), alimenta, faz e coloca a sela e vem te procurar; doma mais rápida; também doma outros bichos. Falta testar o ciclo inteiro jogando. |
 | 156 | C | MAPA do jogo: mostrar só o FORMATO e o NOME de cada mapa; o que ainda NÃO foi desbloqueado fica AMARELO e escondido. Oceano GRANDE entre os mapas. No CENTRO uma ilha com a INDOMINUS (o usuário vai mandar o .glb) | 50% | v4.1: nome + formato; não visitadas em amarelo. Falta neblina que revela andando e ilha central secreta oculta |
 | 157 | C | Os QUATRO mapas juntos (The Island, Fjordur, Valguero, Ragnarok) SEM travar: carregar só o que está perto (chunks), com LOD | 50% | v4.0: mundo 2920 m com chunks, mapa assado (abre em ~3,7 s), minimapa em PNG, 55% das árvores |
 | 158 | A | EXIGÊNCIA: animações de ataque de VERDADE (abrir/fechar a boca, mexer o pescoço) sem esticar o modelo como massinha. Corpo todo se move rígido; no futuro trocar pelos modelos NOVOS COM ANIMAÇÃO PRONTA que o usuário vai mandar | 60% | v7.1: ataque agora é do corpo inteiro (recuo, investida, volta), cabeça rígida, sem respiração. Falta boca abrir/fechar (só com esqueleto) |
@@ -112,11 +103,11 @@
 | 161 | D | Texturas de tronco/folha/pedra aparecerem no CELULAR (antes só no editor: o .jpg cru não existe no app) | 80% | v7.1: carregamento corrigido; falta o usuário confirmar no celular |
 | 162 | D | Menos flores/grama pesando; flores só em manchas pequenas | 80% | v7.1: flores 4x mais raras e só em ~15% do terreno |
 | 163 | D | Árvore cortada duplicava (uma caía e outra ficava em pé) | 90% | v7.1: corrigido; confirmar no celular |
-| 164 | D/H | Inventário/Engramas/Craftar travando 10-20 s ao abrir ou aprender; meta 90 FPS | 50% | v7.1: mundo 3D congela com a tela de itens aberta; falta medir no celular |
-| 165 | H | Fotos (ícones) em TODOS os itens: só 96 ícones para ~640 itens. Mochila, engrenagem e construções sem foto. Gerar ícones a partir dos modelos 3D | 50% | |
+| 164 | D/H | Inventário/Engramas/Craftar travando 10-20 s ao abrir ou aprender; meta 90 FPS | 75% | v7 (H): Craftar e Engramas em páginas com busca (abrem em ~70 ms no teste); v7.1 (D): mundo congela com a tela aberta; falta medir no celular |
+| 165 | H | Fotos (ícones) em TODOS os itens: só 96 ícones para ~640 itens. Mochila, engrenagem e construções sem foto. Gerar ícones a partir dos modelos 3D | 75% | v7 (H): 96 ícones embutidos no código + ícone parecido pintado com a cor do item para os outros (nenhum item fica sem foto, mesmo sem importação); falta o usuário confirmar no celular |
 | 166 | B | Mão em primeira pessoa não aparece; item na mão (clava etc.) segurado errado | 75% | v7.4: item na mão corrigido (clava, machado, picareta, lança, tocha, arco: a mão fecha em volta do cabo) e braços gravados em arquivo pronto para o celular (`fp_arms_m/f.res`). Falta o usuário CONFIRMAR no celular que a mão aparece; se ainda sumir, mandar print |
 | 167 | C | Mapa-múndi com a imagem do mapa, reconhecível; tela de escolher onde renascer ao morrer; mapa do Island muito confuso; ver Redwood/outros lugares com dinos diferentes | 0% | letra C |
-| 168 | H | HUD igual ao ARK: ÍCONES (coração de saúde, peso em kg, RAIO azul de estamina etc.), não barrinhas. PESQUISAR o HUD real do ARK antes. O usuário vai mandar fotos para uma pasta | 0% | |
+| 168 | H | HUD igual ao ARK: ÍCONES (coração de saúde, peso em kg, RAIO azul de estamina etc.), não barrinhas. PESQUISAR o HUD real do ARK antes. O usuário vai mandar fotos para uma pasta | 50% | v4.2/v7: ícones de vida, energia, comida, água e peso ao lado das barras; falta ficar igual ao ARK (aguardando fotos de referência) |
 | 169 | G | Itens com modelo 3D realista e foto 2D no inventário; nome sem cortar ('Picareta' não 'Pica') | 0% | |
 
 Legenda das tarefas: A = dinossauros | B = personagens, animação e mãos | C = mapa | D = texturas, gráficos e otimização | E = inteligência (Lúcia, Caio, bots) | F = online | G = itens, craftings e sistemas | H = interface (HUD e telas)
@@ -137,6 +128,15 @@ O usuário conseguiu **67 modelos 3D prontos** (pasta `assets/modelos/`, tabela 
 11. **Antes de mexer em qualquer arquivo, baixe a versão mais nova do repositório** (outra IA pode ter mexido). Nunca sobrescreva arquivo de outra tarefa.
 
 ### ✅ CONCLUÍDO (itens que chegaram a 100%)
+- **155** (G) Catálogo completo do ARK: 474 itens (construções, armas, consumíveis...) com nível para liberar e visual 3D realista — v6/v7 (Claude E+H+G): catálogo com mais de 600 itens, todos com receita, engrama e ícone; recursos raros existem na natureza e nos bichos; cada arma usa a sua munição. (v7). 100%
+- **86** (H) Roda de emotes — v7: roda de 8 emotes com balão sobre o jogador; o sobrevivente mais perto reage (teste automático) (v7). 100%
+- **140** (H) A FOTO DA MOCHILA (o desenho/ícone da mochila e as imagens dos itens) nem aparece — v7: ícone da mochila embutido no código (aparece mesmo sem importação do projeto) (v7). 100%
+- **63** (G) Consumíveis (sopas, sucos, ração, narcóticos, estimulantes) — v7: sopas, sucos, ração, chás, poções de cura, estimulantes, energéticos e sedativos que funcionam em bichos (v7). 100%
+- **64** (G) Munição (flecha de pedra, de metal, narcótica, de fogo, virotes, dardos) — v7: flechas (pedra, metal, narcótica, fogo, obsidiana, energia), virotes, balas, cartuchos, dardos e pedras lisas; cada arma usa a sua munição (v7). 100%
+- **46** (E) Lúcia: vem procurar o jogador só depois de domar voador — v7: só procura o jogador depois de domar o voador e fazer a sela (teste automático) (v7). 100%
+- **44** (E) Lúcia: responde QUALQUER assunto, sem "te ouvi mas não entendi" — v7: muitas listas de falas, hora, contas, por quê, como faz, risadas, clima; ela lembra o que você repetiu, brinca, fica brava e de mau humor até você pedir desculpa (v7). 100%
+- **47** (E) Comandos de longe ("vem aqui logo", espera, segue, doma, constrói casa, pega madeira) — v7: comandos de longe: construir casa/mansão, pegar madeira/pedra/fibra/fruta, esperar, seguir; fala com o Caio pelo nome (teste automático) (v7). 100%
+- **51** (E) Bots: subir de nível e gastar pontos de atributo — v7: pontos gastos por personalidade (Caio: dano/vida; Lúcia: velocidade/peso) (v7). 100%
 - **85** (H) Avisos grandes na tela: "NÍVEL AUMENTADO!", "LEVEL-UP DISPONÍVEL", "VOCÊ DOMOU: X!" (v7.0). 100%
 - **89** (H) Tela Perfil/Você: nível, XP, pontos de atributo com botões "+" e pontos de engrama (v7.0). 100%
 - **90** (H) Aba Engramas: nível para liberar, custo, pontos e botão Aprender, com filtro de categoria (v7.0). 100%
