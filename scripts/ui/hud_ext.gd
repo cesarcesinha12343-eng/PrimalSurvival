@@ -160,6 +160,8 @@ func _member_row(b: Dictionary) -> Control:
 
 # ---------------------------------------------------------------- tela Engramas (pendência 90)
 var _eng_filter := "todos"
+var _eng_limit := 25
+var _eng_q := ""
 
 func _ingredients_text(id: String) -> String:
 	var r: Dictionary = Data.recipe(id)
@@ -183,8 +185,25 @@ func tab_engrams(body: HBoxContainer) -> void:
 		var key: String = f[1]
 		fr.add_child(UIKit.button(str(f[0]), func():
 			_eng_filter = key
+			_eng_limit = 25
 			hud._refresh_inv(), Vector2(190, 46), 18, _eng_filter == key))
 	col.add_child(fr)
+	var qe := LineEdit.new()
+	qe.placeholder_text = "Buscar engrama..."
+	qe.text = _eng_q
+	qe.custom_minimum_size = Vector2(0, 44)
+	qe.text_submitted.connect(func(t: String):
+		_eng_q = t.strip_edges().to_lower()
+		_eng_limit = 25
+		hud._refresh_inv())
+	qe.focus_exited.connect(func():
+		var t3 := qe.text.strip_edges().to_lower()
+		if t3 != _eng_q:
+			_eng_q = t3
+			_eng_limit = 25
+			hud._refresh_inv())
+	hud._kb(qe)
+	col.add_child(qe)
 	var lv := VBoxContainer.new()
 	lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lv.add_theme_constant_override("separation", 6)
@@ -199,6 +218,14 @@ func tab_engrams(body: HBoxContainer) -> void:
 		var state := "aprendido" if got else ("disponivel" if can else "bloqueado")
 		if _eng_filter != "todos" and state != _eng_filter:
 			continue
+		var nm1 := str(Data.items[id].name) if Data.items.has(id) else str(Data.structures[id].name)
+		if _eng_q != "" and not nm1.to_lower().contains(_eng_q):
+			continue
+		if shown >= _eng_limit:
+			lv.add_child(UIKit.button("Mostrar mais engramas", func():
+				_eng_limit += 30
+				hud._refresh_inv(), Vector2(0, 46), 18, true))
+			break
 		if int(e.lvl) != last_lvl:
 			last_lvl = int(e.lvl)
 			lv.add_child(UIKit.label("— Nível %d —" % last_lvl, 18, UIKit.C_DIM))

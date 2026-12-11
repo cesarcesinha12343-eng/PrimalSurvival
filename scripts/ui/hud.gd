@@ -79,6 +79,9 @@ var _chat_btn: Button
 var _cam_btn: Button
 var _log_rt: RichTextLabel
 var ext: HudExt
+var _craft_limit := 24
+var _craft_q := ""
+var _craft_le: LineEdit
 var _inv_cat := ""
 var _inv_q := ""
 var _inv_btns: Array = []
@@ -1068,6 +1071,12 @@ func _recipe_row_tex(rid: String, size: float) -> TextureRect:
 
 var _craft_cat := ""
 
+func _count_nodes(n: Node) -> int:
+	var c := 1
+	for ch in n.get_children():
+		c += _count_nodes(ch)
+	return c
+
 func _tab_craft() -> void:
 	var left := VBoxContainer.new()
 	left.custom_minimum_size = Vector2(560, 0)
@@ -1090,17 +1099,44 @@ func _tab_craft() -> void:
 		var cname: String = cn
 		chips.add_child(UIKit.button("Todos" if cname == "" else cname.capitalize(), func():
 			_craft_cat = cname
+			_craft_limit = 24
 			_refresh_inv(), Vector2(0, 44), 17, _craft_cat == cname))
 	left.add_child(chips)
+	# busca por nome + lista em páginas (antes desenhava centenas de linhas de uma vez e travava)
+	_craft_le = LineEdit.new()
+	_craft_le.placeholder_text = "Buscar receita ou engrama..."
+	_craft_le.text = _craft_q
+	_craft_le.custom_minimum_size = Vector2(0, 44)
+	_craft_le.add_theme_font_size_override("font_size", 18)
+	_craft_le.text_submitted.connect(func(t: String):
+		_craft_q = t.strip_edges().to_lower()
+		_craft_limit = 24
+		_refresh_inv())
+	_craft_le.focus_exited.connect(func():
+		var t2 := _craft_le.text.strip_edges().to_lower()
+		if t2 != _craft_q:
+			_craft_q = t2
+			_craft_limit = 24
+			_refresh_inv())
+	_kb(_craft_le)
+	left.add_child(_craft_le)
 	var lv := VBoxContainer.new()
 	lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lv.add_theme_constant_override("separation", 6)
 	var shown := false
+	var n_rows := 0
+	var more_rows := false
 	for r in Data.recipes:
 		if not pd.learned.has(r.id):
 			continue
 		if _craft_cat != "" and str(Data.items[str(r.out.keys()[0])].cat) != _craft_cat:
 			continue
+		if _craft_q != "" and not str(Data.items[str(r.out.keys()[0])].name).to_lower().contains(_craft_q):
+			continue
+		if n_rows >= _craft_limit:
+			more_rows = true
+			break
+		n_rows += 1
 		var rid: String = r.id
 		if sel_recipe == "":
 			sel_recipe = rid
@@ -1129,12 +1165,23 @@ func _tab_craft() -> void:
 			_refresh_inv())
 		lv.add_child(rb)
 		shown = true
-	# engramas ainda não aprendidos
+	if more_rows:
+		lv.add_child(UIKit.button("Mostrar mais receitas", func():
+			_craft_limit += 30
+			_refresh_inv(), Vector2(0, 46), 18, true))
+	# engramas ainda não aprendidos (só os próximos que dá para aprender, o resto na aba Engramas)
 	var ids := Data.engrams.keys()
 	ids.sort_custom(func(a, b): return int(Data.engrams[a].lvl) < int(Data.engrams[b].lvl))
 	var header_done := false
+	var n_eng := 0
 	for id in ids:
 		if pd.learned.has(id):
+			continue
+		if n_eng >= 8:
+			lv.add_child(UIKit.label("Mais engramas na aba Engramas.", 16, UIKit.C_DIM))
+			break
+		var nm0 := str(Data.items[id].name) if Data.items.has(id) else str(Data.structures[id].name)
+		if _craft_q != "" and not nm0.to_lower().contains(_craft_q):
 			continue
 		if _craft_cat != "":
 			var ecat := str(Data.items[id].cat) if Data.items.has(id) else "estrutura"
@@ -1143,8 +1190,9 @@ func _tab_craft() -> void:
 		if not header_done:
 			lv.add_child(UIKit.label("Engramas para aprender", 19, UIKit.C_DIM))
 			header_done = true
+		n_eng += 1
 		var e: Dictionary = Data.engrams[id]
-		var nm := str(Data.items[id].name) if Data.items.has(id) else str(Data.structures[id].name)
+		var nm := nm0
 		var er := HBoxContainer.new()
 		er.add_theme_constant_override("separation", 8)
 		er.add_child(UIKit.icon_rect(id if Data.items.has(id) else id, 44))

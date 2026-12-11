@@ -283,5 +283,18 @@ func _ready() -> void:
 	var q8: String = w.bots._chat_reply(lu2, "como voce esta")
 	_check(q8 != "" and not Dialogue.MAD.has(q8), "e voltam a conversar normalmente")
 	_check(Dialogue.GREET.size() + Dialogue.HOW.size() + Dialogue.NAME.size() + Dialogue.GAME.size() + Dialogue.OPEN.size() >= 55, "falas novas somadas às antigas")
+	# desempenho: listas em paginas (nao desenham centenas de linhas)
+	w.pd.eng_pts = 500
+	w.pd.lvl = 90
+	for id in Data.engrams.keys():
+		w.pd.learned[id] = true
+	var t0 := Time.get_ticks_msec()
+	h._craft_cat = ""
+	h._open_inv("craft")
+	var t_craft := Time.get_ticks_msec() - t0
+	t0 = Time.get_ticks_msec()
+	h._open_inv("engrams")
+	var t_eng := Time.get_ticks_msec() - t0
+	_check(h._count_nodes(h._inv_body) < 3000 and t_craft < 400 and t_eng < 400, "craft/engramas leves (%d nós, craft %d ms, engramas %d ms)" % [h._count_nodes(h._inv_body), t_craft, t_eng])
 	print("RESULTADO: ", "OK" if fails == 0 else "%d falha(s)" % fails)
 	get_tree().quit()
