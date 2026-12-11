@@ -296,5 +296,16 @@ func _ready() -> void:
 	h._open_inv("engrams")
 	var t_eng := Time.get_ticks_msec() - t0
 	_check(h._count_nodes(h._inv_body) < 3000 and t_craft < 400 and t_eng < 400, "craft/engramas leves (%d nós, craft %d ms, engramas %d ms)" % [h._count_nodes(h._inv_body), t_craft, t_eng])
+	# arvore derrubada nao pode reaparecer em pe depois do balanco
+	var ti := -1
+	for k in w.field.count:
+		if int(w.field.rtype[k]) <= 1 and w.field.alive[k] == 1 and w.field._near[k] != null:
+			ti = k
+			break
+	if ti >= 0:
+		w.field.shake(ti)
+		w.field.set_alive(ti, false)
+		await get_tree().create_timer(0.7).timeout
+		_check(w.field.bad_puts == 0 and not w.field._shaking.has(ti), "árvore derrubada não é redesenhada em pé depois do balanço")
 	print("RESULTADO: ", "OK" if fails == 0 else "%d falha(s)" % fails)
 	get_tree().quit()

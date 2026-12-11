@@ -67,7 +67,12 @@ func _xf(i: int, s_mul: float = 1.0) -> Transform3D:
 	var th: float = float(thin.get(i, 1.0))
 	return Transform3D(Basis(Vector3.UP, ryaw[i]).scaled(Vector3(th, 1.0, th) * rscale[i] * s_mul), rpos[i])
 
+var bad_puts := 0   # quantas vezes tentaram redesenhar em pé uma árvore já caída (deve ficar 0)
+
 func _put(i: int, b: Transform3D) -> void:
+	if alive[i] == 0:
+		bad_puts += 1
+		return
 	if _near[i] != null:
 		(_near[i][0] as MultiMesh).set_instance_transform(_near[i][1], b)
 	if _far[i] != null:
@@ -81,17 +86,20 @@ func shake(i: int) -> void:
 	var base := _xf(i)
 	var tw := create_tween()
 	tw.tween_method(func(v: float):
+		if alive[i] == 0:
+			return   # já caiu: não pode "ressuscitar" a árvore em pé (era o bug da árvore duplicada)
 		var ang := sin(v * PI * 4.0) * 0.07 * (1.0 - v)
 		var rot := Basis.from_euler(Vector3(ang, 0.0, ang * 0.7))
 		_put(i, Transform3D(rot * base.basis, base.origin)), 0.0, 1.0, 0.45)
 	tw.tween_callback(func():
 		_shaking.erase(i)
-		_put(i, _xf(i)))
+		if alive[i] == 1:
+			_put(i, _xf(i)))
 
 ## A cada batida a árvore afina; frac = quanto resta (1.0 inteira, 0.0 acabou).
 func thin_to(i: int, frac: float) -> void:
 	thin[i] = lerpf(0.6, 1.0, clampf(frac, 0.0, 1.0))
-	if not _shaking.has(i):
+	if alive[i] == 1 and not _shaking.has(i):
 		_put(i, _xf(i))
 
 ## Árvore CAI para longe de quem bateu, fica deitada um tempo e some (leve para o celular).
