@@ -19,6 +19,8 @@ static var _cache := {}
 static func resolve(id: String) -> String:
 	return str(GLB_ALIAS.get(id, id))
 # modelos que vieram com uma base de exposição colada: fração da altura (de baixo para cima) a recortar
+const HOLD_END := ["tapejara"]   # parado = último quadro da animação única (pousado)
+const PROC_FLY := ["tapejara"]   # voam mas o arquivo só traz a animação de pousar: a de voar é feita por código (ProcAnim)
 const ROT_FIX := {"triceratops": Vector3(-90, 0, 0)}
 const CUT_BASE := {}   # (o allosaurus novo, com esqueleto, não tem base de exposição)
 
@@ -369,6 +371,24 @@ static func _setup_skeletal(root: Node3D, m: Node3D, id: String) -> void:
 	if aps.is_empty():
 		return
 	var ap: AnimationPlayer = aps[0]
+	# animações feitas por código quando o modelo não traz (voar e morder): só giram ossos
+	var sk0: Skeleton3D = null
+	var sks0 := m.find_children("*", "Skeleton3D", true, false)
+	if not sks0.is_empty():
+		sk0 = sks0[0]
+	if sk0 != null:
+		var have := " ".join(Array(ap.get_animation_list())).to_lower()
+		var xf := Transform3D.IDENTITY
+		var nd: Node = sk0
+		while nd != null and nd != m:
+			if nd is Node3D:
+				xf = (nd as Node3D).transform * xf
+			nd = nd.get_parent()
+		var up := (xf.basis.inverse() * Vector3.UP).normalized()
+		if PROC_FLY.has(id) and have.find("fly") < 0:
+			ProcAnim.add_flap(ap, sk0, up)
+		if have.find("attack") < 0 and have.find("bite") < 0 and have.find("attk") < 0:
+			ProcAnim.add_bite(ap, sk0, up)
 	var names := PackedStringArray()
 	for a in ap.get_animation_list():
 		if a != "RESET":
@@ -379,9 +399,17 @@ static func _setup_skeletal(root: Node3D, m: Node3D, id: String) -> void:
 	for r in ROLE_WORDS:
 		roles[r] = _find_anim(names, r)
 	# um modelo com uma animação só (ciclo de andar): ela serve para andar e correr; parado = pose congelada
-	if names.size() == 1:
+	var real := PackedStringArray()
+	for nm0 in names:
+		if not nm0.begins_with("proc_"):
+			real.append(nm0)
+	var single := real.size() == 1
+	if single:
 		for r in ["walk", "run", "idle", "attack", "attack2", "roar", "hurt", "eat", "ko"]:
-			roles[r] = names[0]
+			if str(roles[r]) == "":
+				roles[r] = real[0]
+	root.set_meta("glb_single", single)
+	root.set_meta("glb_hold_end", HOLD_END.has(id))
 	var chain := {"walk": ["run", "idle"], "run": ["walk", "idle"], "idle": ["walk", "run"], "attack": ["attack2", "run", "walk"], "attack2": ["attack", "run", "walk"],
 		"roar": ["attack", "idle"], "hurt": ["idle"], "eat": ["idle"], "ko": ["idle"]}
 	for r in chain:
@@ -403,7 +431,7 @@ static func _setup_skeletal(root: Node3D, m: Node3D, id: String) -> void:
 	root.set_meta("glb_atk_len", clampf(alen, 0.9, 2.6))
 	root.set_meta("glb_atk_hit", 0.45)
 	# modelo SEM animação de ataque própria (só tem ciclo de andar): o ataque baixa a cabeça e o pescoço (ossos girando, sem esticar nada)
-	var real_atk := names.size() > 1 and str(roles["attack"]) != "" and str(roles["attack"]) != str(roles["walk"]) and str(roles["attack"]) != str(roles["run"]) and str(roles["attack"]) != str(roles["idle"])
+	var real_atk := ap.has_animation("proc_attack") or names.size() > 1 and str(roles["attack"]) != "" and str(roles["attack"]) != str(roles["walk"]) and str(roles["attack"]) != str(roles["run"]) and str(roles["attack"]) != str(roles["idle"])
 	if not real_atk:
 		var sks := m.find_children("*", "Skeleton3D", true, false)
 		if not sks.is_empty():
@@ -451,7 +479,7 @@ static func _play(root: Node3D, st: String, spd: float) -> void:
 	var nm: String = str(roles.get(role, ""))
 	if nm == "":
 		return
-	var single := ap.get_animation_list().size() <= 2
+	var single: bool = bool(root.get_meta("glb_single", false))
 	# velocidade da animação acompanha a velocidade do bicho; sem andar = pose parada
 	var sc := 1.0
 	if role == "walk":
@@ -467,7 +495,7 @@ static func _play(root: Node3D, st: String, spd: float) -> void:
 		root.set_meta("glb_role", role)
 		ap.play(nm, 0.2, sc if sc > 0.0 else 1.0)
 		if still:
-			ap.seek(0.0, true)
+			ap.seek(ap.get_animation(nm).length - 0.01 if bool(root.get_meta("glb_hold_end", false)) else 0.0, true)
 			ap.pause()
 	elif sc > 0.0 and not ap.is_playing() and role in ANIM_LOOP:
 		ap.play(nm, 0.2, sc)

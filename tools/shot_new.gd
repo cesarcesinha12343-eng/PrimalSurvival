@@ -22,13 +22,25 @@ func _ready() -> void:
 		z -= (8.5 if OS.get_environment("CAMD") == "" else 5.0)
 	var cam := Camera3D.new(); cam.fov = 40; add_child(cam)
 	var mid := z * 0.5 + 4.0
-	cam.look_at_from_position(Vector3(abs(z) * 0.3 + (float(OS.get_environment("CAMD")) if OS.get_environment("CAMD") != "" else 9.0), 3.0, mid), Vector3(0, 1.8, mid), Vector3.UP)
+	if OS.get_environment("VIEW") == "front":
+		var zc: float = (ms[0] as Node3D).position.z
+		cam.look_at_from_position(Vector3(0, 3.0, zc - (float(OS.get_environment("CAMD")) if OS.get_environment("CAMD") != "" else 12.0)), Vector3(0, 1.8, zc), Vector3.UP)
+	else:
+		cam.look_at_from_position(Vector3(abs(z) * 0.3 + (float(OS.get_environment("CAMD")) if OS.get_environment("CAMD") != "" else 9.0), 3.0, mid), Vector3(0, 1.8, mid), Vector3.UP)
 	cam.make_current()
-	for i in 70:
+	for i in (int(OS.get_environment("FRAMES")) if OS.get_environment("FRAMES") != "" else 70):
 		for m in ms:
 			if OS.get_environment("ATK") != "":
 				m.set_meta("glb_atk", float(OS.get_environment("ATK")))
 			GlbModel.animate(m, st, spd, i * 0.016, i * 0.1)
 		await get_tree().process_frame
+	if OS.get_environment("SEEK") != "":
+		for m in ms:
+			if m.has_meta("glb_ap"):
+				var ap: AnimationPlayer = m.get_meta("glb_ap")
+				ap.pause()
+				ap.seek(float(OS.get_environment("SEEK")), true)
+		for i in 3:
+			await get_tree().process_frame
 	get_viewport().get_texture().get_image().save_png(OS.get_environment("SHOT") if OS.get_environment("SHOT") != "" else "/tmp/new.png")
 	get_tree().quit()

@@ -676,3 +676,11 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - **Triceratops novo** entrou: de pé (`ROT_FIX`), tamanho certo (a conta do tamanho tinha um piso que quebrava modelos pequenos) e mede o esqueleto no 1º quadro da animação.
 - **Ícones:** 64 itens que estavam sem foto agora têm (selas novas renderizadas do modelo 3D; armas, poções, roupas, munição e sementes desenhadas com `tools/draw_icons.py`). Nome do item inteiro quando não há foto (`UIKit.short_name`).
 - Dinos antigos (sem esqueleto) continuam com a animação antiga até chegarem modelos novos.
+
+
+## v7.6 (A: animações feitas por código nos dinos com esqueleto)
+- `scripts/voxel/proc_anim.gd` (`ProcAnim`): cria animações GIRANDO ossos (nada de esticar a malha), com os eixos descobertos pela geometria do esqueleto, então serve para qualquer modelo. Parte da pose do 1º quadro da animação do arquivo (ex.: asas abertas).
+  - **Voar (`proc_fly`)**: asas batem (ombro, cotovelo, pulso com atraso, corpo sobe e desce). Usado no **Tapejara** (o arquivo só trazia a animação de pousar; ela virou a pose parada, pousada).
+  - **Morder (`proc_attack`)**: abre a boca devagar, fecha rápido (dano em 45%), pescoço e cabeça baixam. Usado em quem tem osso de mandíbula e não traz ataque: **Allosaurus, Raptor, Tapejara**.
+  - Triceratops (sem osso de mandíbula) continua baixando a cabeça (`HeadDip`).
+- `tools/shot_new.gd` agora aceita `SEEK=<segundos>` (foto num ponto da animação), `VIEW=front` (de frente) e `ATK`.
