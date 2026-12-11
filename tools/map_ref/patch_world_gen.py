@@ -5,6 +5,9 @@ meta = json.load(open(sys.argv[1]))
 danger = {"LITORAL": 1, "CAMPO": 2, "SEQUOIA": 3, "PANTANO": 3, "MONTANHA": 3, "NEVE": 4, "PICOS": 5, "VULCAO": 5}
 ids = {"LITORAL": 1, "CAMPO": 2, "SEQUOIA": 3, "PANTANO": 4, "MONTANHA": 5, "NEVE": 6, "PICOS": 8, "VULCAO": 9}
 z = meta["zones"]
+for _nm in list(z):
+    if not z[_nm]:
+        z[_nm] = z["CAMPO"][:3]      # zona sem lugar neste mapa: usa campos para o jogo não quebrar
 def vec(l): return "[" + ", ".join("Vector3(%d, %d, %d)" % (a, b, c) for a, b, c in l) + "]"
 L = ["const ZONES := {"]
 for nm in ["LITORAL", "CAMPO", "SEQUOIA", "PANTANO", "MONTANHA", "NEVE"]:

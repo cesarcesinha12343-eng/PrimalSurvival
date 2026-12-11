@@ -663,3 +663,8 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Duplicado removido: meu `docs/PROMPT_CONTINUAR.md` (já existe `docs/PROMPT_NOVA_CONVERSA.md`).
 - Duas IAs corrigiram o mesmo bug da árvore (D e G); no código só existe uma lógica (`resource_field.gd`, guarda contra a árvore cortada "ressuscitar"). OK.
 - Selas só para bicho com modelo .glb (antes saíam selas de dinos escondidos); ícones das selas do rinoceronte lanoso e do pterodáctilo criados.
+
+## v4.5 (C, celular): mapas refeitos pelas fotos do dono
+- O dono mandou 4 fotos (1 The Island, 2 Fjordur, 3 Valguero, 4 Ragnarok). Ficou assim: The Island = foto 1 (a versão antiga usava o pergaminho, que é da RAGNAROK); Ragnarok = pergaminho; Fjordur = foto 2; Valguero = foto 3. Classificadores em `tools/map_ref/classify_refs.py`. Sequoias (Redwood) voltaram (zona SEQUOIA e árvores gigantes).
+- PEDIDO NOVO: CAVERNA = BURACO PARA BAIXO (não portal). Pendência para a tarefa C/G. Foto de como está hoje: `tools/map_ref/refs/caverna_atual.jpg`.
+- Prompt para continuar em conversa nova: `docs/PROMPT_NOVA_CONVERSA_MAPA.md`.

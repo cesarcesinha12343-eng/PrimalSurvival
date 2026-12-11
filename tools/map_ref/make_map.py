@@ -7,17 +7,19 @@ from PIL import Image
 from scipy import ndimage as ndi
 from classify import classify
 from classify118 import classify118
+from classify_refs import classify_island, classify_fjordur, classify_valguero
 
 CELL = 2.0
 N = 1460
+REFS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "refs")
 ISLAND_W_M = 1000.0
 # nome, caixa na imagem (x0,y0,x1,y1), cantos de corte (bordas coladas em outro mapa), posição no mundo (x,z em metros do canto sup. esq.)
 GEO = {}
 ISLANDS = [
-    ("The Island", None, (), (170, 110)),
-    ("Fjordur", (610, 0, 1200, 445), ("l", "b"), (1750, 150)),
-    ("Valguero", (0, 445, 610, 960), ("r", "t"), (170, 1590)),
-    ("Ragnarok", (610, 445, 1200, 960), ("l", "t"), (1750, 1520)),
+    ("The Island", "island", (), (170, 110)),
+    ("Fjordur", "fjordur", (), (1750, 150)),
+    ("Valguero", "valguero", (), (170, 1560)),
+    ("Ragnarok", "parch", (), (1750, 1500)),
 ]
 REL = np.array([0, 1.5, 9, 3.5, 20, 52, 34, 7, 13, 70, 76], float)   # relevo alvo por bioma
 
@@ -66,7 +68,6 @@ def build_island(cls, rng):
     h = np.where(land, h, sea_floor)
     bio = cls.copy()
     mask8 = (bio == 8)
-    bio[mask8] = 2      # sem sequoias gigantes (pedido do usuário): vira floresta normal; a zona de fauna continua
     # bioma final por altura
     bio[land & (h > 50) & (bio != 9) & (bio != 10)] = 5
     bio[land & (h > 30) & (h <= 50) & ((bio == 2) | (bio == 7) | (bio == 4))] = 6
@@ -86,23 +87,15 @@ def main(src, outdir):
     meta = {"islands": [], "N": N, "cell": CELL}
     allcells = {}
     for name, box, cuts, (wx, wz) in ISLANDS:
-        if box is None:
+        if box == "parch":
             c = cls_island.copy()
+        elif box == "island":
+            c = classify_island(REFS + "/the_island.jpg")
+        elif box == "fjordur":
+            c = classify_fjordur(REFS + "/fjordur.jpg")
         else:
-            x0, y0, x1, y1 = box
-            c = cls_all[y0:y1, x0:x1].copy()
-        # bordas coladas em outro mapa: a terra some aos poucos com uma costa irregular (ruído), sem corte reto
-        hh, ww = c.shape
-        dcut = np.full((hh, ww), 9999.0)
-        yy0, xx0 = np.mgrid[0:hh, 0:ww]
-        if "r" in cuts: dcut = np.minimum(dcut, ww - 1 - xx0)
-        if "l" in cuts: dcut = np.minimum(dcut, xx0)
-        if "b" in cuts: dcut = np.minimum(dcut, hh - 1 - yy0)
-        if "t" in cuts: dcut = np.minimum(dcut, yy0)
-        nz = ndi.gaussian_filter(rng.standard_normal((hh, ww)), 9)
-        nz = (nz - nz.min()) / (nz.max() - nz.min())
-        keep = smoothstep(4, 70, dcut) > (0.15 + 0.7 * nz) * 0.9
-        c[~keep] = 0
+            c = classify_valguero(REFS + "/valguero.jpg")
+        c_full_h, c_full_w = c.shape
         ys, xs = np.where(c != 0)
         bx0, bx1, by0, by1 = xs.min() - 6, xs.max() + 7, ys.min() - 6, ys.max() + 7
         c = c[max(by0, 0):by1, max(bx0, 0):bx1]
@@ -110,6 +103,12 @@ def main(src, outdir):
         nw, nh = int(round(c.shape[1] * scale)), int(round(c.shape[0] * scale))
         cs = np.asarray(Image.fromarray(c).resize((nw, nh), Image.NEAREST))
         cs = ndi.median_filter(cs, size=3)
+        if name == "The Island":
+            yy_, xx_ = np.mgrid[0:cs.shape[0], 0:cs.shape[1]]
+            # floresta de sequoias (Redwood) no sudoeste, como no ARK
+            la = (yy_) / cs.shape[0]
+            ell = (((yy_ / cs.shape[0]) * 100 - 66) / 16.0) ** 2 + (((xx_ / cs.shape[1]) * 100 - 26) / 14.0) ** 2 < 1.0
+            cs = np.where(ell & ((cs == 2) | (cs == 7)), 8, cs).astype(np.uint8)
         h, bio, volc, din, dout, m8 = build_island(cs, rng)
         cx0, cz0 = int(wx / CELL), int(wz / CELL)
         sl = (slice(cz0, cz0 + nh), slice(cx0, cx0 + nw))
@@ -118,14 +117,13 @@ def main(src, outdir):
         M8[sl] = m8
         # lat/lon do ARK (0 a 100) -> metros do nosso mundo
         bxc, byc = max(bx0, 0), max(by0, 0)
-        if box is None:
+        if box == "parch":
             pxa, pxb = 17.5, 10.05           # grade do pergaminho: lon 10 em x=118, 10,05 px por unidade
             pza, pzb = 119 - 10 * 9.96, 9.96   # lat 10 em y=119
             qx0, qy0 = 0, 0
         else:
-            qx0, qy0 = x0, y0
-            pxa, pxb = 0.0, (x1 - x0) / 100.0      # relativo ao recorte do quadrante
-            pza, pzb = 0.0, (y1 - y0) / 100.0
+            pxa, pxb = 0.0, c_full_w / 100.0      # a foto inteira vai de 0 a 100
+            pza, pzb = 0.0, c_full_h / 100.0
         gx_ = wx + (pxa - bxc) * scale * CELL
         gxs = pxb * scale * CELL
         gz_ = wz + (pza - byc) * scale * CELL
