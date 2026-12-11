@@ -6,7 +6,8 @@ Uso: python3 tools/shrink_glb.py assets/modelos            (reescreve os .glb no
 import sys, struct, json, glob, io, os
 from PIL import Image
 
-def shrink(path):
+def shrink(path, sizes=None):
+    sizes = sizes or {'color': 1024, 'mr': 256, 'normal': 512, 'occ': 256, 'emis': 512}
     d = open(path, 'rb').read()
     magic, ver, total = struct.unpack('<4sII', d[:12])
     jl, jt = struct.unpack('<I4s', d[12:20])
@@ -17,12 +18,12 @@ def shrink(path):
     roles = {}
     for m in j.get('materials', []):
         pbr = m.get('pbrMetallicRoughness', {})
-        for key, size in (('baseColorTexture', 1024),):
+        for key, size in (('baseColorTexture', sizes['color']),):
             if key in pbr: roles[pbr[key]['index']] = size
-        if 'metallicRoughnessTexture' in pbr: roles.setdefault(pbr['metallicRoughnessTexture']['index'], 256)
-        if 'normalTexture' in m: roles.setdefault(m['normalTexture']['index'], 512)
-        if 'occlusionTexture' in m: roles.setdefault(m['occlusionTexture']['index'], 256)
-        if 'emissiveTexture' in m: roles.setdefault(m['emissiveTexture']['index'], 512)
+        if 'metallicRoughnessTexture' in pbr: roles.setdefault(pbr['metallicRoughnessTexture']['index'], sizes['mr'])
+        if 'normalTexture' in m: roles.setdefault(m['normalTexture']['index'], sizes['normal'])
+        if 'occlusionTexture' in m: roles.setdefault(m['occlusionTexture']['index'], sizes['occ'])
+        if 'emissiveTexture' in m: roles.setdefault(m['emissiveTexture']['index'], sizes['emis'])
     img_size = {}
     for ti, t in enumerate(j.get('textures', [])):
         if 'source' in t and ti in roles:
@@ -32,7 +33,7 @@ def shrink(path):
         bv = j['bufferViews'][im['bufferView']]
         raw = binc[bv.get('byteOffset', 0): bv.get('byteOffset', 0) + bv['byteLength']]
         img = Image.open(io.BytesIO(raw)); img.load()
-        target = img_size.get(ii, 512)
+        target = img_size.get(ii, sizes['normal'])
         if max(img.size) > target:
             r = target / max(img.size)
             img = img.resize((max(1, round(img.width*r)), max(1, round(img.height*r))), Image.LANCZOS)

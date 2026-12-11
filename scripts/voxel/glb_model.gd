@@ -6,7 +6,7 @@ extends RefCounted
 ## Se o .glb não existir, devolve null (o jogo usa o dino antigo, nunca quebra).
 
 # giro extra por espécie (graus), caso a cabeça saia para o lado errado: preencher conferindo as fotos
-const YAW_FIX := {"stegosaurus": 180.0, "spinosaurus": 180.0, "tylosaurus": 180.0, "microraptor": 90.0, "pteranodon": 90.0, "tapejara": 90.0, "wyvern_ice": 90.0, "pterodactyl": -90.0, "meganeura": -90.0, "wyvern_poison": 90.0, "plesiosaurus": -90.0, "shonisaurus": -90.0}
+const YAW_FIX := {"stegosaurus": 180.0, "spinosaurus": 180.0, "tylosaurus": 180.0, "microraptor": 90.0, "pteranodon": 90.0, "tapejara": 270.0, "wyvern_ice": 90.0, "pterodactyl": -90.0, "meganeura": -90.0, "wyvern_poison": 90.0, "plesiosaurus": -90.0, "shonisaurus": -90.0}
 # espécies sem .glb próprio usam o modelo realista PARECIDO (nunca mais o dino de blocos)
 const GLB_ALIAS := {"dodo": "terror_bird", "archaeopteryx": "microraptor", "pegomastax": "compy", "oviraptor": "ornitholestes",
 	"gallimimus": "eoraptor", "pachy": "troodon", "kentrosaurus": "stegosaurus", "megalosaurus": "ceratosaurus", "velonasaur": "deinonychus",
@@ -19,7 +19,7 @@ static var _cache := {}
 static func resolve(id: String) -> String:
 	return str(GLB_ALIAS.get(id, id))
 # modelos que vieram com uma base de exposição colada: fração da altura (de baixo para cima) a recortar
-const CUT_BASE := {"allosaurus": 0.075}
+const CUT_BASE := {}   # (o allosaurus novo, com esqueleto, não tem base de exposição)
 
 static func has(id: String) -> bool:
 	id = resolve(id)
@@ -81,10 +81,19 @@ static func _load_scene(path: String) -> Node3D:
 static func _verts(n: Node, xf: Transform3D, out: PackedVector3Array) -> void:
 	if n is MeshInstance3D and (n as MeshInstance3D).mesh:
 		var mesh: Mesh = (n as MeshInstance3D).mesh
+		var mxf := xf
+		if (n as MeshInstance3D).skin != null:
+			mxf = xf * (n as Node3D).transform.affine_inverse()   # malha com esqueleto: o Godot ignora a posição do próprio MeshInstance3D
+		var smi := n as MeshInstance3D
+		var sk: Skeleton3D = smi.get_node_or_null(smi.skeleton) as Skeleton3D if smi.skin != null else null
+		if sk != null:
+			for v in _skinned_verts(smi, sk):
+				out.append(mxf * v)
+			return
 		for s in mesh.get_surface_count():
 			var arr: Array = mesh.surface_get_arrays(s)
 			for v in (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array):
-				out.append(xf * v)
+				out.append(mxf * v)
 	for c in n.get_children():
 		var t := xf
 		if c is Node3D:
@@ -145,6 +154,8 @@ static func build(id: String, length: float, shadows: bool) -> Node3D:
 	# o giro é em torno do centro: reposiciona o modelo dentro de "inner" antes de escalar
 	inner.position = Vector3.ZERO
 	_shadows(m, shadows)
+	_setup_skeletal(root, m, id)
+	_limit_textures(m, int(TEX_MAX.get(str(GameSession.settings.quality), 0)))
 	# o animador antigo precisa destes dois dicionários (vazios = não faz nada)
 	root.set_meta("pivots", {})
 	root.set_meta("rest", {})
@@ -161,7 +172,7 @@ static func _shadows(n: Node, on: bool) -> void:
 
 ## Liga a animação por vértices (pernas, cauda, cabeça, asas...). Chame logo depois do build, com a linha da espécie.
 static func configure(root: Node3D, def: Dictionary) -> void:
-	if root == null or not root.has_meta("glb_inner"):
+	if root == null or not root.has_meta("glb_inner") or root.has_meta("glb_ap"):
 		return
 	var inner: Node3D = root.get_meta("glb_inner")
 	if inner.get_child_count() == 0:
@@ -175,6 +186,9 @@ static func configure(root: Node3D, def: Dictionary) -> void:
 ## Movimento simples do corpo inteiro enquanto não há ossos: balança ao andar, respira parado.
 static func animate(root: Node3D, st: String, spd: float, t: float, phase: float) -> void:
 	if not root.has_meta("glb_inner"):
+		return
+	if root.has_meta("glb_ap"):
+		_play(root, st, spd)
 		return
 	var inner: Node3D = root.get_meta("glb_inner")
 	var h: float = float(root.get_meta("glb_height", 1.0))
@@ -301,3 +315,215 @@ static func make_saddle(fit: Dictionary, style: Dictionary = {}) -> Node3D:
 	root.position = fit.pos
 	root.rotation.x = float(fit.pitch)
 	return root
+
+
+## ---- DINOS COM ESQUELETO E ANIMAÇÃO PRONTA (modelos novos) ----
+## Cada "papel" (parado, andar, correr, atacar...) procura uma animação do arquivo pelo nome. Se faltar, usa a mais parecida.
+## [palavras que precisa ter, palavras que não pode ter]
+const ROLE_WORDS := {
+	"idle": [["idle"], ["add", "eating", "hurt", "up", "additive", "idle2", "swim", "death", "holo", "victory", "torpid"]],
+	"walk": [["slowwalk", "walk", "move-fwd", "move_"], ["limp", "turn", "run", "fly", "slow_", "_l", "_r"]],
+	"run": [["run", "jog", "charge-fwd", "fly"], ["turn", "limp"]],
+	"attack": [["attack-tusk-jab", "bite", "attk", "attack", "jab"], ["additive", "tail", "devour", "camera", "_in", "_out", "attack2", "attack3"]],
+	"attack2": [["attack_tail", "tailwhip", "attack2", "foot-stomp", "biterip", "attack3", "stomp"], ["additive", "camera", "_in", "_out", "devour"]],
+	"roar": [["roar", "call", "snort", "victory", "shake", "startled"], ["idle", "camera", "_in", "_out"]],
+	"hurt": [["hurt", "stunreact", "hitreact", "fall"], ["additive", "camera", "toup", "tohurt"]],
+	"eat": [["graze", "eating", "eat"], ["_add", "low", "additive", "tyrannosaurus", "torpid"]],
+	"ko": [["torpid", "death", "fall"], ["in", "out", "idle", "eat", "camera"]],
+}
+const ANIM_LOOP := ["idle", "walk", "run", "eat"]
+# tamanho máximo da textura por qualidade (0 = textura cheia: o modo ALTO nunca diminui)
+const TEX_MAX := {"batata": 256, "muito_leve": 256, "leve": 512, "medio": 1024, "alto": 0}
+static var _tex_cache := {}
+
+static func _find_anim(names: PackedStringArray, role: String) -> String:
+	var spec: Array = ROLE_WORDS[role]
+	for w in spec[0]:
+		var best := ""
+		for nm in names:
+			var l := nm.to_lower()
+			if l.find(w) < 0 or l == "reset":
+				continue
+			var bad := false
+			for x in spec[1]:
+				if l.find(x) >= 0 and not (str(w).find(x) >= 0):
+					bad = true
+					break
+			if bad:
+				continue
+			if best == "" or nm.length() < best.length():
+				best = nm
+		if best != "":
+			return best
+	return ""
+
+## Procura o AnimationPlayer do modelo e escolhe a animação de cada papel. Modelos sem esqueleto (os antigos) não são mexidos.
+static func _setup_skeletal(root: Node3D, m: Node3D, id: String) -> void:
+	var aps := m.find_children("*", "AnimationPlayer", true, false)
+	if aps.is_empty():
+		return
+	var ap: AnimationPlayer = aps[0]
+	var names := PackedStringArray()
+	for a in ap.get_animation_list():
+		if a != "RESET":
+			names.append(a)
+	if names.is_empty():
+		return
+	var roles := {}
+	for r in ROLE_WORDS:
+		roles[r] = _find_anim(names, r)
+	# um modelo com uma animação só (ciclo de andar): ela serve para andar e correr; parado = pose congelada
+	if names.size() == 1:
+		for r in ["walk", "run", "idle", "attack", "attack2", "roar", "hurt", "eat", "ko"]:
+			roles[r] = names[0]
+	var chain := {"walk": ["run", "idle"], "run": ["walk", "idle"], "idle": ["walk", "run"], "attack": ["attack2", "run", "walk"], "attack2": ["attack", "run", "walk"],
+		"roar": ["attack", "idle"], "hurt": ["idle"], "eat": ["idle"], "ko": ["idle"]}
+	for r in chain:
+		if str(roles[r]) == "":
+			for f in chain[r]:
+				if str(roles[f]) != "":
+					roles[r] = roles[f]
+					break
+	for nm in names:
+		var an := ap.get_animation(nm)
+		var looped := false
+		for r in ANIM_LOOP:
+			if roles[r] == nm:
+				looped = true
+		an.loop_mode = Animation.LOOP_LINEAR if (looped or names.size() == 1) else Animation.LOOP_NONE
+	root.set_meta("glb_ap", ap)
+	root.set_meta("glb_roles", roles)
+	root.set_meta("glb_role", "")
+	# malha com esqueleto pode ser "cortada" por achar que está fora da tela: caixa grande
+	for mi in m.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (mi as MeshInstance3D).mesh
+		if mesh != null:
+			(mi as MeshInstance3D).extra_cull_margin = maxf(mesh.get_aabb().get_longest_axis_size(), 1.0)
+			(mi as MeshInstance3D).ignore_occlusion_culling = true
+
+## Escolhe a animação pelo estado do bicho (st) e a velocidade (spd).
+static func _play(root: Node3D, st: String, spd: float) -> void:
+	var ap: AnimationPlayer = root.get_meta("glb_ap")
+	if ap == null or not is_instance_valid(ap):
+		return
+	var roles: Dictionary = root.get_meta("glb_roles")
+	var role := "idle"
+	match st:
+		"walk", "swim": role = "walk" if spd > 0.12 else "idle"
+		"run", "fly": role = "run" if spd > 0.12 or st == "fly" else "idle"
+		"attack": role = "attack" if int(root.get_meta("glb_alt", 0)) == 0 else "attack2"
+		"roar": role = "roar"
+		"hurt": role = "hurt"
+		"eat": role = "eat"
+		"ko", "dead", "sleep", "rest": role = "ko"
+		_: role = "walk" if spd > 0.12 else "idle"
+	if role == "walk" and spd > 4.5 and str(roles["run"]) != "":
+		role = "run"
+	var cur: String = root.get_meta("glb_role")
+	var nm: String = str(roles.get(role, ""))
+	if nm == "":
+		return
+	var single := ap.get_animation_list().size() <= 2
+	# velocidade da animação acompanha a velocidade do bicho; sem andar = pose parada
+	var sc := 1.0
+	if role == "walk":
+		sc = clampf(spd / 2.2, 0.55, 1.6)
+	elif role == "run":
+		sc = clampf(spd / 5.5, 0.7, 1.6)
+	var still := (role == "idle" and single) or (role == "ko" and nm == str(roles["idle"]) and single)
+	if still:
+		sc = 0.0
+	if cur != role:
+		if cur == "attack" or cur == "attack2":
+			root.set_meta("glb_alt", 1 - int(root.get_meta("glb_alt", 0)))
+		root.set_meta("glb_role", role)
+		ap.play(nm, 0.2, sc if sc > 0.0 else 1.0)
+		if still:
+			ap.seek(0.0, true)
+			ap.pause()
+	elif sc > 0.0 and not ap.is_playing() and role in ANIM_LOOP:
+		ap.play(nm, 0.2, sc)
+	if sc > 0.0:
+		ap.speed_scale = sc
+
+## Diminui as texturas do modelo para o modo de qualidade (batata/leve/médio). maxs = 0: não mexe (modo Alto).
+static func _limit_textures(n: Node, maxs: int) -> void:
+	if maxs <= 0:
+		return
+	if n is MeshInstance3D:
+		var mi := n as MeshInstance3D
+		if mi.mesh != null:
+			for si in mi.mesh.get_surface_count():
+				var mat := mi.get_surface_override_material(si)
+				if mat == null:
+					mat = mi.mesh.surface_get_material(si)
+				if mat is StandardMaterial3D:
+					var nm := (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
+					nm.albedo_texture = _small_tex(nm.albedo_texture, maxs)
+					nm.normal_texture = _small_tex(nm.normal_texture, maxs / 2)
+					nm.roughness_texture = _small_tex(nm.roughness_texture, maxs / 2)
+					nm.metallic_texture = _small_tex(nm.metallic_texture, maxs / 2)
+					nm.ao_texture = _small_tex(nm.ao_texture, maxs / 2)
+					nm.emission_texture = _small_tex(nm.emission_texture, maxs / 2)
+					mi.set_surface_override_material(si, nm)
+	for c in n.get_children():
+		_limit_textures(c, maxs)
+
+static func _small_tex(t: Texture2D, maxs: int) -> Texture2D:
+	if t == null or maxs < 16:
+		return t
+	var key := "%d_%d" % [t.get_instance_id(), maxs]
+	if _tex_cache.has(key):
+		return _tex_cache[key]
+	var out: Texture2D = t
+	if maxi(t.get_width(), t.get_height()) > maxs:
+		var img := t.get_image()
+		if img != null:
+			if img.is_compressed():
+				img.decompress()
+			if not img.is_compressed():
+				var r := float(maxs) / float(maxi(img.get_width(), img.get_height()))
+				img.resize(maxi(1, int(img.get_width() * r)), maxi(1, int(img.get_height() * r)), Image.INTERPOLATE_LANCZOS)
+				img.generate_mipmaps()
+				out = ImageTexture.create_from_image(img)
+	_tex_cache[key] = out
+	return out
+
+
+static var _skin_cache := {}
+
+## Vértices de uma malha com esqueleto, JÁ NA POSE em que ela aparece (o Godot não usa os vértices crus). Fica guardado por malha.
+static func _skinned_verts(mi: MeshInstance3D, sk: Skeleton3D) -> PackedVector3Array:
+	var key := mi.mesh.get_instance_id()
+	if _skin_cache.has(key):
+		return _skin_cache[key]
+	var skin := mi.skin
+	var xf := []
+	for b in skin.get_bind_count():
+		var bi := skin.get_bind_bone(b)
+		if bi < 0:
+			bi = sk.find_bone(skin.get_bind_name(b))
+		xf.append(sk.get_bone_global_pose(bi) * skin.get_bind_pose(b) if bi >= 0 else Transform3D.IDENTITY)
+	var res := PackedVector3Array()
+	for si in mi.mesh.get_surface_count():
+		var arr: Array = mi.mesh.surface_get_arrays(si)
+		var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var bn = arr[Mesh.ARRAY_BONES]
+		var wt = arr[Mesh.ARRAY_WEIGHTS]
+		if bn == null or wt == null or (bn as PackedInt32Array).is_empty():
+			res.append_array(vs)
+			continue
+		var per: int = int((bn as PackedInt32Array).size() / maxi(vs.size(), 1))
+		for v in vs.size():
+			var acc := Vector3.ZERO
+			var tw := 0.0
+			for k in per:
+				var w: float = wt[v * per + k]
+				if w > 0.0:
+					var bi: int = bn[v * per + k]
+					if bi < xf.size():
+						acc += (xf[bi] as Transform3D) * vs[v] * w
+						tw += w
+			res.append(acc / tw if tw > 0.0 else vs[v])
+	_skin_cache[key] = res
+	return res
