@@ -39,5 +39,26 @@ func _ready() -> void:
 	w.player.global_position = r.org + Vector3(0, 8.6, 12.5)
 	await _hold(80)
 	_check(w.caves.inside == -1 and w.player.global_position.y > -50.0, "saiu pela escada (y=%.1f)" % w.player.global_position.y)
+	# fauna: cada ilha com os bichos dela (os da outra ilha aparecem bem menos)
+	var cnt := {"I_na_I": 0, "I_na_V": 0, "V_na_V": 0, "V_na_I": 0}
+	var species_v := {}
+	var species_i := {}
+	for rid in w.recs:
+		var rc: Dictionary = w.recs[rid]
+		var isl: String = w.island_at(rc.pos.x, rc.pos.z, 0.0)
+		var bs: String = str(rc.sid).trim_prefix("alfa_").trim_prefix("tek_")
+		if isl == "Valguero":
+			species_v[bs] = true
+		elif isl == "The Island":
+			species_i[bs] = true
+		if not World.FAUNA_PREF.has(bs):
+			continue
+		var pf: String = World.FAUNA_PREF[bs]
+		if pf == "I" and isl == "The Island": cnt.I_na_I += 1
+		elif pf == "I" and isl == "Valguero": cnt.I_na_V += 1
+		elif pf == "V" and isl == "Valguero": cnt.V_na_V += 1
+		elif pf == "V" and isl == "The Island": cnt.V_na_I += 1
+	print("  fauna: ", cnt, " espécies Island=", species_i.size(), " Valguero=", species_v.size())
+	_check(cnt.I_na_I > cnt.I_na_V * 2 and cnt.V_na_V > cnt.V_na_I * 2, "cada ilha tem mais dos bichos dela")
 	print("RESULTADO: ", "OK" if fails == 0 else "FALHOU")
 	get_tree().quit()

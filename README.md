@@ -785,3 +785,10 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 ## v8.2 (C): titanoboas e artefatos nas cavernas
 - Ao descer: 2 titanoboas no chão da caverna (somem ao sair) e o artefato no fundo (10 artefatos `art_*`; volta a aparecer se você não tiver um). Duas cavernas novas na The Island: Lava e Brejo. Teste: `tests/test_cave_boss.tscn`.
 - Broodmãe = Astuto + Caçador + Imenso. FALTA: modelo .glb de aranha (não existe no projeto) e a luta do chefe.
+
+
+## v5.3 (C, celular): Valguero pelas fotos do PDF + bichos diferentes por ilha
+- Fotos da Valguero no PDF (conferido olhando todas as páginas): cânion de mesas brancas/cinza com topo verde e cachoeiras (22, 29, 120, 124), vale laranja (88, 113), colinas verdes com falésia escura e torre (16, 18, 92, 114), mapa (123, `refs/valguero.jpg`). A foto 122 é da Fjordur.
+- `make_map.py` (Valguero): rocha cinza do oeste/sudoeste vira mesa em degraus de 9 m com topo verde (campo) sobre vale laranja mais baixo.
+- `World.FAUNA_PREF`: cada ilha tem os bichos dela (The Island: spino, titanoboa, diplodoco, ptera, dodo, stego...; Valguero: anquilo, terizino, mamute, direwolf, alossauro, megatério...). Na outra ilha só 22% da chance. Teste em `tests/test_caves_obelisks.tscn`.
+- Falta Valguero: cachoeiras nas mesas, rio amarelo, torre/ruínas, textura de rocha clara nas falésias.

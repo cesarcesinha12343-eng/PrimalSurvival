@@ -53,6 +53,23 @@ def build_island(cls, rng, name_hint=""):
         ridge = (1.0 - np.abs(n1)) ** 2
         core = smoothstep(0, 150, dm)
         h += mw * (14 + 66 * core * (0.3 + 0.7 * ridge)) * land * (1.0 if name_hint == "The Island" else 0.75)
+    mesa_top = np.zeros(cls.shape, bool)
+    if name_hint == "Valguero":
+        # cânions de mesas (fotos 120/124/22/29): rocha cinza do oeste/sudoeste vira mesa em degraus com topo verde; vale laranja mais baixo
+        Hh, Ww = cls.shape
+        yy, xx = np.mgrid[0:Hh, 0:Ww]
+        wmask = (xx < 0.60 * Ww) & (yy > 0.38 * Hh)
+        h = np.where((cls == 4) & wmask & land, h * 0.35, h)
+        mesa = ndi.gaussian_filter(((cls == 6) & wmask).astype(float), 2.2)
+        mesa_n = smoothstep(0.22, 0.65, mesa)
+        n2 = fbm(cls.shape, rng, (30, 12), (1.0, 0.5))
+        raw = np.clip(mesa_n * 36 + n2 * 2.0, 0, None)
+        step = 9.0
+        q = np.floor(raw / step)
+        fr = raw / step - q
+        terr = (q + smoothstep(0.80, 1.0, fr)) * step
+        h += terr * land
+        mesa_top = land & wmask & (terr > 16)
     # vulcões: manchas grandes de vulcânico/lava
     volc = []
     lab, n = ndi.label((cls == 9) | (cls == 10))
@@ -129,6 +146,8 @@ def build_island(cls, rng, name_hint=""):
     snow_h = 80 if rich else 50
     bio[land & (h > snow_h) & (bio != 9) & (bio != 10)] = 5
     bio[land & (h > 30) & (h <= snow_h) & ((bio == 2) | (bio == 7) | (bio == 4))] = 6
+    if name_hint == "Valguero":
+        bio[mesa_top & (bio != 5)] = 7      # topo das mesas verde (campo)
     if rich:
         bio[volc_zone & land] = 9
         bio[crater & land] = 10 if False else 9

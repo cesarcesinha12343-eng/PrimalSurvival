@@ -258,6 +258,25 @@ func spawn_rec(sid: String, lv: int, pos: Vector3, zone: String) -> Dictionary:
 	_next_rid += 1
 	return r
 
+## Bichos preferidos de cada ilha (como no ARK): "I" = The Island, "V" = Valguero. Na outra ilha eles aparecem bem menos.
+const FAUNA_PREF := {
+	"spinosaurus": "I", "titanoboa": "I", "diplodocus": "I", "brontosaurus": "I", "pteranodon": "I", "tapejara": "I", "baryonyx": "I", "pterodactyl": "I",
+	"meganeura": "I", "dodo": "I", "terror_bird": "I", "stegosaurus": "I", "parasaur": "I", "dilophosaur": "I", "compy": "I", "ornitholestes": "I", "eoraptor": "I",
+	"ankylosaurus": "V", "therizinosaur": "V", "megatherium": "V", "ground_sloth": "V", "paraceratherium": "V", "direwolf": "V", "mammoth": "V", "woolly_rhino": "V",
+	"deinonychus": "V", "allosaurus": "V", "carcharodontosaurus": "V", "nodosaurus": "V", "kosmoceratops": "V", "einiosaurus": "V", "pachyrhinosaurus": "V",
+	"yutyrannus": "V", "ceratosaurus": "V", "centrosaurus": "V", "deinocheirus": "V", "gallimimus": "V", "iguanodon": "V", "smilodon": "V"}
+
+## Chance (0 a 1) de um bicho aparecer nesta ilha: o da ilha dele 100%, o da outra ilha só 22%.
+func _fauna_chance(sid: String, p: Vector3) -> float:
+	var isl := island_at(p.x, p.z, 0.0)
+	if isl != "The Island" and isl != "Valguero":
+		return 1.0
+	var base := sid.trim_prefix("alfa_").trim_prefix("tek_")
+	if not FAUNA_PREF.has(base):
+		return 1.0
+	var want: String = FAUNA_PREF[base]
+	return 1.0 if (want == "I") == (isl == "The Island") else 0.22
+
 func _spawn_in_zone(zone: String, allow_near: bool) -> void:
 	var sid := _pick_species(zone)
 	if sid == "":
@@ -265,6 +284,8 @@ func _spawn_in_zone(zone: String, allow_near: bool) -> void:
 	var d: Dictionary = Data.species[sid]
 	var p := gen.random_in_zone(rng, zone, bool(d.flying))
 	if p.x < 0.0:
+		return
+	if rng.randf() > _fauna_chance(sid, p):
 		return
 	if not allow_near and Vector2(p.x - player.global_position.x, p.z - player.global_position.z).length() < 130.0:
 		return
