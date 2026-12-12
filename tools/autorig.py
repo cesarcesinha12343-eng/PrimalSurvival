@@ -12,8 +12,8 @@ import shrink_glb
 
 # hinge = articulacao da mandibula (z,y), tip = ponta do focinho na linha da boca (z,y)
 CFG = {
-    "ceratosaurus": dict(hinge=(0.68, 0.40), tip=(0.97, 0.41), head=(0.55, 0.50), neck=[(0.36, 0.38), (0.48, 0.46)]),
-    "carcharodontosaurus": dict(hinge=(0.62, 0.285), tip=(0.95, 0.275), close=17, head=(0.52, 0.36), neck=[(0.34, 0.25), (0.45, 0.32)]),
+    "ceratosaurus": dict(pivot=(0.62, 0.34), hinge=(0.68, 0.40), tip=(0.97, 0.41), head=(0.55, 0.50), neck=[(0.36, 0.38), (0.48, 0.46)]),
+    "carcharodontosaurus": dict(pivot=(0.55, 0.22), hinge=(0.62, 0.285), tip=(0.95, 0.275), close=17, head=(0.52, 0.36), neck=[(0.34, 0.25), (0.45, 0.32)]),
     "deinonychus": dict(hinge=(0.70, 0.17), tip=(0.94, 0.18), head=(0.58, 0.28), neck=[(0.36, 0.2), (0.48, 0.25)]),
     "dilophosaur": dict(hinge=(0.66, 0.50), tip=(0.94, 0.455), head=(0.56, 0.56), neck=[(0.36, 0.4), (0.48, 0.5)]),
     "utahraptor": dict(hinge=(0.70, 0.29), tip=(0.95, 0.26), close=24, head=(0.58, 0.33), neck=[(0.36, 0.22), (0.48, 0.28)]),
@@ -23,6 +23,8 @@ CFG = {
     "ornitholestes": dict(hinge=(0.70, 0.475), tip=(0.94, 0.515), head=(0.60, 0.55), neck=[(0.42, 0.35), (0.52, 0.45)]),
     "feathered_raptor": dict(hinge=(0.72, 0.335), tip=(0.94, 0.335), head=(0.62, 0.40), neck=[(0.42, 0.28), (0.52, 0.35)]),
     "therizinosaur": dict(hinge=(0.72, 0.75), tip=(0.94, 0.73), head=(0.62, 0.80), neck=[(0.5, 0.55), (0.58, 0.7)]),
+    "carnotaurus": dict(hinge=(0.64, 0.40), tip=(0.90, 0.49), pivot=(0.58, 0.36), close=4, head=(0.52, 0.5), neck=[(0.34, 0.36), (0.45, 0.45)]),
+    "spinosaurus": dict(hinge=(0.70, 0.14), tip=(0.94, 0.095), pivot=(0.62, 0.08), head=(0.55, 0.15), neck=[(0.34, 0.1), (0.46, 0.13)]),
     "tarbosaurus": dict(close=20, hinge=(0.72, 0.40), tip=(0.95, 0.425), head=(0.60, 0.47), neck=[(0.38, 0.32), (0.50, 0.40)]),
 }
 
