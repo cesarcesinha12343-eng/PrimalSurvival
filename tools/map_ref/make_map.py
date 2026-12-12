@@ -168,7 +168,10 @@ def main(src, outdir):
         cs = np.asarray(Image.fromarray(c).resize((nw, nh), Image.NEAREST))
         cs = ndi.median_filter(cs, size=3)
         if name == "The Island":
-            basin = cs == 4
+            Hh, Ww = cs.shape
+            win = np.zeros(cs.shape, bool)
+            win[int(0.36 * Hh):int(0.64 * Hh), int(0.20 * Ww):int(0.58 * Ww)] = True      # lat 36-64, lon 20-58: a bacia do meio
+            basin = ndi.binary_closing((cs == 4) & win, iterations=6)                    # junta os pedaços marrons da bacia
             ring = (ndi.distance_transform_edt(~basin) < max(6, int(0.045 * cs.shape[1]))) & ((cs == 2) | (cs == 7) | (cs == 4))
             cs = np.where(ring, 8, cs).astype(np.uint8)    # a bacia marrom do MEIO da ilha e a mata ao redor = Redwood
         h, bio, volc, din, dout, m8 = build_island(cs, rng, name)

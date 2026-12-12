@@ -754,3 +754,10 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 ## v7.12 — carnotaurus e spinosaurus com esqueleto (14 no total)
 - Ajuste manual: carnotaurus (cabeça curta, mandíbula articula bem atrás) e spinosaurus (linha da boca baixa, pescoço mais baixo). Verificados em foto (boca fechada/aberta, ataque).
 - Faltam: eoraptor, therizinosaur, terror_bird e os quadrúpedes.
+
+
+## v5.2 (C, celular): árvores diferentes por região (The Island e Valguero)
+- Corrigido: as sequoias gigantes da Redwood eram desenhadas como árvore comum (`v % 9`). Agora o número da árvore vale direto (`resource_field.model_name`).
+- 5 árvores novas (`smooth_props.gd`): acácia (16), bétula (17), oliveira (18), cerejeira rosa (19), selva alta (20).
+- `WorldGen._regional_tree`: The Island = selva alta no sul, savana de acácia no leste, mata fria/bétula no noroeste; Valguero = taiga ao norte, oliveiras nos campos do leste, acácias e árvores secas no oeste/cânions; bosques de cerejeira em manchas raras.
+- Redwood agora só na bacia grande do meio (antes aparecia em manchas pelo mapa todo). Cânions laranja só no oeste da Valguero.

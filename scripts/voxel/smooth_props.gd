@@ -285,6 +285,47 @@ static func mesh(model: String) -> Mesh:
 			var a := TAU * float(k) / 3.0
 			tube(b, Vector3(0, th2 * 0.5, 0), Vector3(cos(a) * 3.0, th2 * 0.5 + 3.0, sin(a) * 3.0), 0.5, 0.2, 5, Color(0.42, 0.22, 0.14), Color(0.42, 0.22, 0.14), false)
 		m = _finish(b)
+	elif base == "tree_u0":   # acácia de savana (copa achatada)
+		tube(b, Vector3(0, -0.4, 0), Vector3(0.9, 4.6, 0), 0.42, 0.26, 6, bark2, bark)
+		tube(b, Vector3(0.9, 4.0, 0), Vector3(-1.6, 6.0, 0.4), 0.2, 0.1, 5, bark2, bark, false)
+		var ac := Color(0.56, 0.68, 0.2)
+		blob(b, Vector3(0.9, 5.4, 0), Vector3(3.6, 0.9, 3.4), ac.lightened(0.2), ac.darkened(0.3), seg, rings, 0.12, 71)
+		blob(b, Vector3(-1.8, 6.4, 0.4), Vector3(2.6, 0.8, 2.4), ac.lightened(0.15), ac.darkened(0.3), seg, rings, 0.12, 72)
+		m = _finish(b)
+	elif base == "tree_b0":   # bétula (tronco branco)
+		var wh := Color(0.92, 0.92, 0.86)
+		tube(b, Vector3(0, -0.4, 0), Vector3(0.15, 7.0, 0), 0.3, 0.16, 6, wh.darkened(0.15), wh)
+		var bg := Color(0.62, 0.8, 0.28)
+		for k in 4:
+			blob(b, Vector3(sin(float(k) * 1.9) * 0.9, 4.6 + float(k), cos(float(k) * 1.9) * 0.9), Vector3(1.5, 1.3, 1.5), bg.lightened(0.2), bg.darkened(0.25), seg, rings, 0.12, 80 + k)
+		m = _finish(b)
+	elif base == "tree_w0":   # oliveira (tronco torto, copa cinza-esverdeada)
+		var gr := Color(0.5, 0.35, 0.22)
+		tube(b, Vector3(0, -0.4, 0), Vector3(0.6, 2.4, 0), 0.6, 0.4, 6, gr.darkened(0.25), gr)
+		tube(b, Vector3(0.6, 2.2, 0), Vector3(-0.5, 4.2, 0.4), 0.4, 0.22, 6, gr.darkened(0.25), gr)
+		var ol := Color(0.52, 0.62, 0.38)
+		for k in 3:
+			blob(b, Vector3(cos(float(k) * 2.1) * 1.3 - 0.3, 4.6 + 0.4 * float(k % 2), sin(float(k) * 2.1) * 1.3), Vector3(2.0, 1.4, 2.0), ol.lightened(0.2), ol.darkened(0.3), seg, rings, 0.14, 90 + k)
+		m = _finish(b)
+	elif base == "tree_r0":   # cerejeira (copa rosa)
+		tube(b, Vector3(0, -0.4, 0), Vector3(0.1, 4.6, 0), 0.4, 0.22, 6, bark2, bark)
+		var pk := Color(1.0, 0.68, 0.8)
+		for k in 5:
+			var a3 := TAU * float(k) / 5.0
+			blob(b, Vector3(cos(a3) * 1.6, 5.0 + 0.6 * float(k % 2), sin(a3) * 1.6), Vector3(1.9, 1.5, 1.9), pk.lightened(0.2), pk.darkened(0.22), seg, rings, 0.14, 100 + k)
+		blob(b, Vector3(0, 6.4, 0), Vector3(2.0, 1.4, 2.0), pk.lightened(0.25), pk.darkened(0.15), seg, rings, 0.14, 106)
+		m = _finish(b)
+	elif base == "tree_j0":   # árvore de selva alta (raízes grandes, copa larga e escura)
+		tube(b, Vector3(0, -0.6, 0), Vector3(0.2, 9.5, 0), 0.95, 0.45, 7, bark2, bark)
+		for k in 3:
+			var a4 := TAU * float(k) / 3.0 + 0.4
+			tube(b, Vector3(cos(a4) * 1.7, -0.4, sin(a4) * 1.7), Vector3(cos(a4) * 0.4, 2.4, sin(a4) * 0.4), 0.3, 0.12, 5, bark2, bark, false)
+		var jg := Color(0.16, 0.52, 0.2)
+		for k in 4:
+			var a5 := TAU * float(k) / 4.0
+			blob(b, Vector3(cos(a5) * 2.6, 10.0 + 0.6 * float(k % 2), sin(a5) * 2.6), Vector3(3.2, 2.0, 3.2), jg.lightened(0.18), jg.darkened(0.32), seg, rings, 0.12, 110 + k)
+		blob(b, Vector3(0, 11.8, 0), Vector3(3.4, 2.0, 3.4), jg.lightened(0.22), jg.darkened(0.25), seg, rings, 0.12, 120)
+		m = _finish(b)
 	elif base == "tree_d0":
 		var dead := Color(0.5, 0.45, 0.4)
 		tube(b, Vector3(0, -0.5, 0), Vector3(0.2, 6.5, 0), 0.5, 0.2, 6, dead.darkened(0.2), dead)
