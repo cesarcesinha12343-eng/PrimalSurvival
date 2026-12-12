@@ -243,6 +243,12 @@ static func mesh(model: String) -> Mesh:
 			var ctr := Vector3(cos(a) * rr, h + 1.2 + 0.7 * float(k % 2) + (1.6 if k == 4 else 0.0), sin(a) * rr)
 			blob(b, ctr, Vector3(3.0, 2.5, 3.0) * (1.0 - 0.06 * float(k % 3)), g.lightened(0.18), g.darkened(0.3), seg, rings, 0.12, v * 7 + k)
 		m = _finish(b)
+	elif base.begins_with("tree_o"):   # árvore de outono da Fjordur (laranja / vermelha)
+		var og := Color(0.95, 0.56, 0.12) if base.ends_with("0") else Color(0.82, 0.24, 0.1)
+		tube(b, Vector3(0, -0.4, 0), Vector3(0, 5.0, 0), 0.45, 0.24, 6, bark2, bark)
+		for k in 3:
+			blob(b, Vector3(0.9 if k == 0 else (-0.9 if k == 1 else 0.0), 5.2 + 1.3 * float(k), 0), Vector3(2.1, 1.9, 2.1), og.lightened(0.12), og.darkened(0.3), seg, rings, 0.14, 90 + k)
+		m = _finish(b)
 	elif base.begins_with("tree_c"):
 		var v2 := int(base.right(1))
 		var dg := Color(0.14, 0.45, 0.25) if v2 == 0 else Color(0.2, 0.5, 0.3)

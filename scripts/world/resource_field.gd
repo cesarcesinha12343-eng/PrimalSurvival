@@ -26,7 +26,7 @@ var _flat := PackedFloat32Array()
 
 func model_name(t: int, v: int) -> String:
 	match t:
-		0: return WorldGen.TREE_MODELS[v % 9]
+		0: return WorldGen.TREE_MODELS[v if v >= 12 else v % 9]   # 12+ = árvores da Fjordur
 		1: return ROCK_MODELS[v % 3]
 		2: return BUSH_MODELS[v % 4]
 	return FERN_MODELS[v % 2]

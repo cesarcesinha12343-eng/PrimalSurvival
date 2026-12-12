@@ -450,6 +450,8 @@ static func grass_arrays(job: Job) -> void:
 		var b := gen.biome_at(x, z)
 		if b != WorldGen.Biome.FOREST and b != WorldGen.Biome.PLATEAU and b != WorldGen.Biome.SWAMP:
 			continue
+		if b == WorldGen.Biome.PLATEAU and x >= 1750.0 and x < 2250.0 and z >= 150.0 and z < 1150.0:
+			continue   # Fjordur: chão dourado sem capim verde
 		var h := gen.height_at(x, z)
 		if h < 0.4 or gen.slope_at(x, z) > 0.8:
 			continue
