@@ -713,3 +713,9 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Auto-rig aplicado (boca com mandíbula, andar/correr/morder por ossos): tarbosaurus, carnotaurus, yutyrannus, baryonyx, spinosaurus. `tools/autorig.py` acha a linha da boca sozinho (`auto_cfg`).
 - Ceratosaurus e carcharodontosaurus: linha da boca errada no automático (precisam de CFG manual em `tools/autorig.py`) → continuam com o modelo antigo.
 - Próximo: ajustar esses 2 e fazer as outras categorias (herbívoros, aquáticos, aves).
+
+## v7.9 — Auto-rig: 14 carnívoros bípedes com mandíbula (boca abre/fecha por osso)
+- Feito (boca verificada em fotos): tarbosaurus, carnotaurus, yutyrannus, baryonyx, spinosaurus, ceratosaurus, carcharodontosaurus, deinonychus, dilophosaur, utahraptor, troodon, compy, ornitholestes, feathered_raptor.
+- `tools/autorig.py`: linha da boca por modelo em `CFG` (achada com `tools/shot_head.gd`, foto lateral com grade); `close` fecha boca que já vinha aberta; interior da boca escuro (sem "gengiva" rosa).
+- Fora por enquanto (voltaram ao modelo antigo): eoraptor, therizinosaur, terror_bird (bico em gancho). Falta: quadrúpedes (anquilossauro, ceratopsídeos…), pescoçudos, aquáticos, voadores.
+- Aviso: existe `scripts/voxel/glb_rig.gd` (outra IA, runtime) ainda sem uso no jogo; não misturar com este auto-rig.

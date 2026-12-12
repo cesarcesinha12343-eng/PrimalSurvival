@@ -6,7 +6,7 @@ func _ready() -> void:
 	var ids: PackedStringArray = (OS.get_environment("IDS") if OS.get_environment("IDS") != "" else "rex").split(" ")
 	var st := OS.get_environment("ST") if OS.get_environment("ST") != "" else "walk"
 	var spd := float(OS.get_environment("SPD")) if OS.get_environment("SPD") != "" else 2.5
-	get_window().size = Vector2i(1800, 420)
+	get_window().size = Vector2i(1800, 420) if OS.get_environment("BIG") == "" else Vector2i(3600, 840)
 	var env := Environment.new(); env.background_mode = Environment.BG_COLOR; env.background_color = Color(0.62, 0.74, 0.86)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.ambient_light_color = Color(0.75, 0.75, 0.78)
 	var we := WorldEnvironment.new(); we.environment = env; add_child(we)

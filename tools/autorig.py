@@ -12,6 +12,17 @@ import shrink_glb
 
 # hinge = articulacao da mandibula (z,y), tip = ponta do focinho na linha da boca (z,y)
 CFG = {
+    "ceratosaurus": dict(hinge=(0.68, 0.40), tip=(0.97, 0.41), head=(0.55, 0.50), neck=[(0.36, 0.38), (0.48, 0.46)]),
+    "carcharodontosaurus": dict(hinge=(0.62, 0.285), tip=(0.95, 0.275), close=14, head=(0.52, 0.36), neck=[(0.34, 0.25), (0.45, 0.32)]),
+    "deinonychus": dict(hinge=(0.70, 0.17), tip=(0.94, 0.18), head=(0.58, 0.28), neck=[(0.36, 0.2), (0.48, 0.25)]),
+    "dilophosaur": dict(hinge=(0.66, 0.50), tip=(0.94, 0.455), head=(0.56, 0.56), neck=[(0.36, 0.4), (0.48, 0.5)]),
+    "utahraptor": dict(hinge=(0.70, 0.29), tip=(0.95, 0.26), close=18, head=(0.58, 0.33), neck=[(0.36, 0.22), (0.48, 0.28)]),
+    "troodon": dict(hinge=(0.72, 0.615), tip=(0.94, 0.635), head=(0.60, 0.72), neck=[(0.40, 0.5), (0.52, 0.62)]),
+    "compy": dict(hinge=(0.68, 0.69), tip=(0.94, 0.685), close=15, head=(0.62, 0.74), neck=[(0.5, 0.45), (0.58, 0.6)]),
+    "eoraptor": dict(hinge=(0.62, 0.50), tip=(0.93, 0.47), close=5, head=(0.55, 0.55), neck=[(0.40, 0.42), (0.48, 0.5)]),
+    "ornitholestes": dict(hinge=(0.70, 0.475), tip=(0.94, 0.515), head=(0.60, 0.55), neck=[(0.42, 0.35), (0.52, 0.45)]),
+    "feathered_raptor": dict(hinge=(0.72, 0.335), tip=(0.94, 0.335), head=(0.62, 0.40), neck=[(0.42, 0.28), (0.52, 0.35)]),
+    "therizinosaur": dict(hinge=(0.72, 0.75), tip=(0.94, 0.73), head=(0.62, 0.80), neck=[(0.5, 0.55), (0.58, 0.7)]),
     "tarbosaurus": dict(hinge=(0.72, 0.40), tip=(0.95, 0.425), head=(0.60, 0.47), neck=[(0.38, 0.32), (0.50, 0.40)]),
 }
 
@@ -92,15 +103,15 @@ def build(name):
     d = P[:, 1] - ly(z)
     inh = z > Hz - 0.02
     jaw_hard = (d < 0) & (z > Hz + 0.03) & (P[:, 1] > Hy - 0.25)
-    wj = np.where((d < 0) & (P[:, 1] > Hy - 0.28), smooth(Hz - 0.03, Hz + 0.10, z), 0.0) * inh
+    wj = np.where(d < 0, smooth(Hz - 0.03, Hz + 0.10, z), 0.0) * inh
     # tudo que era 'head'/'neck2' abaixo da linha passa para a mandibula
     keep = 1 - wj
     hs = W[:, idx['head']] + W[:, idx['neck2']] * 0  # so o peso da cabeca vira mandibula
     W[:, idx['jaw']] = W[:, idx['head']] * wj
     W[:, idx['head']] *= keep
     # ---- corta os triangulos que cruzam a linha da boca (so na ponta, onde os pesos sao duros) ----
-    jt = jaw_hard[I]
-    mixed = jt.any(1) & ~jt.all(1)
+    dd = d[I]
+    mixed = (dd.min(1) < 0) & (dd.max(1) >= 0)
     cen = P[I].mean(1)
     drop = mixed & (cen[:, 2] > Hz + 0.04)
     Ik = I[~drop]
@@ -110,7 +121,11 @@ def build(name):
     for a, bb, cc in Ik:
         for e in ((a, bb), (bb, cc), (cc, a)):
             cnt[tuple(sorted(e))] += 1
-    edges = [e for e, n in cnt.items() if n == 1 and all(abs(d[v]) < 0.08 and z[v] > Hz + 0.03 for v in e)]
+    dedges = set()
+    for a, bb, cc in I[drop]:
+        for e in ((a, bb), (bb, cc), (cc, a)):
+            dedges.add(tuple(sorted(e)))
+    edges = [e for e, n in cnt.items() if n == 1 and e in dedges and all(abs(d[v]) < 0.08 and z[v] > Hz + 0.03 for v in e)]
     # apice no meio da boca
     ap = np.array([0.0, Hy, Hz + 0.04])
     cap_v = [ap, ap.copy()]; cap_w = [None, None]
@@ -131,6 +146,14 @@ def build(name):
             va = newv(P[a], np.array([0, 1.0, 0]), wjaw); vb = newv(P[bb], np.array([0, 1.0, 0]), wjaw)
             ci += [lo_i, va, vb]
     print(name, 'tris cortados', int(drop.sum()), 'bordas', len(edges))
+    close = np.radians(c.get('close', 0))
+    def rot(p, w):
+        if close == 0: return p
+        dz = p[..., 2] - Hz; dy = p[..., 1] - Hy; a = close * w
+        q = p.copy(); q[..., 2] = Hz + np.cos(a) * dz - np.sin(a) * dy; q[..., 1] = Hy + np.sin(a) * dz + np.cos(a) * dy
+        return q
+    if close:
+        P = rot(P, W[:, idx['jaw']]); cp = [rot(np.array(p), 1.0 if np.allclose(cw[i], wjaw) else 0.0) for i, p in enumerate(cp)]
     # ---- escreve o glb ----
     Wn = W / np.maximum(W.sum(1, keepdims=True), 1e-9)
     order = np.argsort(-Wn, axis=1)[:, :4]
@@ -168,7 +191,7 @@ def build(name):
     prims = [prim0]
     # material escuro da boca
     j.setdefault('materials', [])
-    j['materials'].append({'name': 'boca', 'doubleSided': True, 'pbrMetallicRoughness': {'baseColorFactor': [0.30, 0.04, 0.05, 1], 'metallicFactor': 0, 'roughnessFactor': 0.9}})
+    j['materials'].append({'name': 'boca', 'doubleSided': True, 'pbrMetallicRoughness': {'baseColorFactor': [0.035, 0.012, 0.012, 1], 'metallicFactor': 0, 'roughnessFactor': 0.9}})
     if cp:
         B = {}
         B['POSITION'] = push(np.array(cp, f32), 5126, 'VEC3', 34962)
