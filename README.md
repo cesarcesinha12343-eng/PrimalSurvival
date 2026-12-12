@@ -702,3 +702,10 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - `tools/autorig.py <id>`: corta a boca na linha dos lábios, mandíbula vira osso separado, interior da boca escuro (teto/piso), ossos de cauda/coluna/pescoço/cabeça/pernas. Original guardado em `tools/orig/`.
 - `ProcAnim.add_rigged` (parado/andar/correr) + `add_bite` (abre a boca devagar, fecha rápido): só giram ossos, nada estica. `GlbModel._setup_skeletal` cria o AnimationPlayer sozinho para modelos do auto-rig.
 - Feito: tarbosaurus (verificado em fotos). Falta: carnotaurus, ceratosaurus, yutyrannus, baryonyx, spinosaurus, carcharodontosaurus e as outras categorias (precisa ajustar CFG de cada um).
+
+
+## v4.9 (C, celular): Valguero com relevo e lagos; areia corrigida
+- Valguero: cadeia de montanhas nevada ao norte, lago grande no centro (fundo até ~6 m), canyons do oeste/sudoeste com relevo, lagos menores com leito e margem. Mesma regra da The Island (`rich` em `make_map.py`).
+- Corrigido: a areia aparecia em todo lugar baixo; agora só no mar (12 m) e junto de rios/lagos (3,5 m).
+- Mundo abre em 2,4 s (`test_load_time`); teste do jogo e das cavernas OK.
+- Falta na Valguero: cavernas/obeliscos já valem (gerados por `meta.json`); faltam rio amarelo ao sul do lago, cânions laranja de verdade (cor), conferir com a foto 123 do PDF.
