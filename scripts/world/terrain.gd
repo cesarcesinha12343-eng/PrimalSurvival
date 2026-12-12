@@ -355,7 +355,10 @@ static func _vcol(gen: WorldGen, gi: int, gj: int, h: float, nrm: Vector3) -> Co
 		var ci := clampi(gi + o[0], 0, N - 1)
 		var cj := clampi(gj + o[1], 0, N - 1)
 		var k := cj * N + ci
-		acc += _base_col(gen.bio[k], gen.hgt[k])
+		var bk := _base_col(gen.bio[k], gen.hgt[k])
+		if gen.bio[k] == WorldGen.Biome.PLATEAU and ci < N / 2 and cj >= N / 2:
+			bk = bk.lerp(Color(0.74, 0.44, 0.22), 0.8)   # cânions laranja da Valguero (sudoeste)
+		acc += bk
 	var c := Color(acc.r * 0.25, acc.g * 0.25, acc.b * 0.25, 1.0)
 	var bc := gen.bio[clampi(gj, 0, N - 1) * N + clampi(gi, 0, N - 1)]
 	if bc != WorldGen.Biome.SEA and bc != WorldGen.Biome.BEACH and bc != WorldGen.Biome.SWAMP:

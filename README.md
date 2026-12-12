@@ -735,3 +735,8 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - `tools/map_ref/fjordur.py` desenha a Fjordur ponto a ponto por `refs/fjordur_hd.jpg` (foto 110 do PDF). Conferido: altura, bioma e zonas das outras ilhas ficaram iguais.
 - Para refazer o mapa: `make_map.py composite_4_mapas.png /tmp/out` -> `fjordur.py /tmp/out` -> `patch_world_gen.py /tmp/out/meta.json` -> `bake_world.gd -- /tmp/out/island_base.raw`.
 - **Bug achado (não corrigido nas outras ilhas, falta o dono autorizar):** `resource_field.gd` fazia `v % 9` nas árvores, então as sequoias gigantes (v 9, 10) e árvores mortas (11) nunca aparecem (viram árvore comum). A Fjordur usa índices 12+.
+
+## v5.1 (C, celular): ilhas pequenas com nome e cânions laranja
+- Nomes no mapa (aparecem quando a área é descoberta): Ilha dos Carnívoros (nordeste, "Dead Island") e Ilha dos Herbívoros (sudeste, lat 84-90 lon 85-90), conferido em ark.wiki.gg. As 2 ilhotas do noroeste/oeste ficam como "Ilhota do Noroeste/Oeste" (sem nome oficial). Lista em `WorldGen.SMALL_ISLANDS`.
+- Valguero: planaltos do sudoeste ficam laranja (cânions), em `terrain.gd`.
+- Falta C: cachoeiras, cerejeiras, planalto de cascatas, deserto, castelos/aldeia, texturas de árvore/pedra, rio amarelo da Valguero, Fjordur e Ragnarok.

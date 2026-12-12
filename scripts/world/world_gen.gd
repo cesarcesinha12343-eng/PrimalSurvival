@@ -473,6 +473,14 @@ func gen_resources() -> PackedFloat32Array:
 			out.append_array([2.0, float(i % 4), x2, h2, z2, a, 1.1])
 	return out
 
+## Ilhas pequenas da The Island (nome, lat, lon do ARK). Conferido em ark.wiki.gg: Herbívoros = sudeste (84-90, 85-90); Carnívoros ("Dead Island") = nordeste.
+const SMALL_ISLANDS := [["Ilha dos Carnívoros", 11.0, 90.0], ["Ilha dos Herbívoros", 88.0, 88.0], ["Ilhota do Noroeste", 7.0, 5.0], ["Ilhota do Oeste", 18.0, 3.0]]
+
+static func small_island_pos(i: int) -> Vector3:
+	var si: Array = SMALL_ISLANDS[i]
+	var g: Array = GEO["The Island"]
+	return Vector3(float(g[0]) + float(si[2]) * float(g[1]), 0.0, float(g[2]) + float(si[1]) * float(g[3]))
+
 ## Posição do mundo -> {ilha, lat, lon} no estilo do ARK (0 a 100). Devolve ilha "" se estiver no oceano.
 func geo_of(x: float, z: float) -> Dictionary:
 	var best := ""

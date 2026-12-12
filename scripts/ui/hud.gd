@@ -1664,6 +1664,15 @@ func draw_map(c: Control, full: bool) -> void:
 				var zp: Vector2 = to_px.call(Vector3(cc.x, 0, cc.y))
 				var fs := 13 if zn.begins_with("CAVERNA") else 16
 				c.draw_string(ThemeDB.fallback_font, zp + Vector2(-30, 4), str(zl[zn]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 1, 1, 0.85))
+	if full:
+		for si in WorldGen.SMALL_ISLANDS.size():
+			var sp := WorldGen.small_island_pos(si)
+			if world.is_fog_revealed(int(sp.x / world.FOG_CELL), int(sp.z / world.FOG_CELL)):
+				var sn := str(WorldGen.SMALL_ISLANDS[si][0])
+				var stw := ThemeDB.fallback_font.get_string_size(sn, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+				var spx: Vector2 = to_px.call(sp)
+				c.draw_string(ThemeDB.fallback_font, spx + Vector2(-stw * 0.5 + 1, 21), sn, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0, 0, 0, 0.8))
+				c.draw_string(ThemeDB.fallback_font, spx + Vector2(-stw * 0.5, 20), sn, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 0.95, 0.7))
 	var mk := world.get_map_markers()
 	for p in mk.tamed:
 		c.draw_circle(to_px.call(p), 4.0, Color(0.4, 1.0, 0.4))
