@@ -719,3 +719,4 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - `tools/autorig.py`: linha da boca por modelo em `CFG` (achada com `tools/shot_head.gd`, foto lateral com grade); `close` fecha boca que já vinha aberta; interior da boca escuro (sem "gengiva" rosa).
 - Fora por enquanto (voltaram ao modelo antigo): eoraptor, therizinosaur, terror_bird (bico em gancho). Falta: quadrúpedes (anquilossauro, ceratopsídeos…), pescoçudos, aquáticos, voadores.
 - Aviso: existe `scripts/voxel/glb_rig.gd` (outra IA, runtime) ainda sem uso no jogo; não misturar com este auto-rig.
+- v7.9b: ceratosaurus ataca com CABEÇADA (chifre) — `HEADBUTT` em glb_model.gd + `add_bite(..., butt=true)`. Therizinosaur (ataca com garras) fica para quando o auto-rig ganhar ossos de braço (ataque de garra).

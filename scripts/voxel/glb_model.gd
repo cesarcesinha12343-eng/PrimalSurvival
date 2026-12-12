@@ -20,6 +20,7 @@ static func resolve(id: String) -> String:
 	return str(GLB_ALIAS.get(id, id))
 # modelos que vieram com uma base de exposição colada: fração da altura (de baixo para cima) a recortar
 const HOLD_END := ["tapejara"]   # parado = último quadro da animação única (pousado)
+const HEADBUTT := ["ceratosaurus"]   # atacam com a cabeça (chifre): cabeçada em vez de mordida
 const PROC_FLY := ["tapejara"]   # voam mas o arquivo só traz a animação de pousar: a de voar é feita por código (ProcAnim)
 const ROT_FIX := {"triceratops": Vector3(-90, 0, 0)}
 const CUT_BASE := {}   # (o allosaurus novo, com esqueleto, não tem base de exposição)
@@ -384,7 +385,7 @@ static func _setup_skeletal(root: Node3D, m: Node3D, id: String) -> void:
 			nd0 = nd0.get_parent()
 		var up0 := (xf0.basis.inverse() * Vector3.UP).normalized()
 		ProcAnim.add_rigged(apn, sk_r[0] as Skeleton3D, up0)
-		ProcAnim.add_bite(apn, sk_r[0] as Skeleton3D, up0)
+		ProcAnim.add_bite(apn, sk_r[0] as Skeleton3D, up0, "proc_attack", 1.3, HEADBUTT.has(id))
 		aps = [apn]
 	var ap: AnimationPlayer = aps[0]
 	# animações feitas por código quando o modelo não traz (voar e morder): só giram ossos
