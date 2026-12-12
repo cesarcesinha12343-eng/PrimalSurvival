@@ -769,3 +769,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 ## v7.14 — Auto-rig: mais 5 quadrúpedes (25 dinos/animais com esqueleto)
 - woolly_rhino, paraceratherium, direwolf, smilodon, cave_bear (modo `quad`, sem mandíbula; ataque = cabeça/pescoço). Conferidos em foto (andar + ataque).
 - Total com esqueleto próprio: 25. Ainda antigos: eoraptor, therizinosaur, terror_bird, pescoçudos, aquáticos, voadores, iguanodon etc.
+
+## v7.15 — Correção do andar (pernas "lâmina")
+- Quadrúpedes: passo mais curto (`cfg` quad em `ProcAnim.add_rigged`), foto mostrava perna dobrada demais virando lâmina achatada.
+- Tornozelo com peso suave (sem corte duro) em todos; contra-giro do pé 0.6. Os 25 modelos foram regerados e conferidos em foto (andar).

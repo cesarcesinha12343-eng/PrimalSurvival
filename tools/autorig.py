@@ -166,10 +166,10 @@ def build(name):
             wl = smooth(belly + 0.05, belly - 0.10, P[:, 1]) * side * smooth(0.30, 0.18, np.abs(z - zc))
             kn = (belly + ymin) / 2
             wlo = smooth(kn + 0.10, kn - 0.10, P[:, 1])
-            ft = (P[:, 1] < ymin + 0.12)
+            ft = smooth(ymin + 0.20, ymin + 0.05, P[:, 1])
             W *= (1 - wl)[:, None]
             W[:, idx['upleg_' + sn]] += wl * (1 - wlo)
-            W[:, idx['loleg_' + sn]] += wl * wlo * (~ft)
+            W[:, idx['loleg_' + sn]] += wl * wlo * (1 - ft)
             W[:, idx['foot_' + sn]] += wl * wlo * ft
     else:
         hipy = 0.12 * S; kneey = bones[idx['loleg_L']][2][1]
@@ -179,10 +179,11 @@ def build(name):
             wl = wl * smooth(0.03, 0.12, np.abs(P[:, 0]))
             wlo = smooth(kneey + 0.12, kneey - 0.12, P[:, 1])  # parte de baixo da perna -> osso da canela
             wlo = np.where(P[:, 1] < ymin + 0.14, 1.0, wlo)
+            ftb = smooth(ymin + 0.20, ymin + 0.06, P[:, 1])
             W *= (1 - wl)[:, None]
             W[:, idx['upleg_' + sn]] += wl * (1 - wlo)
-            W[:, idx['loleg_' + sn]] += wl * wlo * (P[:, 1] >= ymin + 0.12)
-            W[:, idx['foot_' + sn]] += wl * wlo * (P[:, 1] < ymin + 0.12)
+            W[:, idx['loleg_' + sn]] += wl * wlo * (1 - ftb)
+            W[:, idx['foot_' + sn]] += wl * wlo * ftb
 
     # ---- bracinhos: seguem so o peito (senao esticam quando o pescoco gira) ----
     if not quad:

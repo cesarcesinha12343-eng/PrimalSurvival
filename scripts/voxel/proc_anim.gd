@@ -204,7 +204,9 @@ static func add_rigged(ap: AnimationPlayer, sk: Skeleton3D, up: Vector3) -> bool
 	var back2 := sk.find_bone("back2")
 	var ts := 1.0 if (Quaternion(up, 0.2) * fwd).dot(lat) > fwd.dot(lat) else -1.0
 	var ps := 1.0 if (Quaternion(lat, 0.2) * fwd).dot(up) > fwd.dot(up) else -1.0   # + = foco sobe
-	var cfg := {"walk": [1.0, 0.45, 0.55, 0.9], "run": [0.6, 0.62, 0.8, 1.0]}   # duração, amplitude da coxa, joelho, cauda
+	var cfg := {"walk": [1.0, 0.45, 0.55, 0.9], "run": [0.6, 0.62, 0.8, 1.0]}
+	if quad:
+		cfg = {"walk": [1.2, 0.26, 0.34, 0.5], "run": [0.7, 0.40, 0.5, 0.6]}   # quatro patas: passos mais curtos (perna dobrada demais virava "lâmina")   # duração, amplitude da coxa, joelho, cauda
 	for nm in ["walk", "run"]:
 		var c: Array = cfg[nm]
 		var dur: float = c[0]
@@ -222,7 +224,7 @@ static func add_rigged(ap: AnimationPlayer, sk: Skeleton3D, up: Vector3) -> bool
 				var ph := TAU * float(i) / steps + off
 				var thigh: float = float(lg[3]) * float(c[1]) * sin(ph)
 				var knee: float = -float(lg[3]) * float(c[2]) * maxf(0.0, cos(ph)) - float(lg[3]) * 0.12
-				var foot: float = -(thigh + knee) * 0.9
+				var foot: float = -(thigh + knee) * 0.6
 				var t := dur * float(i) / steps
 				an.rotation_track_insert_key(tu, t, _local(sk, lg[0], lat, thigh))
 				an.rotation_track_insert_key(tl, t, _local(sk, lg[1], lat, knee))
