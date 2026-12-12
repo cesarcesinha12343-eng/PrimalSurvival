@@ -346,9 +346,59 @@ func _ready() -> void:
 	_check(rd.contains("demoli") and (db.base as Vector3).x < 0.0, "comando de longe: demolir a casa")
 	db.joined = false
 	# H: latitude e longitude no mapa
-	var ci1: Dictionary = HudExt.coords(Vector3(170.0 + 500.0, 0, 110.0 + 514.0))
-	_check(str(ci1.island) == "The Island" and absf(float(ci1.lat) - 50.0) < 0.5 and absf(float(ci1.lon) - 50.0) < 0.5, "centro da The Island = Lat 50 Lon 50")
-	_check(HudExt.coords(Vector3(1750.0, 0, 150.0 + 379.0)).island == "Fjordur", "coordenada reconhece o Fjordur")
+	var bx0: Array = WorldGen.ISLAND_BOXES[0]
+	var ci1: Dictionary = HudExt.coords(Vector3(float(bx0[1]) + float(bx0[3]) * 0.5, 0, float(bx0[2]) + float(bx0[4]) * 0.5))
+	_check(str(ci1.island) == str(bx0[0]) and absf(float(ci1.lat) - 50.0) < 0.5 and absf(float(ci1.lon) - 50.0) < 0.5, "centro da primeira ilha = Lat 50 Lon 50")
+	var bx1: Array = WorldGen.ISLAND_BOXES[1]
+	_check(HudExt.coords(Vector3(float(bx1[1]) + float(bx1[3]) * 0.5, 0, float(bx1[2]) + float(bx1[4]) * 0.5)).island == str(bx1[0]), "coordenada reconhece a segunda ilha")
 	_check(HudExt.coords(Vector3(1460, 0, 1300)).island != "The Island", "mar aberto não vira ilha")
+	# H/E: inventário da criatura nocauteada
+	var ko_c: Creature = null
+	for cid2 in w.creatures:
+		var cc: Creature = w.creatures[cid2]
+		if cc != null and is_instance_valid(cc) and not cc.tamed and cc.def.food.size() > 0 and str(cc.def.tame) == "ko":
+			ko_c = cc
+			break
+	if ko_c == null:
+		for cid3 in w.creatures:
+			var c3: Creature = w.creatures[cid3]
+			if c3 != null and is_instance_valid(c3) and not c3.tamed and c3.def.food.size() > 0:
+				ko_c = c3
+				break
+	_check(ko_c != null, "existe criatura para testar a doma por inventário")
+	if ko_c != null:
+		ko_c.state = Creature.S.KO
+		ko_c.torpor = ko_c.torpor_max * 0.3
+		ko_c.tame_need = 3
+		ko_c.tame_fed = 0
+		var food: String = ko_c.def.food[0]
+		w.pd.inv.add(food, 12)
+		w.pd.inv.add("narcobaga", 5)
+		var movido: int = w.ko_put(ko_c, food, 12)
+		var movido2: int = w.ko_put(ko_c, "narcobaga", 5)
+		_check(movido > 0 and movido2 == 5 and ko_c.inv.count("narcobaga") == 5, "põe comida e narcobagas no inventário da criatura")
+		w.ko_put(ko_c, "pedra", 1)
+		_check(ko_c.inv.count("pedra") == 0, "criatura não aceita item que não serve")
+		var tor0: float = ko_c.torpor
+		var fed0: int = ko_c.tame_fed
+		w._tick_ko_inventories(1.5)
+		_check(ko_c.torpor > tor0 and ko_c.inv.count("narcobaga") < 5, "ela usa narcobaga sozinha quando o torpor cai")
+		_check(ko_c.tame_fed > fed0 or ko_c.tamed, "ela come a comida do inventário sozinha")
+		for k in 6:
+			ko_c.ko_eat_t = 0.0
+			ko_c.ko_t = 0.0
+			w._tick_ko_inventories(1.1)
+		_check(ko_c.tamed, "doma termina só com a comida no inventário")
+		h.cur_creature = ko_c
+		h._refresh_creature()
+		w.ko_take(ko_c, food)
+		# domada: guarda itens e abre o inventário
+		w.pd.inv.add("pedra", 5)
+		var guardou: int = w.store_put(ko_c, "pedra", 5)
+		_check(guardou > 0 and ko_c.inv.count("pedra") == guardou, "criatura domada guarda qualquer item (%d pedras)" % guardou)
+		h._refresh_creature()
+		_check(h._cre_box.get_child_count() > 3, "painel da criatura domada mostra o inventário")
+		w.ko_take(ko_c, "pedra")
+		_check(w.pd.inv.count("pedra") >= 5, "pega de volta da criatura")
 	print("RESULTADO: ", "OK" if fails == 0 else "%d falha(s)" % fails)
 	get_tree().quit()

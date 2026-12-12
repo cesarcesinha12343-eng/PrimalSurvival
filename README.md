@@ -68,7 +68,7 @@
 | 87 | H | Tela Inventário (grade, busca, filtros, peso, Soltar tudo) | 75% | v7: busca, filtros por categoria e Soltar tudo do filtro; falta ordenar |
 | 88 | H | Tela Fabricação (categorias, descrição, ingredientes, fila, Criar) | 50% | — v3.3 a v3.6 (ver seções no fim) |
 | 91 | H | Painel da Estrutura (fogueira: ligar/desligar, dono, vida) | 75% | v7: painel na Fabricação com a estação mais perto, dono e acender/apagar a fogueira (salvo no save); falta mostrar vida da estrutura |
-| 93 | H | Inventário da criatura (nível, atributos "+", itens, sela) | 0% |  |
+| 93 | H | Inventário da criatura (nível, atributos "+", itens, sela) | 75% | v7: criatura NOCAUTEADA abre o inventário dela (comida e narcobagas: +1, +10, Tudo, Retirar e Forçar); ela come sozinha no ritmo da espécie e usa narcobaga quando o torpor cai; criatura DOMADA guarda qualquer item até o peso de carga; botão "Inventário da montaria" aparece quando você está montado. Falta salvar o inventário no save e mostrar peso na barra |
 | 94 | H | Tela Tribo, Chat de tribo, Missões, Estatísticas | 50% | v4.6: tela Tribo (membros, vida, Seguir/Esperar/Trabalhar); faltam cargos, chat de tribo e missões |
 | 95 | H | Mapa com latitude/longitude e sua seta | 75% | v7: mapa mostra Lat/Lon (0 a 100 dentro de cada ilha, como no ARK) com a sua posição e, ao tocar no mapa, o ponto tocado com a latitude e longitude; a seta já existia |
 | 96 | H | Menu principal (Jogar, Criar mundo, Opções, Guia, Sair), Pausa e Opções (Áudio, Gráficos, Controles, Jogo) | 50% |  |

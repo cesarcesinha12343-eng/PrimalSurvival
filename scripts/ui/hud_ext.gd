@@ -19,6 +19,7 @@ func setup(h: HUD) -> void:
 	_build_icons()
 	_build_emote_panel()
 	_build_tribe_panel()
+	_build_mount_button()
 
 # ---------------------------------------------------------------- linha de ícones (pendência 83)
 func _icon_btn(icon: String, tip: String, cb: Callable) -> Button:
@@ -318,3 +319,155 @@ static func draw_coords(c: Control, me: Vector3, tap: Vector3, to_px: Callable) 
 		var pos2 := Vector2(clampf(q.x + 10, 4, c.size.x - wv - 4), clampf(q.y - 30, 4, c.size.y - 30))
 		c.draw_rect(Rect2(pos2, Vector2(wv, 26)), Color(0, 0, 0, 0.7))
 		c.draw_string(f, pos2 + Vector2(6, 19), t2, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 0.6, 0.6))
+
+# ---------------------------------------------------------------- inventário da criatura nocauteada (pendência 93)
+func build_ko_inventory(box: VBoxContainer, c: Creature) -> void:
+	var w := hud.world
+	var pd := hud.pd
+	var low := float(c.torpor) < float(c.torpor_max) * 0.4
+	box.add_child(UIKit.label("Inventário de %s" % str(c.def.name), 26, UIKit.C_ACC))
+	var tb := ProgressBar.new()
+	tb.max_value = float(c.torpor_max)
+	tb.value = float(c.torpor)
+	tb.show_percentage = false
+	tb.custom_minimum_size = Vector2(0, 22)
+	var fl := StyleBoxFlat.new()
+	fl.bg_color = Color(0.9, 0.25, 0.25) if low else Color(0.45, 0.4, 0.95)
+	fl.set_corner_radius_all(6)
+	tb.add_theme_stylebox_override("fill", fl)
+	box.add_child(tb)
+	box.add_child(UIKit.label("Torpor %d/%d%s" % [int(c.torpor), int(c.torpor_max), "   ACORDANDO: coloque narcobagas!" if low else ""], 17, UIKit.C_BAD if low else UIKit.C_DIM))
+	box.add_child(UIKit.label("Ela come sozinha o que está aqui dentro (comida no ritmo da espécie; narcobagas quando o torpor cai). Você também pode Forçar na hora.", 15, UIKit.C_DIM))
+	# dentro da criatura
+	var inside := false
+	if c.inv != null:
+		for sl in c.inv.slots:
+			if sl.is_empty():
+				continue
+			inside = true
+			var id := str(sl.id)
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 10)
+			row.add_child(UIKit.icon_rect(id, 40))
+			var lb := UIKit.label("%s  x%d" % [str(Data.items[id].name), int(sl.n)], 19)
+			lb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(lb)
+			row.add_child(UIKit.button("Retirar", func():
+				w.ko_take(c, id)
+				hud._refresh_creature(), Vector2(130, 44), 16))
+			box.add_child(row)
+	if not inside:
+		box.add_child(UIKit.label("(vazio)", 16, UIKit.C_DIM))
+	# na sua mochila (só o que ela aceita)
+	box.add_child(UIKit.label("Sua mochila", 20, UIKit.C_ACC))
+	var seen := {}
+	var any := false
+	for sl3 in pd.inv.slots:
+		if sl3.is_empty():
+			continue
+		var id2 := str(sl3.id)
+		if seen.has(id2) or not w.ko_accepts(c, id2):
+			continue
+		seen[id2] = true
+		any = true
+		var n := pd.inv.count(id2)
+		var row2 := HBoxContainer.new()
+		row2.add_theme_constant_override("separation", 8)
+		row2.add_child(UIKit.icon_rect(id2, 40))
+		var lb2 := UIKit.label("%s  x%d" % [str(Data.items[id2].name), n], 19)
+		lb2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row2.add_child(lb2)
+		row2.add_child(UIKit.button("+1", func():
+			w.ko_put(c, id2, 1)
+			hud._refresh_creature(), Vector2(70, 44), 16))
+		row2.add_child(UIKit.button("+10", func():
+			w.ko_put(c, id2, 10)
+			hud._refresh_creature(), Vector2(80, 44), 16))
+		row2.add_child(UIKit.button("Tudo", func():
+			w.ko_put(c, id2, 9999)
+			hud._refresh_creature(), Vector2(84, 44), 16))
+		row2.add_child(UIKit.button("Forçar", func():
+			w.ko_force(c, id2)
+			hud._refresh_creature(), Vector2(110, 44), 16, true))
+		box.add_child(row2)
+	if not any:
+		box.add_child(UIKit.label("Você não tem nada que %s aceite. Comida: %s. Torpor: narcobagas e narcóticos." % [str(c.def.name), ", ".join(c.def.food.map(func(f): return str(Data.items[f].name)))], 16, UIKit.C_DIM))
+
+# ---------------------------------------------------------------- inventário da criatura domada e botão quando montado
+var _mount_btn: Button
+
+func _build_mount_button() -> void:
+	_mount_btn = Button.new()
+	_mount_btn.text = "Inventário da montaria"
+	_mount_btn.focus_mode = Control.FOCUS_NONE
+	_mount_btn.position = Vector2(308, 108)
+	_mount_btn.custom_minimum_size = Vector2(250, 56)
+	_mount_btn.add_theme_font_size_override("font_size", 19)
+	for st in ["normal", "hover", "pressed"]:
+		_mount_btn.add_theme_stylebox_override(st, UIKit.sb(Color(0.04, 0.16, 0.24, 0.9), 14, UIKit.C_ACC, 3))
+	_mount_btn.visible = false
+	_mount_btn.pressed.connect(func():
+		var m = hud.world.player.mount
+		if m != null:
+			hud.cur_creature = m
+			hud.open("creature")
+			hud._refresh_creature())
+	hud.root.add_child(_mount_btn)
+	var tm := Timer.new()
+	tm.wait_time = 0.3
+	tm.autostart = true
+	tm.timeout.connect(func():
+		_mount_btn.visible = hud.world.player.mount != null and hud.cur_panel == "")
+	hud.root.add_child(tm)
+
+func build_storage(box: VBoxContainer, c: Creature) -> void:
+	var w := hud.world
+	var pd := hud.pd
+	var inv := w.creature_inv(c)
+	box.add_child(UIKit.label("Inventário de %s   Peso %d/%d" % [c.cname, int(inv.weight()), c.carry()], 24, UIKit.C_ACC))
+	var inside := false
+	for sl in inv.slots:
+		if sl.is_empty():
+			continue
+		inside = true
+		var id := str(sl.id)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		row.add_child(UIKit.icon_rect(id, 40))
+		var lb := UIKit.label("%s  x%d" % [str(Data.items[id].name), int(sl.n)], 19)
+		lb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(lb)
+		row.add_child(UIKit.button("Pegar", func():
+			w.ko_take(c, id)
+			hud._refresh_creature(), Vector2(110, 44), 16))
+		box.add_child(row)
+	if not inside:
+		box.add_child(UIKit.label("(vazio)", 16, UIKit.C_DIM))
+	box.add_child(UIKit.label("Sua mochila", 20, UIKit.C_ACC))
+	var seen := {}
+	var shown := 0
+	for sl2 in pd.inv.slots:
+		if sl2.is_empty():
+			continue
+		var id2 := str(sl2.id)
+		if seen.has(id2):
+			continue
+		seen[id2] = true
+		if shown >= 14:
+			box.add_child(UIKit.label("(mais itens na mochila; guarde alguns para ver o resto)", 15, UIKit.C_DIM))
+			break
+		shown += 1
+		var n := pd.inv.count(id2)
+		var row2 := HBoxContainer.new()
+		row2.add_theme_constant_override("separation", 8)
+		row2.add_child(UIKit.icon_rect(id2, 40))
+		var lb2 := UIKit.label("%s  x%d" % [str(Data.items[id2].name), n], 19)
+		lb2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row2.add_child(lb2)
+		row2.add_child(UIKit.button("+1", func():
+			w.store_put(c, id2, 1)
+			hud._refresh_creature(), Vector2(70, 44), 16))
+		row2.add_child(UIKit.button("Tudo", func():
+			w.store_put(c, id2, 9999)
+			hud._refresh_creature(), Vector2(84, 44), 16))
+		box.add_child(row2)

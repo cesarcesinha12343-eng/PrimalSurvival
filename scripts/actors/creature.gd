@@ -916,6 +916,10 @@ func die() -> void:
 		label.visible = false
 	world.creature_died(self)
 
+var inv: Inventory = null   # inventário da criatura nocauteada (comida e narcobagas que o jogador coloca)
+var ko_t := 0.0
+var ko_eat_t := 0.0
+
 func try_feed(item_id: String) -> Dictionary:
 	if tamed:
 		if def.food.has(item_id):

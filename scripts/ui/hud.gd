@@ -61,6 +61,7 @@ var _name_edit: LineEdit
 var _death_btn: Button
 var _death_opts: VBoxContainer
 var _cre_box: VBoxContainer
+var _cre_sc: ScrollContainer
 var _cached_inv_sig := ""
 var _mt_t := 0.0
 var _bag_btn: Button
@@ -539,7 +540,15 @@ func _build_panels() -> void:
 	inv_vb.add_child(_inv_body)
 	_make_char_view()
 	var cv := _new_panel("creature", 90)
-	_cre_box = cv
+	_cre_sc = ScrollContainer.new()
+	_cre_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_cre_sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_cre_sc.scroll_deadzone = 18
+	cv.add_child(_cre_sc)
+	_cre_box = VBoxContainer.new()
+	_cre_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_cre_box.add_theme_constant_override("separation", 8)
+	_cre_sc.add_child(_cre_box)
 	var mv := _new_panel("map", 40)
 	var mh := HBoxContainer.new()
 	mh.add_child(UIKit.label("Mapa da ilha", 30, UIKit.C_ACC))
@@ -715,6 +724,11 @@ func _open_creature(c: Creature) -> void:
 	_refresh_creature()
 
 func _refresh_creature() -> void:
+	var keep := _cre_sc.scroll_vertical   # a tela se refaz a cada 0,5 s: mantém a rolagem onde você estava
+	_refresh_creature_body()
+	_cre_sc.set_deferred("scroll_vertical", keep)
+
+func _refresh_creature_body() -> void:
 	var c := cur_creature
 	for ch in _cre_box.get_children():
 		ch.queue_free()
@@ -722,15 +736,17 @@ func _refresh_creature() -> void:
 		return
 	var nm := (c.cname if c.tamed else str(c.def.name))
 	_cre_box.add_child(UIKit.label("%s   Nv %d%s" % [nm, c.level, " (+%d)" % c.bonus if c.bonus > 0 else ""], 36, UIKit.C_ACC))
-	_cre_box.add_child(UIKit.label("%s — %s" % [str(c.def.name), str(c.def.desc)], 18, UIKit.C_DIM))
-	var st := "Vida %d/%d    Peso de carga %d    Dano %d    Velocidade %d%%" % [c.hp, c.hp_max, c.carry(), c.dmg(), 100 + c.pts.speed]
-	_cre_box.add_child(UIKit.label(st, 20))
-	_cre_box.add_child(UIKit.label("Estado: %s" % c.state_name(), 20))
+	if c.tamed or c.state != Creature.S.KO:   # nocauteada: tela enxuta, o que importa é o inventário dela
+		_cre_box.add_child(UIKit.label("%s — %s" % [str(c.def.name), str(c.def.desc)], 18, UIKit.C_DIM))
+		var st := "Vida %d/%d    Peso de carga %d    Dano %d    Velocidade %d%%" % [c.hp, c.hp_max, c.carry(), c.dmg(), 100 + c.pts.speed]
+		_cre_box.add_child(UIKit.label(st, 20))
+		_cre_box.add_child(UIKit.label("Estado: %s" % c.state_name(), 20))
 	if not c.tamed:
 		var how := "Domesticação passiva: aproxime-se devagar (agachado) e alimente com %s." % ", ".join(c.def.food.map(func(f): return Data.items[f].name))
 		if str(c.def.tame) == "ko":
 			how = "Domesticação por nocaute: acumule torpor com uma clava até derrubá-la; depois alimente com %s (narcobagas mantêm o torpor)." % ", ".join(c.def.food.map(func(f): return Data.items[f].name))
-		_cre_box.add_child(UIKit.label(how, 19, UIKit.C_TXT))
+		if c.state != Creature.S.KO:
+			_cre_box.add_child(UIKit.label(how, 19, UIKit.C_TXT))
 		_cre_box.add_child(UIKit.label("Domesticação: %d/%d    Torpor: %d/%d" % [c.tame_fed, c.tame_need, c.torpor, c.torpor_max], 20, UIKit.C_GOOD))
 		for bar_info in [["Domesticação", float(c.tame_fed) / maxf(1.0, float(c.tame_need)) * 100.0, Color(0.4, 0.85, 0.5)], ["Efetividade %d%%" % int(c.te * 100.0), c.te * 100.0, Color(0.95, 0.8, 0.3)]]:
 			_cre_box.add_child(UIKit.label(str(bar_info[0]), 17, UIKit.C_DIM))
@@ -744,6 +760,8 @@ func _refresh_creature() -> void:
 			fill.set_corner_radius_all(6)
 			pb.add_theme_stylebox_override("fill", fill)
 			_cre_box.add_child(pb)
+		if c.state == Creature.S.KO:
+			ext.build_ko_inventory(_cre_box, c)
 	else:
 		var hb := HBoxContainer.new()
 		hb.add_theme_constant_override("separation", 12)
@@ -765,6 +783,7 @@ func _refresh_creature() -> void:
 		if bool(c.def.mount) and not c.saddled:
 			hb2.add_child(UIKit.label("Precisa de sela (segure-a e use na criatura).", 18, UIKit.C_DIM))
 		_cre_box.add_child(hb2)
+		ext.build_storage(_cre_box, c)
 	_cre_box.add_child(UIKit.button("Fechar", close, Vector2(0, 56), 22))
 
 func _ask_name(c: Creature) -> void:

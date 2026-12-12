@@ -16,6 +16,21 @@ func _ready() -> void:
 		h.open(OS.get_environment("PANEL"))
 	for i in 40:
 		await get_tree().process_frame
+	if OS.get_environment("KO_DEMO") != "":
+		for cid in w.creatures:
+			var cc: Creature = w.creatures[cid]
+			if cc != null and is_instance_valid(cc) and not cc.tamed and cc.def.food.size() > 0:
+				cc.state = Creature.S.KO
+				cc.torpor = cc.torpor_max * 0.3
+				w.pd.inv.add(cc.def.food[0], 8)
+				w.pd.inv.add("narcobaga", 6)
+				w.ko_put(cc, "narcobaga", 2)
+				h.cur_creature = cc
+				h.open("creature")
+				h._refresh_creature()
+				break
+		for i in 15:
+			await get_tree().process_frame
 	var img := get_viewport().get_texture().get_image()
 	img.save_png(OS.get_environment("SHOT") if OS.get_environment("SHOT") != "" else "/tmp/fp_rest.png")
 	print("fp node: ", w.player.fp, " visible=", w.player.fp.visible if w.player.fp else "x", " rig=", w.player.fp_rig, " armR=", w.player.fp_arms["armR"])

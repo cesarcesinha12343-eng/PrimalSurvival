@@ -508,6 +508,7 @@ func _process(dt: float) -> void:
 	_tick_regrow(dt)
 	_tick_fx(dt)
 	_tick_structs(dt)
+	_tick_ko_inventories(dt)
 	_tick_drops(dt)
 	_tick_containers(dt)
 	if _use_down:
@@ -1446,6 +1447,9 @@ func _use_creature(c: Creature) -> void:
 	if Vector2(c.position.x - player.global_position.x, c.position.z - player.global_position.z).length() > 4.8 + float(c.def.radius):
 		toast.emit("Chegue mais perto para alimentar.", "info")
 		return
+	if c.state == Creature.S.KO:
+		creature_panel.emit(c)   # nocauteada: abre o inventário dela (comida e narcobagas), em vez de alimentar uma por vez
+		return
 	if held == "" or not (c.def.food.has(held) or Data.items[held].has("torpor")):
 		toast.emit("Segure uma comida (%s) na barra de atalhos." % ", ".join(c.def.food.map(func(f): return Data.items[f].name)), "info")
 		creature_panel.emit(c)
@@ -2113,6 +2117,128 @@ func _tick_structs(dt: float) -> void:
 				var gun: Node3D = (s.node as Node3D).get_child(0).get_meta("pivots")["gun"]
 				var dirv: Vector3 = best.global_position - sp
 				gun.rotation.y = atan2(dirv.x, dirv.z) - (s.node as Node3D).rotation.y
+
+# ------------------------------------------------------------------ inventário da criatura nocauteada (doma estilo ARK)
+func ko_accepts(c: Creature, id: String) -> bool:
+	if not Data.items.has(id):
+		return false
+	return c.def.food.has(id) or (Data.items[id].has("torpor") and not Data.items[id].has("arrow"))
+
+func creature_inv(c: Creature) -> Inventory:
+	if c.inv == null:
+		c.inv = Inventory.new(24 if c.tamed else 12, 99999.0)
+	elif c.tamed and c.inv.size < 24:   # domada: ganha mochila grande (o que já estava dentro continua)
+		var old_inv := c.inv
+		c.inv = Inventory.new(24, 99999.0)
+		for sl in old_inv.slots:
+			if not sl.is_empty():
+				c.inv.add(str(sl.id), int(sl.n))
+	return c.inv
+
+## Guarda na criatura domada (qualquer item, até o limite de peso de carga dela).
+func store_put(c: Creature, id: String, n: int) -> int:
+	if not c.tamed:
+		return 0
+	var inv := creature_inv(c)
+	var give := mini(n, pd.inv.count(id))
+	var room := maxi(0, int((float(c.carry()) - inv.weight()) / maxf(0.01, float(Data.items[id].get("w", 0.1)))))
+	give = mini(give, room)
+	if give <= 0:
+		toast.emit("%s não aguenta mais peso (carga %d)." % [c.cname, c.carry()], "warn")
+		return 0
+	var before := inv.count(id)
+	inv.add(id, give)
+	var moved := inv.count(id) - before
+	if moved > 0:
+		pd.inv.remove(id, moved)
+		inventory_changed.emit()
+	return moved
+
+## Passa até n itens da mochila do jogador para o inventário da criatura; devolve quantos passaram.
+func ko_put(c: Creature, id: String, n: int) -> int:
+	if not ko_accepts(c, id):
+		toast.emit("%s não aceita isso." % str(c.def.name), "bad")
+		return 0
+	var inv := creature_inv(c)
+	var give := mini(n, pd.inv.count(id))
+	if give <= 0:
+		return 0
+	var before := inv.count(id)
+	inv.add(id, give)
+	var moved := inv.count(id) - before
+	if moved > 0:
+		pd.inv.remove(id, moved)
+		inventory_changed.emit()
+	return moved
+
+func ko_take(c: Creature, id: String) -> void:
+	var inv := creature_inv(c)
+	var n := inv.count(id)
+	if n <= 0:
+		return
+	var before := pd.inv.count(id)
+	pd.inv.add(id, n)
+	var back := pd.inv.count(id) - before
+	if back > 0:
+		inv.remove(id, back)
+		inventory_changed.emit()
+
+## "Forçar": alimenta agora com um item da mochila (comida ou narcobaga), sem esperar a criatura comer sozinha.
+func ko_force(c: Creature, id: String) -> void:
+	if pd.inv.count(id) <= 0 or c.state != Creature.S.KO:
+		return
+	if c.def.food.has(id):
+		c.feed_cd = 0.0
+	var r := c.try_feed(id)
+	if not r.ok:
+		if str(r.msg) != "":
+			toast.emit(str(r.msg), "bad")
+		return
+	pd.inv.remove(id, 1)
+	player.do_action("eat")
+	inventory_changed.emit()
+	if str(r.msg) != "":
+		toast.emit(str(r.msg), "item")
+	if bool(r.get("done", false)):
+		_finish_tame(c)
+
+func _finish_tame(c: Creature) -> void:
+	c.complete_tame(pd.pname, -1)
+	pd.tames += 1
+	_gain_xp(int(60.0 + c.level * 14.0), "Domesticou %s" % str(c.def.name))
+	toast.emit("%s domesticado com eficiência %d%% (+%d níveis)!" % [str(c.def.name), int(c.te * 100.0), c.bonus], "good")
+	toast.emit("VOCÊ DOMOU: %s!" % str(c.def.name).to_upper(), "big")
+	name_request.emit(c)
+
+## A criatura nocauteada come sozinha o que está no inventário dela: narcobaga quando o torpor cai, comida no ritmo da espécie.
+func _tick_ko_inventories(dt: float) -> void:
+	for cid in creatures:
+		var c: Creature = creatures[cid]
+		if c == null or not is_instance_valid(c) or c.tamed or c.state != Creature.S.KO or c.inv == null:
+			continue
+		c.ko_t -= dt
+		c.ko_eat_t -= dt
+		if c.ko_t > 0.0:
+			continue
+		c.ko_t = 1.0
+		if c.torpor < c.torpor_max * 0.4:
+			for sl in c.inv.slots:
+				if not sl.is_empty() and Data.items[str(sl.id)].has("torpor") and not Data.items[str(sl.id)].has("arrow"):
+					var idn := str(sl.id)
+					c.inv.remove(idn, 1)
+					c.try_feed(idn)
+					break
+		if c.ko_eat_t <= 0.0:
+			for sl2 in c.inv.slots:
+				if not sl2.is_empty() and c.def.food.has(str(sl2.id)):
+					var idf := str(sl2.id)
+					c.inv.remove(idf, 1)
+					c.feed_cd = 0.0
+					var r := c.try_feed(idf)
+					c.ko_eat_t = maxf(2.0, float(c.def.interval))
+					if bool(r.get("done", false)):
+						_finish_tame(c)
+					break
 
 func _tick_fx(_dt: float) -> void:
 	for sid in structures:
