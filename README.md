@@ -98,7 +98,7 @@
 | 156 | C | MAPA do jogo: mostrar só o FORMATO e o NOME de cada mapa; o que ainda NÃO foi desbloqueado fica AMARELO e escondido. Oceano GRANDE entre os mapas. No CENTRO uma ilha com a INDOMINUS (o usuário vai mandar o .glb) | 90% | v5.0: nome + formato; amarelo; neblina que revela andando (salva no jogo); ilha central secreta oculta até ser descoberta. Falta só o .glb do Indominus (o dono manda) |
 | 157 | C | Os QUATRO mapas juntos (The Island, Fjordur, Valguero, Ragnarok) SEM travar: carregar só o que está perto (chunks), com LOD | 50% | v4.0: mundo 2920 m com chunks, mapa assado (abre em ~3,7 s), minimapa em PNG, 55% das árvores |
 | 158 | A | EXIGÊNCIA: animações de ataque de VERDADE (abrir/fechar a boca, mexer o pescoço) sem esticar o modelo como massinha. Corpo todo se move rígido; no futuro trocar pelos modelos NOVOS COM ANIMAÇÃO PRONTA que o usuário vai mandar | 90% | v7.15: 25 dinos/animais com esqueleto automático (boca com mandíbula, andar, correr, morder/cabeçada por ossos, sem esticar). Faltam eoraptor, therizinosaur (garras), terror_bird e pescoçudos/aquáticos/voadores |
-| 159 | A | Montar no dino: animação de subir e sentar em CADA dino; hoje o jogador fica 'voando' acima do dino | 0% | |
+| 159 | A | Montar no dino: animação de subir e sentar em CADA dino; hoje o jogador fica 'voando' acima do dino | 50% | v7.16: conferido por foto (parassauro): jogador sentado na sela, sem flutuar; já existe pulo de subida (0,8 s) e dino agacha ao montar. Falta animação própria por dino |
 | 160 | A | Trocar os dinos pelos NOVOS modelos com animação que o usuário mandou; remover os antigos duplicados | 90% | v7.5: 11 dinos novos no jogo (rex, giganotosaurus, allosaurus, stegosaurus, mammoth, raptor, parasaur, pteranodon, tapejara, titanoboa, triceratops). FALTAM: ankylosaurus novo (60 mil triângulos, sem esqueleto) e deinonychus novo (veio .blend); os modelos ANTIGOS destes já têm esqueleto próprio (v7.15) |
 | 161 | D | Texturas de tronco/folha/pedra aparecerem no CELULAR (antes só no editor: o .jpg cru não existe no app) | 80% | v7.1: carregamento corrigido; falta o usuário confirmar no celular |
 | 162 | D | Menos flores/grama pesando; flores só em manchas pequenas | 80% | v7.1: flores 4x mais raras e só em ~15% do terreno |
@@ -110,7 +110,7 @@
 | 168 | H | HUD igual ao ARK: ÍCONES (coração de saúde, peso em kg, RAIO azul de estamina etc.), não barrinhas. PESQUISAR o HUD real do ARK antes. O usuário vai mandar fotos para uma pasta | 50% | v4.2/v7: ícones de vida, energia, comida, água e peso ao lado das barras; falta ficar igual ao ARK (aguardando fotos de referência) |
 | 169 | G | Itens com modelo 3D realista e foto 2D no inventário; nome sem cortar ('Picareta' não 'Pica') | 0% | |
 | 170 | A/B | Sela larga demais (parece uma mesa/plataforma azul acima do bicho) e cavaleiro com os braços levantados perto da cabeça ao montar; falta a pose sentada de verdade com as pernas dos dois lados | 75% | v7: sela com metade da largura; estegossauro, kentrossauro e triceratops apontavam para o lado errado (corrigido; 47 montarias conferidas em foto); braços do cavaleiro seguram as rédeas (no esqueleto novo o sinal da rotação é invertido); Quetzal e Pterodáctilo com o corpo inclinado (corrigido); sela do estegossauro/kentrossauro desceu para o lombo. Falta conferir no celular e a pose sentada completa |
-| 171 | A | Raptor "anda de lado" montado e personagem flutuando sobre ele (relato do usuário) | 0% | v7: no teste de foto o raptor novo aponta para a frente (cabeça no +Z); não reproduzi o lado; precisa de foto/vídeo da montaria |
+| 171 | A | Raptor "anda de lado" montado e personagem flutuando sobre ele (relato do usuário) | 25% | v7: no teste de foto o raptor novo aponta para a frente (cabeça no +Z); não reproduzi o lado; precisa de foto/vídeo da montaria |
 | 172 | D | Crash e 1 FPS ao jogar por um tempo (memória?) | 0% | v7: usuário relata fechar sozinho; medir memória no celular ao montar, abrir inventário e entrar em regiões novas |
 | 173 | C | Fjordur igual ao ARK (fotos 54 e 110 do PDF) | 75% | v8.0: contorno, 3 ilhas + ilhotas, montanhas, lagos, rio, pinheiros, árvores de outono, mata escura, ilhota sombria. Faltam cachoeiras, castelos/ruínas, árvore gigante, aprovação do dono |
 
@@ -777,3 +777,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 ## v8.1 (C): mundo menos repetido
 - Pedido do dono: andava e parecia sempre o mesmo lugar. `gen_resources`: clareiras e bosques em manchas de ~60 m, tamanho de árvore por bosque, pedras gigantes como ponto de referência; neblina um pouco menor (`world_sky.gd`).
 - Para refazer só árvores/pedras (terreno igual): `godot --headless --path . --script res://tools/rebake_res.gd`.
+
+## v7.16 (IA A) — conferência das pendências
+- Pendências 158 (90%) e 160 atualizadas; 159 subiu para 50% após foto de montaria (jogador sentado na sela, sem flutuar).
+- Não rigados ainda: eoraptor, therizinosaur, terror_bird, pescoçudos, aquáticos, voadores.
