@@ -750,3 +750,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - O corte da boca agora PARTE os triângulos na linha (cada lado ganha cópia do vértice) em vez de apagar: sem buracos nem pedaços pretos com a boca fechada.
 - Com isso entraram: ceratosaurus (ataque de CABEÇADA, boca fixa) e carcharodontosaurus. Total com esqueleto: 12 dinos.
 - Ainda no modelo antigo: carnotaurus e spinosaurus (mandíbula/pescoço deformam), eoraptor, therizinosaur, terror_bird e os quadrúpedes.
+
+## v7.12 — carnotaurus e spinosaurus com esqueleto (14 no total)
+- Ajuste manual: carnotaurus (cabeça curta, mandíbula articula bem atrás) e spinosaurus (linha da boca baixa, pescoço mais baixo). Verificados em foto (boca fechada/aberta, ataque).
+- Faltam: eoraptor, therizinosaur, terror_bird e os quadrúpedes.
