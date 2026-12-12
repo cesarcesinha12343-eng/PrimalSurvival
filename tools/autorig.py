@@ -1,0 +1,203 @@
+#!/usr/bin/env python3
+"""Auto-rig de dinos ANTIGOS (sem esqueleto): corta a boca na linha dos labios, poe a mandibula como osso separado,
+fecha o interior da boca com uma "cobertura" escura e poe ossos no corpo (cauda, coluna, pescoco, cabeca, pernas).
+As animacoes sao feitas por codigo (scripts/voxel/proc_anim.gd), so GIRANDO ossos: nada estica.
+Uso: python3 tools/autorig.py tarbosaurus   ->  escreve assets/modelos/tarbosaurus.glb (a copia original fica em tools/orig/)
+Modelo no espaco do arquivo: frente = +Z, cima = +Y, lado = X (se for diferente, ajuste em CFG)."""
+import sys, os, json, struct, shutil
+import numpy as np
+sys.path.insert(0, os.path.dirname(__file__))
+from glbio import load_mesh
+import shrink_glb
+
+# hinge = articulacao da mandibula (z,y), tip = ponta do focinho na linha da boca (z,y)
+CFG = {
+    "tarbosaurus": dict(hinge=(0.72, 0.40), tip=(0.95, 0.425), head=(0.60, 0.47), neck=[(0.38, 0.32), (0.50, 0.40)]),
+}
+
+def smooth(a, b, x):
+    t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+
+def build(name):
+    src = os.path.join(os.path.dirname(__file__), 'orig', name + '.glb')
+    dst = os.path.join(os.path.dirname(__file__), '..', 'assets', 'modelos', name + '.glb')
+    if not os.path.exists(src):
+        os.makedirs(os.path.dirname(src), exist_ok=True); shutil.copy(dst, src)
+    P, N, UV, I, j, b = load_mesh(src)
+    c = CFG[name]
+    Hz, Hy = c['hinge']; Tz, Ty = c['tip']
+    zmin, zmax = P[:, 2].min(), P[:, 2].max()
+    # ---- esqueleto (posicoes no espaco do modelo) ----
+    lowv = P[P[:, 1] < P[:, 1].min() + 0.25]
+    legx = float(np.abs(lowv[:, 0]).mean())
+    ymin = float(P[:, 1].min())
+    bones = []  # (nome, pai, pos)
+    def add(n, p, pos): bones.append((n, p, np.array(pos, float)))
+    add('back1', None, (0, 0.18, -0.05))
+    for k, (z, y) in enumerate([(-0.30, 0.15), (-0.52, 0.06), (-0.72, -0.01), (-0.88, -0.04)]):
+        add('tail%d' % (k + 1), 'back1' if k == 0 else 'tail%d' % k, (0, y, z))
+    add('back2', 'back1', (0, 0.26, 0.28))
+    add('neck1', 'back2', (0, c['neck'][0][1], c['neck'][0][0]))
+    add('neck2', 'neck1', (0, c['neck'][1][1], c['neck'][1][0]))
+    add('head', 'neck2', (0, c['head'][1], c['head'][0]))
+    add('jaw', 'head', (0, Hy, Hz))
+    add('jaw_tip', 'jaw', (0, Ty - 0.03, Tz))
+    for s, sn in ((1, 'L'), (-1, 'R')):
+        add('upleg_' + sn, 'back1', (s * legx * 0.8, 0.12, 0.02))
+        add('loleg_' + sn, 'upleg_' + sn, (s * legx, ymin * 0.45, 0.08))
+        add('foot_' + sn, 'loleg_' + sn, (s * legx, ymin + 0.06, 0.1))
+    names = [x[0] for x in bones]; idx = {n: i for i, n in enumerate(names)}
+    nb = len(bones)
+    W = np.zeros((len(P), nb))
+    # ---- pesos do corpo: interpola ao longo da coluna (cauda -> costas -> pescoco -> cabeca) ----
+    chain = ['tail4', 'tail3', 'tail2', 'tail1', 'back1', 'back2', 'neck1', 'neck2', 'head']
+    cz = np.array([bones[idx[n]][2][2] for n in chain]); cz[0] = min(cz[0], zmin)
+    z = P[:, 2]
+    for v in range(len(P)):
+        zz = z[v]
+        if zz <= cz[0]: W[v, idx[chain[0]]] = 1
+        elif zz >= cz[-1]: W[v, idx[chain[-1]]] = 1
+        else:
+            k = np.searchsorted(cz, zz) - 1
+            t = (zz - cz[k]) / (cz[k + 1] - cz[k]); t = t * t * (3 - 2 * t)
+            W[v, idx[chain[k]]] = 1 - t; W[v, idx[chain[k + 1]]] = t
+    # ---- pernas ----
+    hipy = 0.12; kneey = bones[idx['loleg_L']][2][1]
+    for sgn, sn in ((1, 'L'), (-1, 'R')):
+        side = (P[:, 0] * sgn > 0.04)
+        wl = smooth(0.18, -0.02, P[:, 1]) * side * smooth(-0.40, -0.25, z) * smooth(0.45, 0.30, z)
+        wl = wl * smooth(0.03, 0.12, np.abs(P[:, 0]))
+        wlo = smooth(kneey + 0.12, kneey - 0.12, P[:, 1])  # parte de baixo da perna -> osso da canela
+        wlo = np.where(P[:, 1] < ymin + 0.14, 1.0, wlo)
+        W *= (1 - wl)[:, None]
+        W[:, idx['upleg_' + sn]] += wl * (1 - wlo)
+        W[:, idx['loleg_' + sn]] += wl * wlo * (P[:, 1] >= ymin + 0.12)
+        W[:, idx['foot_' + sn]] += wl * wlo * (P[:, 1] < ymin + 0.12)
+    # ---- bracinhos: seguem so o peito (senao esticam quando o pescoco gira) ----
+    arm = smooth(0.06, 0.12, np.abs(P[:, 0])) * smooth(0.28, 0.20, P[:, 1]) * smooth(0.30, 0.36, z) * smooth(0.60, 0.54, z) * smooth(-0.25, -0.12, P[:, 1])
+    W *= (1 - arm)[:, None]; W[:, idx['back2']] += arm
+    # ---- mandibula ----
+    def ly(zz): return Hy + (zz - Hz) / (Tz - Hz) * (Ty - Hy)
+    d = P[:, 1] - ly(z)
+    inh = z > Hz - 0.02
+    jaw_hard = (d < 0) & (z > Hz + 0.03) & (P[:, 1] > Hy - 0.25)
+    wj = np.where((d < 0) & (P[:, 1] > Hy - 0.28), smooth(Hz - 0.03, Hz + 0.10, z), 0.0) * inh
+    # tudo que era 'head'/'neck2' abaixo da linha passa para a mandibula
+    keep = 1 - wj
+    hs = W[:, idx['head']] + W[:, idx['neck2']] * 0  # so o peso da cabeca vira mandibula
+    W[:, idx['jaw']] = W[:, idx['head']] * wj
+    W[:, idx['head']] *= keep
+    # ---- corta os triangulos que cruzam a linha da boca (so na ponta, onde os pesos sao duros) ----
+    jt = jaw_hard[I]
+    mixed = jt.any(1) & ~jt.all(1)
+    cen = P[I].mean(1)
+    drop = mixed & (cen[:, 2] > Hz + 0.04)
+    Ik = I[~drop]
+    # ---- bordas abertas perto da linha da boca -> cobertura escura (teto e piso da boca) ----
+    from collections import Counter
+    cnt = Counter()
+    for a, bb, cc in Ik:
+        for e in ((a, bb), (bb, cc), (cc, a)):
+            cnt[tuple(sorted(e))] += 1
+    edges = [e for e, n in cnt.items() if n == 1 and all(abs(d[v]) < 0.08 and z[v] > Hz + 0.03 for v in e)]
+    # apice no meio da boca
+    ap = np.array([0.0, Hy, Hz + 0.04])
+    cap_v = [ap, ap.copy()]; cap_w = [None, None]
+    cp = []; cn = []; ci = []
+    def newv(p, nrm, w):
+        cp.append(p); cn.append(nrm); cw.append(w); return len(cp) - 1
+    cw = []
+    wjaw = np.zeros(nb); wjaw[idx['jaw']] = 1
+    whead = np.zeros(nb); whead[idx['head']] = 1
+    up_i = newv(ap, np.array([0, -1.0, 0]), whead)
+    lo_i = newv(ap, np.array([0, 1.0, 0]), wjaw)
+    for (a, bb) in edges:
+        upper = d[a] + d[bb] >= 0
+        if upper:
+            va = newv(P[a], np.array([0, -1.0, 0]), whead); vb = newv(P[bb], np.array([0, -1.0, 0]), whead)
+            ci += [up_i, va, vb]
+        else:
+            va = newv(P[a], np.array([0, 1.0, 0]), wjaw); vb = newv(P[bb], np.array([0, 1.0, 0]), wjaw)
+            ci += [lo_i, va, vb]
+    print(name, 'tris cortados', int(drop.sum()), 'bordas', len(edges))
+    # ---- escreve o glb ----
+    Wn = W / np.maximum(W.sum(1, keepdims=True), 1e-9)
+    order = np.argsort(-Wn, axis=1)[:, :4]
+    J = order.astype(np.uint16); Wt = np.take_along_axis(Wn, order, 1)
+    Wt /= np.maximum(Wt.sum(1, keepdims=True), 1e-9)
+    # cobertura: pesos
+    cwa = np.array(cw) if cw else np.zeros((0, nb))
+    cJ = np.argsort(-cwa, axis=1)[:, :4].astype(np.uint16) if len(cw) else np.zeros((0, 4), np.uint16)
+    cW = np.take_along_axis(cwa, cJ.astype(np.int64), 1).astype(np.float32) if len(cw) else np.zeros((0, 4), np.float32)
+    # junta
+    old_bin = bytearray(b)
+    while len(old_bin) % 4: old_bin.append(0)
+    def push(arr, ct, typ, target=None):
+        nonlocal old_bin
+        data = arr.tobytes()
+        while len(old_bin) % 4: old_bin.append(0)
+        bv = {'buffer': 0, 'byteOffset': len(old_bin), 'byteLength': len(data)}
+        if target: bv['target'] = target
+        old_bin += data
+        j['bufferViews'].append(bv)
+        a = {'bufferView': len(j['bufferViews']) - 1, 'componentType': ct, 'count': len(arr), 'type': typ}
+        if typ in ('VEC3',) and ct == 5126 and len(arr):
+            a['min'] = arr.min(0).tolist(); a['max'] = arr.max(0).tolist()
+        j['accessors'].append(a); return len(j['accessors']) - 1
+    f32 = np.float32
+    A = {}
+    A['POSITION'] = push(P.astype(f32), 5126, 'VEC3', 34962)
+    A['NORMAL'] = push(N.astype(f32), 5126, 'VEC3', 34962)
+    A['TEXCOORD_0'] = push(UV.astype(f32), 5126, 'VEC2', 34962)
+    A['JOINTS_0'] = push(J, 5123, 'VEC4', 34962)
+    A['WEIGHTS_0'] = push(Wt.astype(f32), 5126, 'VEC4', 34962)
+    ind = push(Ik.reshape(-1).astype(np.uint32), 5125, 'SCALAR', 34963)
+    old = j['meshes'][0]['primitives'][0]
+    prim0 = {'attributes': A, 'indices': ind, 'material': old.get('material', 0), 'mode': 4}
+    prims = [prim0]
+    # material escuro da boca
+    j.setdefault('materials', [])
+    j['materials'].append({'name': 'boca', 'doubleSided': True, 'pbrMetallicRoughness': {'baseColorFactor': [0.30, 0.04, 0.05, 1], 'metallicFactor': 0, 'roughnessFactor': 0.9}})
+    if cp:
+        B = {}
+        B['POSITION'] = push(np.array(cp, f32), 5126, 'VEC3', 34962)
+        B['NORMAL'] = push(np.array(cn, f32), 5126, 'VEC3', 34962)
+        B['JOINTS_0'] = push(cJ, 5123, 'VEC4', 34962)
+        B['WEIGHTS_0'] = push(cW, 5126, 'VEC4', 34962)
+        ci2 = push(np.array(ci, np.uint32), 5125, 'SCALAR', 34963)
+        prims.append({'attributes': B, 'indices': ci2, 'material': len(j['materials']) - 1, 'mode': 4})
+    j['meshes'][0]['primitives'] = prims
+    # nos: malha + juntas
+    mesh_node = {'mesh': 0, 'name': 'Mesh', 'skin': 0}
+    nodes = [mesh_node]
+    jn = {}
+    for n, p, pos in bones:
+        loc = pos - (bones[idx[p]][2] if p else 0)
+        nodes.append({'name': n, 'translation': [float(x) for x in loc]})
+        jn[n] = len(nodes) - 1
+    for n, p, pos in bones:
+        if p:
+            nodes[jn[p]].setdefault('children', []).append(jn[n])
+    ibm = np.zeros((nb, 16), f32)
+    for i, (n, p, pos) in enumerate(bones):
+        m = np.eye(4); m[:3, 3] = -pos; ibm[i] = m.T.reshape(-1)
+    ib = push(ibm, 5126, 'MAT4')
+    j['nodes'] = nodes
+    j['skins'] = [{'inverseBindMatrices': ib, 'joints': [jn[n] for n in names], 'skeleton': jn['back1']}]
+    j['scenes'] = [{'nodes': [0, jn['back1']]}]; j['scene'] = 0
+    j['animations'] = []
+    j['buffers'] = [{'byteLength': len(old_bin)}]
+    # compacta (tira o que nao e usado)
+    tmp = dst + '.tmp'
+    jj = json.dumps(j, separators=(',', ':')).encode()
+    while len(jj) % 4: jj += b' '
+    out = struct.pack('<III', 0x46546C67, 2, 12 + 8 + len(jj) + 8 + len(old_bin)) + struct.pack('<I4s', len(jj), b'JSON') + jj + struct.pack('<I4s', len(old_bin), b'BIN\0') + bytes(old_bin)
+    open(tmp, 'wb').write(out)
+    import prep_dino
+    prep_dino.main(tmp, dst, ['all'])
+    os.remove(tmp)
+    print('ok', dst, os.path.getsize(dst) // 1024, 'KB')
+
+if __name__ == '__main__':
+    for n in sys.argv[1:]:
+        build(n)

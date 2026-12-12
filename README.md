@@ -698,3 +698,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Obeliscos: o obelisco fixo antigo saiu; entram os 12 de `OBELISKS` (3 por ilha, vermelho/verde/azul), e aparecem coloridos no mapa.
 - `tools/shot_game.gd`: o ângulo (yaw) agora vale; modos `boca N` e `caverna N` para fotografar. Teste novo: `tests/test_caves_obelisks.tscn` (6 ok).
 - Limite: a caverna ainda é uma sala embaixo do mapa com transição escura (o terreno é um mapa de alturas e não dá para furar de verdade).
+## v7.7 — Auto-rig dos dinos antigos (piloto: Tarbosaurus)
+- `tools/autorig.py <id>`: corta a boca na linha dos lábios, mandíbula vira osso separado, interior da boca escuro (teto/piso), ossos de cauda/coluna/pescoço/cabeça/pernas. Original guardado em `tools/orig/`.
+- `ProcAnim.add_rigged` (parado/andar/correr) + `add_bite` (abre a boca devagar, fecha rápido): só giram ossos, nada estica. `GlbModel._setup_skeletal` cria o AnimationPlayer sozinho para modelos do auto-rig.
+- Feito: tarbosaurus (verificado em fotos). Falta: carnotaurus, ceratosaurus, yutyrannus, baryonyx, spinosaurus, carcharodontosaurus e as outras categorias (precisa ajustar CFG de cada um).

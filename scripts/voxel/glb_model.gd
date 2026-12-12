@@ -369,7 +369,23 @@ static func _find_anim(names: PackedStringArray, role: String) -> String:
 static func _setup_skeletal(root: Node3D, m: Node3D, id: String) -> void:
 	var aps := m.find_children("*", "AnimationPlayer", true, false)
 	if aps.is_empty():
-		return
+		# modelo do auto-rig (tools/autorig.py): tem ossos mas nenhuma animação; elas são feitas por código
+		var sk_r := m.find_children("*", "Skeleton3D", true, false)
+		if sk_r.is_empty() or (sk_r[0] as Skeleton3D).find_bone("jaw") < 0 or (sk_r[0] as Skeleton3D).find_bone("upleg_L") < 0:
+			return
+		var apn := AnimationPlayer.new()
+		m.add_child(apn)
+		apn.root_node = NodePath("..")
+		var xf0 := Transform3D.IDENTITY
+		var nd0: Node = sk_r[0]
+		while nd0 != null and nd0 != m:
+			if nd0 is Node3D:
+				xf0 = (nd0 as Node3D).transform * xf0
+			nd0 = nd0.get_parent()
+		var up0 := (xf0.basis.inverse() * Vector3.UP).normalized()
+		ProcAnim.add_rigged(apn, sk_r[0] as Skeleton3D, up0)
+		ProcAnim.add_bite(apn, sk_r[0] as Skeleton3D, up0)
+		aps = [apn]
 	var ap: AnimationPlayer = aps[0]
 	# animações feitas por código quando o modelo não traz (voar e morder): só giram ossos
 	var sk0: Skeleton3D = null

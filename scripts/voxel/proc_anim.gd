@@ -167,3 +167,95 @@ static func add_bite(ap: AnimationPlayer, sk: Skeleton3D, up: Vector3, nm := "pr
 			an.rotation_track_insert_key(tr, k[0], _local(sk, p[0], lat, hs * float(k[1]) * 0.55 * float(p[1])))
 	_lib(ap).add_animation(nm, an)
 	return true
+
+## Dinos do auto-rig (tools/autorig.py): ossos back1, tail1-4, back2, neck1-2, head, jaw, upleg_L/R, loleg_L/R, foot_L/R.
+## Cria parado, andar e correr só GIRANDO ossos (nada de esticar). A mordida vem de add_bite.
+static func add_rigged(ap: AnimationPlayer, sk: Skeleton3D, up: Vector3) -> bool:
+	BASE = make_base(sk, ap)
+	var back := _find(sk, ["back1"])
+	var head := _find(sk, ["head"], ["nub", "end", "top"])
+	var ul := _find(sk, ["upleg_l"])
+	var ur := _find(sk, ["upleg_r"])
+	if back < 0 or head < 0 or ul < 0 or ur < 0:
+		return false
+	var fwd: Vector3 = _pos(sk, head) - _pos(sk, back)
+	fwd = (fwd - up * fwd.dot(up)).normalized()
+	var lat := fwd.cross(up).normalized()
+	var legs := {}
+	for sd in ["l", "r"]:
+		var u := _find(sk, ["upleg_" + sd])
+		var lo := _find(sk, ["loleg_" + sd])
+		var ft := _find(sk, ["foot_" + sd])
+		var v: Vector3 = _pos(sk, lo) - _pos(sk, u)
+		var sgn := 1.0 if (Quaternion(lat, 0.2) * v).dot(fwd) > v.dot(fwd) else -1.0   # + = perna vai para a frente
+		legs[sd] = [u, lo, ft, sgn]
+	var tails := []
+	for k in range(1, 5):
+		var tb := sk.find_bone("tail%d" % k)
+		if tb >= 0:
+			tails.append(tb)
+	var necks := []
+	for nm in ["neck1", "neck2"]:
+		var nb := sk.find_bone(nm)
+		if nb >= 0:
+			necks.append(nb)
+	var back2 := sk.find_bone("back2")
+	var ts := 1.0 if (Quaternion(up, 0.2) * fwd).dot(lat) > fwd.dot(lat) else -1.0
+	var ps := 1.0 if (Quaternion(lat, 0.2) * fwd).dot(up) > fwd.dot(up) else -1.0   # + = foco sobe
+	var cfg := {"walk": [1.0, 0.45, 0.55, 0.9], "run": [0.6, 0.62, 0.8, 1.0]}   # duração, amplitude da coxa, joelho, cauda
+	for nm in ["walk", "run"]:
+		var c: Array = cfg[nm]
+		var dur: float = c[0]
+		var an := Animation.new()
+		an.length = dur
+		an.loop_mode = Animation.LOOP_LINEAR
+		var steps := 16
+		for sd in ["l", "r"]:
+			var lg: Array = legs[sd]
+			var off := 0.0 if sd == "l" else PI
+			var tu := _track(an, ap, sk, lg[0])
+			var tl := _track(an, ap, sk, lg[1])
+			var tf := _track(an, ap, sk, lg[2])
+			for i in steps + 1:
+				var ph := TAU * float(i) / steps + off
+				var thigh: float = float(lg[3]) * float(c[1]) * sin(ph)
+				var knee: float = -float(lg[3]) * float(c[2]) * maxf(0.0, cos(ph)) - float(lg[3]) * 0.12
+				var foot: float = -(thigh + knee) * 0.9
+				var t := dur * float(i) / steps
+				an.rotation_track_insert_key(tu, t, _local(sk, lg[0], lat, thigh))
+				an.rotation_track_insert_key(tl, t, _local(sk, lg[1], lat, knee))
+				an.rotation_track_insert_key(tf, t, _local(sk, lg[2], lat, foot))
+		for k in tails.size():
+			var tt := _track(an, ap, sk, tails[k])
+			for i in steps + 1:
+				var ph := TAU * float(i) / steps - 0.8 * k
+				an.rotation_track_insert_key(tt, dur * float(i) / steps, _local(sk, tails[k], up, ts * 0.16 * float(c[3]) * sin(ph)))
+		var tb := _track(an, ap, sk, back)
+		for i in steps + 1:
+			var ph := TAU * float(i) / steps
+			an.rotation_track_insert_key(tb, dur * float(i) / steps, _local(sk, back, fwd, 0.04 * sin(ph)))
+		for nk in necks:
+			var tn := _track(an, ap, sk, nk)
+			for i in steps + 1:
+				var ph := TAU * 2.0 * float(i) / steps
+				an.rotation_track_insert_key(tn, dur * float(i) / steps, _local(sk, nk, lat, -ps * 0.04 * sin(ph + 0.6)))
+		_lib(ap).add_animation("proc_" + nm, an)
+	# parado: respira, cauda balança devagar
+	var an := Animation.new()
+	an.length = 3.2
+	an.loop_mode = Animation.LOOP_LINEAR
+	for k in tails.size():
+		var tt := _track(an, ap, sk, tails[k])
+		for i in 17:
+			var ph := TAU * float(i) / 16.0 - 0.9 * k
+			an.rotation_track_insert_key(tt, 3.2 * float(i) / 16.0, _local(sk, tails[k], up, ts * 0.07 * sin(ph)))
+	var chest := back2 if back2 >= 0 else back
+	var tc := _track(an, ap, sk, chest)
+	for i in 17:
+		an.rotation_track_insert_key(tc, 3.2 * float(i) / 16.0, _local(sk, chest, lat, ps * 0.018 * sin(TAU * float(i) / 16.0)))
+	for nk in necks:
+		var tn := _track(an, ap, sk, nk)
+		for i in 17:
+			an.rotation_track_insert_key(tn, 3.2 * float(i) / 16.0, _local(sk, nk, lat, ps * 0.025 * sin(TAU * float(i) / 16.0 - 0.8)))
+	_lib(ap).add_animation("proc_idle", an)
+	return true
