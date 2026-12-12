@@ -684,3 +684,5 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
   - **Morder (`proc_attack`)**: abre a boca devagar, fecha rápido (dano em 45%), pescoço e cabeça baixam. Usado em quem tem osso de mandíbula e não traz ataque: **Allosaurus, Raptor, Tapejara**.
   - Triceratops (sem osso de mandíbula) continua baixando a cabeça (`HeadDip`).
 - `tools/shot_new.gd` agora aceita `SEEK=<segundos>` (foto num ponto da animação), `VIEW=front` (de frente) e `ATK`.
+
+- v4.6 (C): The Island corrigida: a REDWOOD é a bacia marrom do MEIO (antes eu pintei no sudoeste, errado) + mata ao redor; picos/montanhas levantados e vulcão no leste. Prompt completo para IA nova reescrito em `docs/PROMPT_NOVA_CONVERSA_MAPA.md`. Ainda falta rio de verdade, cavernas em buraco, obeliscos, neblina, lat/lon.

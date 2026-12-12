@@ -33,7 +33,7 @@ def fbm(shape, rng, scales, amps):
         out += ndi.gaussian_filter(rng.standard_normal(shape), sc) * am * sc ** 0.9 * 0.55
     return out
 
-def build_island(cls, rng):
+def build_island(cls, rng, name_hint=""):
     """cls já na grade de células (2 m). Devolve altura, bioma e lista de vulcões."""
     land = cls != 0
     din = ndi.distance_transform_edt(land) * CELL
@@ -55,6 +55,28 @@ def build_island(cls, rng):
         rad = float(np.sqrt(a / np.pi)) * CELL
         volc.append((cx, cy, rad))
     yy, xx = np.mgrid[0:cls.shape[0], 0:cls.shape[1]]
+    glab, gn = ndi.label(cls == 6)
+    peaks = []
+    for i in range(1, gn + 1):
+        mm_ = glab == i
+        ar = int(mm_.sum())
+        if ar < 90:
+            continue
+        py, px = ndi.center_of_mass(mm_)
+        peaks.append((ar, px, py))
+    peaks.sort(reverse=True)
+    for k, (ar, px, py) in enumerate(peaks[:14]):
+        rr_ = float(np.sqrt(ar / np.pi)) * CELL
+        d = np.hypot(xx - px, yy - py) * CELL
+        h += min(46.0, 14.0 + np.sqrt(ar) * 0.55) * np.exp(-(d / (1.25 * rr_)) ** 2) * land
+        if name_hint == "The Island" and px > 0.55 * cls.shape[1] and py < 0.6 * cls.shape[0] and not any(v_[2] > 0 for v_ in volc[:0]):
+            if not volc or True:
+                pass
+    if name_hint == "The Island" and peaks:
+        east = [p for p in peaks if p[1] > 0.55 * cls.shape[1] and p[2] < 0.6 * cls.shape[0]]
+        if east:
+            ar, px, py = east[0]
+            volc.append((px, py, float(np.sqrt(ar / np.pi)) * CELL))
     for (cx, cy, rad) in volc:
         d = np.hypot(xx - cx, yy - cy) * CELL
         h += 42 * np.exp(-(d / (rad * 1.1)) ** 2) * land
@@ -104,12 +126,10 @@ def main(src, outdir):
         cs = np.asarray(Image.fromarray(c).resize((nw, nh), Image.NEAREST))
         cs = ndi.median_filter(cs, size=3)
         if name == "The Island":
-            yy_, xx_ = np.mgrid[0:cs.shape[0], 0:cs.shape[1]]
-            # floresta de sequoias (Redwood) no sudoeste, como no ARK
-            la = (yy_) / cs.shape[0]
-            ell = (((yy_ / cs.shape[0]) * 100 - 66) / 16.0) ** 2 + (((xx_ / cs.shape[1]) * 100 - 26) / 14.0) ** 2 < 1.0
-            cs = np.where(ell & ((cs == 2) | (cs == 7)), 8, cs).astype(np.uint8)
-        h, bio, volc, din, dout, m8 = build_island(cs, rng)
+            basin = cs == 4
+            ring = ndi.binary_dilation(basin, iterations=max(6, int(0.045 * cs.shape[1]))) & ((cs == 2) | (cs == 7) | (cs == 4))
+            cs = np.where(ring, 8, cs).astype(np.uint8)    # a bacia marrom do MEIO da ilha e a mata ao redor = Redwood
+        h, bio, volc, din, dout, m8 = build_island(cs, rng, name)
         cx0, cz0 = int(wx / CELL), int(wz / CELL)
         sl = (slice(cz0, cz0 + nh), slice(cx0, cx0 + nw))
         H[sl] = h
