@@ -27,7 +27,8 @@ L.append("const REGIONS := %s   # ilha, nome, x, z (onde renascer)" % json.dumps
 L.append("const CAVES_NAMED := %s   # ilha, nome, x, z" % json.dumps(meta["caves_named"], ensure_ascii=False))
 L.append("const GEO := %s   # ilha -> [x0, metros por lon, z0, metros por lat]  (x = x0 + lon*m; z = z0 + lat*m)" % json.dumps(meta["geo"], ensure_ascii=False))
 block = "# >>> MAPA_GERADO (não edite à mão: tools/map_ref/patch_world_gen.py)\n" + "\n".join(L) + "\n# <<< MAPA_GERADO\n"
-p = "/tmp/ps/scripts/world/world_gen.gd"
+import os
+p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "scripts", "world", "world_gen.gd")
 s = open(p, encoding="utf-8").read()
 if "# >>> MAPA_GERADO" in s:
     s = re.sub(r"# >>> MAPA_GERADO.*?# <<< MAPA_GERADO\n", lambda m: block, s, flags=re.S)

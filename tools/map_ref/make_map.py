@@ -43,6 +43,15 @@ def build_island(cls, rng, name_hint=""):
     ramp = smoothstep(0, 70, din) * (0.55 + 0.45 * smoothstep(0, 220, din))
     h = Rs * ramp
     h += fbm(cls.shape, rng, (30, 12, 5), (0.9, 0.5, 0.25)) * (0.25 + Rs / 35.0) * ramp
+    if name_hint == "The Island":
+        mt = ndi.binary_opening((cls == 5) | (cls == 6), iterations=1)
+        dm = ndi.distance_transform_edt(mt) * CELL
+        mw = ndi.gaussian_filter(mt.astype(float), 5)
+        n1 = fbm(cls.shape, rng, (38, 16, 7), (1.0, 0.6, 0.3))
+        n1 = n1 / (np.abs(n1).max() + 1e-6)
+        ridge = (1.0 - np.abs(n1)) ** 2
+        core = smoothstep(0, 150, dm)
+        h += mw * (14 + 66 * core * (0.3 + 0.7 * ridge)) * land
     # vulcões: manchas grandes de vulcânico/lava
     volc = []
     lab, n = ndi.label((cls == 9) | (cls == 10))
@@ -65,7 +74,7 @@ def build_island(cls, rng, name_hint=""):
         py, px = ndi.center_of_mass(mm_)
         peaks.append((ar, px, py))
     peaks.sort(reverse=True)
-    for k, (ar, px, py) in enumerate(peaks[:14]):
+    for k, (ar, px, py) in enumerate(peaks[:14] if name_hint != "The Island" else []):
         rr_ = float(np.sqrt(ar / np.pi)) * CELL
         d = np.hypot(xx - px, yy - py) * CELL
         h += min(46.0, 14.0 + np.sqrt(ar) * 0.55) * np.exp(-(d / (1.25 * rr_)) ** 2) * land
@@ -73,14 +82,28 @@ def build_island(cls, rng, name_hint=""):
             if not volc or True:
                 pass
     if name_hint == "The Island" and peaks:
-        east = [p for p in peaks if p[1] > 0.55 * cls.shape[1] and p[2] < 0.6 * cls.shape[0]]
+        tx_, ty_ = 0.85 * cls.shape[1], 0.30 * cls.shape[0]     # vulcão: lat 31, lon 84 da foto
+        east = sorted(peaks, key=lambda p: np.hypot(p[1] - tx_, p[2] - ty_))
         if east:
             ar, px, py = east[0]
             volc.append((px, py, float(np.sqrt(ar / np.pi)) * CELL))
+    crater = np.zeros(cls.shape, bool)
+    lavam = np.zeros(cls.shape, bool)
+    volc_zone = np.zeros(cls.shape, bool)
     for (cx, cy, rad) in volc:
         d = np.hypot(xx - cx, yy - cy) * CELL
-        h += 42 * np.exp(-(d / (rad * 1.1)) ** 2) * land
-        h -= 16 * np.exp(-(d / max(rad * 0.28, 8)) ** 2) * land
+        if name_hint == "The Island":
+            rad = max(rad, 70.0)
+            cone = 78 * np.clip(1 - d / (rad * 1.5), 0, 1) ** 1.3          # cone inclinado
+            h = np.where(land, np.maximum(h * 0.5, 0) + cone + h * 0.5 * (d > rad * 1.5), h)
+            cr = rad * 0.32
+            h -= np.where(land, 34 * np.exp(-(d / cr) ** 4), 0)           # cratera funda
+            crater |= d < cr * 1.0
+            lavam |= d < cr * 0.62
+            volc_zone |= d < rad * 0.62
+        else:
+            h += 42 * np.exp(-(d / (rad * 1.1)) ** 2) * land
+            h -= 16 * np.exp(-(d / max(rad * 0.28, 8)) ** 2) * land
     # litoral sempre baixo e suave
     h = np.where(land, np.maximum(h, 0.45 + 0.0 * h), h)
     h = np.where(land & (din < 18), np.minimum(h, 0.5 + din * 0.12 + 0.35 * (cls == 1)), h)
@@ -88,12 +111,29 @@ def build_island(cls, rng, name_hint=""):
     lake = (~land) & (dout < 0.0001)  # (nunca)
     sea_floor = -(0.6 + 2.4 * smoothstep(0, 160, dout))
     h = np.where(land, h, sea_floor)
+    inland = np.zeros(cls.shape, bool)
+    if name_hint == "The Island":
+        wl, wn = ndi.label(~land)
+        border = set(np.unique(np.concatenate([wl[0], wl[-1], wl[:, 0], wl[:, -1]]))) - {0}
+        inland = (~land) & ~np.isin(wl, list(border))
+        dwi_in = ndi.distance_transform_edt(inland) * CELL
+        bed = -(1.1 + 1.7 * smoothstep(0, 14, dwi_in))
+        h = np.where(inland, bed, h)
+        dwi = ndi.distance_transform_edt(~inland) * CELL
+        bank = land & (dwi < 10)
+        h = np.where(bank, np.minimum(h, 0.45 + dwi * 0.22), h)
     bio = cls.copy()
     mask8 = (bio == 8)
     # bioma final por altura
-    bio[land & (h > 50) & (bio != 9) & (bio != 10)] = 5
-    bio[land & (h > 30) & (h <= 50) & ((bio == 2) | (bio == 7) | (bio == 4))] = 6
-    sea_dist = ndi.distance_transform_edt(~land) * CELL
+    snow_h = 80 if name_hint == "The Island" else 50
+    bio[land & (h > snow_h) & (bio != 9) & (bio != 10)] = 5
+    bio[land & (h > 30) & (h <= snow_h) & ((bio == 2) | (bio == 7) | (bio == 4))] = 6
+    if name_hint == "The Island":
+        bio[volc_zone & land] = 9
+        bio[crater & land] = 10 if False else 9
+        bio[lavam & land] = 10
+        bio[land & (dwi < 3.5) & (h < 3) & (bio != 5)] = 1
+    sea_dist = ndi.distance_transform_edt(~(land | inland)) * CELL
     bio[land & (sea_dist < 12) & (h < 2.8) & (bio != 5)] = 1
     return h, bio, volc, din, dout, mask8
 
@@ -127,7 +167,7 @@ def main(src, outdir):
         cs = ndi.median_filter(cs, size=3)
         if name == "The Island":
             basin = cs == 4
-            ring = ndi.binary_dilation(basin, iterations=max(6, int(0.045 * cs.shape[1]))) & ((cs == 2) | (cs == 7) | (cs == 4))
+            ring = (ndi.distance_transform_edt(~basin) < max(6, int(0.045 * cs.shape[1]))) & ((cs == 2) | (cs == 7) | (cs == 4))
             cs = np.where(ring, 8, cs).astype(np.uint8)    # a bacia marrom do MEIO da ilha e a mata ao redor = Redwood
         h, bio, volc, din, dout, m8 = build_island(cs, rng, name)
         cx0, cz0 = int(wx / CELL), int(wz / CELL)

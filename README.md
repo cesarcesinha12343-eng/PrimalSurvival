@@ -87,7 +87,7 @@
 | 134 | B | Em 1ª pessoa ainda aparece a mão ANTIGA feita por código (parece massinha). Tem que ser SÓ a mão do personagem do pacote | 75% | v2.5/v2.8: mão antiga trocada; confirmar no celular |
 | 135 | B | Personagem ereto demais: ele só mexe as pernas para frente e para trás. Quero animação BOA: braços balançam, DEDOS mexem, respira parado (peito sobe e desce), postura natural | 50% | v2.5 a v2.10: respira, dedos, passo e corrida articulados; falta peso, quadril e animações de ação |
 | 136 | B | Roupas: o personagem, a Lúcia e os bots NÃO começam vestidos. Homem começa só de CUECA; mulher só de TOP e CALCINHA. As roupas são FABRICÁVEIS (pano, couro, blindada, de banho...) e aparecem no corpo | 75% | v2.5: começam só de roupa íntima; a roupa fabricada aparece ao equipar; confirmar no celular |
-| 137 | C | A ilha do jogo não é como The Island do ARK: tem que ter PRAIAS e tudo que a The Island tem. Fazer igual, com as fotos de referência | 50% | v4.0: The Island sai do PERGAMINHO (foto 118), com praias; relevo por bioma. Falta rios/lagos e detalhes |
+| 137 | C | A ilha do jogo não é como The Island do ARK: tem que ter PRAIAS e tudo que a The Island tem. Fazer igual, com as fotos de referência | 65% | v4.7: montanhas em cristas, vulcão no leste com cratera e lava, rios/lagos com leito. Falta cavernas em buraco, obeliscos, neblina, lat/lon na tela, ilhas pequenas com nome |
 | 138 | C | Faltam os QUATRO mapas (The Island, Fjordur, Valguero, Ragnarok) como na imagem de referência ref_08 | 75% | v4.0: os 4 mapas existem (Island pelo pergaminho; Fjordur/Valguero/Ragnarok pela imagem dos 4 mapas) |
 | 139 | D | O jogo continua TRAVANDO muito: otimizar de verdade (menos objetos, menos triângulos, LOD, sombras, culling, limite de bichos) | 40% | — v3.3 a v3.6 (ver seções no fim) |
 | 141 | GERAL | O jogo tem que ficar IGUAL AO ARK porém muito OTIMIZADO. O usuário reclama que falta muita coisa e que só aparece o que NÃO é o novo (tudo importado em .glb tem que aparecer) | 0% |  |
@@ -686,3 +686,9 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - `tools/shot_new.gd` agora aceita `SEEK=<segundos>` (foto num ponto da animação), `VIEW=front` (de frente) e `ATK`.
 
 - v4.6 (C): The Island corrigida: a REDWOOD é a bacia marrom do MEIO (antes eu pintei no sudoeste, errado) + mata ao redor; picos/montanhas levantados e vulcão no leste. Prompt completo para IA nova reescrito em `docs/PROMPT_NOVA_CONVERSA_MAPA.md`. Ainda falta rio de verdade, cavernas em buraco, obeliscos, neblina, lat/lon.
+
+## v4.7 (C, celular): The Island com relevo de verdade
+- `make_map.py` (só The Island): montanhas em cristas (neve só acima de 80 m, cinza abaixo), vulcão no leste (lat 31, lon 84) com cone, cratera e lava, rios/lagos com leito de 1 a 3 m e margens suaves, Redwood redonda (sem losangos).
+- `patch_world_gen.py` agora acha o `world_gen.gd` sozinho (não precisa mais de /tmp/ps).
+- Conferido: teste do jogo (6 ok) e imagem sombreada do relevo. A foto do jogo com a câmera virada para a montanha NÃO foi possível (o yaw do shot_game não vale).
+- Falta na The Island: cavernas em buraco (E), obeliscos no jogo (F), neblina (G), lat/lon na tela (H), ilhas pequenas com nome (D), flores/grama/texturas (I).

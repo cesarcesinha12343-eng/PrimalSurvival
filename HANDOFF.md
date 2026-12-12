@@ -160,7 +160,7 @@ B, D e H primeiro (o jogo fica bonito, leve e com a interface certa), depois A e
 |---|---|---|---|
 | A | Claude, v1.9 | 67 modelos .glb colocados em `assets/modelos` + quadro reescrito (pendências 104 a 114) | Ligar os modelos no jogo (104), ossos, colisões, animações, comportamento, cores |
 | B | Claude (celular), v2.4 | personagens do pacote no jogo (jogador, Lúcia, bots, menu), roupas, cabelos, mão com ferramenta | mãos em 1ª pessoa, pele no menu, animações próprias |
-| C | Claude (celular), v4.x EM ANDAMENTO | 4 ilhas + ilha central geradas das fotos (make_map.py), mapa assado ISL2, minimapa pronto, ilhas bloqueadas em amarelo, regiões/obeliscos/cavernas com lat/lon | neblina que revela andando, ilha secreta oculta no mapa, obeliscos no jogo, lat/lon na tela, regiões na tela de morte, mapa vazio no celular (NÃO FAZER: já é meu) |
+| C | Claude (celular), v4.7 EM ANDAMENTO (The Island: relevo/vulcão/rios feitos) | 4 ilhas + ilha central geradas das fotos (make_map.py), mapa assado ISL2, minimapa pronto, ilhas bloqueadas em amarelo, regiões/obeliscos/cavernas com lat/lon | neblina que revela andando, ilha secreta oculta no mapa, obeliscos no jogo, lat/lon na tela, regiões na tela de morte, mapa vazio no celular (NÃO FAZER: já é meu) |
 | D | Claude (chat do GitHub), EM ANDAMENTO | otimização (dinos longe dormem, sombras), olhar só domados, sem nomes | quadro do README |
 | E | Claude (chat do GitHub), EM ANDAMENTO | Lúcia branca/parada, domar tudo | quadro do README |
 | F | - | - | - |
