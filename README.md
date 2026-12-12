@@ -29,7 +29,7 @@
 | 24 | C | Ilha com as 4 regiões (Island, Fjordur, Valguero, Ragnarok) como na ref_08 | 75% | v4.0: 4 ilhas + ilha central no mundo (`tools/map_ref/make_map.py`); falta mais detalhe nas 3 ilhas de fora |
 | 25 | C | Cachoeiras grandes com lago | 0% |  |
 | 26 | C | Floresta de sequoias vermelhas e bosque de árvores rosa | 0% |  |
-| 27 | C | Vulcão com lava e desfiladeiros de basalto | 0% |  |
+| 27 | C | Vulcão com lava e desfiladeiros de basalto | 50% | v4.7: vulcão do leste com cratera e lava; faltam desfiladeiros de basalto e rio de lava |
 | 28 | C | Planalto de rochas claras com cascatas e lago turquesa | 0% |  |
 | 29 | C | Deserto de pedra laranja | 0% |  |
 | 30 | C | Neve e gelo com cristais e costelas gigantes | 0% |  |
@@ -87,7 +87,7 @@
 | 134 | B | Em 1ª pessoa ainda aparece a mão ANTIGA feita por código (parece massinha). Tem que ser SÓ a mão do personagem do pacote | 75% | v2.5/v2.8: mão antiga trocada; confirmar no celular |
 | 135 | B | Personagem ereto demais: ele só mexe as pernas para frente e para trás. Quero animação BOA: braços balançam, DEDOS mexem, respira parado (peito sobe e desce), postura natural | 50% | v2.5 a v2.10: respira, dedos, passo e corrida articulados; falta peso, quadril e animações de ação |
 | 136 | B | Roupas: o personagem, a Lúcia e os bots NÃO começam vestidos. Homem começa só de CUECA; mulher só de TOP e CALCINHA. As roupas são FABRICÁVEIS (pano, couro, blindada, de banho...) e aparecem no corpo | 75% | v2.5: começam só de roupa íntima; a roupa fabricada aparece ao equipar; confirmar no celular |
-| 137 | C | A ilha do jogo não é como The Island do ARK: tem que ter PRAIAS e tudo que a The Island tem. Fazer igual, com as fotos de referência | 80% | v4.8: relevo, vulcão, rios, cavernas em buraco (sem portal) e 12 obeliscos coloridos feitos. Falta neblina do mapa, lat/lon na tela, ilhas pequenas com nome, árvores com textura |
+| 137 | C | A ilha do jogo não é como The Island do ARK: tem que ter PRAIAS e tudo que a The Island tem. Fazer igual, com as fotos de referência | 90% | v5.0: relevo, vulcão, rios, cavernas em buraco, 12 obeliscos, neblina do mapa, lat/lon na tela. Falta: ilhas pequenas com nome, árvores com textura/sem flores espalhadas |
 | 138 | C | Faltam os QUATRO mapas (The Island, Fjordur, Valguero, Ragnarok) como na imagem de referência ref_08 | 75% | v4.0: os 4 mapas existem (Island pelo pergaminho; Fjordur/Valguero/Ragnarok pela imagem dos 4 mapas) |
 | 139 | D | O jogo continua TRAVANDO muito: otimizar de verdade (menos objetos, menos triângulos, LOD, sombras, culling, limite de bichos) | 40% | — v3.3 a v3.6 (ver seções no fim) |
 | 141 | GERAL | O jogo tem que ficar IGUAL AO ARK porém muito OTIMIZADO. O usuário reclama que falta muita coisa e que só aparece o que NÃO é o novo (tudo importado em .glb tem que aparecer) | 0% |  |
@@ -95,7 +95,7 @@
 | 153 | B | Personagem SEM ARTICULAÇÃO: ao correr só mexe o braço inteiro. Tem que dobrar COTOVELO, DEDOS, costas, JOELHO e PÉ | 75% | v2.9/v2.10: cotovelo, joelho e costas dobram na corrida; confirmar no celular |
 | 154 | E | LÚCIA está BRANCA, sem roupa/textura e PARADA (não anda). Tem que andar, vestir, construir casas e MANSÕES bonitas | 50% | v7: a Lúcia anda (teste: 110 m em 15 s); falta conferir aparência no celular (aparência é da B) |
 | 155 | E | LÚCIA muito PRO player: domar SPINO, usar BOLEADEIRA, domar PTERO, ARGENTAVIS, THYLACOLEO, TUDO; aprender com os erros. Hoje ela é burra | 75% | v7 (Claude E+H+G): Lúcia olha o céu, faz boleadeira, derruba o voador, nocauteia (flecha ou porrete), alimenta, faz e coloca a sela e vem te procurar; doma mais rápida; também doma outros bichos. Falta testar o ciclo inteiro jogando. |
-| 156 | C | MAPA do jogo: mostrar só o FORMATO e o NOME de cada mapa; o que ainda NÃO foi desbloqueado fica AMARELO e escondido. Oceano GRANDE entre os mapas. No CENTRO uma ilha com a INDOMINUS (o usuário vai mandar o .glb) | 50% | v4.1: nome + formato; não visitadas em amarelo. Falta neblina que revela andando e ilha central secreta oculta |
+| 156 | C | MAPA do jogo: mostrar só o FORMATO e o NOME de cada mapa; o que ainda NÃO foi desbloqueado fica AMARELO e escondido. Oceano GRANDE entre os mapas. No CENTRO uma ilha com a INDOMINUS (o usuário vai mandar o .glb) | 90% | v5.0: nome + formato; amarelo; neblina que revela andando (salva no jogo); ilha central secreta oculta até ser descoberta. Falta só o .glb do Indominus (o dono manda) |
 | 157 | C | Os QUATRO mapas juntos (The Island, Fjordur, Valguero, Ragnarok) SEM travar: carregar só o que está perto (chunks), com LOD | 50% | v4.0: mundo 2920 m com chunks, mapa assado (abre em ~3,7 s), minimapa em PNG, 55% das árvores |
 | 158 | A | EXIGÊNCIA: animações de ataque de VERDADE (abrir/fechar a boca, mexer o pescoço) sem esticar o modelo como massinha. Corpo todo se move rígido; no futuro trocar pelos modelos NOVOS COM ANIMAÇÃO PRONTA que o usuário vai mandar | 60% | v7.1: ataque agora é do corpo inteiro (recuo, investida, volta), cabeça rígida, sem respiração. Falta boca abrir/fechar (só com esqueleto) |
 | 159 | A | Montar no dino: animação de subir e sentar em CADA dino; hoje o jogador fica 'voando' acima do dino | 0% | |
@@ -106,7 +106,7 @@
 | 164 | D/H | Inventário/Engramas/Craftar travando 10-20 s ao abrir ou aprender; meta 90 FPS | 75% | v7 (H): Craftar e Engramas em páginas com busca (abrem em ~70 ms no teste); v7.1 (D): mundo congela com a tela aberta; falta medir no celular |
 | 165 | H | Fotos (ícones) em TODOS os itens: só 96 ícones para ~640 itens. Mochila, engrenagem e construções sem foto. Gerar ícones a partir dos modelos 3D | 75% | v7 (H): 96 ícones embutidos no código + ícone parecido pintado com a cor do item para os outros (nenhum item fica sem foto, mesmo sem importação); falta o usuário confirmar no celular |
 | 166 | B | Mão em primeira pessoa não aparece; item na mão (clava etc.) segurado errado | 75% | v7.4: item na mão corrigido (clava, machado, picareta, lança, tocha, arco: a mão fecha em volta do cabo) e braços gravados em arquivo pronto para o celular (`fp_arms_m/f.res`). Falta o usuário CONFIRMAR no celular que a mão aparece; se ainda sumir, mandar print |
-| 167 | C | Mapa-múndi com a imagem do mapa, reconhecível; tela de escolher onde renascer ao morrer; mapa do Island muito confuso; ver Redwood/outros lugares com dinos diferentes | 0% | letra C |
+| 167 | C | Mapa-múndi com a imagem do mapa, reconhecível; tela de escolher onde renascer ao morrer; mapa do Island muito confuso; ver Redwood/outros lugares com dinos diferentes | 40% | v5.0: `World.respawn_regions()` já entrega a lista (Zona Sul/Norte/Leste/Oeste) das ilhas visitadas para a tela de morte (letra H) e camas; falta a tela de escolher |
 | 168 | H | HUD igual ao ARK: ÍCONES (coração de saúde, peso em kg, RAIO azul de estamina etc.), não barrinhas. PESQUISAR o HUD real do ARK antes. O usuário vai mandar fotos para uma pasta | 50% | v4.2/v7: ícones de vida, energia, comida, água e peso ao lado das barras; falta ficar igual ao ARK (aguardando fotos de referência) |
 | 169 | G | Itens com modelo 3D realista e foto 2D no inventário; nome sem cortar ('Picareta' não 'Pica') | 0% | |
 | 170 | A/B | Sela larga demais (parece uma mesa/plataforma azul acima do bicho) e cavaleiro com os braços levantados perto da cabeça ao montar; falta a pose sentada de verdade com as pernas dos dois lados | 25% | v7: sela agora com metade da largura (era uma mesa); estegossauro, kentrossauro e triceratops apontavam para o lado errado (corrigido, conferido em foto de 47 montarias); falta: braços do cavaleiro levantados e o cavaleiro sentado deslocado para frente da sela |
@@ -723,3 +723,9 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Fora por enquanto (voltaram ao modelo antigo): eoraptor, therizinosaur, terror_bird (bico em gancho). Falta: quadrúpedes (anquilossauro, ceratopsídeos…), pescoçudos, aquáticos, voadores.
 - Aviso: existe `scripts/voxel/glb_rig.gd` (outra IA, runtime) ainda sem uso no jogo; não misturar com este auto-rig.
 - v7.9b: ceratosaurus ataca com CABEÇADA (chifre) — `HEADBUTT` em glb_model.gd + `add_bite(..., butt=true)`. Therizinosaur (ataca com garras) fica para quando o auto-rig ganhar ossos de braço (ataque de garra).
+
+## v5.0 (C, celular): neblina do mapa, lat/lon e regiões
+- Mapa cheio: tudo começa amarelo; o que você anda fica colorido em quadradinhos de 40 m (`World.fog`, salvo no jogo como `fog`). Ao chegar numa ilha o nome some. A ilha central secreta só aparece quando descoberta. Nomes de zonas e caixas só nos lugares já descobertos.
+- Latitude/longitude do ARK (0 a 100, grade `GEO`) no mapa e na bússola do jogo.
+- `World.respawn_regions()` devolve `{island, name, pos, lat, lon}` das regiões das ilhas visitadas (a letra H liga isso na tela de morte).
+- Falta C: cachoeiras, sequoias/cerejeiras (conferir), planalto, deserto, castelos/aldeia, ilhas pequenas com nome, texturas, Fjordur/Ragnarok.
