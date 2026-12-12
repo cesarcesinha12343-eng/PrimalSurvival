@@ -740,3 +740,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Nomes no mapa (aparecem quando a área é descoberta): Ilha dos Carnívoros (nordeste, "Dead Island") e Ilha dos Herbívoros (sudeste, lat 84-90 lon 85-90), conferido em ark.wiki.gg. As 2 ilhotas do noroeste/oeste ficam como "Ilhota do Noroeste/Oeste" (sem nome oficial). Lista em `WorldGen.SMALL_ISLANDS`.
 - Valguero: planaltos do sudoeste ficam laranja (cânions), em `terrain.gd`.
 - Falta C: cachoeiras, cerejeiras, planalto de cascatas, deserto, castelos/aldeia, texturas de árvore/pedra, rio amarelo da Valguero, Fjordur e Ragnarok.
+## v7.10 — Auto-rig: só ficam os que passaram na foto
+- Mantidos com esqueleto/mandíbula (conferidos em fotos de perto, boca fechada e aberta): tarbosaurus, yutyrannus, baryonyx, utahraptor, dilophosaur, troodon, compy, ornitholestes, feathered_raptor, deinonychus.
+- VOLTARAM ao modelo antigo por ficarem deformados (mandíbula "quebrada"/recorte serrilhado): carnotaurus, carcharodontosaurus, spinosaurus, ceratosaurus. Precisam de CFG manual (pivô da mandíbula) em tools/autorig.py.
+- Modelos que já vêm com a boca aberta usam `close` (fecha a boca na hora de gerar). Ceratosaurus tem cabeçada (`HEADBUTT`) pronta para quando voltar.

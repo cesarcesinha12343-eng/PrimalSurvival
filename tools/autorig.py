@@ -13,17 +13,17 @@ import shrink_glb
 # hinge = articulacao da mandibula (z,y), tip = ponta do focinho na linha da boca (z,y)
 CFG = {
     "ceratosaurus": dict(hinge=(0.68, 0.40), tip=(0.97, 0.41), head=(0.55, 0.50), neck=[(0.36, 0.38), (0.48, 0.46)]),
-    "carcharodontosaurus": dict(hinge=(0.62, 0.285), tip=(0.95, 0.275), close=14, head=(0.52, 0.36), neck=[(0.34, 0.25), (0.45, 0.32)]),
+    "carcharodontosaurus": dict(hinge=(0.62, 0.285), tip=(0.95, 0.275), close=17, head=(0.52, 0.36), neck=[(0.34, 0.25), (0.45, 0.32)]),
     "deinonychus": dict(hinge=(0.70, 0.17), tip=(0.94, 0.18), head=(0.58, 0.28), neck=[(0.36, 0.2), (0.48, 0.25)]),
     "dilophosaur": dict(hinge=(0.66, 0.50), tip=(0.94, 0.455), head=(0.56, 0.56), neck=[(0.36, 0.4), (0.48, 0.5)]),
-    "utahraptor": dict(hinge=(0.70, 0.29), tip=(0.95, 0.26), close=18, head=(0.58, 0.33), neck=[(0.36, 0.22), (0.48, 0.28)]),
+    "utahraptor": dict(hinge=(0.70, 0.29), tip=(0.95, 0.26), close=24, head=(0.58, 0.33), neck=[(0.36, 0.22), (0.48, 0.28)]),
     "troodon": dict(hinge=(0.72, 0.615), tip=(0.94, 0.635), head=(0.60, 0.72), neck=[(0.40, 0.5), (0.52, 0.62)]),
-    "compy": dict(hinge=(0.68, 0.69), tip=(0.94, 0.685), close=15, head=(0.62, 0.74), neck=[(0.5, 0.45), (0.58, 0.6)]),
+    "compy": dict(hinge=(0.68, 0.69), tip=(0.94, 0.685), close=17, head=(0.62, 0.74), neck=[(0.5, 0.45), (0.58, 0.6)]),
     "eoraptor": dict(hinge=(0.62, 0.50), tip=(0.93, 0.47), close=5, head=(0.55, 0.55), neck=[(0.40, 0.42), (0.48, 0.5)]),
     "ornitholestes": dict(hinge=(0.70, 0.475), tip=(0.94, 0.515), head=(0.60, 0.55), neck=[(0.42, 0.35), (0.52, 0.45)]),
     "feathered_raptor": dict(hinge=(0.72, 0.335), tip=(0.94, 0.335), head=(0.62, 0.40), neck=[(0.42, 0.28), (0.52, 0.35)]),
     "therizinosaur": dict(hinge=(0.72, 0.75), tip=(0.94, 0.73), head=(0.62, 0.80), neck=[(0.5, 0.55), (0.58, 0.7)]),
-    "tarbosaurus": dict(hinge=(0.72, 0.40), tip=(0.95, 0.425), head=(0.60, 0.47), neck=[(0.38, 0.32), (0.50, 0.40)]),
+    "tarbosaurus": dict(close=20, hinge=(0.72, 0.40), tip=(0.95, 0.425), head=(0.60, 0.47), neck=[(0.38, 0.32), (0.50, 0.40)]),
 }
 
 def smooth(a, b, x):
@@ -62,8 +62,9 @@ def build(name):
     add('neck1', 'back2', (0, c['neck'][0][1], c['neck'][0][0]))
     add('neck2', 'neck1', (0, c['neck'][1][1], c['neck'][1][0]))
     add('head', 'neck2', (0, c['head'][1], c['head'][0]))
-    add('jaw', 'head', (0, Hy, Hz))
-    add('jaw_tip', 'jaw', (0, Ty - 0.03, Tz))
+    PZ, PY = c.get('pivot', (Hz - 0.04, Hy - 0.08))
+    add('jaw', 'head', (0, PY, PZ))
+    add('jaw_tip', 'jaw', (0, Ty - 0.06, Tz))
     for s, sn in ((1, 'L'), (-1, 'R')):
         add('upleg_' + sn, 'back1', (s * legx * 0.8, 0.12 * S, 0.02))
         add('loleg_' + sn, 'upleg_' + sn, (s * legx, ymin * 0.45, 0.08))
@@ -149,8 +150,8 @@ def build(name):
     close = np.radians(c.get('close', 0))
     def rot(p, w):
         if close == 0: return p
-        dz = p[..., 2] - Hz; dy = p[..., 1] - Hy; a = close * w
-        q = p.copy(); q[..., 2] = Hz + np.cos(a) * dz - np.sin(a) * dy; q[..., 1] = Hy + np.sin(a) * dz + np.cos(a) * dy
+        dz = p[..., 2] - PZ; dy = p[..., 1] - PY; a = close * w
+        q = p.copy(); q[..., 2] = PZ + np.cos(a) * dz - np.sin(a) * dy; q[..., 1] = PY + np.sin(a) * dz + np.cos(a) * dy
         return q
     if close:
         P = rot(P, W[:, idx['jaw']]); cp = [rot(np.array(p), 1.0 if np.allclose(cw[i], wjaw) else 0.0) for i, p in enumerate(cp)]
