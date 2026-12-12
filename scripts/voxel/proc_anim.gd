@@ -175,15 +175,16 @@ static func add_rigged(ap: AnimationPlayer, sk: Skeleton3D, up: Vector3) -> bool
 	BASE = make_base(sk, ap)
 	var back := _find(sk, ["back1"])
 	var head := _find(sk, ["head"], ["nub", "end", "top"])
-	var ul := _find(sk, ["upleg_l"])
-	var ur := _find(sk, ["upleg_r"])
-	if back < 0 or head < 0 or ul < 0 or ur < 0:
+	var quad := _find(sk, ["upleg_lf"]) >= 0
+	var sufs: Array = ["lf", "rf", "lh", "rh"] if quad else ["l", "r"]
+	var phs := {"l": 0.0, "r": PI, "lf": 0.0, "rh": 0.0, "rf": PI, "lh": PI}
+	if back < 0 or head < 0 or _find(sk, ["upleg_" + sufs[0]]) < 0:
 		return false
 	var fwd: Vector3 = _pos(sk, head) - _pos(sk, back)
 	fwd = (fwd - up * fwd.dot(up)).normalized()
 	var lat := fwd.cross(up).normalized()
 	var legs := {}
-	for sd in ["l", "r"]:
+	for sd in sufs:
 		var u := _find(sk, ["upleg_" + sd])
 		var lo := _find(sk, ["loleg_" + sd])
 		var ft := _find(sk, ["foot_" + sd])
@@ -211,9 +212,9 @@ static func add_rigged(ap: AnimationPlayer, sk: Skeleton3D, up: Vector3) -> bool
 		an.length = dur
 		an.loop_mode = Animation.LOOP_LINEAR
 		var steps := 16
-		for sd in ["l", "r"]:
+		for sd in sufs:
 			var lg: Array = legs[sd]
-			var off := 0.0 if sd == "l" else PI
+			var off: float = phs[sd]
 			var tu := _track(an, ap, sk, lg[0])
 			var tl := _track(an, ap, sk, lg[1])
 			var tf := _track(an, ap, sk, lg[2])

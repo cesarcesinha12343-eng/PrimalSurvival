@@ -761,3 +761,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - 5 árvores novas (`smooth_props.gd`): acácia (16), bétula (17), oliveira (18), cerejeira rosa (19), selva alta (20).
 - `WorldGen._regional_tree`: The Island = selva alta no sul, savana de acácia no leste, mata fria/bétula no noroeste; Valguero = taiga ao norte, oliveiras nos campos do leste, acácias e árvores secas no oeste/cânions; bosques de cerejeira em manchas raras.
 - Redwood agora só na bacia grande do meio (antes aparecia em manchas pelo mapa todo). Cânions laranja só no oeste da Valguero.
+## v7.13 — Auto-rig de QUADRÚPEDES (6 herbívoros)
+- `tools/autorig.py` ganhou modo quadrúpede (`quad`/`auto_quad`): 4 pernas (upleg/loleg/foot _LF/_RF/_LH/_RH), coluna, cauda, pescoço, cabeça; sem mandíbula (`nojaw`), a gola (frill) segue a cabeça. `ProcAnim.add_rigged` anda/corre com marcha diagonal; ataque = cabeçada.
+- Feito (conferido em foto): centrosaurus, einiosaurus, kosmoceratops, pachyrhinosaurus, ankylosaurus, nodosaurus. Total com esqueleto: 20 dinos.
+- Falta: eoraptor, therizinosaur, terror_bird e outros quadrúpedes/pescoçudos/aquáticos.

@@ -372,7 +372,7 @@ static func _setup_skeletal(root: Node3D, m: Node3D, id: String) -> void:
 	if aps.is_empty():
 		# modelo do auto-rig (tools/autorig.py): tem ossos mas nenhuma animação; elas são feitas por código
 		var sk_r := m.find_children("*", "Skeleton3D", true, false)
-		if sk_r.is_empty() or (sk_r[0] as Skeleton3D).find_bone("jaw") < 0 or (sk_r[0] as Skeleton3D).find_bone("upleg_L") < 0:
+		if sk_r.is_empty() or (sk_r[0] as Skeleton3D).find_bone("jaw") < 0 or ((sk_r[0] as Skeleton3D).find_bone("upleg_L") < 0 and (sk_r[0] as Skeleton3D).find_bone("upleg_LF") < 0):
 			return
 		var apn := AnimationPlayer.new()
 		m.add_child(apn)
