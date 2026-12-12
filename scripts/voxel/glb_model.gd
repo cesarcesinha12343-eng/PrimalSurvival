@@ -6,7 +6,7 @@ extends RefCounted
 ## Se o .glb não existir, devolve null (o jogo usa o dino antigo, nunca quebra).
 
 # giro extra por espécie (graus), caso a cabeça saia para o lado errado: preencher conferindo as fotos
-const YAW_FIX := {"triceratops": 180.0, "stegosaurus": 180.0, "spinosaurus": 180.0, "tylosaurus": 180.0, "microraptor": 90.0, "pteranodon": 90.0, "tapejara": 270.0, "wyvern_ice": 90.0, "pterodactyl": -90.0, "meganeura": -90.0, "wyvern_poison": 90.0, "plesiosaurus": -90.0, "shonisaurus": -90.0}
+const YAW_FIX := {"triceratops": 0.0, "stegosaurus": 0.0, "spinosaurus": 180.0, "tylosaurus": 180.0, "microraptor": 90.0, "pteranodon": 90.0, "tapejara": 270.0, "wyvern_ice": 90.0, "pterodactyl": -90.0, "meganeura": -90.0, "wyvern_poison": 90.0, "plesiosaurus": -90.0, "shonisaurus": -90.0}
 # espécies sem .glb próprio usam o modelo realista PARECIDO (nunca mais o dino de blocos)
 const GLB_ALIAS := {"dodo": "terror_bird", "archaeopteryx": "microraptor", "pegomastax": "compy", "oviraptor": "ornitholestes",
 	"gallimimus": "eoraptor", "pachy": "troodon", "kentrosaurus": "stegosaurus", "megalosaurus": "ceratosaurus", "velonasaur": "deinonychus",

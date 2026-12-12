@@ -1016,6 +1016,7 @@ func refresh_saddle() -> void:
 		var sc := float(def.get("scale", 1.0))
 		var seat: Vector3 = (def.seat as Vector3) * sc
 		fit = {"pos": seat, "width": float(def.length) * sc * 0.16, "len": clampf(float(def.length) * sc * 0.18, 0.4, 1.4), "pitch": 0.0, "height": seat.y, "body_len": float(def.length) * sc}
+	fit["width"] = clampf(float(fit.get("width", 0.6)) * 0.5, 0.28, 1.2)   # a largura medida incluía as pernas: a sela parecia uma mesa
 	var node := GlbModel.make_saddle(fit, GlbModel.saddle_style(str(def.get("base_id", def.id)), float(def.length) * float(def.get("scale", 1.0))))
 	visual.add_child(node)
 	visual.set_meta("saddle_seat", (fit.pos as Vector3) + Vector3(0, 0.09 + float(node.get_meta("lift", 0.0)) - 0.83, 0))   # o assento é onde ficam os QUADRIS; o corpo do jogador tem 0,83 m dos pés aos quadris

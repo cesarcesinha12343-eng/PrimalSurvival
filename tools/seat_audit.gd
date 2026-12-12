@@ -1,6 +1,6 @@
 extends Node
 func _ready() -> void:
-	for id in ["raptor", "rex", "stegosaurus", "allosaurus", "mammoth", "triceratops", "parasaur", "pteranodon", "ankylosaurus", "giganotosaurus"]:
+	for id in "parasaur,gallimimus,raptor,pachyrhinosaurus,iguanodon,kentrosaurus,stegosaurus,triceratops,ankylosaurus,carnotaurus,allosaurus,spinosaurus,therizinosaur,megalosaurus,yutyrannus,rex,giganotosaurus,carcharodontosaurus,utahraptor,morellatops,amargasaurus,argentavis,ceratosaurus,gigantoraptor,concavenator,cryolophosaurus,megaraptor,acrocanthosaurus,pteranodon,quetzal,tapejara,griffin,centrosaurus,einiosaurus,kosmoceratops,nodosaurus,deinocheirus,tarbosaurus,terror_bird,smilodon,cave_bear,ground_sloth,megatherium,mammoth,paraceratherium,woolly_rhino,pterodactyl".split(","):
 		if not Data.species.has(id):
 			continue
 		var sp: Dictionary = Data.species[id]
@@ -12,6 +12,9 @@ func _ready() -> void:
 		await get_tree().process_frame
 		var fit := GlbModel.saddle_fit(m, gid, str(sp.kind) == "thero")
 		var h := float(m.get_meta("glb_height", 0.0))
-		print("%s altura_modelo=%.2f seat_def=%s sela_pos=%s" % [id, h, str(sp.seat), str(fit.get("pos", "?"))])
+		var py := float((fit.get("pos", Vector3.ZERO) as Vector3).y)
+		var wd := float(fit.get("width", 0.0))
+		var ln := float(fit.get("len", 0.0))
+		print("SEAT %s h=%.2f sela_y=%.2f (%.0f%%) larg=%.2f comp=%.2f" % [id, h, py, 100.0 * py / maxf(h, 0.01), wd, ln])
 		m.queue_free()
 	get_tree().quit()
