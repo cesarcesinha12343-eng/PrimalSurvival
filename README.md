@@ -112,6 +112,7 @@
 | 170 | A/B | Sela larga demais (parece uma mesa/plataforma azul acima do bicho) e cavaleiro com os braços levantados perto da cabeça ao montar; falta a pose sentada de verdade com as pernas dos dois lados | 25% | v7: sela agora com metade da largura (era uma mesa); estegossauro, kentrossauro e triceratops apontavam para o lado errado (corrigido, conferido em foto de 47 montarias); falta: braços do cavaleiro levantados e o cavaleiro sentado deslocado para frente da sela |
 | 171 | A | Raptor "anda de lado" montado e personagem flutuando sobre ele (relato do usuário) | 0% | v7: no teste de foto o raptor novo aponta para a frente (cabeça no +Z); não reproduzi o lado; precisa de foto/vídeo da montaria |
 | 172 | D | Crash e 1 FPS ao jogar por um tempo (memória?) | 0% | v7: usuário relata fechar sozinho; medir memória no celular ao montar, abrir inventário e entrar em regiões novas |
+| 173 | C | Fjordur igual ao ARK (fotos 54 e 110 do PDF) | 75% | v8.0: contorno, 3 ilhas + ilhotas, montanhas, lagos, rio, pinheiros, árvores de outono, mata escura, ilhota sombria. Faltam cachoeiras, castelos/ruínas, árvore gigante, aprovação do dono |
 
 Legenda das tarefas: A = dinossauros | B = personagens, animação e mãos | C = mapa | D = texturas, gráficos e otimização | E = inteligência (Lúcia, Caio, bots) | F = online | G = itens, craftings e sistemas | H = interface (HUD e telas)
 
@@ -729,3 +730,8 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Latitude/longitude do ARK (0 a 100, grade `GEO`) no mapa e na bússola do jogo.
 - `World.respawn_regions()` devolve `{island, name, pos, lat, lon}` das regiões das ilhas visitadas (a letra H liga isso na tela de morte).
 - Falta C: cachoeiras, sequoias/cerejeiras (conferir), planalto, deserto, castelos/aldeia, ilhas pequenas com nome, texturas, Fjordur/Ragnarok.
+
+## v8.0 (C): Fjordur pelo mapa de referência
+- `tools/map_ref/fjordur.py` desenha a Fjordur ponto a ponto por `refs/fjordur_hd.jpg` (foto 110 do PDF). Conferido: altura, bioma e zonas das outras ilhas ficaram iguais.
+- Para refazer o mapa: `make_map.py composite_4_mapas.png /tmp/out` -> `fjordur.py /tmp/out` -> `patch_world_gen.py /tmp/out/meta.json` -> `bake_world.gd -- /tmp/out/island_base.raw`.
+- **Bug achado (não corrigido nas outras ilhas, falta o dono autorizar):** `resource_field.gd` fazia `v % 9` nas árvores, então as sequoias gigantes (v 9, 10) e árvores mortas (11) nunca aparecem (viram árvore comum). A Fjordur usa índices 12+.
