@@ -266,7 +266,7 @@ const FAUNA_PREF := {
 	"deinonychus": "V", "allosaurus": "V", "carcharodontosaurus": "V", "nodosaurus": "V", "kosmoceratops": "V", "einiosaurus": "V", "pachyrhinosaurus": "V",
 	"yutyrannus": "V", "ceratosaurus": "V", "centrosaurus": "V", "deinocheirus": "V", "gallimimus": "V", "iguanodon": "V", "smilodon": "V"}
 
-## Chance (0 a 1) de um bicho aparecer nesta ilha: o da ilha dele 100%, o da outra ilha só 22%.
+## Chance (0 a 1) de um bicho aparecer nesta ilha: o da ilha dele 100%, o da outra ilha só 15%.
 func _fauna_chance(sid: String, p: Vector3) -> float:
 	var isl := island_at(p.x, p.z, 0.0)
 	if isl != "The Island" and isl != "Valguero":
@@ -275,7 +275,7 @@ func _fauna_chance(sid: String, p: Vector3) -> float:
 	if not FAUNA_PREF.has(base):
 		return 1.0
 	var want: String = FAUNA_PREF[base]
-	return 1.0 if (want == "I") == (isl == "The Island") else 0.22
+	return 1.0 if (want == "I") == (isl == "The Island") else 0.15
 
 func _spawn_in_zone(zone: String, allow_near: bool) -> void:
 	var sid := _pick_species(zone)

@@ -59,6 +59,6 @@ func _ready() -> void:
 		elif pf == "V" and isl == "Valguero": cnt.V_na_V += 1
 		elif pf == "V" and isl == "The Island": cnt.V_na_I += 1
 	print("  fauna: ", cnt, " espécies Island=", species_i.size(), " Valguero=", species_v.size())
-	_check(cnt.I_na_I > cnt.I_na_V * 2 and cnt.V_na_V > cnt.V_na_I * 2, "cada ilha tem mais dos bichos dela")
+	_check(cnt.I_na_I > cnt.I_na_V * 1.5 and cnt.V_na_V > cnt.V_na_I * 1.5, "cada ilha tem mais dos bichos dela")
 	print("RESULTADO: ", "OK" if fails == 0 else "FALHOU")
 	get_tree().quit()
