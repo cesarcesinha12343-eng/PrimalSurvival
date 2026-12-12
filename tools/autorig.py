@@ -23,7 +23,7 @@ CFG = {
     "ornitholestes": dict(hinge=(0.70, 0.475), tip=(0.94, 0.515), head=(0.60, 0.55), neck=[(0.42, 0.35), (0.52, 0.45)]),
     "feathered_raptor": dict(hinge=(0.72, 0.335), tip=(0.94, 0.335), head=(0.62, 0.40), neck=[(0.42, 0.28), (0.52, 0.35)]),
     "therizinosaur": dict(hinge=(0.72, 0.75), tip=(0.94, 0.73), head=(0.62, 0.80), neck=[(0.5, 0.55), (0.58, 0.7)]),
-    "carnotaurus": dict(hinge=(0.64, 0.40), tip=(0.90, 0.49), pivot=(0.58, 0.36), close=4, head=(0.52, 0.5), neck=[(0.34, 0.36), (0.45, 0.45)]),
+    "carnotaurus": dict(hinge=(0.64, 0.42), tip=(0.90, 0.515), pivot=(0.58, 0.36), close=4, head=(0.52, 0.5), neck=[(0.34, 0.36), (0.45, 0.45)]),
     "spinosaurus": dict(hinge=(0.70, 0.14), tip=(0.94, 0.095), pivot=(0.62, 0.08), head=(0.55, 0.15), neck=[(0.34, 0.1), (0.46, 0.13)]),
     "tarbosaurus": dict(close=20, hinge=(0.72, 0.40), tip=(0.95, 0.425), head=(0.60, 0.47), neck=[(0.38, 0.32), (0.50, 0.40)]),
 }
@@ -50,6 +50,38 @@ def build(name):
     print(name, c)
     S = -float(P[:, 1].min()) / 0.66   # escala vertical em relacao ao tarbosaurus
     Hz, Hy = c['hinge']; Tz, Ty = c['tip']
+    # ---- corta de verdade os triangulos que cruzam a linha da boca (sem buracos): cada lado ganha copia do vertice do corte ----
+    def ly0(zz): return Hy + (zz - Hz) / (Tz - Hz) * (Ty - Hy)
+    d0 = P[:, 1] - ly0(P[:, 2])
+    Pl, Nl, UVl = [P], [N], [UV]
+    nv = len(P); cache = {}; newP = []; newN = []; newUV = []; up_ids = []; lo_ids = []
+    def cutv(a, b):
+        nonlocal nv
+        key = (min(a, b), max(a, b))
+        if key not in cache:
+            t = d0[a] / (d0[a] - d0[b])
+            p = P[a] + t * (P[b] - P[a]); nn = N[a] + t * (N[b] - N[a]); nn /= max(np.linalg.norm(nn), 1e-9); uv = UV[a] + t * (UV[b] - UV[a])
+            for _ in range(2):
+                newP.append(p); newN.append(nn); newUV.append(uv)
+            cache[key] = (nv, nv + 1); up_ids.append(nv); lo_ids.append(nv + 1); nv += 2
+        return cache[key]   # (copia de cima, copia de baixo)
+    newI = []; seam = []
+    for tri in I:
+        ds = d0[tri]
+        cz_ = P[tri, 2].mean()
+        if not (ds.min() < 0 <= ds.max()) or cz_ <= Hz + 0.04:
+            newI.append(tri); continue
+        up = ds >= 0
+        k = [i for i in range(3) if up[i] != up[(i + 1) % 3] and up[i] != up[(i + 2) % 3]][0]   # vertice sozinho
+        X, Y1, Y2 = tri[k], tri[(k + 1) % 3], tri[(k + 2) % 3]
+        p1 = cutv(X, Y1); p2 = cutv(X, Y2)
+        xs = 0 if up[k] else 1      # lado do vertice sozinho (0 = copia de cima)
+        ys = 1 - xs
+        newI.append([X, p1[xs], p2[xs]])
+        newI.append([p1[ys], Y1, Y2]); newI.append([p1[ys], Y2, p2[ys]])
+        seam.append((p1, p2))
+    P = np.vstack([P, np.array(newP).reshape(-1, 3)]); N = np.vstack([N, np.array(newN).reshape(-1, 3)]); UV = np.vstack([UV, np.array(newUV).reshape(-1, 2)])
+    I = np.array(newI, dtype=np.int64)
     zmin, zmax = P[:, 2].min(), P[:, 2].max()
     # ---- esqueleto (posicoes no espaco do modelo) ----
     lowv = P[P[:, 1] < P[:, 1].min() + 0.25]
@@ -104,6 +136,7 @@ def build(name):
     # ---- mandibula ----
     def ly(zz): return Hy + (zz - Hz) / (Tz - Hz) * (Ty - Hy)
     d = P[:, 1] - ly(z)
+    d[up_ids] = 1e-6; d[lo_ids] = -1e-6
     inh = z > Hz - 0.02
     jaw_hard = (d < 0) & (z > Hz + 0.03) & (P[:, 1] > Hy - 0.25)
     wj = np.where(d < 0, smooth(Hz - 0.03, Hz + 0.10, z), 0.0) * inh
@@ -113,22 +146,9 @@ def build(name):
     W[:, idx['jaw']] = W[:, idx['head']] * wj
     W[:, idx['head']] *= keep
     # ---- corta os triangulos que cruzam a linha da boca (so na ponta, onde os pesos sao duros) ----
-    dd = d[I]
-    mixed = (dd.min(1) < 0) & (dd.max(1) >= 0)
-    cen = P[I].mean(1)
-    drop = mixed & (cen[:, 2] > Hz + 0.04)
-    Ik = I[~drop]
-    # ---- bordas abertas perto da linha da boca -> cobertura escura (teto e piso da boca) ----
-    from collections import Counter
-    cnt = Counter()
-    for a, bb, cc in Ik:
-        for e in ((a, bb), (bb, cc), (cc, a)):
-            cnt[tuple(sorted(e))] += 1
-    dedges = set()
-    for a, bb, cc in I[drop]:
-        for e in ((a, bb), (bb, cc), (cc, a)):
-            dedges.add(tuple(sorted(e)))
-    edges = [e for e, n in cnt.items() if n == 1 and e in dedges and all(abs(d[v]) < 0.08 and z[v] > Hz + 0.03 for v in e)]
+    Ik = I
+    edges = []
+    seam_edges = seam
     # apice no meio da boca
     ap = np.array([0.0, Hy, Hz + 0.04])
     cap_v = [ap, ap.copy()]; cap_w = [None, None]
@@ -140,15 +160,12 @@ def build(name):
     whead = np.zeros(nb); whead[idx['head']] = 1
     up_i = newv(ap, np.array([0, -1.0, 0]), whead)
     lo_i = newv(ap, np.array([0, 1.0, 0]), wjaw)
-    for (a, bb) in edges:
-        upper = d[a] + d[bb] >= 0
-        if upper:
-            va = newv(P[a], np.array([0, -1.0, 0]), whead); vb = newv(P[bb], np.array([0, -1.0, 0]), whead)
-            ci += [up_i, va, vb]
-        else:
-            va = newv(P[a], np.array([0, 1.0, 0]), wjaw); vb = newv(P[bb], np.array([0, 1.0, 0]), wjaw)
-            ci += [lo_i, va, vb]
-    print(name, 'tris cortados', int(drop.sum()), 'bordas', len(edges))
+    for p1, p2 in seam_edges:
+        va = newv(P[p1[0]], np.array([0, -1.0, 0]), whead); vb = newv(P[p2[0]], np.array([0, -1.0, 0]), whead)
+        ci += [up_i, va, vb]
+        va = newv(P[p1[1]], np.array([0, 1.0, 0]), wjaw); vb = newv(P[p2[1]], np.array([0, 1.0, 0]), wjaw)
+        ci += [lo_i, va, vb]
+    print(name, 'cortes', len(seam_edges))
     close = np.radians(c.get('close', 0))
     def rot(p, w):
         if close == 0: return p

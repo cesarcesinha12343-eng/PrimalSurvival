@@ -155,7 +155,7 @@ static func add_bite(ap: AnimationPlayer, sk: Skeleton3D, up: Vector3, nm := "pr
 	# (tempo, boca) : abre -> segura -> fecha rápido -> volta
 	var jk := [[0.0, 0.0], [0.18 * dur, 0.15], [0.40 * dur, 0.70], [0.44 * dur, 0.72], [0.47 * dur, -0.02], [0.60 * dur, 0.0], [dur, 0.0]]
 	for k in jk:
-		an.rotation_track_insert_key(jt, k[0], _local(sk, jaw, lat, js * float(k[1]) * (0.12 if butt else 0.75)))
+		an.rotation_track_insert_key(jt, k[0], _local(sk, jaw, lat, js * float(k[1]) * (0.0 if butt else 0.75)))
 	# pescoço e cabeça: sobem um pouco, baixam na mordida, voltam
 	var dk := [[0.0, 0.0], [0.30 * dur, -0.30], [0.44 * dur, 0.55], [0.62 * dur, 0.25], [dur, 0.0]]
 	var parts := []
