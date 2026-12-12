@@ -20,6 +20,8 @@ var state: int = S.IDLE
 var yaw := 0.0
 var speed := 0.0
 var home := Vector3.ZERO
+var in_cave := false   # bicho de caverna: anda no chão da sala, não no terreno lá em cima
+var cave_org := Vector3.ZERO
 var dest := Vector3.ZERO
 var timer := 1.0
 var blocked := 0.0
@@ -531,6 +533,10 @@ func _walk_to(target: Vector3, spd: float, dt: float, stop: float) -> bool:
 	var np := position + fwd * speed * dt
 	if (state == S.CHASE or state == S.FLEE) and speed > 2.2 and not _flying and _hit_wall(fwd):
 		return false
+	if in_cave:
+		position.x = np.x
+		position.z = np.z
+		return false
 	var nh := world.gen.height_at(np.x, np.z)
 	var here := world.gen.height_at(position.x, position.z)
 	var solid_blocked := not _flying and speed > 0.2 and _solid_ahead(fwd) != null
@@ -670,6 +676,12 @@ func _water_ok(x: float, z: float) -> bool:
 	return x > 6.0 and z > 6.0 and x < WorldGen.WORLD - 6.0 and z < WorldGen.WORLD - 6.0 and world.gen.height_at(x, z) < WorldGen.WATER_Y - 2.2
 
 func _ground(dt: float) -> void:
+	if in_cave:
+		position.x = clampf(position.x, cave_org.x - 3.8, cave_org.x + 3.8)
+		position.z = clampf(position.z, cave_org.z - 27.0, cave_org.z + 3.0)
+		ground_y = cave_org.y
+		position.y = ground_y
+		return
 	var gh := maxf(world.gen.smooth_height(position.x, position.z), WorldGen.WATER_Y - 0.4 if bool(def.swims) else -99.0)
 	if bool(def.aquatic):
 		# flutua com o dorso para fora e balança devagar (mergulha um pouco ao fugir)

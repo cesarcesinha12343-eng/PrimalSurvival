@@ -10,6 +10,10 @@ var _found := {}
 var secrets: Array = []
 var _mat_u: StandardMaterial3D
 var _fade_rect: ColorRect
+const ARTIFACTS := {"Caverna do Meio": "art_clever", "Caverna do Céu": "art_skylord", "Caverna do Caçador": "art_hunter", "Caverna da Neve": "art_strong",
+	"Cavernas da Esperança": "art_cunning", "Cavernas da Fé": "art_brute", "Caverna Nordeste": "art_devourer", "Caverna Sul Superior": "art_pack",
+	"Caverna de Lava": "art_massive", "Caverna do Brejo": "art_immune"}
+var _mobs: Array = []   # bichos vivos na caverna em que o jogador está
 var spawn_points: Array = []   # pontos de nascimento de bichos/chefes de caverna (o dono coloca depois)
 
 const HX := 5.5
@@ -245,6 +249,7 @@ func _enter(i: int) -> void:
 		w.player.global_position = r.org + Vector3(0, 1.4, 1.0)
 		w.player.velocity = Vector3.ZERO
 		w.player.set("yaw", 0.0)
+		_populate(i)
 		w.toast.emit("Você desceu na caverna. Siga o túnel até as caixas. A escada com luz do dia leva para fora.", "info"))
 
 func _leave() -> void:
@@ -252,9 +257,47 @@ func _leave() -> void:
 	_go(func() -> void:
 		var r: Dictionary = rooms[idx]
 		inside = -1
+		_clear_mobs()
 		if w.sky != null and w.sky.env != null:
 			w.sky.env.fog_enabled = true
 		var out: Vector3 = r.ent + Vector3(0, 1.6, 4.5)
 		out.y = maxf(out.y, w.gen.height_at(out.x, out.z) + 1.0)
 		w.player.global_position = out
 		w.player.velocity = Vector3.ZERO)
+
+func artifact_of(i: int) -> String:
+	var ent: Vector3 = rooms[i].ent
+	for c in WorldGen.CAVES_NAMED:
+		if str(c[0]) == "The Island" and Vector2(ent.x - float(c[2]), ent.z - float(c[3])).length() < 3.0:
+			for k in ARTIFACTS:
+				if str(c[1]).begins_with(k):
+					return ARTIFACTS[k]
+	return ""
+
+## Ao descer: nascem as titanoboas e o artefato aparece no fundo (se você não tiver um).
+func _populate(i: int) -> void:
+	_clear_mobs()
+	var r: Dictionary = rooms[i]
+	for k in [1, 2]:
+		var c: Creature = w.spawn_creature("titanoboa", 10 if int(r.tier) == 1 else 30, r.spawns[k])
+		c.in_cave = true
+		c.cave_org = r.org
+		_mobs.append(c)
+	var art := artifact_of(i)
+	if art == "" or w.pd.inv.count(art) > 0:
+		return
+	var nm := str(Data.items[art].name)
+	for cid in w.containers:
+		var ct: Dictionary = w.containers[cid]
+		if ct.name == nm and ct.pos.distance_to(r.org) < 40.0:
+			return
+	w._make_container("crate", nm, r.org + Vector3(0.0, 0.0, -28.0), {art: 1}, -1.0, r.org.y)
+
+func _clear_mobs() -> void:
+	for c in _mobs:
+		if is_instance_valid(c):
+			w.creatures.erase(c.cid)
+			if w.target.get("obj") == c:
+				w.target = {}   # a mira não pode ficar presa num bicho que sumiu
+			c.queue_free()
+	_mobs.clear()

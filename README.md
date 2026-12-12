@@ -781,3 +781,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 ## v7.16 (IA A) — conferência das pendências
 - Pendências 158 (90%) e 160 atualizadas; 159 subiu para 50% após foto de montaria (jogador sentado na sela, sem flutuar).
 - Não rigados ainda: eoraptor, therizinosaur, terror_bird, pescoçudos, aquáticos, voadores.
+
+## v8.2 (C): titanoboas e artefatos nas cavernas
+- Ao descer: 2 titanoboas no chão da caverna (somem ao sair) e o artefato no fundo (10 artefatos `art_*`; volta a aparecer se você não tiver um). Duas cavernas novas na The Island: Lava e Brejo. Teste: `tests/test_cave_boss.tscn`.
+- Broodmãe = Astuto + Caçador + Imenso. FALTA: modelo .glb de aranha (não existe no projeto) e a luta do chefe.

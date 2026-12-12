@@ -58,6 +58,8 @@ func _build() -> void:
 	_it("pedra", "Pedra", "recurso", 100, 0.6, Color(0.6, 0.6, 0.64))
 	_it("fibra", "Fibra", "recurso", 100, 0.1, Color(0.62, 0.78, 0.3))
 	_it("silex", "Sílex", "recurso", 100, 0.3, Color(0.3, 0.34, 0.45))
+	for a in [["clever", "Astuto", Color(0.3, 0.7, 1.0)], ["hunter", "Caçador", Color(0.95, 0.35, 0.25)], ["massive", "Imenso", Color(0.75, 0.55, 0.3)], ["skylord", "Senhor do Céu", Color(0.8, 0.9, 1.0)], ["immune", "Imune", Color(0.45, 0.9, 0.4)], ["strong", "Forte", Color(0.9, 0.75, 0.2)], ["devourer", "Devorador", Color(0.6, 0.3, 0.8)], ["pack", "Bando", Color(0.9, 0.5, 0.2)], ["brute", "Brutal", Color(0.5, 0.5, 0.55)], ["cunning", "Ardiloso", Color(0.2, 0.85, 0.75)]]:
+		_it("art_" + a[0], "Artefato " + ("do " if a[0] in ["hunter", "skylord", "devourer", "pack"] else "") + a[1], "recurso", 1, 1.0, a[2])
 	_it("couro", "Couro", "recurso", 100, 0.3, Color(0.62, 0.42, 0.28))
 	_it("fruta", "Fruta-do-sol", "comida", 40, 0.2, Color(0.95, 0.55, 0.15), {"food": 12.0, "water": 6.0})
 	_it("fruta_assada", "Fruta assada", "comida", 40, 0.2, Color(0.8, 0.4, 0.12), {"food": 22.0, "water": 2.0})

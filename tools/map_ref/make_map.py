@@ -287,7 +287,7 @@ def main(src, outdir):
     # cavernas reais da The Island (nome, lat, lon): artefatos e chefes entram depois
     CV = [("Caverna do Meio (Pântano)", 39.5, 45.9), ("Caverna do Céu (Noroeste)", 19.5, 18.3), ("Caverna do Caçador (Sul Inferior)", 83.5, 56.0),
           ("Caverna da Neve", 29.1, 31.8), ("Cavernas da Esperança Perdida", 45.9, 88.9), ("Cavernas da Fé Perdida", 53.7, 10.4),
-          ("Caverna Nordeste", 14.7, 85.4), ("Caverna Sul Superior", 68.2, 56.2)]
+          ("Caverna Nordeste", 14.7, 85.4), ("Caverna de Lava", 70.6, 86.1), ("Caverna do Brejo", 62.7, 37.3), ("Caverna Sul Superior", 68.2, 56.2)]
     named = []
     caves = []
     for nm, lat, lon in CV:
