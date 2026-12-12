@@ -109,6 +109,9 @@
 | 167 | C | Mapa-múndi com a imagem do mapa, reconhecível; tela de escolher onde renascer ao morrer; mapa do Island muito confuso; ver Redwood/outros lugares com dinos diferentes | 0% | letra C |
 | 168 | H | HUD igual ao ARK: ÍCONES (coração de saúde, peso em kg, RAIO azul de estamina etc.), não barrinhas. PESQUISAR o HUD real do ARK antes. O usuário vai mandar fotos para uma pasta | 50% | v4.2/v7: ícones de vida, energia, comida, água e peso ao lado das barras; falta ficar igual ao ARK (aguardando fotos de referência) |
 | 169 | G | Itens com modelo 3D realista e foto 2D no inventário; nome sem cortar ('Picareta' não 'Pica') | 0% | |
+| 170 | A/B | Sela larga demais (parece uma mesa/plataforma azul acima do bicho) e cavaleiro com os braços levantados perto da cabeça ao montar; falta a pose sentada de verdade com as pernas dos dois lados | 0% | v7 (foto do jogo montado no parassauro: sela com a largura do modelo inteiro; a pose de montar do personagem novo não encaixa nos ossos) |
+| 171 | A | Raptor "anda de lado" montado e personagem flutuando sobre ele (relato do usuário) | 0% | v7: no teste de foto o raptor novo aponta para a frente (cabeça no +Z); não reproduzi o lado; precisa de foto/vídeo da montaria |
+| 172 | D | Crash e 1 FPS ao jogar por um tempo (memória?) | 0% | v7: usuário relata fechar sozinho; medir memória no celular ao montar, abrir inventário e entrar em regiões novas |
 
 Legenda das tarefas: A = dinossauros | B = personagens, animação e mãos | C = mapa | D = texturas, gráficos e otimização | E = inteligência (Lúcia, Caio, bots) | F = online | G = itens, craftings e sistemas | H = interface (HUD e telas)
 

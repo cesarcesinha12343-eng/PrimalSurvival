@@ -135,7 +135,8 @@ func _ensure_label(show: bool) -> void:
 		label = Label3D.new()
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		label.no_depth_test = true
-		label.pixel_size = 0.0085
+		label.fixed_size = true       # nome com tamanho constante na tela (perto ficava enorme)
+		label.pixel_size = 0.0011
 		label.font_size = 48
 		label.outline_size = 12
 		label.position = Vector3(0, float(def.height) * float(def.get("scale", 1.0)) + 0.9, 0)
