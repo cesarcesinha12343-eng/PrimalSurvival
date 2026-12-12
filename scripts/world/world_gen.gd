@@ -459,11 +459,22 @@ func gen_resources() -> PackedFloat32Array:
 					elif r < 0.26: t = 0; v = 11
 			if t == 0 and not fj and x < 1460.0 and (b == Biome.FOREST or b == Biome.MEADOW or b == Biome.PLATEAU or b == Biome.ROCK):
 				v = _regional_tree(b, v, gi, gj, x, z, z < 1460.0)   # The Island e Valguero com árvores diferentes por região
+			# Para não parecer sempre o mesmo lugar: clareiras e bosques (manchas de ~60 m) e pedras gigantes como ponto de referência
+			var mancha := Util.hash2(int((x + 17.0 * sin(z / 29.0)) / 60.0), int((z + 17.0 * sin(x / 37.0)) / 60.0), 77)
+			if t == 0 and mancha < 0.28 and b != Biome.REDWOOD and r2 < 0.8:
+				t = -1    # clareira
+			var gigante := Util.hash2(gi, gj, 41) > 0.996 and b != Biome.BEACH
+			if gigante:
+				t = 1; v = int(r2 * 3.0)
 			if t < 0:
 				continue
-			if t == 0 and Util.hash2(gi, gj, 11) > 0.55:
-				continue    # só ~55% das árvores: mundo mais leve e mais limpo
+			if t == 0 and mancha < 0.72 and Util.hash2(gi, gj, 11) > 0.55:
+				continue    # ~55% das árvores; bosques (mancha alta) ficam fechados
 			var s: float = 0.85 + 0.45 * Util.hash2(gi, gj, 5) if t == 0 else (0.7 + 0.9 * Util.hash2(gi, gj, 5) if t == 1 else 0.8 + 0.5 * Util.hash2(gi, gj, 5))
+			if gigante:
+				s = 3.0 + 1.8 * r2
+			elif t == 0:
+				s *= 0.8 + 0.55 * mancha    # cada bosque com um tamanho de árvore
 			out.append_array([float(t), float(v), x, h, z, Util.hash2(gi, gj, 6) * TAU, s])
 	for i in 6:
 		var a := TAU * float(i) / 6.0 + 0.3

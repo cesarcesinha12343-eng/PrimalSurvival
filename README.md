@@ -773,3 +773,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 ## v7.15 — Correção do andar (pernas "lâmina")
 - Quadrúpedes: passo mais curto (`cfg` quad em `ProcAnim.add_rigged`), foto mostrava perna dobrada demais virando lâmina achatada.
 - Tornozelo com peso suave (sem corte duro) em todos; contra-giro do pé 0.6. Os 25 modelos foram regerados e conferidos em foto (andar).
+
+## v8.1 (C): mundo menos repetido
+- Pedido do dono: andava e parecia sempre o mesmo lugar. `gen_resources`: clareiras e bosques em manchas de ~60 m, tamanho de árvore por bosque, pedras gigantes como ponto de referência; neblina um pouco menor (`world_sky.gd`).
+- Para refazer só árvores/pedras (terreno igual): `godot --headless --path . --script res://tools/rebake_res.gd`.
