@@ -18,13 +18,24 @@ CFG = {
 def smooth(a, b, x):
     t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 
+def auto_cfg(P):
+    zmax = P[:, 2].max(); ymax = P[:, 1].max()
+    sl = P[(P[:, 2] > zmax - 0.10) & (P[:, 2] < zmax - 0.02)]
+    ys = np.sort(sl[:, 1]); g = np.diff(ys)
+    lo, hi = int(len(ys) * 0.2), int(len(ys) * 0.8)
+    k = lo + int(np.argmax(g[lo:hi])); my = float((ys[k] + ys[k + 1]) / 2)
+    return dict(hinge=(zmax - 0.23, my - 0.025), tip=(zmax - 0.01, my + 0.01), head=(zmax - 0.35, my + 0.07),
+                neck=[(zmax - 0.57, my - 0.09), (zmax - 0.45, my - 0.02)])
+
 def build(name):
     src = os.path.join(os.path.dirname(__file__), 'orig', name + '.glb')
     dst = os.path.join(os.path.dirname(__file__), '..', 'assets', 'modelos', name + '.glb')
     if not os.path.exists(src):
         os.makedirs(os.path.dirname(src), exist_ok=True); shutil.copy(dst, src)
     P, N, UV, I, j, b = load_mesh(src)
-    c = CFG[name]
+    c = CFG.get(name) or auto_cfg(P)
+    print(name, c)
+    S = -float(P[:, 1].min()) / 0.66   # escala vertical em relacao ao tarbosaurus
     Hz, Hy = c['hinge']; Tz, Ty = c['tip']
     zmin, zmax = P[:, 2].min(), P[:, 2].max()
     # ---- esqueleto (posicoes no espaco do modelo) ----
@@ -33,17 +44,17 @@ def build(name):
     ymin = float(P[:, 1].min())
     bones = []  # (nome, pai, pos)
     def add(n, p, pos): bones.append((n, p, np.array(pos, float)))
-    add('back1', None, (0, 0.18, -0.05))
-    for k, (z, y) in enumerate([(-0.30, 0.15), (-0.52, 0.06), (-0.72, -0.01), (-0.88, -0.04)]):
+    add('back1', None, (0, 0.18 * S, -0.05))
+    for k, (z, y) in enumerate([(-0.30, 0.15 * S), (-0.52, 0.06 * S), (-0.72, -0.01 * S), (-0.88, -0.04 * S)]):
         add('tail%d' % (k + 1), 'back1' if k == 0 else 'tail%d' % k, (0, y, z))
-    add('back2', 'back1', (0, 0.26, 0.28))
+    add('back2', 'back1', (0, 0.26 * S, 0.28))
     add('neck1', 'back2', (0, c['neck'][0][1], c['neck'][0][0]))
     add('neck2', 'neck1', (0, c['neck'][1][1], c['neck'][1][0]))
     add('head', 'neck2', (0, c['head'][1], c['head'][0]))
     add('jaw', 'head', (0, Hy, Hz))
     add('jaw_tip', 'jaw', (0, Ty - 0.03, Tz))
     for s, sn in ((1, 'L'), (-1, 'R')):
-        add('upleg_' + sn, 'back1', (s * legx * 0.8, 0.12, 0.02))
+        add('upleg_' + sn, 'back1', (s * legx * 0.8, 0.12 * S, 0.02))
         add('loleg_' + sn, 'upleg_' + sn, (s * legx, ymin * 0.45, 0.08))
         add('foot_' + sn, 'loleg_' + sn, (s * legx, ymin + 0.06, 0.1))
     names = [x[0] for x in bones]; idx = {n: i for i, n in enumerate(names)}
@@ -62,10 +73,10 @@ def build(name):
             t = (zz - cz[k]) / (cz[k + 1] - cz[k]); t = t * t * (3 - 2 * t)
             W[v, idx[chain[k]]] = 1 - t; W[v, idx[chain[k + 1]]] = t
     # ---- pernas ----
-    hipy = 0.12; kneey = bones[idx['loleg_L']][2][1]
+    hipy = 0.12 * S; kneey = bones[idx['loleg_L']][2][1]
     for sgn, sn in ((1, 'L'), (-1, 'R')):
         side = (P[:, 0] * sgn > 0.04)
-        wl = smooth(0.18, -0.02, P[:, 1]) * side * smooth(-0.40, -0.25, z) * smooth(0.45, 0.30, z)
+        wl = smooth(0.18 * S, -0.02 * S, P[:, 1]) * side * smooth(-0.40, -0.25, z) * smooth(0.45, 0.30, z)
         wl = wl * smooth(0.03, 0.12, np.abs(P[:, 0]))
         wlo = smooth(kneey + 0.12, kneey - 0.12, P[:, 1])  # parte de baixo da perna -> osso da canela
         wlo = np.where(P[:, 1] < ymin + 0.14, 1.0, wlo)
@@ -74,7 +85,7 @@ def build(name):
         W[:, idx['loleg_' + sn]] += wl * wlo * (P[:, 1] >= ymin + 0.12)
         W[:, idx['foot_' + sn]] += wl * wlo * (P[:, 1] < ymin + 0.12)
     # ---- bracinhos: seguem so o peito (senao esticam quando o pescoco gira) ----
-    arm = smooth(0.06, 0.12, np.abs(P[:, 0])) * smooth(0.28, 0.20, P[:, 1]) * smooth(0.30, 0.36, z) * smooth(0.60, 0.54, z) * smooth(-0.25, -0.12, P[:, 1])
+    arm = smooth(0.03, 0.07, np.abs(P[:, 0])) * smooth(0.28 * S, 0.20 * S, P[:, 1]) * smooth(0.26, 0.32, z) * smooth(0.62, 0.56, z) * smooth(-0.40 * S, -0.25 * S, P[:, 1])
     W *= (1 - arm)[:, None]; W[:, idx['back2']] += arm
     # ---- mandibula ----
     def ly(zz): return Hy + (zz - Hz) / (Tz - Hz) * (Ty - Hy)

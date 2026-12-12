@@ -709,3 +709,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Corrigido: a areia aparecia em todo lugar baixo; agora só no mar (12 m) e junto de rios/lagos (3,5 m).
 - Mundo abre em 2,4 s (`test_load_time`); teste do jogo e das cavernas OK.
 - Falta na Valguero: cavernas/obeliscos já valem (gerados por `meta.json`); faltam rio amarelo ao sul do lago, cânions laranja de verdade (cor), conferir com a foto 123 do PDF.
+## v7.8 — Auto-rig em série (teóricos carnívoros)
+- Auto-rig aplicado (boca com mandíbula, andar/correr/morder por ossos): tarbosaurus, carnotaurus, yutyrannus, baryonyx, spinosaurus. `tools/autorig.py` acha a linha da boca sozinho (`auto_cfg`).
+- Ceratosaurus e carcharodontosaurus: linha da boca errada no automático (precisam de CFG manual em `tools/autorig.py`) → continuam com o modelo antigo.
+- Próximo: ajustar esses 2 e fazer as outras categorias (herbívoros, aquáticos, aves).
