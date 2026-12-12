@@ -297,7 +297,8 @@ static func coords(pos: Vector3) -> Dictionary:
 		var w := float(b[3])
 		var h := float(b[4])
 		if pos.x >= x0 and pos.x <= x0 + w and pos.z >= z0 and pos.z <= z0 + h:
-			return {"island": str(b[0]), "lat": (pos.z - z0) / h * 100.0, "lon": (pos.x - x0) / w * 100.0}
+			var g: Array = WorldGen.GEO.get(str(b[0]), [x0, w / 100.0, z0, h / 100.0])
+			return {"island": str(b[0]), "lat": clampf((pos.z - float(g[2])) / float(g[3]), 0.0, 100.0), "lon": clampf((pos.x - float(g[0])) / float(g[1]), 0.0, 100.0)}
 	return {"island": "Mar aberto", "lat": pos.z / WorldGen.WORLD * 100.0, "lon": pos.x / WorldGen.WORLD * 100.0}
 
 static func coords_text(pos: Vector3) -> String:

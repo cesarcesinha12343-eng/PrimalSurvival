@@ -60,6 +60,8 @@ var _next_cid := 1
 var _next_sid := 1
 var _next_rid := 1
 var _creature_root: Node3D
+const FOG_CELL := 40.0
+var fog := PackedByteArray()   # neblina do mapa: 1 = quadradinho já descoberto (salvo no jogo)
 var unlocked_islands := {"The Island": true}   # ilhas já visitadas (as outras aparecem amarelas no mapa)
 var _isl_t := 0.0
 var _struct_root: Node3D
@@ -455,6 +457,38 @@ func island_at(x: float, z: float, margin: float = 0.0) -> String:
 			return str(b[0])
 	return ""
 
+## Descobre o mapa em volta de um ponto (a neblina do mapa vai sumindo conforme o jogador anda).
+func reveal_around(p: Vector3, r: float) -> void:
+	var n := int(ceil(WorldGen.WORLD / FOG_CELL))
+	if fog.size() != n * n:
+		fog.resize(n * n)
+		fog.fill(0)
+	var ci := int(p.x / FOG_CELL)
+	var cj := int(p.z / FOG_CELL)
+	var rc := int(ceil(r / FOG_CELL))
+	for dj in range(-rc, rc + 1):
+		for di in range(-rc, rc + 1):
+			if di * di + dj * dj > rc * rc:
+				continue
+			var i := ci + di
+			var j := cj + dj
+			if i >= 0 and i < n and j >= 0 and j < n:
+				fog[j * n + i] = 1
+
+func is_fog_revealed(i: int, j: int) -> bool:
+	var n := int(ceil(WorldGen.WORLD / FOG_CELL))
+	return fog.size() == n * n and i >= 0 and i < n and j >= 0 and j < n and fog[j * n + i] == 1
+
+## Lugares para renascer (Zona Sul/Norte/Leste/Oeste 1 a 3) das ilhas já visitadas, para a tela de morte e as camas.
+func respawn_regions() -> Array:
+	var out: Array = []
+	for r in WorldGen.REGIONS:
+		if is_island_unlocked(str(r[0])):
+			var pos := Vector3(float(r[2]), 0.0, float(r[3]))
+			var g := HudExt.coords(pos)
+			out.append({"island": str(r[0]), "name": str(r[1]), "pos": pos, "lat": float(g.lat), "lon": float(g.lon)})
+	return out
+
 func is_island_unlocked(n: String) -> bool:
 	return bool(unlocked_islands.get(n, false))
 
@@ -467,6 +501,7 @@ func _check_islands(dt: float) -> void:
 	if n != "" and not is_island_unlocked(n):
 		unlocked_islands[n] = true
 		toast.emit("Nova ilha descoberta: %s!" % n, "good")
+	reveal_around(player.global_position, 170.0)
 
 func _process(dt: float) -> void:
 	_check_islands(dt)
@@ -2451,7 +2486,7 @@ func serialize() -> Dictionary:
 		ct.append({"kind": c2.kind, "name": c2.name, "pos": [c2.pos.x, c2.pos.y, c2.pos.z], "items": items, "life": c2.life, "opened": c2.opened})
 	return {"save_version": GameSession.SAVE_VERSION, "game_version": GameSession.GAME_VERSION, "seed": seed_, "tod": tod, "day": day, "weather": weather, "play_time": play_time,
 		"player": pd.serialize(), "player_pos": [player.global_position.x, player.global_position.y, player.global_position.z], "yaw": player.yaw,
-		"res_dead": rdead, "res_part": rpart, "recs": rl, "next_rid": _next_rid, "isl": unlocked_islands.keys(), "structures": st, "containers": ct, "next_sid": _next_sid, "queue": queue.duplicate(true),
+		"res_dead": rdead, "res_part": rpart, "recs": rl, "next_rid": _next_rid, "isl": unlocked_islands.keys(), "fog": Marshalls.raw_to_base64(fog), "structures": st, "containers": ct, "next_sid": _next_sid, "queue": queue.duplicate(true),
 		"bots": bots.serialize() if bots != null else {}}
 
 func save_game() -> bool:
@@ -2508,6 +2543,8 @@ func _restore_world(d: Dictionary) -> void:
 			containers[cid].erase("beam")
 	for n_isl in d.get("isl", ["The Island"]):
 		unlocked_islands[str(n_isl)] = true
+	if d.has("fog"):
+		fog = Marshalls.base64_to_raw(str(d.fog))
 	for e in d.get("recs", []):
 		if not Data.species.has(str(e.sid)):
 			continue

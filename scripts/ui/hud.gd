@@ -1615,7 +1615,7 @@ func draw_map(c: Control, full: bool) -> void:
 		var s := minf(c.size.x, c.size.y)
 		var org := (c.size - Vector2(s, s)) * 0.5
 		var tex_n := N + MAP_PAD * 2.0
-		c.draw_texture_rect_region(map_tex, Rect2(org, Vector2(s, s)), Rect2(MAP_PAD, MAP_PAD, N, N))
+		c.draw_rect(Rect2(org, Vector2(s, s)), Color(0.03, 0.12, 0.2))
 		to_px = func(p: Vector3) -> Vector2: return org + Vector2(p.x / W, p.z / W) * s
 		if c is MapDraw:
 			(c as MapDraw).org = org
@@ -1623,13 +1623,21 @@ func draw_map(c: Control, full: bool) -> void:
 		# ilhas que você ainda não visitou: só o formato, em amarelo, com o nome
 		if locked_tex != null:
 			for b in WorldGen.ISLAND_BOXES:
-				if world.is_island_unlocked(str(b[0])):
-					continue
 				var p0: Vector2 = to_px.call(Vector3(float(b[1]), 0, float(b[2])))
 				var p1: Vector2 = to_px.call(Vector3(float(b[1]) + float(b[3]), 0, float(b[2]) + float(b[4])))
 				var cell := WorldGen.CELL
 				c.draw_texture_rect_region(locked_tex, Rect2(p0, p1 - p0), Rect2(MAP_PAD + float(b[1]) / cell, MAP_PAD + float(b[2]) / cell, float(b[3]) / cell, float(b[4]) / cell))
+		# neblina: só o que você já andou aparece colorido (quadradinhos de 40 m); a ilha central secreta só surge quando descoberta
+		var fn := int(ceil(W / world.FOG_CELL))
+		var cpx := float(s) / W * world.FOG_CELL
+		var tcell := world.FOG_CELL / WorldGen.CELL
+		for fj in fn:
+			for fi in fn:
+				if world.is_fog_revealed(fi, fj):
+					c.draw_texture_rect_region(map_tex, Rect2(org + Vector2(fi, fj) * cpx, Vector2(cpx + 0.6, cpx + 0.6)), Rect2(MAP_PAD + float(fi) * tcell, MAP_PAD + float(fj) * tcell, tcell, tcell))
 		for b in WorldGen.ISLAND_BOXES:
+			if world.is_island_unlocked(str(b[0])):
+				continue   # ao chegar na ilha o nome some
 			var pc: Vector2 = to_px.call(Vector3(float(b[1]) + float(b[3]) * 0.5, 0, float(b[2]) - 6.0))
 			var nm := str(b[0]).to_upper()
 			var fs0 := 22
@@ -1650,7 +1658,7 @@ func draw_map(c: Control, full: bool) -> void:
 			var seen_isl := {}
 			for cc in circ:
 				var isl_n := world.island_at(cc.x, cc.y, 30.0)
-				if isl_n == "" or not world.is_island_unlocked(isl_n) or seen_isl.has(isl_n):
+				if isl_n == "" or not world.is_island_unlocked(isl_n) or seen_isl.has(isl_n) or not world.is_fog_revealed(int(cc.x / world.FOG_CELL), int(cc.y / world.FOG_CELL)):
 					continue
 				seen_isl[isl_n] = true
 				var zp: Vector2 = to_px.call(Vector3(cc.x, 0, cc.y))
@@ -1660,6 +1668,8 @@ func draw_map(c: Control, full: bool) -> void:
 	for p in mk.tamed:
 		c.draw_circle(to_px.call(p), 4.0, Color(0.4, 1.0, 0.4))
 	for p in mk.crates:
+		if full and not world.is_fog_revealed(int(p.x / world.FOG_CELL), int(p.z / world.FOG_CELL)):
+			continue
 		var q: Vector2 = to_px.call(p)
 		c.draw_rect(Rect2(q - Vector2(4, 4), Vector2(8, 8)), Color(0.4, 0.95, 1.0))
 	for p in mk.beds:
@@ -1711,7 +1721,8 @@ func _hud_tick() -> void:
 	var yaw := world.player.yaw
 	var deg := fposmod(-rad_to_deg(yaw), 360.0)
 	var card: String = ["N", "NE", "L", "SE", "S", "SO", "O", "NO"][int((deg + 22.5) / 45.0) % 8]
-	_compass.text = "%s  %03d°" % [card, int(deg)]
+	var gp := HudExt.coords(world.player.global_position)
+	_compass.text = "%s  %03d°   Lat %.0f  Lon %.0f" % [card, int(deg), float(gp.lat), float(gp.lon)] if str(gp.island) != "Mar aberto" else "%s  %03d°" % [card, int(deg)]
 	_time_label.text = world.hours_text() + ("  🌧" if false else "") + ("   (chuva)" if world.weather == 2 else "")
 	var tcol := UIKit.C_TXT
 	if pd.temp < 34.5: tcol = Color(0.5, 0.75, 1.0)
