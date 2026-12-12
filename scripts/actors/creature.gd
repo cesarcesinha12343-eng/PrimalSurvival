@@ -995,7 +995,7 @@ func tame_time_left() -> float:
 # ------------------------------------------------------------------ montaria
 func seat_global() -> Vector3:
 	if visual != null and visual.has_meta("saddle_seat"):
-		return global_transform * (visual.get_meta("saddle_seat") as Vector3)
+		return visual.global_transform * (visual.get_meta("saddle_seat") as Vector3)   # o assento foi medido no espaço do MODELO (a sela é filha dele)
 	return global_transform * ((def.seat as Vector3) * float(def.get("scale", 1.0)))
 
 ## Sela VISÍVEL que encaixa no lombo de cada bicho (medida no modelo; ver GlbModel.saddle_fit).
@@ -1016,6 +1016,12 @@ func refresh_saddle() -> void:
 		var sc := float(def.get("scale", 1.0))
 		var seat: Vector3 = (def.seat as Vector3) * sc
 		fit = {"pos": seat, "width": float(def.length) * sc * 0.16, "len": clampf(float(def.length) * sc * 0.18, 0.4, 1.4), "pitch": 0.0, "height": seat.y, "body_len": float(def.length) * sc}
+	# animais com placas/espinhos: a medida pegava a ponta das placas; a sela deve ficar no lombo
+	var seat_frac: float = float({"stegosaurus": 0.74, "kentrosaurus": 0.74}.get(str(def.get("base_id", def.id)), 0.0))
+	if seat_frac > 0.0 and visual.has_meta("glb_height") and fit.has("pos"):
+		var fp: Vector3 = fit.pos
+		fp.y = float(visual.get_meta("glb_height")) * seat_frac
+		fit["pos"] = fp
 	fit["width"] = clampf(float(fit.get("width", 0.6)) * 0.5, 0.28, 1.2)   # a largura medida incluía as pernas: a sela parecia uma mesa
 	var node := GlbModel.make_saddle(fit, GlbModel.saddle_style(str(def.get("base_id", def.id)), float(def.length) * float(def.get("scale", 1.0))))
 	visual.add_child(node)

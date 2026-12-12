@@ -37,5 +37,26 @@ func _ready() -> void:
 		w.player.cam_pivot.rotation.y += 1.57
 		for i in 10:
 			await get_tree().process_frame
+	if pick != null and OS.get_environment("ARMS") != "":
+		var v := OS.get_environment("ARMS").split(",")
+		var pl2 := w.player
+		pl2.set_physics_process(false)
+		(pl2.piv["armL"] as Node3D).rotation = Vector3(float(v[0]), 0, float(v[1]))
+		(pl2.piv["armR"] as Node3D).rotation = Vector3(float(v[0]), 0, -float(v[1]))
+		(pl2.piv["foreL"] as Node3D).rotation = Vector3(float(v[2]), 0, 0)
+		(pl2.piv["foreR"] as Node3D).rotation = Vector3(float(v[2]), 0, 0)
+		for i in 6:
+			await get_tree().process_frame
+	if pick != null:
+		var pl := w.player
+		print("blend=", pl._mount_blend, " mount=", pl.mount != null, " armL=", (pl.piv["armL"] as Node3D).rotation, " foreL=", (pl.piv["foreL"] as Node3D).rotation, " legL=", (pl.piv["legL"] as Node3D).rotation, " hips=", (pl.piv["hips"] as Node3D).position)
+		var sv := pick.visual.get_node_or_null("SaddleVis") as Node3D
+		print("sela global=", sv.global_position if sv else "?", " hips global=", (pl.piv["hips"] as Node3D).global_position, " fwd criatura=", pick.global_transform.basis.z, " visual pos=", pick.visual.position, " visual rot=", pick.visual.rotation, " seat meta=", pick.visual.get_meta("saddle_seat", "-"))
+		var fwd := pick.global_transform.basis.z
+		for mi in pl.rig.find_children("*", "MeshInstance3D", true, false):
+			var ab: AABB = (mi as MeshInstance3D).global_transform * (mi as MeshInstance3D).get_aabb()
+			var cen := ab.get_center() - (pl.piv["hips"] as Node3D).global_position
+			print("corpo ", mi.name, " centro rel quadris: frente=", cen.dot(fwd), " lado=", cen.dot(Vector3.UP.cross(fwd)), " alt=", cen.y, " tam=", ab.size)
+		print("rig pos=", pl.rig.global_position, " player pos=", pl.global_position, " seat=", pick.seat_global(), " creature=", pick.global_position, " yaw rig=", pl.rig.rotation.y, " mount yaw=", pick.yaw)
 	get_viewport().get_texture().get_image().save_png(OS.get_environment("SHOT") if OS.get_environment("SHOT") != "" else "/tmp/mount.png")
 	get_tree().quit()

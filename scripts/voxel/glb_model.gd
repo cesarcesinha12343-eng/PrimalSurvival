@@ -23,6 +23,7 @@ const HOLD_END := ["tapejara"]   # parado = último quadro da animação única 
 const HEADBUTT := ["ceratosaurus"]   # atacam com a cabeça (chifre): cabeçada em vez de mordida
 const PROC_FLY := ["tapejara"]   # voam mas o arquivo só traz a animação de pousar: a de voar é feita por código (ProcAnim)
 const ROT_FIX := {"triceratops": Vector3(-90, 0, 0)}
+const PITCH_FIX := {"quetzal": 0.62, "pterodactyl": 0.62}   # o modelo vem com o corpo inclinado (focinho para cima): inclina de volta (radianos)
 const CUT_BASE := {}   # (o allosaurus novo, com esqueleto, não tem base de exposição)
 
 static func has(id: String) -> bool:
@@ -169,6 +170,7 @@ static func build(id: String, length: float, shadows: bool) -> Node3D:
 	root.set_meta("pivots", {})
 	root.set_meta("rest", {})
 	root.set_meta("glb", true)
+	root.set_meta("pitch_fix", float(PITCH_FIX.get(id, 0.0)))
 	root.set_meta("glb_inner", inner)
 	root.set_meta("glb_height", float(info.height) * k)
 	return root
@@ -219,7 +221,7 @@ static func animate(root: Node3D, st: String, spd: float, t: float, phase: float
 	if st == "hurt":
 		pitch -= 0.15
 		roll += sin(t * 40.0) * 0.03
-	inner.rotation.x = pitch
+	inner.rotation.x = pitch + float(root.get_meta("pitch_fix", 0.0))
 	inner.rotation.z = roll
 	inner.position.y = bob
 	GlbAnim.update(root, st, spd, t, phase)

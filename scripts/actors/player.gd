@@ -479,10 +479,10 @@ func _animate(dt: float) -> void:
 		legR.rotation = Vector3(-1.15, 0, 0.35)
 		shinL.rotation = Vector3(1.0, 0, 0)
 		shinR.rotation = Vector3(1.0, 0, 0)
-		armL.rotation = Vector3(-0.8, 0, 0.1)
-		armR.rotation = Vector3(-0.8, 0, -0.1)
-		foreL.rotation = Vector3(-0.5, 0, 0)
-		foreR.rotation = Vector3(-0.5, 0, 0)
+		armL.rotation = Vector3(-0.2, 0, 0.08)   # no esqueleto novo o sinal é invertido: -0,8 levantava as mãos até o rosto
+		armR.rotation = Vector3(-0.2, 0, -0.08)
+		foreL.rotation = Vector3(0.05, 0, 0)
+		foreR.rotation = Vector3(0.05, 0, 0)
 	elif swimming:
 		hips.position = _body_rest + Vector3(0, -0.4, 0)
 		hips.rotation = Vector3(1.25, 0, 0)
