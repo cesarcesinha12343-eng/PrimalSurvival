@@ -63,7 +63,7 @@ def auto_quad(P, frill=True):
     if frill: c['frill'] = (front - 0.1, zmax - 0.3, top(front - 0.3) + 0.03)
     return c
 
-QUADS = {"einiosaurus": True, "kosmoceratops": True, "pachyrhinosaurus": True, "ankylosaurus": False, "nodosaurus": False}
+QUADS = {"woolly_rhino": False, "paraceratherium": False, "direwolf": False, "smilodon": False, "cave_bear": False, "einiosaurus": True, "kosmoceratops": True, "pachyrhinosaurus": True, "ankylosaurus": False, "nodosaurus": False}
 
 def build(name):
     src = os.path.join(os.path.dirname(__file__), 'orig', name + '.glb')

@@ -765,3 +765,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - `tools/autorig.py` ganhou modo quadrúpede (`quad`/`auto_quad`): 4 pernas (upleg/loleg/foot _LF/_RF/_LH/_RH), coluna, cauda, pescoço, cabeça; sem mandíbula (`nojaw`), a gola (frill) segue a cabeça. `ProcAnim.add_rigged` anda/corre com marcha diagonal; ataque = cabeçada.
 - Feito (conferido em foto): centrosaurus, einiosaurus, kosmoceratops, pachyrhinosaurus, ankylosaurus, nodosaurus. Total com esqueleto: 20 dinos.
 - Falta: eoraptor, therizinosaur, terror_bird e outros quadrúpedes/pescoçudos/aquáticos.
+
+## v7.14 — Auto-rig: mais 5 quadrúpedes (25 dinos/animais com esqueleto)
+- woolly_rhino, paraceratherium, direwolf, smilodon, cave_bear (modo `quad`, sem mandíbula; ataque = cabeça/pescoço). Conferidos em foto (andar + ataque).
+- Total com esqueleto próprio: 25. Ainda antigos: eoraptor, therizinosaur, terror_bird, pescoçudos, aquáticos, voadores, iguanodon etc.
