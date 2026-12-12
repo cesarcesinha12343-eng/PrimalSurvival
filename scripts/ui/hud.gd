@@ -1669,8 +1669,11 @@ func draw_map(c: Control, full: bool) -> void:
 		c.draw_circle(mp, 6.0, Color(1, 1, 1))
 		c.draw_circle(mp, 4.0, Color(0.9, 0.4, 0.9))
 		c.draw_string(ThemeDB.fallback_font, mp + Vector2(8, 5), str(m.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 0.9, 1))
-	var ob: Vector2 = to_px.call(mk.obelisk)
-	c.draw_colored_polygon(PackedVector2Array([ob + Vector2(0, -6), ob + Vector2(5, 0), ob + Vector2(0, 6), ob + Vector2(-5, 0)]), Color(1, 1, 1))
+	for od in mk.get("obelisks", []):
+		var ob2: Vector2 = to_px.call(od[2])
+		var oc := Color(1.0, 0.25, 0.2) if od[1] == "Vermelho" else (Color(0.25, 1.0, 0.35) if od[1] == "Verde" else Color(0.3, 0.55, 1.0))
+		c.draw_colored_polygon(PackedVector2Array([ob2 + Vector2(0, -7), ob2 + Vector2(6, 0), ob2 + Vector2(0, 7), ob2 + Vector2(-6, 0)]), oc)
+		c.draw_polyline(PackedVector2Array([ob2 + Vector2(0, -7), ob2 + Vector2(6, 0), ob2 + Vector2(0, 7), ob2 + Vector2(-6, 0), ob2 + Vector2(0, -7)]), Color(1, 1, 1), 1.5)
 	var me: Vector2 = to_px.call(pp)
 	var yaw := world.player.yaw
 	var f := Vector2(-sin(yaw), -cos(yaw))

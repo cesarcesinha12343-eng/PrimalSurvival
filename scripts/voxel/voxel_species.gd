@@ -208,7 +208,7 @@ static func all_names() -> Array:
 	return cre + ["tree_a0", "tree_a1", "tree_a2", "tree_c0", "tree_c1", "palm0", "palm1", "fern0", "fern1", "rock0", "rock1", "rock2", "bush0", "bush1", "bush2", "bush3", "tree_a3", "tree_a4",
 		"tree_a0_l", "tree_a1_l", "tree_a2_l", "tree_c0_l", "tree_c1_l", "palm0_l", "palm1_l", "tree_a3_l", "tree_a4_l",
 		"cloud0", "cloud1", "player", "tool_axe", "tool_pick", "tool_club", "tool_spear", "campfire", "workbench",
-		"s_foundation", "s_wall", "s_door", "s_roof", "saddle", "stump", "chest", "crate", "bag", "bed", "obelisk", "tree_s0", "tree_s1", "tree_d0", "tree_s0_l", "tree_s1_l", "tree_d0_l",
+		"s_foundation", "s_wall", "s_door", "s_roof", "saddle", "stump", "chest", "crate", "bag", "bed", "obelisk", "obelisk_vermelho", "obelisk_verde", "obelisk_azul", "tree_s0", "tree_s1", "tree_d0", "tree_s0_l", "tree_s1_l", "tree_d0_l",
 		"tree_a0_f", "tree_a1_f", "tree_a2_f", "tree_a3_f", "tree_a4_f", "cave_arch", "cave_tek", "fp_arms", "tool_luneta", "tool_bow", "s_fence", "tool_torch"] + icon_names()
 
 static func make(nm: String) -> VoxelSpecies:
@@ -830,9 +830,16 @@ func _props(nm: String) -> void:
 			vs = 0.06
 			colors = {"cloth": Color(0.82, 0.78, 0.62), "cloth2": Color(0.7, 0.35, 0.28), "wood": Color(0.5, 0.34, 0.18)}
 			part("main", "", Vector3.ZERO, [box(Vector3(0, 0.16, 0), Vector3(0.5, 0.06, 0.95), "wood"), box(Vector3(0, 0.26, 0), Vector3(0.46, 0.08, 0.9), "cloth"), box(Vector3(0, 0.36, -0.7), Vector3(0.38, 0.07, 0.2), "cloth2"), box(Vector3(0, 0.25, 0.3), Vector3(0.47, 0.09, 0.45), "cloth2")])
-		"obelisk":
+		"obelisk", "obelisk_vermelho", "obelisk_verde", "obelisk_azul":
 			vs = 0.3
-			colors = {"stone": Color(0.16, 0.18, 0.22), "stone2": Color(0.22, 0.25, 0.3), "glow": Color(0.3, 0.95, 1.0)}
+			var gc := Color(0.3, 0.95, 1.0)
+			if base == "obelisk_vermelho":
+				gc = Color(1.0, 0.18, 0.12)
+			elif base == "obelisk_verde":
+				gc = Color(0.2, 1.0, 0.3)
+			elif base == "obelisk_azul":
+				gc = Color(0.2, 0.45, 1.0)
+			colors = {"stone": Color(0.16, 0.18, 0.22), "stone2": Color(0.22, 0.25, 0.3), "glow": gc}
 			var sh := [box(Vector3(0, 5, 0), Vector3(3.2, 5, 3.2), "stone"), box(Vector3(0, 15, 0), Vector3(2.4, 5, 2.4), "stone2"), box(Vector3(0, 23, 0), Vector3(1.6, 3.2, 1.6), "stone"), cap(Vector3(0, 25, 0), Vector3(0, 30, 0), 1.6, 0.1, "stone2")]
 			for sx in [-1.0, 1.0]:
 				sh.append(box(Vector3(2.4 * sx, 15, 2.45), Vector3(0.15, 4.5, 0.05), "glow"))

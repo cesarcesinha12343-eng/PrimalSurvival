@@ -87,7 +87,7 @@
 | 134 | B | Em 1ª pessoa ainda aparece a mão ANTIGA feita por código (parece massinha). Tem que ser SÓ a mão do personagem do pacote | 75% | v2.5/v2.8: mão antiga trocada; confirmar no celular |
 | 135 | B | Personagem ereto demais: ele só mexe as pernas para frente e para trás. Quero animação BOA: braços balançam, DEDOS mexem, respira parado (peito sobe e desce), postura natural | 50% | v2.5 a v2.10: respira, dedos, passo e corrida articulados; falta peso, quadril e animações de ação |
 | 136 | B | Roupas: o personagem, a Lúcia e os bots NÃO começam vestidos. Homem começa só de CUECA; mulher só de TOP e CALCINHA. As roupas são FABRICÁVEIS (pano, couro, blindada, de banho...) e aparecem no corpo | 75% | v2.5: começam só de roupa íntima; a roupa fabricada aparece ao equipar; confirmar no celular |
-| 137 | C | A ilha do jogo não é como The Island do ARK: tem que ter PRAIAS e tudo que a The Island tem. Fazer igual, com as fotos de referência | 65% | v4.7: montanhas em cristas, vulcão no leste com cratera e lava, rios/lagos com leito. Falta cavernas em buraco, obeliscos, neblina, lat/lon na tela, ilhas pequenas com nome |
+| 137 | C | A ilha do jogo não é como The Island do ARK: tem que ter PRAIAS e tudo que a The Island tem. Fazer igual, com as fotos de referência | 80% | v4.8: relevo, vulcão, rios, cavernas em buraco (sem portal) e 12 obeliscos coloridos feitos. Falta neblina do mapa, lat/lon na tela, ilhas pequenas com nome, árvores com textura |
 | 138 | C | Faltam os QUATRO mapas (The Island, Fjordur, Valguero, Ragnarok) como na imagem de referência ref_08 | 75% | v4.0: os 4 mapas existem (Island pelo pergaminho; Fjordur/Valguero/Ragnarok pela imagem dos 4 mapas) |
 | 139 | D | O jogo continua TRAVANDO muito: otimizar de verdade (menos objetos, menos triângulos, LOD, sombras, culling, limite de bichos) | 40% | — v3.3 a v3.6 (ver seções no fim) |
 | 141 | GERAL | O jogo tem que ficar IGUAL AO ARK porém muito OTIMIZADO. O usuário reclama que falta muita coisa e que só aparece o que NÃO é o novo (tudo importado em .glb tem que aparecer) | 0% |  |
@@ -692,3 +692,9 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - `patch_world_gen.py` agora acha o `world_gen.gd` sozinho (não precisa mais de /tmp/ps).
 - Conferido: teste do jogo (6 ok) e imagem sombreada do relevo. A foto do jogo com a câmera virada para a montanha NÃO foi possível (o yaw do shot_game não vale).
 - Falta na The Island: cavernas em buraco (E), obeliscos no jogo (F), neblina (G), lat/lon na tela (H), ilhas pequenas com nome (D), flores/grama/texturas (I).
+
+## v4.8 (C, celular): cavernas em buraco e obeliscos
+- `caves.gd`: boca escura no chão com anéis de degraus e pedras; descer andando para dentro (a tela escurece e clareia, sem portal brilhante); túnel de pedra com tochas, 3 caixas e escada com luz do dia no teto para sair; sem neblina lá dentro. Pontos de nascimento marcados (grupo `cave_spawn`, `Caves.spawn_points`) para bichos/chefes/artefatos que o dono colocar depois.
+- Obeliscos: o obelisco fixo antigo saiu; entram os 12 de `OBELISKS` (3 por ilha, vermelho/verde/azul), e aparecem coloridos no mapa.
+- `tools/shot_game.gd`: o ângulo (yaw) agora vale; modos `boca N` e `caverna N` para fotografar. Teste novo: `tests/test_caves_obelisks.tscn` (6 ok).
+- Limite: a caverna ainda é uma sala embaixo do mapa com transição escura (o terreno é um mapa de alturas e não dá para furar de verdade).

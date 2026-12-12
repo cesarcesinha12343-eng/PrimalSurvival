@@ -48,6 +48,7 @@ var build_ok := false
 var build_why := ""
 var showcase := false
 var obelisk_pos := Vector3.ZERO
+var obelisks: Array = []   # [ilha, cor, posição] dos 12 obeliscos (3 por ilha)
 var focus := Vector3.ZERO
 var spy_on := false
 var blind_t := 0.0
@@ -183,12 +184,16 @@ func _lush_spot() -> Vector3:
 	return p if p.x >= 0.0 else spawn_pos
 
 func _place_landmarks() -> void:
-	var ob := Vector3(430, 0, 610)
-	ob.y = gen.height_at(ob.x, ob.z)
-	obelisk_pos = ob
-	var node := VoxelModel.instantiate("obelisk", false)
-	node.position = ob - Vector3(0, 0.6, 0)
-	add_child(node)
+	obelisks.clear()
+	for o in WorldGen.OBELISKS:
+		var op := Vector3(float(o[2]), 0.0, float(o[3]))
+		op.y = gen.height_at(op.x, op.z)
+		var on := VoxelModel.instantiate("obelisk_" + str(o[1]).to_lower(), false)
+		on.position = op - Vector3(0, 0.6, 0)
+		add_child(on)
+		obelisks.append([str(o[0]), str(o[1]), op])
+		if obelisk_pos == Vector3.ZERO and str(o[0]) == "The Island":
+			obelisk_pos = op
 	for c in WorldGen.ZONES["CAVERNA"][2]:
 		_arch("cave_arch", Vector3(c.x, 0, c.y))
 	for c in WorldGen.ZONES["CAVERNA_TEK"][2]:
@@ -2395,7 +2400,7 @@ func rename_creature(c: Creature, n: String) -> void:
 	c.rename(n)
 
 func get_map_markers() -> Dictionary:
-	var out := {"tamed": [], "crates": [], "beds": [], "mates": bots.mates() if bots != null else [], "obelisk": obelisk_pos}
+	var out := {"tamed": [], "crates": [], "beds": [], "mates": bots.mates() if bots != null else [], "obelisk": obelisk_pos, "obelisks": obelisks}
 	for id in creatures:
 		var c: Creature = creatures[id]
 		if c.tamed:

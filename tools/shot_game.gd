@@ -18,12 +18,20 @@ func _ready() -> void:
 		await get_tree().process_frame
 		guard += 1
 	var w: World = main.world
-	if args.size() > 6:
+	if args.size() > 6 and args[4] != "boca" and args[4] != "caverna":
 		var tx := float(args[5])
 		var tz := float(args[6])
 		w.player.global_position = Vector3(tx, w.gen.height_at(tx, tz) + 2.0, tz)
 	if args.size() > 2:
 		w.player.rotation.y = deg_to_rad(float(args[2]))
+		w.player.set("yaw", deg_to_rad(float(args[2])))   # o jogo usa "yaw" (rotation.y sozinho não vale)
+	if args.size() > 4 and args[4] == "boca" and w.caves.rooms.size() > 0:
+		var ce: Vector3 = w.caves.rooms[int(args[5]) if args.size() > 5 else 0].ent
+		w.player.global_position = Vector3(ce.x, ce.y + 3.0, ce.z + 17.0)
+	if args.size() > 4 and args[4] == "caverna" and w.caves.rooms.size() > 0:
+		w.caves._enter(int(args[5]) if args.size() > 5 else 0)
+		for i in 60:
+			await get_tree().process_frame
 	if args.size() > 3 and w.player.has_node("Cam"):
 		pass
 	for i in 160:
