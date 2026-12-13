@@ -803,3 +803,6 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 ## v5.5 (C, celular): torre tirada da Valguero
 - O dono confirmou: castelo/torre numa colina é da FJORDUR. A torre de pedra saiu da Valguero (`ValgueroScenery._build_towers` não cria mais). As fotos 16, 18, 92 e 114 (colina verde com torre) são da Fjordur, não da Valguero.
 - As ruínas em portal (fotos 80/100) continuam na Valguero só até o dono confirmar se são dela.
+
+## v5.6 (C, celular): ruínas tiradas da Valguero
+- Dono confirmou: o portal de pedra (fotos 80 e 100) é da FJORDUR. `ValgueroScenery._build_ruins` não cria mais. A Valguero fica só com cachoeiras (as torres e ruínas só voltam se o dono mandar foto da Valguero com elas).

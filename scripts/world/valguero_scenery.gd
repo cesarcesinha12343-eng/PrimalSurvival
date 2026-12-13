@@ -160,6 +160,7 @@ func _make_tower(p: Vector3) -> void:
 	_collider(p + Vector3(0.2, 7.0, 0), Vector3(5.2, 15.0, 5.2))
 
 func _build_ruins() -> void:
+	return   # portal de ruínas (fotos 80/100) é da Fjordur, não da Valguero (dono confirmou)
 	var need := func(x: float, z: float, h: float) -> bool:
 		var bm := gen.biome_at(x, z)
 		return (bm == WorldGen.Biome.MEADOW or bm == WorldGen.Biome.PLATEAU or bm == WorldGen.Biome.FOREST) and h < 18.0 and z > 1800.0
