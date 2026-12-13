@@ -861,3 +861,8 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 ## v7.21 (IA A) — regiões longe só ESCONDEM (não apagam)
 - Danilo não gostou de apagar. Agora `ResourceField.stream` só esconde (`visible=false`) as regiões longe; voltar é instantâneo, sem árvore aparecendo do nada. Só passando de `MAX_CACHE`=40 regiões escondidas as mais distantes são apagadas (limite de memória).
 - Medido (Médio, ida e volta entre ilhas): ~150 MB RAM, ~3,8 mil nós (antes do streaming: ~195 MB, 9,3 mil). Fotos iguais.
+
+## v5.9 (C, celular): Valguero otimizada (medida)
+- Medido (`tests/test_valguero_perf.tscn`): Valguero tem 3.309 objetos (Island 4.223, Fjordur 3.391, Ragnarok 3.901), no máximo 18 por quadrado de 40 m, cena de cachoeiras em ~10-25 ms com 40 nós. Já era leve.
+- Feito: cachoeiras e lagoas só são desenhadas até 450 m; entrada e túnel das cavernas até 320 m (`visibility_range_end`). O teste novo falha se a Valguero passar de 4.500 objetos, 24 por quadrado ou 200 ms.
+- Abrir o mundo: ~0,55 s de montagem + o resto é construir terreno (igual nas 4 ilhas); a Valguero não pesa a mais.

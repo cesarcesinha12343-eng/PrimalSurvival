@@ -179,6 +179,7 @@ func _make_waterfall(top: Vector3, d: Vector2) -> void:
 	mi.mesh = m
 	mi.material_override = _water_mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 450.0   # longe demais: nem desenha
 	add_child(mi)
 	# lagoa turquesa e névoa na base
 	var base := pts[pts.size() - 1]
@@ -188,6 +189,7 @@ func _make_waterfall(top: Vector3, d: Vector2) -> void:
 	var pm := MeshInstance3D.new()
 	pm.mesh = SmoothProps._finish(b2)
 	pm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	pm.visibility_range_end = 450.0
 	add_child(pm)
 
 # ------------------------------------------------------------------ torres e ruínas

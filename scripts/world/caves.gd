@@ -96,6 +96,7 @@ func _mesh_node(b: SmoothProps.B) -> MeshInstance3D:
 	mi.mesh = mesh
 	mi.material_override = _mat_u
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 320.0   # entrada e túnel só são desenhados perto
 	return mi
 
 func _make_fade() -> void:
