@@ -359,7 +359,7 @@ static func _vcol(gen: WorldGen, gi: int, gj: int, h: float, nrm: Vector3) -> Co
 		var k := cj * N + ci
 		var bk := _base_col(gen.bio[k], gen.hgt[k])
 		if gen.bio[k] == WorldGen.Biome.PLATEAU and ci < 340 and cj >= N / 2:
-			bk = bk.lerp(Color(0.74, 0.44, 0.22), 0.8)   # cânions laranja da Valguero (sudoeste)
+			bk = bk.lerp(Color(0.74, 0.66, 0.46), 0.75)   # chão claro de calcário do cânion da Valguero (fotos 22/29/120/124); o vale laranja (foto 88) não é dela
 		acc += bk
 	var c := Color(acc.r * 0.25, acc.g * 0.25, acc.b * 0.25, 1.0)
 	var bc := gen.bio[clampi(gj, 0, N - 1) * N + clampi(gi, 0, N - 1)]

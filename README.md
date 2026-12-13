@@ -806,3 +806,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 
 ## v5.6 (C, celular): ruínas tiradas da Valguero
 - Dono confirmou: o portal de pedra (fotos 80 e 100) é da FJORDUR. `ValgueroScenery._build_ruins` não cria mais. A Valguero fica só com cachoeiras (as torres e ruínas só voltam se o dono mandar foto da Valguero com elas).
+
+## v5.7 (C, celular): fotos da Valguero confirmadas pelo dono
+- Fotos DA VALGUERO: 22, 29, 120, 124 (cânion de mesas calcárias com cachoeiras e lagoas) e 123 (mapa). NÃO são da Valguero: 88 (vale laranja), 16/18/92/114 (colina com torre), 80/100 (portal de ruínas), 122 (Fjordur).
+- Chão do cânion da Valguero agora é calcário claro dourado (antes vermelho-laranja, que era da foto 88).
