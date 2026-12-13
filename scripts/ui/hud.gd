@@ -216,8 +216,8 @@ func _build_status() -> void:
 		cell.alignment = BoxContainer.ALIGNMENT_CENTER
 		var fillc := IconFill.new().setup(UIKit.icon_tex("st_%s" % str(r[0])), 62.0)
 		cell.add_child(fillc)
-		var val := UIKit.label("", 13)
-		val.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var val := UIKit.label("", 13)   # sem número na tela (como no ARK); o rótulo existe só para o código antigo não quebrar
+		val.visible = false
 		cell.add_child(val)
 		row.add_child(cell)
 		_bars[r[0]] = {"bar": fillc, "val": val, "row": cell}
