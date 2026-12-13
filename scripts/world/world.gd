@@ -2334,14 +2334,19 @@ func _make_container(kind: String, nm: String, pos: Vector3, items: Dictionary, 
 	node.position = Vector3(pos.x, py - 0.05, pos.z)
 	node.rotation.y = rng.randf() * TAU
 	_cont_root.add_child(node)
+	for gi_ in node.find_children("*", "GeometryInstance3D", true, false):
+		gi_.visibility_range_end = 90.0   # caixa/saco longe não é desenhado (o facho de luz continua)
+	if node is GeometryInstance3D:
+		node.visibility_range_end = 260.0
 	var rec := {"kind": kind, "name": nm, "pos": Vector3(pos.x, py, pos.z), "inv": inv, "node": node, "life": life, "opened": kind != "crate"}
 	if kind == "crate":
 		var beam := MeshInstance3D.new()
 		var cm := CylinderMesh.new()
 		cm.top_radius = 0.45
 		cm.bottom_radius = 0.45
-		cm.height = 160.0
-		cm.radial_segments = 8
+		cm.height = 80.0
+		cm.radial_segments = 5
+		cm.rings = 0
 		beam.mesh = cm
 		var bm := StandardMaterial3D.new()
 		bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -2349,7 +2354,8 @@ func _make_container(kind: String, nm: String, pos: Vector3, items: Dictionary, 
 		bm.albedo_color = Color(0.4, 0.9, 1.0, 0.35)
 		bm.cull_mode = BaseMaterial3D.CULL_DISABLED
 		beam.material_override = bm
-		beam.position = Vector3(0, 80.0, 0)
+		beam.position = Vector3(0, 40.0, 0)
+		beam.visibility_range_end = 260.0
 		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(beam)
 		rec["beam"] = beam

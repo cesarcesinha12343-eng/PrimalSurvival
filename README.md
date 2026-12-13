@@ -822,3 +822,6 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 ## v5.8 (C, celular): cachoeiras animadas nas duas ilhas
 - `ValgueroScenery`: água caindo animada (shader leve com listras que descem) e lagoa turquesa na base. Valguero 12 cachoeiras; The Island até 8 (feitas pela outra IA da letra C em v8.4, `_build_island_falls`; eu removi minha versão duplicada).
 - `tools/shot_game.gd`: modo `cachoeiraI N` para a The Island.
+
+## v8.5: otimização geral
+- Sombra desligada no Médio; teto de 90 FPS; céu/luz atualiza 4x por segundo; menos nuvens; caixas longe não são desenhadas; resolução automática mira 55 FPS. Medido no Médio (3 pontos): cerca de 25% menos triângulos e 10-16% menos desenhos. FPS no celular NÃO foi testado. Medidor: `tools/perf.tscn -- medio x z`.

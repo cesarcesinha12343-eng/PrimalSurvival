@@ -16,14 +16,14 @@ var player_uid := ""
 var settings := {
 	"quality": "muito_leve", "render_scale": 0.6, "grass": 0.2, "view_chunks": 1, "view_dist": 85.0,
 	"shadows": false, "ui_scale": 1.0, "sens": 0.3, "invert_y": false, "touch": false,
-	"max_fps": 120, "particles": false, "hud_layout": {},
+	"max_fps": 90, "particles": false, "hud_layout": {},
 }
 const PRESETS := {
-	"batata": {"render_scale": 0.45, "grass": 0.0, "view_chunks": 1, "view_dist": 60.0, "shadows": false, "max_fps": 120, "particles": false},
-	"muito_leve": {"render_scale": 0.55, "grass": 0.2, "view_chunks": 1, "view_dist": 85.0, "shadows": false, "max_fps": 120, "particles": false},
-	"leve": {"render_scale": 0.7, "grass": 0.45, "view_chunks": 1, "view_dist": 115.0, "shadows": false, "max_fps": 120, "particles": true},
-	"medio": {"render_scale": 0.9, "grass": 0.8, "view_chunks": 2, "view_dist": 165.0, "shadows": true, "max_fps": 120, "particles": true},
-	"alto": {"render_scale": 1.0, "grass": 1.0, "view_chunks": 2, "view_dist": 240.0, "shadows": true, "max_fps": 120, "particles": true},
+	"batata": {"render_scale": 0.45, "grass": 0.0, "view_chunks": 1, "view_dist": 60.0, "shadows": false, "max_fps": 90, "particles": false},
+	"muito_leve": {"render_scale": 0.55, "grass": 0.2, "view_chunks": 1, "view_dist": 85.0, "shadows": false, "max_fps": 90, "particles": false},
+	"leve": {"render_scale": 0.7, "grass": 0.45, "view_chunks": 1, "view_dist": 115.0, "shadows": false, "max_fps": 90, "particles": true},
+	"medio": {"render_scale": 0.9, "grass": 0.8, "view_chunks": 2, "view_dist": 165.0, "shadows": false, "max_fps": 90, "particles": true},
+	"alto": {"render_scale": 1.0, "grass": 1.0, "view_chunks": 2, "view_dist": 240.0, "shadows": true, "max_fps": 90, "particles": true},
 }
 
 func _ready() -> void:
@@ -43,7 +43,7 @@ func apply_preset(q: String) -> void:
 	settings_changed.emit()
 
 func apply_settings(vp: Viewport) -> void:
-	Engine.max_fps = int(settings.max_fps)
+	Engine.max_fps = mini(int(settings.max_fps), 90)   # a tela é de 90 Hz: acima disso só esquenta o celular
 	if vp != null:
 		vp.get_window().content_scale_factor = clampf(float(settings.ui_scale), 0.7, 1.6)
 

@@ -14,6 +14,7 @@ var _stars: MultiMeshInstance3D
 var _star_mat: StandardMaterial3D
 var rain: CPUParticles3D
 var _cloud_t := 0.0
+var _apply_t := 0.0
 
 func _ready() -> void:
 	env = Environment.new()
@@ -67,7 +68,7 @@ func _build_clouds() -> void:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = mesh
-		var n := 9
+		var n := 6
 		mm.instance_count = n
 		var pos := PackedVector3Array()
 		for i in n:
@@ -161,7 +162,9 @@ func _process(dt: float) -> void:
 	var target := 0.0 if weather == 0 else (0.5 if weather == 1 else 1.0)
 	_wx = move_toward(_wx, target, dt * 0.08)
 	_cloud_t += dt
-	if int(_cloud_t * 2.0) % 2 == 0:
+	_apply_t -= dt
+	if _apply_t <= 0.0:   # céu/luz 4x por segundo (mexer no céu todo quadro custa caro no celular)
+		_apply_t = 0.25
 		_apply()
 	for c in _clouds:
 		var mm: MultiMesh = c[0]

@@ -178,7 +178,7 @@ func _adapt_scale(dt: float) -> void:
 	var base := clampf(float(GameSession.settings.render_scale), 0.35, 1.0)
 	if _scale_now < 0.0 or _scale_now > base:
 		_scale_now = base
-	var target := 45.0
+	var target := 55.0
 	if fps < target - 8.0:
 		_scale_now = maxf(0.38, _scale_now - 0.07)
 	elif fps > target + 12.0 and _scale_now < base:
