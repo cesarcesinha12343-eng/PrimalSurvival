@@ -360,6 +360,8 @@ static func _vcol(gen: WorldGen, gi: int, gj: int, h: float, nrm: Vector3) -> Co
 		var bk := _base_col(gen.bio[k], gen.hgt[k])
 		if gen.bio[k] == WorldGen.Biome.PLATEAU and ci < 340 and cj >= N / 2:
 			bk = bk.lerp(Color(0.74, 0.66, 0.46), 0.75)   # chão claro de calcário do cânion da Valguero (fotos 22/29/120/124); o vale laranja (foto 88) não é dela
+		if gen.bio[k] == WorldGen.Biome.PLATEAU and ci >= N / 2 and cj >= N / 2:
+			bk = bk.lerp(Color(0.76, 0.46, 0.24), 0.8)   # deserto laranja da Ragnarok (fotos 88/113)
 		acc += bk
 	var c := Color(acc.r * 0.25, acc.g * 0.25, acc.b * 0.25, 1.0)
 	var bc := gen.bio[clampi(gj, 0, N - 1) * N + clampi(gi, 0, N - 1)]
@@ -370,6 +372,8 @@ static func _vcol(gen: WorldGen, gi: int, gj: int, h: float, nrm: Vector3) -> Co
 		var snow := smoothstep(27.0, 36.0, h + 3.0 * Util.hash2(gi / 5, gj / 5, 17))
 		if float(gj) * WorldGen.CELL > 1960.0 and float(gi) * WorldGen.CELL < 780.0:
 			snow = 0.0   # mesas do cânion da Valguero são altas mas não têm neve
+		if gen.bio[gj * N + gi] == WorldGen.Biome.PLATEAU and gi >= N / 2 and gj >= N / 2:
+			snow = 0.0   # mesas do deserto da Ragnarok também
 		if snow > 0.0:
 			c = c.lerp(Color(0.82, 0.86, 0.93), snow * (1.0 - steep * 0.55))
 	return Color(minf(c.r * 1.06, 1.0), minf(c.g * 1.06, 1.0), minf(c.b * 1.06, 1.0), 1.0)

@@ -276,18 +276,25 @@ const FAUNA_PREF := {
 	"meganeura": "I", "dodo": "I", "terror_bird": "I", "stegosaurus": "I", "parasaur": "I", "dilophosaur": "I", "compy": "I", "ornitholestes": "I", "eoraptor": "I",
 	"ankylosaurus": "V", "therizinosaur": "V", "megatherium": "V", "ground_sloth": "V", "paraceratherium": "V", "direwolf": "V", "mammoth": "V", "woolly_rhino": "V",
 	"deinonychus": "V", "allosaurus": "V", "carcharodontosaurus": "V", "nodosaurus": "V", "kosmoceratops": "V", "einiosaurus": "V", "pachyrhinosaurus": "V",
-	"yutyrannus": "V", "ceratosaurus": "V", "centrosaurus": "V", "deinocheirus": "V", "gallimimus": "V", "iguanodon": "V", "smilodon": "V"}
+	"yutyrannus": "V", "centrosaurus": "V", "deinocheirus": "V", "gallimimus": "V", "iguanodon": "V", "smilodon": "V",
+	"wyvern_fire": "R", "wyvern_ice": "R", "griffin": "R", "ceratosaurus": "R", "concavenator": "R", "utahraptor": "R", "megaraptor": "R", "acrocanthosaurus": "R",
+	"amargasaurus": "R", "velonasaur": "R", "morellatops": "R", "mamenchisaurus": "R", "nigersaurus": "R", "cryolophosaurus": "R", "argentavis": "R", "carnotaurus": "R"}
 
 ## Chance (0 a 1) de um bicho aparecer nesta ilha: o da ilha dele 100%, o da outra ilha só 15%.
 func _fauna_chance(sid: String, p: Vector3) -> float:
 	var isl := island_at(p.x, p.z, 0.0)
-	if isl != "The Island" and isl != "Valguero":
+	var code: String = {"The Island": "I", "Valguero": "V", "Ragnarok": "R"}.get(isl, "")
+	if code == "":
 		return 1.0
 	var base := sid.trim_prefix("alfa_").trim_prefix("tek_")
 	if not FAUNA_PREF.has(base):
 		return 1.0
 	var want: String = FAUNA_PREF[base]
-	return 1.0 if (want == "I") == (isl == "The Island") else 0.15
+	if want == code:
+		return 1.0
+	if code == "R":
+		return 0.5    # bichos da The Island/Valguero ainda aparecem na Ragnarok, só menos
+	return 0.15
 
 func _spawn_in_zone(zone: String, allow_near: bool) -> void:
 	var sid := _pick_species(zone)

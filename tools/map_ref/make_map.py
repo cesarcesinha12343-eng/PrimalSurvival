@@ -35,7 +35,7 @@ def fbm(shape, rng, scales, amps):
 
 def build_island(cls, rng, name_hint=""):
     """cls já na grade de células (2 m). Devolve altura, bioma e lista de vulcões."""
-    rich = name_hint in ("The Island", "Valguero")
+    rich = name_hint in ("The Island", "Valguero", "Ragnarok")
     land = cls != 0
     din = ndi.distance_transform_edt(land) * CELL
     dout = ndi.distance_transform_edt(~land) * CELL
@@ -72,6 +72,21 @@ def build_island(cls, rng, name_hint=""):
         terr = (q + smoothstep(0.80, 1.0, fr)) * step
         h += terr * land
         mesa_top = land & wmask & (terr > 16)
+    if name_hint == "Ragnarok":
+        # deserto (fotos 88/113): dunas suaves e poucas mesas em degraus
+        desert = (cls == 4) & land
+        dn = fbm(cls.shape, rng, (70, 26, 10), (1.0, 0.5, 0.25))
+        dn = dn / (np.abs(dn).max() + 1e-6)
+        h += desert * (2.0 + 4.5 * (1.0 - np.abs(dn)) ** 2)
+        n3 = fbm(cls.shape, rng, (110, 45), (1.0, 0.5))
+        n3 = n3 / (np.abs(n3).max() + 1e-6)
+        mmask = desert & (n3 > 0.55)
+        mesa = ndi.gaussian_filter(mmask.astype(float), 2.4)
+        mesa_n = smoothstep(0.30, 0.7, mesa)
+        raw = mesa_n * 30
+        stp = 10.0
+        qq = np.floor(raw / stp)
+        h += (qq + smoothstep(0.80, 1.0, raw / stp - qq)) * stp * land
     # vulcões: manchas grandes de vulcânico/lava
     volc = []
     lab, n = ndi.label((cls == 9) | (cls == 10))
@@ -83,6 +98,8 @@ def build_island(cls, rng, name_hint=""):
         cy, cx = ndi.center_of_mass(m)
         rad = float(np.sqrt(a / np.pi)) * CELL
         volc.append((cx, cy, rad))
+    if name_hint == "Ragnarok":
+        volc.append((0.68 * cls.shape[1], 0.37 * cls.shape[0], 130.0))   # Mount Gunners (cratera redonda do pergaminho, lat 39 lon 66)
     yy, xx = np.mgrid[0:cls.shape[0], 0:cls.shape[1]]
     glab, gn = ndi.label(cls == 6)
     peaks = []
@@ -112,10 +129,11 @@ def build_island(cls, rng, name_hint=""):
     volc_zone = np.zeros(cls.shape, bool)
     for (cx, cy, rad) in volc:
         d = np.hypot(xx - cx, yy - cy) * CELL
-        if name_hint == "The Island":
+        if name_hint in ("The Island", "Ragnarok"):
             rad = max(rad, 70.0)
-            cone = 78 * np.clip(1 - d / (rad * 1.5), 0, 1) ** 1.3          # cone inclinado
-            h = np.where(land, np.maximum(h * 0.5, 0) + cone + h * 0.5 * (d > rad * 1.5), h)
+            cone = (78 if name_hint == "The Island" else 100) * np.clip(1 - d / (rad * 1.5), 0, 1) ** 1.3          # cone inclinado
+            wv = np.clip(1 - d / (rad * 1.6), 0, 1)
+            h = np.where(land, h * (1 - 0.45 * wv) + cone, h)      # sobe o cone sem degrau na borda
             cr = rad * 0.32
             h -= np.where(land, 34 * np.exp(-(d / cr) ** 4), 0)           # cratera funda
             crater |= d < cr * 1.0
@@ -195,6 +213,13 @@ def main(src, outdir):
         nw, nh = int(round(c.shape[1] * scale)), int(round(c.shape[0] * scale))
         cs = np.asarray(Image.fromarray(c).resize((nw, nh), Image.NEAREST))
         cs = ndi.median_filter(cs, size=3)
+        if name == "Ragnarok":
+            _h, _w = cs.shape
+            _yy, _xx = np.mgrid[0:_h, 0:_w]
+            _desert = (ndi.gaussian_filter((cs == 4).astype(float), 16) > 0.33) & (_yy > 0.30 * _h) & ~ndi.binary_dilation(cs == 5, iterations=10)   # segue a borda marrom do desenho
+            cs = np.where((cs == 6) & (_desert | ((_xx > 0.58 * _w) & (_yy > 0.30 * _h) & ~ndi.binary_dilation(cs == 5, iterations=10))), 4, cs).astype(np.uint8)
+            _sn = ndi.binary_dilation(ndi.binary_closing(cs == 5, iterations=7), iterations=3) & (cs != 0) & (cs != 4) & (cs != 8)
+            cs = np.where(_sn, 5, cs).astype(np.uint8)    # a massa branca do norte-centro do desenho   # o marrom escuro do desenho no deserto é sombra, não rocha
         if name == "The Island":
             Hh, Ww = cs.shape
             win = np.zeros(cs.shape, bool)

@@ -866,3 +866,11 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Medido (`tests/test_valguero_perf.tscn`): Valguero tem 3.309 objetos (Island 4.223, Fjordur 3.391, Ragnarok 3.901), no máximo 18 por quadrado de 40 m, cena de cachoeiras em ~10-25 ms com 40 nós. Já era leve.
 - Feito: cachoeiras e lagoas só são desenhadas até 450 m; entrada e túnel das cavernas até 320 m (`visibility_range_end`). O teste novo falha se a Valguero passar de 4.500 objetos, 24 por quadrado ou 200 ms.
 - Abrir o mundo: ~0,55 s de montagem + o resto é construir terreno (igual nas 4 ilhas); a Valguero não pesa a mais.
+
+## v6.0 (C, celular): Ragnarok pelas fotos
+- Fotos da Ragnarok: pergaminho (118, `the_island_pergaminho.png`), mapa 4 ilhas (121), lago de neve (112), vale/deserto laranja (88, 113). Vulcão Mount Gunners no centro-norte (cratera redonda do pergaminho, lat 39 lon 66).
+- `make_map.py` (Ragnarok): mesmo relevo rico das outras (montanhas, rios, lagos); deserto grande no centro/sudeste com dunas suaves e poucas mesas em degraus; marrom escuro do desenho no deserto virou deserto (antes virava rocha e dava uma placa branca); massa de neve ao norte; vulcão com cone, cratera e lava; selvas NO/NE/SO.
+- `terrain.gd`: deserto laranja (planalto da Ragnarok) sem neve por altura.
+- `WorldGen._ragnarok_tree`: selva alta nas selvas, sequoias e pinheiros ao redor do lago da neve, acácias e árvores secas no deserto.
+- Fauna da Ragnarok (`FAUNA_PREF` "R"): wyverns, griffin, ceratosauro, concavenator, utahraptor, megaraptor, amargasaurus, etc.; os da The Island/Valguero aparecem a 50%.
+- Falta Ragnarok: lagos grandes de verdade no meio, rios de lava, ruínas nórdicas, cachoeira WhiteDove, abismo do Wyvern, conferir com o dono.

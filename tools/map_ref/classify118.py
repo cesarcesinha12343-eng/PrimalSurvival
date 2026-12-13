@@ -51,6 +51,7 @@ def classify118(path):
     c[(hue >= 0.20) & (hue < 0.46) & (sat > 0.22) & (val < 0.48)] = 8           # verde escuro = sequoias
     c[(sat < 0.16) & (val >= 0.30) & (val <= 0.74)] = 6                          # cinza/lilás
     c[(sat < 0.16) & (val > 0.76)] = 5                                           # branco = neve
+    c[(sat < 0.16) & (val > 0.62) & (val <= 0.76)] = 5                           # cinza-claro/lilás do desenho = neve (parte alta das montanhas do norte)
     c[~land] = 0
     oh = np.stack([ndi.gaussian_filter((c == k).astype(np.float32), 2.2) for k in range(11)])
     c = oh.argmax(0).astype(np.uint8)
