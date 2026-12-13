@@ -852,3 +852,8 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - `fjordur_scenery.gd`: 3 castelos, ponte em arcos, forte, vila; cerejeiras no lago; 9 cachoeiras.
 - ATENÇÃO: a regeração do mapa tinha apagado a Fjordur desenhada; agora `make_map.py` roda `fjordur.py` sozinho.
 - Falta: gelo turquesa (112), cristais de gelo (101), cristal flutuante (86/32), ruína dourada no desfiladeiro (36).
+## v7.20 (IA A) — ilhas longe não pesam mais (streaming de árvores/pedras/mato)
+- Pergunta do Danilo: "a ilha pesa mesmo eu não estando nela?" — sim: antes todas as árvores/pedras/mato das 4 ilhas ficavam criadas (só escondidas pela distância).
+- `resource_field.gd`: o mundo é dividido em regiões de 256 m; os desenhos (MultiMesh) só são criados perto do jogador (alcance de visão + 40 m) e apagados quando ele se afasta (+160 m). `stream()` é chamado em `world.gd` a cada 0,4 s (2 regiões por vez; ao teletransportar/trocar de ilha cria tudo de uma vez). Árvores cortadas continuam cortadas ao reaparecer.
+- Medido (desktop): nós 9,3 mil → 1,7–2,9 mil; objetos 20 mil → 5–7,6 mil; RAM ~195 → ~145 MB. Foto antes/depois na floresta e na neve: idêntica.
+- `tools/shot_tour.gd` aceita `tree,N,yaw` (fica ao lado da N-ésima árvore). `tests/test_oldsave` já falhava antes ("save antigo ganha o Caio").

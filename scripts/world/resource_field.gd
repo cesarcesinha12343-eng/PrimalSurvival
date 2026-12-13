@@ -156,13 +156,6 @@ func build() -> void:
 	var far_d: float = float(GameSession.settings.view_dist) + 25.0
 	_near_d = near_d
 	_stump_mesh = stump_mesh
-	var groups := {}
-	for i in count:
-		var gsz: float = GROUP if rtype[i] == 0 else (GROUP * 1.34 if rtype[i] == 1 else GROUP * 2.0)   # pedras 64 m, mato/samambaia 96 m (menos nós; árvores seguem 48 m por causa do LOD)
-		var key := "%d_%d_%d_%d" % [int(rpos[i].x / gsz), int(rpos[i].z / gsz), rtype[i], rvar[i]]
-		if not groups.has(key):
-			groups[key] = []
-		groups[key].append(i)
 	_cyl_t = CylinderShape3D.new()
 	_cyl_t.radius = 0.6
 	_cyl_t.height = 4.0
@@ -175,6 +168,71 @@ func build() -> void:
 	_col_body.set_meta("solid", true)   # dinos contornam árvores e pedras
 	add_child(_col_body)
 	_active.clear()
+	# Regiões de 256 m: os desenhos (MultiMesh) só existem perto do jogador (stream); longe disso não há nó nenhum.
+	_regions.clear()
+	_built.clear()
+	for i in count:
+		var rk := Vector2i(int(floor(rpos[i].x / REGION)), int(floor(rpos[i].z / REGION)))
+		if not _regions.has(rk):
+			_regions[rk] = []
+		_regions[rk].append(i)
+
+func _region_dist(rk: Vector2i, p: Vector3) -> float:
+	var x0 := float(rk.x) * REGION
+	var z0 := float(rk.y) * REGION
+	var dx := maxf(maxf(x0 - p.x, p.x - (x0 + REGION)), 0.0)
+	var dz := maxf(maxf(z0 - p.z, p.z - (z0 + REGION)), 0.0)
+	return sqrt(dx * dx + dz * dz)
+
+## Cria os desenhos das regiões perto de p e apaga os das regiões longe (ilhas distantes não pesam). Devolve quantas criou.
+func stream(p: Vector3, max_builds: int = 2) -> int:
+	var far_d: float = float(GameSession.settings.view_dist) + 25.0
+	var made := 0
+	for rk in _built.keys():
+		if _region_dist(rk, p) > far_d + 160.0:
+			_free_region(rk)
+	var want := []
+	for rk in _regions:
+		if not _built.has(rk):
+			var d := _region_dist(rk, p)
+			if d <= far_d + 40.0:
+				want.append([d, rk])
+	want.sort_custom(func(a, b): return a[0] < b[0])
+	for w in want:
+		if made >= max_builds:
+			break
+		_build_region(w[1])
+		made += 1
+	return made
+
+func _free_region(rk: Vector2i) -> void:
+	var rec: Array = _built.get(rk, [])
+	if rec.is_empty():
+		return
+	for n in rec[0]:
+		if is_instance_valid(n):
+			(n as Node).queue_free()
+	for i in _regions[rk]:
+		_near[i] = null
+		_far[i] = null
+		_stump[i] = null
+		_gkey[i] = null
+	for k in rec[1]:
+		_stump_groups.erase(k)
+	_built.erase(rk)
+
+func _build_region(rk: Vector2i) -> void:
+	var near_d := _near_d
+	var far_d: float = float(GameSession.settings.view_dist) + 25.0
+	var nodes := []
+	var skeys := []
+	var groups := {}
+	for i in _regions[rk]:
+		var gsz: float = GROUP if rtype[i] == 0 else (GROUP * 1.34 if rtype[i] == 1 else GROUP * 2.0)   # pedras 64 m, mato/samambaia 96 m (árvores 48 m por causa do LOD)
+		var key := "%d_%d|%d_%d_%d_%d" % [rk.x, rk.y, int(rpos[i].x / gsz), int(rpos[i].z / gsz), rtype[i], rvar[i]]
+		if not groups.has(key):
+			groups[key] = []
+		groups[key].append(i)
 	for key in groups:
 		var idxs: Array = groups[key]
 		var t: int = rtype[idxs[0]]
@@ -184,14 +242,16 @@ func build() -> void:
 		if mesh == null:
 			continue
 		var mm := _mmi(mesh, idxs.size(), 0.0, near_d if t == 0 else far_d)
+		nodes.append(_last_mmi)
 		var mm_far: MultiMesh = null
 		if t == 0:
 			var lm := VoxelModel.single_mesh(mname + "_l")
 			if lm != null:
 				mm_far = _mmi(lm, idxs.size(), near_d - 4.0, far_d)
-		var mm_st: MultiMesh = null   # os tocos só são criados quando a primeira árvore do grupo cai (poupa milhares de nós)
-		if t == 0 and stump_mesh != null:
-			_stump_groups[key] = [null, idxs.size(), idxs]
+				nodes.append(_last_mmi)
+		if t == 0 and _stump_mesh != null:
+			_stump_groups[key] = [null, idxs.size(), idxs, nodes]
+			skeys.append(key)
 		for k in idxs.size():
 			var i: int = idxs[k]
 			mm.set_instance_transform(k, _xf(i))
@@ -199,9 +259,18 @@ func build() -> void:
 			if mm_far != null:
 				mm_far.set_instance_transform(k, _xf(i))
 				_far[i] = [mm_far, k]
-			if t == 0 and stump_mesh != null:
+			if t == 0 and _stump_mesh != null:
 				_gkey[i] = key
 				_gk[i] = k
+	_built[rk] = [nodes, skeys]
+	for i in _regions[rk]:   # o que já foi cortado continua cortado
+		if alive[i] == 0:
+			set_alive(i, false)
+
+var _last_mmi: MultiMeshInstance3D
+var _regions := {}
+var _built := {}
+const REGION := 256.0
 
 func _mmi(mesh: Mesh, n: int, rb: float, re: float) -> MultiMesh:
 	var mm := MultiMesh.new()
@@ -216,6 +285,7 @@ func _mmi(mesh: Mesh, n: int, rb: float, re: float) -> MultiMesh:
 	mi.visibility_range_end_margin = 4.0
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
+	_last_mmi = mi
 	return mm
 
 func set_alive(i: int, a: bool) -> void:
@@ -248,6 +318,7 @@ func _make_stumps(i: int) -> void:
 		return
 	if g[0] == null:
 		g[0] = _mmi(_stump_mesh, int(g[1]), 0.0, _near_d)
+		(g[3] as Array).append(_last_mmi)
 		var mm0: MultiMesh = g[0]
 		var ids: Array = g[2]
 		for k in ids.size():

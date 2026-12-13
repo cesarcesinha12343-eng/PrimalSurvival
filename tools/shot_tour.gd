@@ -21,10 +21,20 @@ func _ready() -> void:
 		var p := a[k].split(",")
 		var x := float(p[0])
 		var z := float(p[1])
+		if p[0] == "tree":   # "tree,N,yaw": fica ao lado da N-ésima árvore (para ver floresta)
+			var c := 0
+			for i in w.field.count:
+				if w.field.rtype[i] == 0:
+					c += 1
+					if c == int(p[1]):
+						x = w.field.rpos[i].x - 14.0
+						z = w.field.rpos[i].z
+						break
+			p[1] = "0"
 		for f in 90:
 			w.pd.hp = 100.0
 			w.player.global_position = Vector3(x, maxf(w.gen.height_at(x, z), 0.0) + 0.5, z)
-			w.player.set("yaw", deg_to_rad(float(p[2])))
+			w.player.set("yaw", deg_to_rad(float(p[p.size() - 1])))
 			await get_tree().process_frame
 		get_viewport().get_texture().get_image().save_png("%s%d.png" % [a[0], k])
 	get_tree().quit()

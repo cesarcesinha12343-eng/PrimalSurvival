@@ -65,6 +65,7 @@ var _creature_root: Node3D
 const FOG_CELL := 40.0
 var fog := PackedByteArray()   # neblina do mapa: 1 = quadradinho já descoberto (salvo no jogo)
 var _col_t := 0.0
+var _stream_pos := Vector3(-99999, 0, -99999)
 var unlocked_islands := {"The Island": true}   # ilhas já visitadas (as outras aparecem amarelas no mapa)
 var _isl_t := 0.0
 var _struct_root: Node3D
@@ -177,6 +178,8 @@ func setup(p_seed: int, saved: Dictionary, p_slot: String = "mundo1", p_showcase
 	await get_tree().process_frame
 	sky.set_time(tod)
 	player.active = not showcase
+	field.stream(player.global_position, 999)
+	_stream_pos = player.global_position
 	ready_to_play = true
 	loading.emit(1.0, "Pronto")
 	if saved.is_empty() and not showcase:
@@ -550,6 +553,9 @@ func _process(dt: float) -> void:
 	if _col_t > 0.4 and player != null:
 		_col_t = 0.0
 		field.update_colliders(player.global_position)
+		var jump: bool = player.global_position.distance_to(_stream_pos) > 90.0
+		_stream_pos = player.global_position if jump else _stream_pos
+		field.stream(player.global_position, 99 if jump else 2)   # só existe desenho de árvores/pedras perto do jogador
 	_do_weather(dt)
 	_stream_t += dt
 	if _stream_t > 0.12:
