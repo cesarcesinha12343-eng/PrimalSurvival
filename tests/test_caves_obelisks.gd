@@ -43,7 +43,7 @@ func _ready() -> void:
 	print("  valguero: cachoeiras=", sc.waterfalls.size(), " torres=", sc.towers.size(), " ruinas=", sc.ruins.size())
 	for tp in sc.towers:
 		print("  torre em ", tp, " bioma=", w.gen.biome_at(tp.x, tp.z), " inclinacao=", w.gen.slope_at(tp.x, tp.z))
-	_check(sc.waterfalls.size() >= 4 and sc.towers.size() >= 1 and sc.ruins.size() >= 3, "Valguero tem cachoeiras, torres e ruínas")
+	_check(sc.waterfalls.size() >= 4 and sc.towers.size() == 0 and sc.ruins.size() >= 3, "Valguero tem cachoeiras e ruínas (sem torre: é da Fjordur)")
 	# fauna: cada ilha com os bichos dela (os da outra ilha aparecem bem menos)
 	var cnt := {"I_na_I": 0, "I_na_V": 0, "V_na_V": 0, "V_na_I": 0}
 	var species_v := {}

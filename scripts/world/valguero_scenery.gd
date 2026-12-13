@@ -133,6 +133,7 @@ func _spots(count: int, spacing: float, seed_: int, need: Callable) -> Array:
 	return out
 
 func _build_towers() -> void:
+	return   # torre/castelo na colina é da Fjordur (dono confirmou), não da Valguero
 	var need := func(x: float, z: float, h: float) -> bool:
 		return h > 20.0 and gen.biome_at(x, z) == WorldGen.Biome.MEADOW and x < 760.0
 	for p in _spots(3, 320.0, 31, need):

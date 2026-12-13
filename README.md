@@ -799,3 +799,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Picos nevados da Valguero só no norte (antes se somavam com as mesas).
 - `tools/shot_game.gd`: modos `cachoeira N`, `torre N`, `ruina N`. Teste novo confere as contagens.
 - Falta Valguero: cachoeira animada, água de verdade nas lagoas, mais torres (só 2 cabem em colinas planas).
+
+## v5.5 (C, celular): torre tirada da Valguero
+- O dono confirmou: castelo/torre numa colina é da FJORDUR. A torre de pedra saiu da Valguero (`ValgueroScenery._build_towers` não cria mais). As fotos 16, 18, 92 e 114 (colina verde com torre) são da Fjordur, não da Valguero.
+- As ruínas em portal (fotos 80/100) continuam na Valguero só até o dono confirmar se são dela.
