@@ -841,3 +841,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 
 ## v8.6: otimização das outras ilhas
 - Todas as ilhas: menos capim, terreno distante mais simples (`lod_bias` por qualidade), bichos escondidos pela neblina não são desenhados, botão "Turbo (FPS)" (antes Batata). Medido no Médio na Fjordur: ~25% menos triângulos. FPS no celular NÃO testado.
+## v7.19 (IA A) — otimização das outras ilhas
+- Medi as 4 ilhas (Médio): The Island, Fjordur, Valguero e Ragnarok ficam iguais (~10,8 mil nós, ~195 MB de RAM, 100–130 MB de vídeo), porque o mundo todo é uma cena só; o peso vem quase todo do `resource_field` (árvores/pedras/mato).
+- Pedras agora agrupam em blocos de 64 m e mato/samambaia em 96 m (árvores seguem 48 m por causa do LOD): nós 10,9 mil → 9,3 mil, objetos 23,5 mil → 20,2 mil. Visual igual (só muda o agrupamento).
+- `tools/mem.gd` também imprime quantos grupos cada tamanho daria.

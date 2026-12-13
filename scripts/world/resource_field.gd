@@ -158,7 +158,8 @@ func build() -> void:
 	_stump_mesh = stump_mesh
 	var groups := {}
 	for i in count:
-		var key := "%d_%d_%d_%d" % [int(rpos[i].x / GROUP), int(rpos[i].z / GROUP), rtype[i], rvar[i]]
+		var gsz: float = GROUP if rtype[i] == 0 else (GROUP * 1.34 if rtype[i] == 1 else GROUP * 2.0)   # pedras 64 m, mato/samambaia 96 m (menos nós; árvores seguem 48 m por causa do LOD)
+		var key := "%d_%d_%d_%d" % [int(rpos[i].x / gsz), int(rpos[i].z / gsz), rtype[i], rvar[i]]
 		if not groups.has(key):
 			groups[key] = []
 		groups[key].append(i)

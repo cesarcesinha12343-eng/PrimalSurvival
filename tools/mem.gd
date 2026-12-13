@@ -30,6 +30,20 @@ func _ready() -> void:
 		kinds[c.get_class()] = int(kinds.get(c.get_class(), 0)) + 1
 	print("COLL ativos=", w.field._active.size())
 	print("RFKINDS ", kinds, " field.count=", w.field.count)
+	var f: ResourceField = w.field
+	for G in [48, 64, 96, 128]:
+		var gs := {}
+		for i in f.count:
+			var key := "%d_%d_%d_%d" % [int(f.rpos[i].x / G), int(f.rpos[i].z / G), f.rtype[i], f.rvar[i]]
+			gs[key] = int(gs.get(key, 0)) + 1
+		var bt := [0, 0, 0, 0, 0]
+		for k in gs:
+			bt[int(k.split("_")[2])] += 1
+		print("GRP G=", G, " grupos por tipo=", bt, " total=", gs.size())
+	var tc := [0, 0, 0, 0, 0]
+	for i in f.count:
+		tc[f.rtype[i]] += 1
+	print("TIPOS ", tc)
 	var cnt := {}
 	for c in w.get_children():
 		var n := 1
