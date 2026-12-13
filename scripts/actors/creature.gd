@@ -34,6 +34,7 @@ var _group_flee := false
 var _sniff := 0.0
 var _sniff_cd := 6.0
 var mount_t := 0.0
+var mount_dur := 0.8   # duração da subida/descida (depende da altura da sela deste bicho)
 var _shore_t := 0.0
 var atk_done := false
 var calm := 0.0
@@ -798,9 +799,9 @@ func _animate(dt: float) -> void:
 	if mount_t > 0.0:
 		# montar/desmontar: o bicho se abaixa, espera o jogador subir e se levanta
 		mount_t = maxf(0.0, mount_t - dt)
-		var k := sin((1.0 - mount_t / 0.8) * PI)
-		visual.position.y -= k * float(def.radius) * 0.28
-		visual.rotation.x += k * 0.10
+		var k := sin((1.0 - mount_t / mount_dur) * PI)
+		visual.position.y -= k * float(mount_profile().crouch)   # bicho alto se abaixa mais
+		visual.rotation.x += k * float(mount_profile().tilt)
 
 # ------------------------------------------------------------------ combate e doma
 func on_hit(from: Vector3, damage: float, tor: float) -> void:
@@ -1038,7 +1039,7 @@ func refresh_saddle() -> void:
 		var seat: Vector3 = (def.seat as Vector3) * sc
 		fit = {"pos": seat, "width": float(def.length) * sc * 0.16, "len": clampf(float(def.length) * sc * 0.18, 0.4, 1.4), "pitch": 0.0, "height": seat.y, "body_len": float(def.length) * sc}
 	# animais com placas/espinhos: a medida pegava a ponta das placas; a sela deve ficar no lombo
-	var seat_frac: float = float({"stegosaurus": 0.74, "kentrosaurus": 0.74}.get(str(def.get("base_id", def.id)), 0.0))
+	var seat_frac: float = float({"stegosaurus": 0.74, "kentrosaurus": 0.74, "spinosaurus": 0.6}.get(str(def.get("base_id", def.id)), 0.0))
 	if seat_frac > 0.0 and visual.has_meta("glb_height") and fit.has("pos"):
 		var fp: Vector3 = fit.pos
 		fp.y = float(visual.get_meta("glb_height")) * seat_frac
@@ -1051,15 +1052,30 @@ func refresh_saddle() -> void:
 func can_mount() -> bool:
 	return tamed and bool(def.mount) and saddled and rider == null and state != S.KO and state != S.DEAD
 
+## Cada bicho sobe de um jeito: depende da altura da sela e do tamanho do corpo (bicho alto: subida mais longa, se abaixa mais, jogador escala pelo flanco).
+func mount_profile() -> Dictionary:
+	var h: float = clampf(seat_global().y - global_position.y + 0.83, 0.8, 12.0)   # altura do lombo (pés do jogador na sela)
+	var rad: float = float(def.radius) * float(def.get("scale", 1.0))
+	var fly: bool = str(def.kind) == "flyer" or bool(def.get("flies", false))
+	return {
+		"height": h,
+		"dur": clampf(0.7 + h * 0.3, 0.8, 2.4),
+		"crouch": clampf(h * 0.11, 0.06, 0.5) * (0.6 if fly else 1.0),
+		"tilt": 0.10 if h < 4.0 else 0.06,
+		"side": clampf(rad * 0.9 + 0.35, 0.6, 5.0),   # onde ele sobe: ao lado do corpo
+	}
+
 func start_ride(p: Player) -> void:
 	rider = p
-	mount_t = 0.8
+	mount_dur = float(mount_profile().dur)
+	mount_t = mount_dur
 	state = S.MOUNTED
 	speed = 0.0
 
 func end_ride() -> void:
 	rider = null
-	mount_t = 0.8
+	mount_dur = float(mount_profile().dur) * 0.7
+	mount_t = mount_dur
 	state = S.STAY
 	speed = 0.0
 	mode_follow = false

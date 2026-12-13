@@ -644,12 +644,12 @@ func _think(b: Dictionary, tod: float) -> void:
 		_log(b, "Usou uma bandagem")
 		b.fx = "eat"
 		b.fx_t = 0.45
-	if float(b.hp) < float(b.hpmax) * 0.4 and b.goal != "rest":
+	if float(b.hp) < float(b.hpmax) * 0.4 and b.goal != "rest" and float(b.water) >= 25.0 and float(b.food) >= 25.0:
 		b.goal = "rest"
 		b.label = "Descansando"
 		return
-	if b.goal == "rest" and float(b.hp) < float(b.hpmax) * 0.8:
-		return
+	if b.goal == "rest" and float(b.hp) < float(b.hpmax) * 0.8 and float(b.water) >= 25.0 and float(b.food) >= 25.0:
+		return   # descansa só se não estiver com fome/sede (antes ficava parado até morrer de sede: não regenera sem comida/água)
 	if float(b.water) < 45.0:
 		_goto_water(b)
 		return
@@ -1221,7 +1221,7 @@ func _move(b: Dictionary, tp: Vector3, spd_in: float, dt: float, stop: float) ->
 	var dx := float(tp.x) - float(b.pos.x)
 	var dz := float(tp.z) - float(b.pos.z)
 	var dist := sqrt(dx * dx + dz * dz)
-	if dist <= stop:
+	if dist <= stop + 0.06:   # folga: sem ela o bot chegava a 'stop' + 0,0000001 e ficava andando 0 m para sempre (nunca bebia/colhia)
 		b.speed = 0.0
 		return true
 	var step := minf(dist - stop, spd * dt)

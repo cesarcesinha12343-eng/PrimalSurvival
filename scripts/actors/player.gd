@@ -419,10 +419,22 @@ func _mounted(dt: float) -> void:
 	jump_req = false
 	var seat := mount.seat_global()
 	if _mount_blend < 1.0:
-		# sobe pelo flanco do bicho em ~0,8 s (em arco) em vez de aparecer de repente na sela
-		_mount_blend = minf(1.0, _mount_blend + dt / 0.8)
-		var e := _mount_blend * _mount_blend * (3.0 - 2.0 * _mount_blend)
-		global_position = _mount_from.lerp(seat, e) + Vector3(0, sin(e * PI) * 0.6, 0)
+		# sobe em 2 tempos, do jeito deste bicho: primeiro escala o flanco até a altura do lombo, depois passa a perna para a sela
+		var prof: Dictionary = mount.mount_profile()
+		_mount_blend = minf(1.0, _mount_blend + dt / float(prof.dur))
+		var b := _mount_blend
+		var lat: Vector3 = mount.global_transform.basis.x.normalized()
+		if lat.dot(_mount_from - mount.global_position) < 0.0:
+			lat = -lat   # sobe pelo lado de onde veio
+		var flank: Vector3 = Vector3(mount.global_position.x, seat.y - 0.35, mount.global_position.z) + lat * float(prof.side)
+		if b < 0.65:
+			var e1 := b / 0.65
+			e1 = e1 * e1 * (3.0 - 2.0 * e1)
+			global_position = _mount_from.lerp(flank, e1)
+		else:
+			var e2 := (b - 0.65) / 0.35
+			e2 = e2 * e2 * (3.0 - 2.0 * e2)
+			global_position = flank.lerp(seat, e2) + Vector3(0, sin(e2 * PI) * 0.25, 0)
 	else:
 		global_position = seat
 	rig.rotation.y = mount.yaw
@@ -461,7 +473,7 @@ func _animate(dt: float) -> void:
 	torso.scale = Vector3.ONE if moving else Vector3(1, 1.0 + 0.012 * sin(_t * 1.8), 1)
 	if mount != null and _mount_blend < 1.0:
 		# escalando: braços agarram, pernas sobem alternadas
-		var cp := _mount_blend * TAU * 1.5
+		var cp := _mount_blend * TAU * (1.0 + float(mount.mount_profile().height) * 0.5)   # bicho mais alto = mais passadas na escalada
 		hips.position = _body_rest + Vector3(0, -0.05, 0)
 		torso.rotation = Vector3(0.3, 0, 0)
 		armL.rotation = Vector3(-2.4 + 0.5 * sin(cp), 0, 0.15)

@@ -17,6 +17,10 @@ func _ready() -> void:
 		if c != null and is_instance_valid(c) and str(c.def.id) == want:
 			pick = c
 			break
+	if pick == null and Data.species.has(want):
+		pick = w.spawn_creature(want, 5, w.player.global_position + Vector3(6, 0, 6))
+		for i in 20:
+			await get_tree().process_frame
 	if pick == null:
 		for cid in w.creatures:
 			var c2: Creature = w.creatures[cid]
