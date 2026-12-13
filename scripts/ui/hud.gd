@@ -184,18 +184,18 @@ func _make_map_texture() -> void:
 	map_tex = ImageTexture.create_from_image(img)
 
 func _build_status() -> void:
-	var p := UIKit.panel(Color(0.02, 0.08, 0.12, 0.6))
-	# ARK: barras com o ÍCONE ao lado, no canto SUPERIOR DIREITO (embaixo do relógio)
+	var p := UIKit.panel(Color(0.02, 0.08, 0.12, 0.45))
+	# estilo ARK: SÍMBOLOS grandes que vão se esvaziando (sem barrinhas), no canto superior direito
 	p.anchor_left = 1.0
 	p.anchor_right = 1.0
-	p.offset_left = -262
+	p.offset_left = -400
 	p.offset_right = -10
 	p.offset_top = 86
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_status_panel = p
 	root.add_child(p)
 	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 2)
+	vb.add_theme_constant_override("separation", 3)
 	p.add_child(vb)
 	var top := HBoxContainer.new()
 	top.alignment = BoxContainer.ALIGNMENT_END
@@ -204,27 +204,23 @@ func _build_status() -> void:
 	_hint_label = UIKit.label("", 14, UIKit.C_GOOD)
 	top.add_child(_hint_label)
 	vb.add_child(top)
-	_xp_bar = UIKit.bar(Color(0.95, 0.8, 0.25), Vector2(250, 6))
+	_xp_bar = UIKit.bar(Color(0.95, 0.8, 0.25), Vector2(380, 6))
 	vb.add_child(_xp_bar)
-	for r in [["hp", "Vida", Color(0.9, 0.2, 0.2)], ["stam", "Estam.", Color(0.3, 0.85, 0.35)], ["food", "Comida", Color(0.95, 0.6, 0.15)], ["water", "Água", Color(0.25, 0.6, 0.95)], ["weight", "Peso", Color(0.7, 0.72, 0.8)], ["o2", "Fôlego", Color(0.5, 0.85, 1.0)]]:
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 5)
-		row.alignment = BoxContainer.ALIGNMENT_END
-		var val := UIKit.label("", 12)
-		val.custom_minimum_size = Vector2(70, 0)
-		val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		row.add_child(val)
-		var bar := UIKit.bar(r[2], Vector2(120, 14))
-		row.add_child(bar)
-		var ico := TextureRect.new()
-		ico.custom_minimum_size = Vector2(26, 26)
-		ico.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ico.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		var ip := "res://assets/icons/st_%s.png" % str(r[0])
-		ico.texture = UIKit.tex(ip)
-		row.add_child(ico)
-		vb.add_child(row)
-		_bars[r[0]] = {"bar": bar, "val": val, "row": row}
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	row.alignment = BoxContainer.ALIGNMENT_END
+	vb.add_child(row)
+	for r in [["hp", "Vida"], ["stam", "Estamina"], ["food", "Comida"], ["water", "Água"], ["weight", "Peso"], ["o2", "Fôlego"]]:
+		var cell := VBoxContainer.new()
+		cell.add_theme_constant_override("separation", 0)
+		cell.alignment = BoxContainer.ALIGNMENT_CENTER
+		var fillc := IconFill.new().setup(UIKit.icon_tex("st_%s" % str(r[0])), 62.0)
+		cell.add_child(fillc)
+		var val := UIKit.label("", 13)
+		val.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cell.add_child(val)
+		row.add_child(cell)
+		_bars[r[0]] = {"bar": fillc, "val": val, "row": cell}
 
 func _build_top() -> void:
 	_bag_btn = Button.new()
@@ -1580,7 +1576,11 @@ func _on_stats() -> void:
 func _set_bar(k: String, v: float, m: float) -> void:
 	var b: Dictionary = _bars[k]
 	b.bar.value = 100.0 * v / maxf(m, 1.0)
-	b.val.text = "%d/%d" % [v, m]
+	b.val.text = "%d" % v
+	if k == "weight":
+		b.bar.tint(Color(1.0, 0.45, 0.35) if v > m * 0.85 else Color(1, 1, 1))
+	elif k == "hp":
+		b.bar.tint(Color(1.0, 0.5, 0.5) if v < m * 0.25 else Color(1, 1, 1))
 
 func _on_inventory() -> void:
 	if pd == null:

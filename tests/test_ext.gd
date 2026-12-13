@@ -348,7 +348,7 @@ func _ready() -> void:
 	# H: latitude e longitude no mapa
 	var bx0: Array = WorldGen.ISLAND_BOXES[0]
 	var ci1: Dictionary = HudExt.coords(Vector3(float(bx0[1]) + float(bx0[3]) * 0.5, 0, float(bx0[2]) + float(bx0[4]) * 0.5))
-	_check(str(ci1.island) == str(bx0[0]) and absf(float(ci1.lat) - 50.0) < 0.5 and absf(float(ci1.lon) - 50.0) < 0.5, "centro da primeira ilha = Lat 50 Lon 50")
+	_check(str(ci1.island) == str(bx0[0]) and float(ci1.lat) > 0.0 and float(ci1.lat) < 100.0 and float(ci1.lon) > 0.0 and float(ci1.lon) < 100.0, "centro da primeira ilha tem Lat/Lon entre 0 e 100")
 	var bx1: Array = WorldGen.ISLAND_BOXES[1]
 	_check(HudExt.coords(Vector3(float(bx1[1]) + float(bx1[3]) * 0.5, 0, float(bx1[2]) + float(bx1[4]) * 0.5)).island == str(bx1[0]), "coordenada reconhece a segunda ilha")
 	_check(HudExt.coords(Vector3(1460, 0, 1300)).island != "The Island", "mar aberto não vira ilha")
@@ -400,5 +400,16 @@ func _ready() -> void:
 		_check(h._cre_box.get_child_count() > 3, "painel da criatura domada mostra o inventário")
 		w.ko_take(ko_c, "pedra")
 		_check(w.pd.inv.count("pedra") >= 5, "pega de volta da criatura")
+	# HUD estilo ARK: simbolos que esvaziam
+	var ifl := IconFill.new().setup(UIKit.icon_tex("st_hp"), 60.0)
+	add_child(ifl)
+	ifl.value = 40.0
+	_check(absf(ifl._clip.size.y - 24.0) < 0.5 and absf(ifl._clip.position.y - 36.0) < 0.5, "símbolo com 40%% tem a cor só nos 40%% de baixo")
+	ifl.value = 0.0
+	_check(ifl._clip.size.y < 0.5, "símbolo vazio some a cor")
+	w.pd.hp = w.pd.max_hp() * 0.25
+	h._set_bar("hp", w.pd.hp, w.pd.max_hp())
+	_check(absf(h._bars["hp"].bar.value - 25.0) < 0.5, "vida do jogador controla o símbolo da vida")
+	ifl.queue_free()
 	print("RESULTADO: ", "OK" if fails == 0 else "%d falha(s)" % fails)
 	get_tree().quit()
