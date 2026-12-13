@@ -13,7 +13,7 @@ const WATER_Y := -0.1
 const MAP_PATH := "res://assets/map/island.bin"
 enum Biome { SEA, BEACH, FOREST, SWAMP, PLATEAU, SNOW, ROCK, MEADOW, REDWOOD, VOLCANIC, LAVA }
 const BIOME_NAMES := ["Mar", "Praia", "Floresta", "Pântano", "Planalto", "Neve", "Rochedo", "Campo", "Sequoias", "Vulcânico", "Lava"]
-const BIOME_COL := [Color(0.18, 0.4, 0.5), Color(0.95, 0.85, 0.58), Color(0.34, 0.7, 0.24), Color(0.3, 0.55, 0.32), Color(0.76, 0.72, 0.32), Color(0.95, 0.97, 1.0), Color(0.56, 0.55, 0.58),
+const BIOME_COL := [Color(0.18, 0.4, 0.5), Color(0.86, 0.8, 0.64), Color(0.34, 0.7, 0.24), Color(0.3, 0.55, 0.32), Color(0.76, 0.72, 0.32), Color(0.8, 0.84, 0.92), Color(0.56, 0.55, 0.58),
 	Color(0.45, 0.78, 0.26), Color(0.22, 0.5, 0.22), Color(0.3, 0.27, 0.28), Color(1.0, 0.42, 0.1)]
 const SIDE_COL := [Color(0.5, 0.45, 0.35), Color(0.78, 0.66, 0.42), Color(0.46, 0.31, 0.19), Color(0.34, 0.28, 0.18), Color(0.55, 0.42, 0.26), Color(0.58, 0.64, 0.74), Color(0.45, 0.43, 0.42),
 	Color(0.5, 0.34, 0.2), Color(0.36, 0.25, 0.16), Color(0.2, 0.18, 0.19), Color(0.5, 0.15, 0.05)]

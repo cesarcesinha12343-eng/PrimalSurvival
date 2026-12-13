@@ -23,6 +23,7 @@ func setup(g: WorldGen) -> void:
 	_water_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_water_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_build_waterfalls()
+	_build_island_falls()
 	_build_towers()
 	_build_ruins()
 
@@ -60,6 +61,35 @@ func _build_waterfalls() -> void:
 			waterfalls.append(c[1])
 			waterfall_dirs.append(c[2])
 			_make_waterfall(c[1], c[2])
+
+## The Island: até 8 cachoeiras nas encostas das montanhas e do morro da Redwood (mesma água da Valguero).
+var island_falls := 0
+func _build_island_falls() -> void:
+	var cands: Array = []
+	var x := 180.0
+	while x < 1200.0:
+		var z := 80.0
+		while z < 1110.0:
+			var h := gen.height_at(x, z)
+			if h > 10.0 and h < 34.0 and gen.biome_at(x, z) != WorldGen.Biome.SNOW and gen.biome_at(x, z) != WorldGen.Biome.VOLCANIC:
+				var g := _grad(x, z)
+				if g.length() > 0.55:
+					var d := -g.normalized()
+					if h - gen.height_at(x + d.x * 14.0, z + d.y * 14.0) > 6.0:
+						cands.append([Util.hash2(int(x), int(z), 6), Vector3(x, h, z), d])
+			z += 12.0
+		x += 12.0
+	cands.sort_custom(func(a, b): return a[0] < b[0])
+	for c in cands:
+		if island_falls >= 8:
+			break
+		if _far_enough(waterfalls, c[1], 120.0):
+			var n := get_child_count()
+			_make_waterfall(c[1], c[2])
+			if get_child_count() > n:
+				island_falls += 1
+				waterfalls.append(c[1])
+				waterfall_dirs.append(c[2])
 
 func _make_waterfall(top: Vector3, d: Vector2) -> void:
 	var pts: PackedVector3Array = []

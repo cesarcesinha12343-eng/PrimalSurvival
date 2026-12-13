@@ -276,7 +276,7 @@ static func mesh(model: String) -> Mesh:
 	elif base.begins_with("tree_s"):
 		var v4 := int(base.right(1))
 		var th2 := 28.0 if v4 == 0 else 24.0
-		tube(b, Vector3(0, -2.2, 0), Vector3(0, th2, 0), 2.2, 0.8, 8 if lod else 10, Color(0.5, 0.26, 0.15), Color(0.42, 0.22, 0.14))
+		tube(b, Vector3(0, -2.2, 0), Vector3(0, th2, 0), 2.2, 0.8, 8 if lod else 10, Color(0.36, 0.2, 0.13), Color(0.28, 0.16, 0.11))
 		var gc := Color(0.14, 0.42, 0.22)
 		for k in 4:
 			var t := float(k) / 4.0

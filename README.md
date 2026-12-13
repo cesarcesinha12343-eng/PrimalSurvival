@@ -815,3 +815,6 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - `scripts/world/cave_layout.gd`: túneis tortos, fundos (descem ~18 m), ramais para os lados e volta que fecha o labirinto, teto em abóbada, cristais tortos, estalactites; lava (poças que queimam), neve, brejo, tek e pedra. Luz pintada nos vértices (sem luz dinâmica).
 - A malha só existe enquanto o jogador está dentro; o mundo de cima fica escondido. Fotos: `tools/shot_cave.tscn`.
 - FALTA: testar FPS no celular; aranha (.glb) e chefe.
+
+## v8.4 (C): acabamento da The Island
+- 8 cachoeiras na The Island; capim baixo e mais claro; areia e neve menos estouradas; tronco da sequoia mais escuro. Fotos: `tools/shot_tour.tscn`. Prompt para a próxima IA: `PROMPT_TAREFA_C.md`.

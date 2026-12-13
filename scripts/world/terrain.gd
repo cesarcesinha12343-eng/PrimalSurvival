@@ -297,7 +297,7 @@ func _make_tuft() -> ArrayMesh:
 	var verts := PackedVector3Array()
 	var cols := PackedColorArray()
 	var idx := PackedInt32Array()
-	var blades := [[0.0, 0.0, 0.78, 0.07, 0.0], [0.1, 0.06, 0.55, 0.06, 1.2], [-0.09, 0.08, 0.64, 0.065, 2.3], [0.04, -0.1, 0.45, 0.055, 3.4], [-0.06, -0.06, 0.7, 0.06, 4.6]]
+	var blades := [[0.0, 0.0, 0.42, 0.05, 0.0], [0.1, 0.06, 0.3, 0.045, 1.2], [-0.09, 0.08, 0.36, 0.045, 2.3], [0.04, -0.1, 0.26, 0.04, 3.4], [-0.06, -0.06, 0.38, 0.045, 4.6]]   # capim baixo e claro
 	for b in blades:
 		var o := verts.size()
 		var ang: float = b[4]
@@ -307,9 +307,9 @@ func _make_tuft() -> ArrayMesh:
 		verts.append(Vector3(b[0] - dx * w, 0.0, b[1] - dz * w))
 		verts.append(Vector3(b[0] + dx * w, 0.0, b[1] + dz * w))
 		verts.append(Vector3(b[0] + dz * 0.07, float(b[2]), b[1] - dx * 0.07))
-		cols.append(Color(0.2, 0.46, 0.12))
-		cols.append(Color(0.2, 0.46, 0.12))
-		cols.append(Color(0.62, 0.92, 0.3))
+		cols.append(Color(0.34, 0.6, 0.18))
+		cols.append(Color(0.34, 0.6, 0.18))
+		cols.append(Color(0.6, 0.86, 0.3))
 		idx.append_array([o, o + 1, o + 2])
 	return _mesh_from(verts, cols, idx)
 
@@ -371,7 +371,7 @@ static func _vcol(gen: WorldGen, gi: int, gj: int, h: float, nrm: Vector3) -> Co
 		if float(gj) * WorldGen.CELL > 1960.0 and float(gi) * WorldGen.CELL < 780.0:
 			snow = 0.0   # mesas do cânion da Valguero são altas mas não têm neve
 		if snow > 0.0:
-			c = c.lerp(Color(0.96, 0.98, 1.0), snow * (1.0 - steep * 0.55))
+			c = c.lerp(Color(0.82, 0.86, 0.93), snow * (1.0 - steep * 0.55))
 	return Color(minf(c.r * 1.06, 1.0), minf(c.g * 1.06, 1.0), minf(c.b * 1.06, 1.0), 1.0)
 
 ## Malha suave do chunk. lod 1/2/4 = passo de vértices (chunks distantes são mais leves). Saias escondem frestas entre LODs.
