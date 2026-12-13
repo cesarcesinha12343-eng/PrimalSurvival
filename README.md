@@ -838,3 +838,6 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Medido (desktop, Médio, The Island): nós 29.9 mil → 10.9 mil; objetos 44.9 mil → 23.5 mil; RAM 259 → 201 MB. Alto: RAM ~260 MB, vídeo ~150 MB antes disso.
 - Ferramenta nova `tools/mem.tscn -- qualidade x z [x z ...]` mede RAM, texturas, vídeo, nós e quem tem mais nós.
 - Falta: ainda ~9.8 mil MultiMeshInstance (grupos de 48 m × variante); testar no celular. `tests/test_bonk` já falhava antes ("dino ficou tonto ao bater na parede"), não é desta mudança.
+
+## v8.6: otimização das outras ilhas
+- Todas as ilhas: menos capim, terreno distante mais simples (`lod_bias` por qualidade), bichos escondidos pela neblina não são desenhados, botão "Turbo (FPS)" (antes Batata). Medido no Médio na Fjordur: ~25% menos triângulos. FPS no celular NÃO testado.

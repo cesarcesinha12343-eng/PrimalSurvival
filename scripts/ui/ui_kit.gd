@@ -221,7 +221,7 @@ static func settings_box(on_change: Callable) -> VBoxContainer:
 	var hb2 := HBoxContainer.new()
 	hb2.add_theme_constant_override("separation", 8)
 	var qi := 0
-	for q in [["batata", "Batata 🥔"], ["muito_leve", "Muito leve"], ["leve", "Leve"], ["medio", "Médio"], ["alto", "Alto"]]:
+	for q in [["batata", "Turbo (FPS)"], ["muito_leve", "Muito leve"], ["leve", "Leve"], ["medio", "Médio"], ["alto", "Alto"]]:
 		var qq: String = q[0]
 		var b := button(q[1], func():
 			GameSession.apply_preset(qq)

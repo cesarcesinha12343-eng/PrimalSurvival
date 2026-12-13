@@ -14,16 +14,16 @@ signal settings_changed
 var player_name := "Sobrevivente"
 var player_uid := ""
 var settings := {
-	"quality": "muito_leve", "render_scale": 0.6, "grass": 0.2, "view_chunks": 1, "view_dist": 85.0,
+	"quality": "muito_leve", "render_scale": 0.6, "grass": 0.15, "view_chunks": 1, "view_dist": 85.0, "lod_bias": 1.6,
 	"shadows": false, "ui_scale": 1.0, "sens": 0.3, "invert_y": false, "touch": false,
 	"max_fps": 90, "particles": false, "hud_layout": {},
 }
 const PRESETS := {
-	"batata": {"render_scale": 0.45, "grass": 0.0, "view_chunks": 1, "view_dist": 60.0, "shadows": false, "max_fps": 90, "particles": false},
-	"muito_leve": {"render_scale": 0.55, "grass": 0.2, "view_chunks": 1, "view_dist": 85.0, "shadows": false, "max_fps": 90, "particles": false},
-	"leve": {"render_scale": 0.7, "grass": 0.45, "view_chunks": 1, "view_dist": 115.0, "shadows": false, "max_fps": 90, "particles": true},
-	"medio": {"render_scale": 0.9, "grass": 0.8, "view_chunks": 2, "view_dist": 165.0, "shadows": false, "max_fps": 90, "particles": true},
-	"alto": {"render_scale": 1.0, "grass": 1.0, "view_chunks": 2, "view_dist": 240.0, "shadows": true, "max_fps": 90, "particles": true},
+	"batata": {"render_scale": 0.45, "grass": 0.0, "view_chunks": 1, "view_dist": 60.0, "shadows": false, "max_fps": 90, "particles": false, "lod_bias": 2.0},
+	"muito_leve": {"render_scale": 0.55, "grass": 0.15, "view_chunks": 1, "view_dist": 85.0, "shadows": false, "max_fps": 90, "particles": false, "lod_bias": 1.7},
+	"leve": {"render_scale": 0.7, "grass": 0.3, "view_chunks": 1, "view_dist": 115.0, "shadows": false, "max_fps": 90, "particles": true, "lod_bias": 1.5},
+	"medio": {"render_scale": 0.9, "grass": 0.5, "view_chunks": 2, "view_dist": 165.0, "shadows": false, "max_fps": 90, "particles": true, "lod_bias": 1.5},
+	"alto": {"render_scale": 1.0, "grass": 0.8, "view_chunks": 2, "view_dist": 240.0, "shadows": true, "max_fps": 90, "particles": true, "lod_bias": 1.0},
 }
 
 func _ready() -> void:

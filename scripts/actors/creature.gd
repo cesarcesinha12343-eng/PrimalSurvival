@@ -127,6 +127,11 @@ func setup(w: World, p_cid: int, p_sid: String, p_level: int, pos: Vector3, rng:
 	if not visual.has_meta("glb"):
 		visual.scale = Vector3.ONE * float(def.get("scale", 1.0))
 	add_child(visual)
+	# bicho escondido pela neblina não é desenhado (cada modelo tem ~20 mil triângulos)
+	var far_end := maxf(float(GameSession.settings.view_dist), 60.0) * 1.05 + float(def.length)
+	for gm in visual.find_children("*", "GeometryInstance3D", true, false):
+		if gm.visibility_range_end <= 0.0:
+			gm.visibility_range_end = far_end
 	anim.setup(visual, "theropod" if str(def.kind) == "thero" else str(def.kind), float(def.stride), float(def.run))
 	timer = rng.randf_range(0.5, 4.0)
 	refresh_saddle()
