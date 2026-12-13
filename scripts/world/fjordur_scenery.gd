@@ -44,6 +44,113 @@ func setup(g: WorldGen) -> void:
 		built += 1
 		if str(s[0]) == "ponte":
 			_bridge(g, Vector2(x, z), mat)
+	_extras(g, mat)
+
+## Detalhes das fotos: cristais de gelo (101), lago congelado (112), cristal flutuante (32, 86),
+## ruína dourada (36), torre de vigia (86) e colunas de rocha (103). Uma malha cada.
+var extras: Dictionary = {}
+func _flat(g: WorldGen, x: float, z: float) -> Vector3:
+	var best := Vector3(x, maxf(g.height_at(x, z), 1.0), z)
+	var bs := 1e9
+	for ox in range(-32, 33, 8):
+		for oz in range(-32, 33, 8):
+			var h := g.height_at(x + ox, z + oz)
+			var s := g.slope_at(x + ox, z + oz) * 40.0 + Vector2(ox, oz).length() * 0.2
+			if h > 1.5 and s < bs:
+				bs = s
+				best = Vector3(x + ox, h, z + oz)
+	return best
+
+func _spike(c: Vector3, r: float, h: float, lean: Vector3, col: Color) -> void:
+	var tip := c + Vector3(0, h, 0) + lean
+	for k in 5:
+		var a0 := TAU * k / 5.0
+		var a1 := TAU * (k + 1) / 5.0
+		_quad(c + Vector3(cos(a0) * r, -0.5, sin(a0) * r), tip, tip, c + Vector3(cos(a1) * r, -0.5, sin(a1) * r), col.darkened(0.25 * float(k % 2)))
+
+func _extras(g: WorldGen, mat: Material) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 101
+	for e in [["gelo", 1985.0, 870.0], ["lago_gelado", 1900.0, 830.0], ["cristal", 2330.0, 500.0], ["ruina", 2290.0, 560.0], ["torre", 2545.0, 560.0], ["colunas", 2180.0, 260.0]]:
+		var p := _flat(g, e[1], e[2])
+		var root := Node3D.new()
+		root.position = p
+		add_child(root)
+		extras[e[0]] = p
+		_st = SurfaceTool.new()
+		_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_body = StaticBody3D.new()
+		_body.collision_layer = 1
+		_body.collision_mask = 0
+		root.add_child(_body)
+		match str(e[0]):
+			"gelo":
+				for k in 26:
+					var o := Vector3(rng.randf_range(-16, 16), 0, rng.randf_range(-16, 16))
+					o.y = g.height_at(p.x + o.x, p.z + o.z) - p.y
+					_spike(o, rng.randf_range(0.6, 1.8), rng.randf_range(2.5, 9.0), Vector3(rng.randf_range(-2, 2), 0, rng.randf_range(-2, 2)), Color(0.55, 0.8, 1.0))
+			"lago_gelado":
+				for ring in [[15.0, 0.25, Color(0.9, 0.95, 1.0)], [11.0, 0.4, Color(0.2, 0.8, 0.85)]]:
+					for k in 18:
+						var a0 := TAU * k / 18.0
+						var a1 := TAU * (k + 1) / 18.0
+						var r0: float = ring[0] * (1.0 + 0.18 * sin(a0 * 3.0))
+						var r1: float = ring[0] * (1.0 + 0.18 * sin(a1 * 3.0))
+						var v0 := Vector3(cos(a0) * r0, 0, sin(a0) * r0)
+						var v1 := Vector3(cos(a1) * r1, 0, sin(a1) * r1)
+						v0.y = maxf(g.height_at(p.x + v0.x, p.z + v0.z) - p.y, 0.0) + ring[1]
+						v1.y = maxf(g.height_at(p.x + v1.x, p.z + v1.z) - p.y, 0.0) + ring[1]
+						_quad(Vector3(0, ring[1], 0), v0, v1, Vector3(0, ring[1], 0), ring[2])
+			"cristal":
+				_spike(Vector3(0, 75, 0), 6.0, 26.0, Vector3.ZERO, Color(0.45, 0.75, 1.0))
+				_spike(Vector3(0, 75, 0), 6.0, -18.0, Vector3.ZERO, Color(0.3, 0.55, 0.9))
+			"ruina":
+				var gold := Color(0.68, 0.55, 0.3)
+				for k in 6:
+					_box(Vector3(-15.0 + k * 6.0, -3.0, 0), Vector3(1.8, 9.0 + rng.randf_range(0.0, 4.0), 1.8), gold)
+				_box(Vector3(-6, 8.0, 0), Vector3(20.0, 1.4, 2.4), gold.darkened(0.15), false)
+				for k in 4:
+					_box(Vector3(-12.0 + k * 7.0, -1.0, 7.0), Vector3(5.0, 2.5 + k, 2.0), gold.darkened(0.25))
+			"torre":
+				_tower(Vector3.ZERO, 2.6, 22.0, ROOF)
+			"colunas":
+				for k in 40:
+					var o := Vector3(rng.randf_range(-12, 12), 0, rng.randf_range(-6, 6))
+					var h := 4.0 + 12.0 * (1.0 - absf(o.x) / 12.0) + rng.randf_range(-2, 2)
+					_box(o + Vector3(0, -3, 0), Vector3(2.2, h, 2.2), Color(0.26, 0.27, 0.3).lightened(rng.randf_range(0.0, 0.15)))
+		_st.generate_normals()
+		var mi := MeshInstance3D.new()
+		mi.mesh = _st.commit()
+		mi.material_override = mat
+		mi.visibility_range_end = 600.0 if str(e[0]) == "cristal" else 350.0
+		root.add_child(mi)
+
+## Só desenha as construções e cachoeiras da ilha em que o jogador está.
+var _quad_t := 0.0
+var _quad_now := Vector2i(-1, -1)
+func _island_of(p: Vector3) -> Vector2i:
+	return Vector2i(int(p.x > 1460.0), int(p.z > 1320.0))
+
+func _process(dt: float) -> void:
+	_quad_t -= dt
+	var cam := get_viewport().get_camera_3d()
+	if _quad_t > 0.0 or cam == null or cam.global_position.y < -100.0:
+		return
+	_quad_t = 0.5
+	var q := _island_of(cam.global_position)
+	if q == _quad_now:
+		return
+	_quad_now = q
+	var w := get_parent()
+	visible = q == Vector2i(1, 0)
+	var vs: Node3D = w.get("valguero_scenery")
+	if vs != null:
+		for c in vs.get_children():
+			if c is Node3D:
+				var at: Vector3 = c.global_position
+				if c is VisualInstance3D:
+					at = c.global_transform * c.get_aabb().get_center()
+				c.visible = _island_of(at) == q
 
 func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color) -> void:
 	for p in [a, b, c, a, c, d]:

@@ -874,3 +874,8 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - `WorldGen._ragnarok_tree`: selva alta nas selvas, sequoias e pinheiros ao redor do lago da neve, acácias e árvores secas no deserto.
 - Fauna da Ragnarok (`FAUNA_PREF` "R"): wyverns, griffin, ceratosauro, concavenator, utahraptor, megaraptor, amargasaurus, etc.; os da The Island/Valguero aparecem a 50%.
 - Falta Ragnarok: lagos grandes de verdade no meio, rios de lava, ruínas nórdicas, cachoeira WhiteDove, abismo do Wyvern, conferir com o dono.
+
+
+## v8.8: relevo imperfeito e comparação das 32 fotos
+- `tools/map_ref/rough.py` (roda no make_map): ondulações, morrotes e paredões nos fiordes. Luz menos estourada e neblina azulada. Construções/cachoeiras só são desenhadas na ilha do jogador. Detalhes: cristais de gelo, lago congelado, cristal flutuante, ruína, torre, colunas.
+- `tools/shot_fotos.tscn -- 0 16` e `16 32` tiram as fotos comparativas. AINDA NÃO ESTÁ IGUAL: falta trocar árvores em cone por pinheiros detalhados, textura de rocha/chão e cores mais escuras.

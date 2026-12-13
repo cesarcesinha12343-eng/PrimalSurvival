@@ -150,11 +150,11 @@ func _apply() -> void:
 	var a := (phase if phase < 12.0 else phase - 12.0) / 12.0 * PI
 	sun.rotation = Vector3(-a, deg_to_rad(-35.0), 0.0)
 	sun.light_color = Color(0.5, 0.62, 1.0).lerp(Color(1.0, 0.95, 0.85), day).lerp(Color(1.0, 0.65, 0.4), dusk * 0.7 * day)
-	sun.light_energy = lerpf(0.55, 1.35, day) * (1.0 - 0.55 * _wx)
+	sun.light_energy = lerpf(0.45, 1.05, day) * (1.0 - 0.55 * _wx)
 	env.ambient_light_color = Color(0.2, 0.26, 0.44).lerp(Color(0.6, 0.64, 0.72), day)
-	env.ambient_light_energy = lerpf(1.0, 1.15, day)
-	env.fog_light_color = hor
-	env.fog_density = (1.7 + 3.0 * _wx) / maxf(float(GameSession.settings.view_dist), 60.0)
+	env.ambient_light_energy = lerpf(0.75, 0.72, day)
+	env.fog_light_color = hor.lerp(Color(0.34, 0.45, 0.58) * (0.25 + 0.75 * day), 0.65)   # neblina azulada, não branca
+	env.fog_density = (0.95 + 3.0 * _wx) / maxf(float(GameSession.settings.view_dist), 60.0)
 	if _star_mat != null:
 		_star_mat.albedo_color.a = clampf(1.0 - day * 1.6, 0.0, 1.0) * (1.0 - _wx)
 
