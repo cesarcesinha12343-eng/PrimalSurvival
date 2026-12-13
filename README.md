@@ -33,8 +33,8 @@
 | 28 | C | Planalto de rochas claras com cascatas e lago turquesa | 0% |  |
 | 29 | C | Deserto de pedra laranja | 0% |  |
 | 30 | C | Neve e gelo com cristais e costelas gigantes | 0% |  |
-| 31 | C | Castelos, pontes, torres de pedra e ruínas | 0% |  |
-| 32 | C | Aldeia de casas de madeira, costas e praias | 0% |  |
+| 31 | C | Castelos, pontes, torres de pedra e ruínas (castelo/ponte = Fjordur; torres e ruínas da Valguero feitas em v5.4, a conferir com o dono) | 10% |  |
+| 32 | C | Aldeia de casas de madeira, costas e praias (aldeia = Fjordur, não The Island) | 0% |  |
 | 33 | C | Cavernas variadas (cristal, gelo, lava, bioluminescente, labirinto, ninho de wyvern, mina) | 25% |  |
 | 34 | C | Lugares secretos (mais e melhores que os 10 atuais) | 25% |  |
 | 36 | D | Modo BATATA: leve (1 GB de RAM) e ainda bonito | 75% | v2.6: menu mostra Batata 🥔 (1ª opção) e a opção de qualidade tem 5 níveis; falta medir o consumo no celular — v3.3 a v3.6 (ver seções no fim) |
@@ -729,7 +729,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Mapa cheio: tudo começa amarelo; o que você anda fica colorido em quadradinhos de 40 m (`World.fog`, salvo no jogo como `fog`). Ao chegar numa ilha o nome some. A ilha central secreta só aparece quando descoberta. Nomes de zonas e caixas só nos lugares já descobertos.
 - Latitude/longitude do ARK (0 a 100, grade `GEO`) no mapa e na bússola do jogo.
 - `World.respawn_regions()` devolve `{island, name, pos, lat, lon}` das regiões das ilhas visitadas (a letra H liga isso na tela de morte).
-- Falta C: cachoeiras, sequoias/cerejeiras (conferir), planalto, deserto, castelos/aldeia, ilhas pequenas com nome, texturas, Fjordur/Ragnarok.
+- Falta C: cachoeiras, sequoias/cerejeiras (conferir), planalto, deserto, ilhas pequenas com nome, texturas, Fjordur/Ragnarok. (Castelo e aldeia NÃO existem na The Island nem na Valguero: são da Fjordur.)
 
 ## v8.0 (C): Fjordur pelo mapa de referência
 - `tools/map_ref/fjordur.py` desenha a Fjordur ponto a ponto por `refs/fjordur_hd.jpg` (foto 110 do PDF). Conferido: altura, bioma e zonas das outras ilhas ficaram iguais.
@@ -739,7 +739,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 ## v5.1 (C, celular): ilhas pequenas com nome e cânions laranja
 - Nomes no mapa (aparecem quando a área é descoberta): Ilha dos Carnívoros (nordeste, "Dead Island") e Ilha dos Herbívoros (sudeste, lat 84-90 lon 85-90), conferido em ark.wiki.gg. As 2 ilhotas do noroeste/oeste ficam como "Ilhota do Noroeste/Oeste" (sem nome oficial). Lista em `WorldGen.SMALL_ISLANDS`.
 - Valguero: planaltos do sudoeste ficam laranja (cânions), em `terrain.gd`.
-- Falta C: cachoeiras, cerejeiras, planalto de cascatas, deserto, castelos/aldeia, texturas de árvore/pedra, rio amarelo da Valguero, Fjordur e Ragnarok.
+- Falta C: cachoeiras, cerejeiras, planalto de cascatas, deserto, texturas de árvore/pedra, rio amarelo da Valguero, Fjordur e Ragnarok.
 ## v7.10 — Auto-rig: só ficam os que passaram na foto
 - Mantidos com esqueleto/mandíbula (conferidos em fotos de perto, boca fechada e aberta): tarbosaurus, yutyrannus, baryonyx, utahraptor, dilophosaur, troodon, compy, ornitholestes, feathered_raptor, deinonychus.
 - VOLTARAM ao modelo antigo por ficarem deformados (mandíbula "quebrada"/recorte serrilhado): carnotaurus, carcharodontosaurus, spinosaurus, ceratosaurus. Precisam de CFG manual (pivô da mandíbula) em tools/autorig.py.
