@@ -184,19 +184,31 @@ func _region_dist(rk: Vector2i, p: Vector3) -> float:
 	var dz := maxf(maxf(z0 - p.z, p.z - (z0 + REGION)), 0.0)
 	return sqrt(dx * dx + dz * dz)
 
-## Cria os desenhos das regiões perto de p e apaga os das regiões longe (ilhas distantes não pesam). Devolve quantas criou.
+## Regiões perto de p ficam visíveis (criadas se faltar); as que ficam longe são só ESCONDIDAS (voltar é instantâneo, sem
+## aparecer de repente). Só as mais distantes além de MAX_CACHE regiões escondidas são realmente apagadas (limite de memória).
 func stream(p: Vector3, max_builds: int = 2) -> int:
 	var far_d: float = float(GameSession.settings.view_dist) + 25.0
 	var made := 0
+	var hidden := []
 	for rk in _built.keys():
-		if _region_dist(rk, p) > far_d + 160.0:
-			_free_region(rk)
+		var d := _region_dist(rk, p)
+		var rec: Array = _built[rk]
+		if d > far_d + 160.0:
+			if rec[2]:
+				_set_region_visible(rk, false)
+			hidden.append([d, rk])
+		elif d <= far_d + 40.0 and not rec[2]:
+			_set_region_visible(rk, true)
+	if hidden.size() > MAX_CACHE:
+		hidden.sort_custom(func(a, b): return a[0] > b[0])
+		for k in hidden.size() - MAX_CACHE:
+			_free_region(hidden[k][1])
 	var want := []
 	for rk in _regions:
 		if not _built.has(rk):
-			var d := _region_dist(rk, p)
-			if d <= far_d + 40.0:
-				want.append([d, rk])
+			var d2 := _region_dist(rk, p)
+			if d2 <= far_d + 40.0:
+				want.append([d2, rk])
 	want.sort_custom(func(a, b): return a[0] < b[0])
 	for w in want:
 		if made >= max_builds:
@@ -204,6 +216,13 @@ func stream(p: Vector3, max_builds: int = 2) -> int:
 		_build_region(w[1])
 		made += 1
 	return made
+
+func _set_region_visible(rk: Vector2i, v: bool) -> void:
+	var rec: Array = _built[rk]
+	rec[2] = v
+	for n in rec[0]:
+		if is_instance_valid(n):
+			(n as Node3D).visible = v
 
 func _free_region(rk: Vector2i) -> void:
 	var rec: Array = _built.get(rk, [])
@@ -262,7 +281,7 @@ func _build_region(rk: Vector2i) -> void:
 			if t == 0 and _stump_mesh != null:
 				_gkey[i] = key
 				_gk[i] = k
-	_built[rk] = [nodes, skeys]
+	_built[rk] = [nodes, skeys, true]
 	for i in _regions[rk]:   # o que já foi cortado continua cortado
 		if alive[i] == 0:
 			set_alive(i, false)
@@ -271,6 +290,7 @@ var _last_mmi: MultiMeshInstance3D
 var _regions := {}
 var _built := {}
 const REGION := 256.0
+const MAX_CACHE := 40   # regiões escondidas guardadas (voltar é instantâneo); além disso apaga as mais longe
 
 func _mmi(mesh: Mesh, n: int, rb: float, re: float) -> MultiMesh:
 	var mm := MultiMesh.new()

@@ -857,3 +857,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - `resource_field.gd`: o mundo é dividido em regiões de 256 m; os desenhos (MultiMesh) só são criados perto do jogador (alcance de visão + 40 m) e apagados quando ele se afasta (+160 m). `stream()` é chamado em `world.gd` a cada 0,4 s (2 regiões por vez; ao teletransportar/trocar de ilha cria tudo de uma vez). Árvores cortadas continuam cortadas ao reaparecer.
 - Medido (desktop): nós 9,3 mil → 1,7–2,9 mil; objetos 20 mil → 5–7,6 mil; RAM ~195 → ~145 MB. Foto antes/depois na floresta e na neve: idêntica.
 - `tools/shot_tour.gd` aceita `tree,N,yaw` (fica ao lado da N-ésima árvore). `tests/test_oldsave` já falhava antes ("save antigo ganha o Caio").
+
+## v7.21 (IA A) — regiões longe só ESCONDEM (não apagam)
+- Danilo não gostou de apagar. Agora `ResourceField.stream` só esconde (`visible=false`) as regiões longe; voltar é instantâneo, sem árvore aparecendo do nada. Só passando de `MAX_CACHE`=40 regiões escondidas as mais distantes são apagadas (limite de memória).
+- Medido (Médio, ida e volta entre ilhas): ~150 MB RAM, ~3,8 mil nós (antes do streaming: ~195 MB, 9,3 mil). Fotos iguais.
