@@ -48,6 +48,7 @@ var build_ok := false
 var build_why := ""
 var showcase := false
 var obelisk_pos := Vector3.ZERO
+var valguero_scenery: ValgueroScenery
 var obelisks: Array = []   # [ilha, cor, posição] dos 12 obeliscos (3 por ilha)
 var focus := Vector3.ZERO
 var spy_on := false
@@ -200,6 +201,9 @@ func _place_landmarks() -> void:
 		_arch("cave_arch", Vector3(c.x, 0, c.y))
 	for c in WorldGen.ZONES["CAVERNA_TEK"][2]:
 		_arch("cave_tek", Vector3(c.x, 0, c.y))
+	valguero_scenery = ValgueroScenery.new()
+	add_child(valguero_scenery)
+	valguero_scenery.setup(gen)   # cachoeiras, torres e ruínas da Valguero
 
 func _arch(model: String, p: Vector3) -> void:
 	p.y = gen.height_at(p.x, p.z)

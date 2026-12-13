@@ -46,6 +46,8 @@ def build_island(cls, rng, name_hint=""):
     h += fbm(cls.shape, rng, (30, 12, 5), (0.9, 0.5, 0.25)) * (0.25 + Rs / 35.0) * ramp
     if rich:
         mt = ndi.binary_opening((cls == 5) | (cls == 6), iterations=1)
+        if name_hint == "Valguero":
+            mt &= (np.mgrid[0:cls.shape[0], 0:cls.shape[1]][0] < 0.40 * cls.shape[0])   # picos só no norte; o sudoeste é de mesas
         dm = ndi.distance_transform_edt(mt) * CELL
         mw = ndi.gaussian_filter(mt.astype(float), 5)
         n1 = fbm(cls.shape, rng, (38, 16, 7), (1.0, 0.6, 0.3))
@@ -153,6 +155,13 @@ def build_island(cls, rng, name_hint=""):
         bio[crater & land] = 10 if False else 9
         bio[lavam & land] = 10
         bio[land & (dwi < 3.5) & (h < 3) & (bio != 5)] = 1
+        if name_hint == "Valguero":
+            il, inn = ndi.label(inland)
+            if inn:
+                big = il == (1 + int(np.argmax(ndi.sum(inland, il, range(1, inn + 1)))))
+                cy = float(np.mean(np.where(big)[0]))
+                dbig = ndi.distance_transform_edt(~big) * CELL
+                bio[land & (dbig < 11) & (yy > cy) & (bio != 5) & (h < 6)] = 1     # faixa amarela (areia) ao sul do lago grande
     ocean = ~(land | inland)
     sea_dist = ndi.distance_transform_edt(~ocean) * CELL    # metros até o MAR (lagos e rios não contam)
     bio[land & (sea_dist < 12) & (h < 2.8) & (bio != 5)] = 1

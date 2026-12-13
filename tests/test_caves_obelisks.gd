@@ -39,6 +39,11 @@ func _ready() -> void:
 	w.player.global_position = r.org + Vector3(0, 8.6, 12.5)
 	await _hold(80)
 	_check(w.caves.inside == -1 and w.player.global_position.y > -50.0, "saiu pela escada (y=%.1f)" % w.player.global_position.y)
+	var sc: ValgueroScenery = w.valguero_scenery
+	print("  valguero: cachoeiras=", sc.waterfalls.size(), " torres=", sc.towers.size(), " ruinas=", sc.ruins.size())
+	for tp in sc.towers:
+		print("  torre em ", tp, " bioma=", w.gen.biome_at(tp.x, tp.z), " inclinacao=", w.gen.slope_at(tp.x, tp.z))
+	_check(sc.waterfalls.size() >= 4 and sc.towers.size() >= 1 and sc.ruins.size() >= 3, "Valguero tem cachoeiras, torres e ruínas")
 	# fauna: cada ilha com os bichos dela (os da outra ilha aparecem bem menos)
 	var cnt := {"I_na_I": 0, "I_na_V": 0, "V_na_V": 0, "V_na_I": 0}
 	var species_v := {}

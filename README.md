@@ -792,3 +792,10 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - `make_map.py` (Valguero): rocha cinza do oeste/sudoeste vira mesa em degraus de 9 m com topo verde (campo) sobre vale laranja mais baixo.
 - `World.FAUNA_PREF`: cada ilha tem os bichos dela (The Island: spino, titanoboa, diplodoco, ptera, dodo, stego...; Valguero: anquilo, terizino, mamute, direwolf, alossauro, megatério...). Na outra ilha só 15% da chance. Teste em `tests/test_caves_obelisks.tscn`.
 - Falta Valguero: cachoeiras nas mesas, rio amarelo, torre/ruínas, textura de rocha clara nas falésias.
+
+## v5.4 (C, celular): Valguero completa (cachoeiras, torres, ruínas, rio amarelo, rocha clara)
+- Novo `scripts/world/valguero_scenery.gd` (`ValgueroScenery`): 12 cachoeiras nas falésias do cânion (fita branca + lagoa turquesa), 2-3 torres de pedra no topo das mesas (foto 92/114) e 7 ruínas com portal de colunas (fotos 80/100). Tudo gerado do relevo, leve. Registre a classe em `.godot/global_script_class_cache.cfg` se der "not declared".
+- Faixa amarela de areia ao sul do lago grande; falésias do cânion mais claras (calcário) no `terrain.gd`; mesas sem neve (a linha de neve de 27 m não vale no cânion).
+- Picos nevados da Valguero só no norte (antes se somavam com as mesas).
+- `tools/shot_game.gd`: modos `cachoeira N`, `torre N`, `ruina N`. Teste novo confere as contagens.
+- Falta Valguero: cachoeira animada, água de verdade nas lagoas, mais torres (só 2 cabem em colinas planas).

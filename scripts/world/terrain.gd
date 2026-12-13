@@ -56,6 +56,8 @@ void fragment() {
 	float snowy = smoothstep(0.62, 0.8, whiteness);
 	float green = clamp((COLOR.g - max(COLOR.r, COLOR.b)) * 7.0, 0.0, 1.0);
 	float rocky = smoothstep(0.28, 0.5, slope);
+	float vcan = smoothstep(1960.0, 2060.0, wp.z) * (1.0 - smoothstep(700.0, 780.0, wp.x));
+	base = mix(base, vec3(0.45, 0.4, 0.32), smoothstep(0.42, 0.65, slope) * vcan * 0.8);   // falésias claras (calcário) do cânion da Valguero
 	vec2 uv = wp.xz * 0.21;
 	vec3 g = texture(tex_grass, uv).rgb / vec3(0.267, 0.359, 0.158);
 	vec3 d = texture(tex_dirt, uv * 0.9 + 0.3).rgb / vec3(0.444, 0.346, 0.266);
@@ -366,6 +368,8 @@ static func _vcol(gen: WorldGen, gi: int, gj: int, h: float, nrm: Vector3) -> Co
 		var rv := 0.88 + 0.24 * Util.hash2(gi / 3, gj / 3, 11)
 		c = c.lerp(Color(0.5 * rv, 0.47 * rv, 0.46 * rv), steep)
 		var snow := smoothstep(27.0, 36.0, h + 3.0 * Util.hash2(gi / 5, gj / 5, 17))
+		if float(gj) * WorldGen.CELL > 1960.0 and float(gi) * WorldGen.CELL < 780.0:
+			snow = 0.0   # mesas do cânion da Valguero são altas mas não têm neve
 		if snow > 0.0:
 			c = c.lerp(Color(0.96, 0.98, 1.0), snow * (1.0 - steep * 0.55))
 	return Color(minf(c.r * 1.06, 1.0), minf(c.g * 1.06, 1.0), minf(c.b * 1.06, 1.0), 1.0)

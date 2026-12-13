@@ -1,0 +1,206 @@
+class_name ValgueroScenery
+extends Node3D
+## Valguero: cachoeiras nas mesas do cânion, torres de pedra no topo das colinas e ruínas em arco (fotos 120/124/22/29, 92/114, 80/100 do PDF).
+## Tudo é gerado do relevo (sem posição à mão) e é leve: ~12 cachoeiras, 3 torres, 7 ruínas.
+
+const X0 := 170.0
+const X1 := 1170.0
+const Z0 := 1560.0
+const Z1 := 2622.0
+
+var gen: WorldGen
+var waterfalls: Array = []   # posições (topo) das cachoeiras
+var waterfall_dirs: Array = []   # direção morro abaixo de cada uma (x, z)
+var towers: Array = []
+var ruins: Array = []
+var _water_mat: StandardMaterial3D
+
+func setup(g: WorldGen) -> void:
+	gen = g
+	_water_mat = StandardMaterial3D.new()
+	_water_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_water_mat.vertex_color_use_as_albedo = true
+	_water_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_water_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_build_waterfalls()
+	_build_towers()
+	_build_ruins()
+
+func _grad(x: float, z: float) -> Vector2:
+	return Vector2(gen.height_at(x + 4.0, z) - gen.height_at(x - 4.0, z), gen.height_at(x, z + 4.0) - gen.height_at(x, z - 4.0)) / 8.0
+
+func _far_enough(list: Array, p: Vector3, d: float) -> bool:
+	for q in list:
+		if Vector2(p.x - q.x, p.z - q.z).length() < d:
+			return false
+	return true
+
+# ------------------------------------------------------------------ cachoeiras
+func _build_waterfalls() -> void:
+	var cands: Array = []
+	var x := X0 + 10.0
+	while x < 800.0:
+		var z := 1960.0
+		while z < Z1 - 10.0:
+			var h := gen.height_at(x, z)
+			if h > 14.0 and gen.biome_at(x, z) != WorldGen.Biome.SNOW:
+				var g := _grad(x, z)
+				if g.length() > 1.0:
+					var d := -g.normalized()   # para baixo
+					var h2 := gen.height_at(x + d.x * 12.0, z + d.y * 12.0)
+					if h - h2 > 9.0 and gen.height_at(x - d.x * 6.0, z - d.y * 6.0) > h - 1.5:
+						cands.append([Util.hash2(int(x), int(z), 5), Vector3(x, h, z), d])
+			z += 14.0
+		x += 14.0
+	cands.sort_custom(func(a, b): return a[0] < b[0])
+	for c in cands:
+		if waterfalls.size() >= 12:
+			break
+		if _far_enough(waterfalls, c[1], 110.0):
+			waterfalls.append(c[1])
+			waterfall_dirs.append(c[2])
+			_make_waterfall(c[1], c[2])
+
+func _make_waterfall(top: Vector3, d: Vector2) -> void:
+	var pts: PackedVector3Array = []
+	var cur := Vector2(top.x, top.z)
+	var last_h := top.y
+	for k in 20:
+		var hh := gen.height_at(cur.x, cur.y)
+		pts.append(Vector3(cur.x, hh + 0.4, cur.y))
+		if k > 2 and hh >= last_h - 0.15:
+			break
+		last_h = hh
+		cur += d * 2.0
+	if pts.size() < 4:
+		return
+	var side := Vector3(-d.y, 0.0, d.x)
+	var verts := PackedVector3Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	for k in pts.size():
+		var t := float(k) / float(pts.size() - 1)
+		var w := 1.7 + 0.6 * t
+		var c := Color(0.92, 0.98, 1.0, 0.85).lerp(Color(0.7, 0.92, 1.0, 0.7), t)
+		verts.append(pts[k] - side * w)
+		verts.append(pts[k] + side * w)
+		cols.append(c)
+		cols.append(c)
+		if k > 0:
+			var b := (k - 1) * 2
+			idx.append_array([b, b + 1, b + 2, b + 1, b + 3, b + 2])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = verts
+	arr[Mesh.ARRAY_COLOR] = cols
+	arr[Mesh.ARRAY_INDEX] = idx
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var mi := MeshInstance3D.new()
+	mi.mesh = m
+	mi.material_override = _water_mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	# lagoa turquesa e névoa na base
+	var base := pts[pts.size() - 1]
+	var b2 := SmoothProps.B.new()
+	SmoothProps.cone(b2, Vector3(base.x, base.y + 0.05, base.z), 5.0, 0.05, 14, Color(0.1, 0.62, 0.72), Color(0.2, 0.78, 0.85))
+	SmoothProps.blob(b2, Vector3(base.x, base.y + 0.5, base.z), Vector3(1.8, 0.7, 1.8), Color(0.95, 1, 1), Color(0.8, 0.94, 1.0), 8, 4, 0.2, 3)
+	var pm := MeshInstance3D.new()
+	pm.mesh = SmoothProps._finish(b2)
+	pm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(pm)
+
+# ------------------------------------------------------------------ torres e ruínas
+func _spots(count: int, spacing: float, seed_: int, need: Callable) -> Array:
+	var cands: Array = []
+	var x := X0 + 20.0
+	while x < X1 - 20.0:
+		var z := Z0 + 20.0
+		while z < Z1 - 20.0:
+			var h := gen.height_at(x, z)
+			if h > 1.5 and gen.slope_at(x, z) < 0.18 and need.call(x, z, h):
+				cands.append([Util.hash2(int(x), int(z), seed_), Vector3(x, h, z)])
+			z += 20.0
+		x += 20.0
+	cands.sort_custom(func(a, b): return a[0] < b[0])
+	var out: Array = []
+	for c in cands:
+		if out.size() >= count:
+			break
+		if _far_enough(out, c[1], spacing):
+			out.append(c[1])
+	return out
+
+func _build_towers() -> void:
+	var need := func(x: float, z: float, h: float) -> bool:
+		return h > 20.0 and gen.biome_at(x, z) == WorldGen.Biome.MEADOW and x < 760.0
+	for p in _spots(3, 320.0, 31, need):
+		towers.append(p)
+		_make_tower(p)
+
+func _make_tower(p: Vector3) -> void:
+	var b := SmoothProps.B.new()
+	var st := Color(0.62, 0.55, 0.45)
+	var dk := Color(0.38, 0.33, 0.28)
+	SmoothProps.tube(b, p + Vector3(0, -0.8, 0), p + Vector3(0.3, 13.0, 0), 2.5, 2.1, 10, dk, st)
+	SmoothProps.tube(b, p + Vector3(0.3, 12.6, 0), p + Vector3(0.3, 14.0, 0), 2.7, 2.7, 10, st.darkened(0.1), st.lightened(0.1))
+	for k in 8:
+		var a := TAU * float(k) / 8.0
+		if k % 3 != 2:
+			SmoothProps.tube(b, p + Vector3(0.3 + cos(a) * 2.3, 14.0, sin(a) * 2.3), p + Vector3(0.3 + cos(a) * 2.3, 15.2, sin(a) * 2.3), 0.5, 0.45, 4, st, st.lightened(0.15))
+	for k in 6:
+		var a2 := TAU * float(k) / 6.0 + 0.4
+		SmoothProps.blob(b, p + Vector3(cos(a2) * 2.9, 0.4, sin(a2) * 2.9), Vector3(1.4, 0.9, 1.3), Color(0.35, 0.55, 0.2), Color(0.25, 0.4, 0.15), 7, 4, 0.2, 40 + k)   # musgo
+		SmoothProps.blob(b, p + Vector3(cos(a2 + 0.5) * 4.4, 0.2, sin(a2 + 0.5) * 4.4), Vector3(1.1, 0.7, 1.0), st.darkened(0.1), dk, 7, 4, 0.2, 50 + k)   # pedras caídas
+	var mi := MeshInstance3D.new()
+	mi.mesh = SmoothProps._finish(b)
+	add_child(mi)
+	_collider(p + Vector3(0.2, 7.0, 0), Vector3(5.2, 15.0, 5.2))
+
+func _build_ruins() -> void:
+	var need := func(x: float, z: float, h: float) -> bool:
+		var bm := gen.biome_at(x, z)
+		return (bm == WorldGen.Biome.MEADOW or bm == WorldGen.Biome.PLATEAU or bm == WorldGen.Biome.FOREST) and h < 18.0 and z > 1800.0
+	for p in _spots(7, 150.0, 77, need):
+		ruins.append(p)
+		_make_ruin(p, Util.hash2(int(p.x), int(p.z), 3) * TAU)
+
+func _make_ruin(p: Vector3, yaw: float) -> void:
+	var b := SmoothProps.B.new()
+	var st := Color(0.66, 0.6, 0.5)
+	var dk := Color(0.42, 0.37, 0.32)
+	var fw := Vector3(cos(yaw), 0, sin(yaw))
+	var rt := Vector3(-sin(yaw), 0, cos(yaw))
+	# portal: duas colunas + verga
+	for s in [-1.0, 1.0]:
+		var c: Vector3 = p + rt * (s * 3.2)
+		SmoothProps.tube(b, c + Vector3(0, -0.4, 0), c + Vector3(0, 6.2, 0), 0.85, 0.7, 6, dk, st)
+		SmoothProps.tube(b, c + Vector3(0, 6.0, 0), c + Vector3(0, 6.7, 0), 1.1, 1.1, 6, st, st.lightened(0.1))
+	SmoothProps.tube(b, p + rt * -3.6 + Vector3(0, 7.0, 0), p + rt * 3.6 + Vector3(0, 7.0, 0), 0.55, 0.55, 5, st, st.lightened(0.1))
+	# paredes baixas quebradas e colunas caídas
+	for k in 5:
+		var o: Vector3 = p + rt * (-9.0 + 4.0 * float(k)) + fw * (-6.0 + 2.0 * float(k % 2))
+		var hh := 1.2 + 1.4 * Util.hash2(k, int(p.x), 9)
+		SmoothProps.tube(b, o + Vector3(0, -0.3, 0), o + Vector3(0, hh, 0), 1.3, 1.1, 4, dk, st)
+	SmoothProps.tube(b, p + fw * 5.0 + rt * 2.0 + Vector3(0, 0.5, 0), p + fw * 9.0 + rt * 4.0 + Vector3(0, 0.6, 0), 0.7, 0.7, 6, dk, st)
+	for k in 5:
+		var a := TAU * float(k) / 5.0
+		SmoothProps.blob(b, p + Vector3(cos(a) * 5.5, 0.3, sin(a) * 4.5), Vector3(1.2, 0.7, 1.0), Color(0.4, 0.55, 0.22), Color(0.3, 0.42, 0.18), 7, 4, 0.2, 60 + k)
+	var mi := MeshInstance3D.new()
+	mi.mesh = SmoothProps._finish(b)
+	add_child(mi)
+	for s in [-1.0, 1.0]:
+		_collider(p + rt * (s * 3.2) + Vector3(0, 3.2, 0), Vector3(2.0, 6.6, 2.0))
+
+func _collider(c: Vector3, size: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	body.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = size
+	cs.shape = bs
+	body.position = c
+	body.add_child(cs)
+	add_child(body)
