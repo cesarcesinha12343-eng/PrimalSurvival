@@ -36,7 +36,7 @@ func _ready() -> void:
 	await _hold(40)
 	_check(w.caves.inside == 0 and w.player.global_position.y < -100.0, "entrou andando no buraco (y=%.1f)" % w.player.global_position.y)
 	await _hold(300)
-	w.player.global_position = r.org + Vector3(0, 8.6, 12.5)
+	w.player.global_position = r.exit + Vector3(0, 0.6, 0)
 	await _hold(80)
 	_check(w.caves.inside == -1 and w.player.global_position.y > -50.0, "saiu pela escada (y=%.1f)" % w.player.global_position.y)
 	var sc: ValgueroScenery = w.valguero_scenery

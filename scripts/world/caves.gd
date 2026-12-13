@@ -1,11 +1,13 @@
 class_name Caves
 extends Node3D
+const CaveLayout := preload("res://scripts/world/cave_layout.gd")
 ## Cavernas: boca escura no chão com pedras e degraus; desce-se andando para dentro (escurece e clareia), túnel de pedra com caixas e escada com luz do dia para sair. Também os lugares secretos com tesouros.
 
 var w: World
 var rooms: Array = []
 var inside := -1
 var _cd := 0.0
+var _burn := 0.0
 var _found := {}
 var secrets: Array = []
 var _mat_u: StandardMaterial3D
@@ -16,10 +18,6 @@ const ARTIFACTS := {"Caverna do Meio": "art_clever", "Caverna do Céu": "art_sky
 var _mobs: Array = []   # bichos vivos na caverna em que o jogador está
 var spawn_points: Array = []   # pontos de nascimento de bichos/chefes de caverna (o dono coloca depois)
 
-const HX := 5.5
-const ZN := -30.0
-const ZP := 14.0
-const HY := 10.0
 
 const SECRET_SPOTS := [Vector2(110, 610), Vector2(890, 570), Vector2(70, 330), Vector2(940, 380), Vector2(710, 45), Vector2(290, 55), Vector2(515, 985), Vector2(60, 880), Vector2(955, 880), Vector2(480, 330)]
 
@@ -141,79 +139,91 @@ func _build_entrance(ent: Vector3) -> void:
 		SmoothProps.blob(b, Vector3(px, w.gen.height_at(px, pz) + 0.2, pz), Vector3(sc, sc * rng.randf_range(0.6, 1.0), sc * 0.9), Color(0.5, 0.48, 0.46), Color(0.3, 0.28, 0.28), 8, 5, 0.0, 1)
 	add_child(_mesh_node(b))
 
+func _theme_of(ent: Vector3, tier: int) -> String:
+	if tier == 2:
+		return "tek"
+	for c in WorldGen.CAVES_NAMED:
+		if Vector2(ent.x - float(c[2]), ent.z - float(c[3])).length() < 3.0:
+			var n := str(c[1])
+			if n.contains("Lava"):
+				return "lava"
+			if n.contains("Neve") or n.contains("Céu"):
+				return "neve"
+			if n.contains("Brejo") or n.contains("Pântano"):
+				return "brejo"
+	return "pedra"
+
 func _build_room(i: int, ent: Vector3, tier: int, restored: bool) -> void:
 	var org := Vector3(ent.x, -150.0, ent.z)
-	var b := SmoothProps.B.new()
-	var floor_c := Color(0.36, 0.33, 0.3)
-	var wall_c := Color(0.27, 0.25, 0.25)
-	var ceil_c := Color(0.13, 0.12, 0.13)
-	var zc := (ZN + ZP) * 0.5
-	var hz := (ZP - ZN) * 0.5
-	_quad(b, org + Vector3(-HX, 0, ZN), org + Vector3(HX, 0, ZN), org + Vector3(HX, 0, ZP), org + Vector3(-HX, 0, ZP), floor_c, Vector3.UP)
-	_quad(b, org + Vector3(-HX, HY, ZP), org + Vector3(HX, HY, ZP), org + Vector3(HX, HY, ZN), org + Vector3(-HX, HY, ZN), ceil_c, Vector3.DOWN)
-	_quad(b, org + Vector3(-HX, 0, ZN), org + Vector3(-HX, HY, ZN), org + Vector3(HX, HY, ZN), org + Vector3(HX, 0, ZN), wall_c, Vector3.BACK)
-	_quad(b, org + Vector3(HX, 0, ZP), org + Vector3(HX, HY, ZP), org + Vector3(-HX, HY, ZP), org + Vector3(-HX, 0, ZP), wall_c, Vector3.FORWARD)
-	_quad(b, org + Vector3(-HX, 0, ZP), org + Vector3(-HX, HY, ZP), org + Vector3(-HX, HY, ZN), org + Vector3(-HX, 0, ZN), wall_c.lightened(0.05), Vector3.RIGHT)
-	_quad(b, org + Vector3(HX, 0, ZN), org + Vector3(HX, HY, ZN), org + Vector3(HX, HY, ZP), org + Vector3(HX, 0, ZP), wall_c.lightened(0.05), Vector3.LEFT)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 900 + i
-	var cr: Color = Color(0.3, 0.9, 1.0) if tier == 1 else Color(1.0, 0.45, 0.9)
-	# pedras junto das paredes do túnel
-	for k in 26:
-		var sd := 1.0 if k % 2 == 0 else -1.0
-		var pz := rng.randf_range(ZN + 2.0, 4.0)
-		SmoothProps.cone(b, org + Vector3(sd * (HX - rng.randf_range(0.6, 1.6)), 0, pz), rng.randf_range(0.5, 1.2), rng.randf_range(1.2, 3.6), 5, wall_c.lightened(0.1), floor_c.lightened(0.25))
-	for k in 6:
-		var sd2 := 1.0 if k % 2 == 0 else -1.0
-		SmoothProps.cone(b, org + Vector3(sd2 * (HX - 1.0), 0, rng.randf_range(ZN + 3.0, -2.0)), 0.32, rng.randf_range(0.9, 2.0), 5, cr.darkened(0.3), cr.lightened(0.5))
-	# tochas (luz quente) nas paredes
-	for tz in [-6.0, -14.0, -22.0, 3.0]:
-		SmoothProps.blob(b, org + Vector3(-HX + 0.5, 3.2, tz), Vector3(0.3, 0.45, 0.3), Color(1.0, 0.85, 0.35), Color(1.0, 0.45, 0.1), 6, 4, 0.0, 1)
-		SmoothProps.blob(b, org + Vector3(HX - 0.5, 3.2, tz - 4.0), Vector3(0.3, 0.45, 0.3), Color(1.0, 0.85, 0.35), Color(1.0, 0.45, 0.1), 6, 4, 0.0, 1)
-	# escada de pedra com luz do dia no teto = saída (sem portal)
-	var steps := 6
-	for k in steps:
-		var top := 1.3 * float(k + 1)
-		_box(b, org + Vector3(0, top * 0.5, 6.0 + 1.3 * float(k) + 0.65), Vector3(6.0, top, 1.3), floor_c.lightened(0.18))
-	_quad(b, org + Vector3(-3.0, HY - 0.03, 13.8), org + Vector3(3.0, HY - 0.03, 13.8), org + Vector3(3.0, HY - 0.03, 6.5), org + Vector3(-3.0, HY - 0.03, 6.5), Color(1.0, 0.97, 0.75), Vector3.DOWN)
-	add_child(_mesh_node(b))
-	var body := StaticBody3D.new()
-	body.collision_layer = 1
-	body.collision_mask = 0
-	add_child(body)
-	var boxes: Array = [[Vector3(0, -0.5, zc), Vector3(2.0 * HX + 4.0, 1.0, 2.0 * hz + 4.0)], [Vector3(0, HY + 0.5, zc), Vector3(2.0 * HX + 4.0, 1.0, 2.0 * hz + 4.0)],
-		[Vector3(0, HY * 0.5, ZN - 0.5), Vector3(2.0 * HX + 4.0, HY + 2.0, 1.0)], [Vector3(0, HY * 0.5, ZP + 0.5), Vector3(2.0 * HX + 4.0, HY + 2.0, 1.0)],
-		[Vector3(-HX - 0.5, HY * 0.5, zc), Vector3(1.0, HY + 2.0, 2.0 * hz + 4.0)], [Vector3(HX + 0.5, HY * 0.5, zc), Vector3(1.0, HY + 2.0, 2.0 * hz + 4.0)]]
-	for k in steps:
-		var tp := 1.3 * float(k + 1)
-		boxes.append([Vector3(0, tp * 0.5, 6.0 + 1.3 * float(k) + 0.65), Vector3(6.0, tp, 1.3)])
-	for sp in boxes:
-		var cs := CollisionShape3D.new()
-		var bs := BoxShape3D.new()
-		bs.size = sp[1]
-		cs.shape = bs
-		cs.position = org + sp[0]
-		body.add_child(cs)
-	# pontos de nascimento marcados (bichos, chefes e artefatos entram depois)
-	var sps: Array = []
+	var lay = CaveLayout.new(900 + i, org, _theme_of(ent, tier))
 	for k in 3:
 		var mk := Marker3D.new()
 		mk.name = "CaveSpawn_%d_%d" % [i, k]
-		mk.position = org + Vector3(0, 0.1, -10.0 - 7.0 * float(k))
+		mk.position = lay.spawns[k] + Vector3(0, 0.1, 0)
 		mk.add_to_group("cave_spawn")
 		mk.set_meta("tier", tier)
 		add_child(mk)
-		sps.append(mk.position)
 		spawn_points.append(mk.position)
 	if not restored:
-		var loot := {"flecha_narc": 12 * tier, "bandagem": 4 * tier, "corda": 4, "narcobaga": 10, "cantil_agua": 2 * tier, "carne_seca": 6, "tocha": 2}
-		var loot2 := {"sela_simples": 1, "madeira": 40, "pedra": 30, "fibra": 40, "arco": 1, "flecha": 20}
+		var l: Array = [
+			["Tesouro da caverna", {"sela_simples": 1, "madeira": 40, "pedra": 30, "fibra": 40, "arco": 1, "flecha": 20}],
+			["Suprimentos da caverna", {"flecha_narc": 12 * tier, "bandagem": 4 * tier, "corda": 4, "narcobaga": 10, "cantil_agua": 2 * tier, "carne_seca": 6, "tocha": 2}],
+			["Suprimentos da caverna", {"bandagem": 3, "carne_seca": 4, "cantil_agua": 1, "tocha": 1}]]
 		if tier == 2:
-			loot2.merge({"peito_couro": 1, "calca_couro": 1, "cap_couro": 1, "bota_couro": 1, "luneta": 1, "flecha_narc": 40})
-		w._make_container("crate", "Suprimentos da caverna", org + Vector3(3.5, 0.0, -24.0), loot, -1.0, org.y)
-		w._make_container("crate", "Tesouro da caverna", org + Vector3(-3.5, 0.0, -26.0), loot2, -1.0, org.y)
-		w._make_container("crate", "Suprimentos da caverna", org + Vector3(-3.5, 0.0, -12.0), {"bandagem": 3, "carne_seca": 4, "cantil_agua": 1, "tocha": 1}, -1.0, org.y)
-	rooms.append({"ent": ent, "org": org, "exit": org + Vector3(0, 7.8, 12.5), "tier": tier, "spawns": sps})
+			l[0][1].merge({"peito_couro": 1, "calca_couro": 1, "cap_couro": 1, "bota_couro": 1, "luneta": 1, "flecha_narc": 40})
+		for k in 3:
+			var p: Vector3 = lay.loot[k + 1]
+			w._make_container("crate", l[k][0], p, l[k][1], -1.0, lay.floor_y(p.x, p.z))
+	var ex := Vector3(org.x, lay.floor_y(org.x, org.z + 6.0), org.z + 6.0)
+	rooms.append({"ent": ent, "org": org, "exit": ex, "tier": tier, "spawns": lay.spawns, "lay": lay})
+
+var _node: Node3D = null   # malha da caverna atual (só existe enquanto o jogador está dentro)
+
+func _show_cave(i: int) -> void:
+	var lay = rooms[i].lay
+	var d: Dictionary = lay.build()
+	_node = Node3D.new()
+	_node.position = lay.org
+	add_child(_node)
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = d.v
+	arr[Mesh.ARRAY_COLOR] = d.c
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = _mat_u
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_node.add_child(mi)
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	body.collision_mask = 0
+	_node.add_child(body)
+	var cs := CollisionShape3D.new()
+	var sh := ConcavePolygonShape3D.new()
+	sh.backface_collision = true
+	sh.set_faces(d.col)
+	cs.shape = sh
+	body.add_child(cs)
+	# caixas salvas de jogos antigos podem estar dentro da rocha: leva para o fundo das salas
+	var k := 0
+	for cid in w.containers:
+		var ct: Dictionary = w.containers[cid]
+		var p: Vector3 = ct.pos
+		if p.y < -100.0 and Vector2(p.x - lay.org.x, p.z - lay.org.z).length() < 70.0 and ct.node != null:
+			if not lay.open(p.x, p.z, 0.3) or absf(p.y - lay.floor_y(p.x, p.z)) > 0.8:
+				var q: Vector3 = lay.loot[k % lay.loot.size()]
+				k += 1
+				ct.pos = Vector3(q.x, lay.floor_y(q.x, q.z), q.z)
+				ct.node.position = ct.pos
+
+## fora da caverna: liga o mundo de cima; dentro: desliga (não gasta FPS com o que não se vê)
+func _surface(on: bool) -> void:
+	if w.terrain != null:
+		w.terrain.visible = on
+	if w.field != null:
+		w.field.visible = on
 
 func tick(dt: float) -> void:
 	_cd = maxf(0.0, _cd - dt)
@@ -235,10 +245,18 @@ func tick(dt: float) -> void:
 				w.pd.add_xp(25) if w.pd.has_method("add_xp") else null
 	else:
 		var r2: Dictionary = rooms[inside]
-		if _cd <= 0.0 and pp.y > r2.org.y + 7.0 and pp.z > r2.org.z + 11.0:
+		var fy: float = r2.lay.floor_y(pp.x, pp.z)
+		if _cd <= 0.0 and Vector2(pp.x - r2.exit.x, pp.z - r2.exit.z).length() < 1.7:
 			_leave()
-		elif pp.y < r2.org.y - 12.0 or pp.y > r2.org.y + 20.0:
+		elif pp.y < r2.org.y - 40.0 or pp.y > r2.org.y + 20.0:
 			_leave()
+		elif _node != null and r2.lay.theme == "lava" and pp.y < fy + 0.8:
+			for pl in r2.lay.pools:
+				if Vector2(pp.x - pl[0].x, pp.z - pl[0].z).length() < pl[1]:
+					_burn += dt
+					if _burn >= 0.5:
+						_burn = 0.0
+						w.hurt_player(12.0, null)
 
 func _enter(i: int) -> void:
 	_go(func() -> void:
@@ -246,11 +264,13 @@ func _enter(i: int) -> void:
 		inside = i
 		if w.sky != null and w.sky.env != null:
 			w.sky.env.fog_enabled = false   # dentro da caverna não tem neblina de céu
-		w.player.global_position = r.org + Vector3(0, 1.4, 1.0)
+		_show_cave(i)
+		_surface(false)
+		w.player.global_position = Vector3(r.org.x, r.lay.floor_y(r.org.x, r.org.z) + 0.6, r.org.z)
 		w.player.velocity = Vector3.ZERO
 		w.player.set("yaw", 0.0)
 		_populate(i)
-		w.toast.emit("Você desceu na caverna. Siga o túnel até as caixas. A escada com luz do dia leva para fora.", "info"))
+		w.toast.emit("Você desceu na caverna. Explore os túneis. Para sair, volte até a luz do dia.", "info"))
 
 func _leave() -> void:
 	var idx := inside
@@ -258,6 +278,10 @@ func _leave() -> void:
 		var r: Dictionary = rooms[idx]
 		inside = -1
 		_clear_mobs()
+		_surface(true)
+		if _node != null:
+			_node.queue_free()
+			_node = null
 		if w.sky != null and w.sky.env != null:
 			w.sky.env.fog_enabled = true
 		var out: Vector3 = r.ent + Vector3(0, 1.6, 4.5)
@@ -281,7 +305,7 @@ func _populate(i: int) -> void:
 	for k in [1, 2]:
 		var c: Creature = w.spawn_creature("titanoboa", 10 if int(r.tier) == 1 else 30, r.spawns[k])
 		c.in_cave = true
-		c.cave_org = r.org
+		c.cave_map = r.lay
 		_mobs.append(c)
 	var art := artifact_of(i)
 	if art == "" or w.pd.inv.count(art) > 0:
@@ -289,9 +313,9 @@ func _populate(i: int) -> void:
 	var nm := str(Data.items[art].name)
 	for cid in w.containers:
 		var ct: Dictionary = w.containers[cid]
-		if ct.name == nm and ct.pos.distance_to(r.org) < 40.0:
+		if ct.name == nm and Vector2(ct.pos.x - r.org.x, ct.pos.z - r.org.z).length() < 70.0 and ct.pos.y < -100.0:
 			return
-	w._make_container("crate", nm, r.org + Vector3(0.0, 0.0, -28.0), {art: 1}, -1.0, r.org.y)
+	w._make_container("crate", nm, r.lay.loot[0], {art: 1}, -1.0, r.lay.floor_y(r.lay.loot[0].x, r.lay.loot[0].z))
 
 func _clear_mobs() -> void:
 	for c in _mobs:

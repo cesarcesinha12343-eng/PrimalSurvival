@@ -21,15 +21,35 @@ func _ready() -> void:
 		var a: String = w.caves.artifact_of(i)
 		if a != "":
 			seen[a] = i
+	for j in w.caves.rooms.size():
+		if w.caves.rooms[j].lay.theme == "lava":
+			print("LAVAIDX ", j)
 	_chk(seen.size() == 10, "10 cavernas com artefato (%d)" % seen.size())
+	# labirinto: dá para ir a pé da entrada até o fundo de todas as salas
+	var bad := 0
+	for r in w.caves.rooms:
+		var l = r.lay
+		var todo: Array = [Vector2i.ZERO]
+		var vis := {Vector2i.ZERO: true}
+		while not todo.is_empty():
+			var p: Vector2i = todo.pop_back()
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var q: Vector2i = p + d
+				if not vis.has(q) and l.field(Vector2(q)) < -0.4:
+					vis[q] = true
+					todo.append(q)
+		for t in l.loot:
+			if not vis.has(Vector2i(roundi(t.x - l.org.x), roundi(t.z - l.org.z))):
+				bad += 1
+	_chk(bad == 0, "todas as salas ligadas à entrada (%d soltas)" % bad)
 	var i: int = seen.get("art_hunter", 0)
 	w.caves._enter(i)
 	await get_tree().create_timer(2.0).timeout
 	_chk(w.caves._mobs.size() == 2, "2 titanoboas")
-	var floor_y: float = w.caves.rooms[i].org.y
+	var lay = w.caves.rooms[i].lay
 	var good := true
 	for c in w.caves._mobs:
-		good = good and absf(c.position.y - floor_y) < 0.5
+		good = good and absf(c.position.y - lay.floor_y(c.position.x, c.position.z)) < 0.5 and lay.open(c.position.x, c.position.z)
 	_chk(good, "cobras no chão da caverna")
 	var found := false
 	for cid in w.containers:
@@ -38,7 +58,7 @@ func _ready() -> void:
 	var hp0: float = w.pd.hp
 	var snake: Creature = w.caves._mobs[0]
 	for k in 60:
-		w.player.global_position = snake.position + Vector3(0.0, 0.2, 2.5)
+		w.player.global_position = snake.position + Vector3(0.0, 0.4, 1.8)
 		await get_tree().create_timer(0.1).timeout
 		if w.pd.hp < hp0:
 			break

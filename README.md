@@ -810,3 +810,8 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 ## v5.7 (C, celular): fotos da Valguero confirmadas pelo dono
 - Fotos DA VALGUERO: 22, 29, 120, 124 (cânion de mesas calcárias com cachoeiras e lagoas) e 123 (mapa). NÃO são da Valguero: 88 (vale laranja), 16/18/92/114 (colina com torre), 80/100 (portal de ruínas), 122 (Fjordur).
 - Chão do cânion da Valguero agora é calcário claro dourado (antes vermelho-laranja, que era da foto 88).
+
+## v8.3 (C): cavernas naturais
+- `scripts/world/cave_layout.gd`: túneis tortos, fundos (descem ~18 m), ramais para os lados e volta que fecha o labirinto, teto em abóbada, cristais tortos, estalactites; lava (poças que queimam), neve, brejo, tek e pedra. Luz pintada nos vértices (sem luz dinâmica).
+- A malha só existe enquanto o jogador está dentro; o mundo de cima fica escondido. Fotos: `tools/shot_cave.tscn`.
+- FALTA: testar FPS no celular; aranha (.glb) e chefe.

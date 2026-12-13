@@ -682,6 +682,7 @@ func _tick_creatures(dt: float) -> void:
 	for id in creatures:
 		var c: Creature = creatures[id]
 		if caves != null and caves.inside >= 0 and not c.in_cave:
+			c.visible = false
 			continue   # quem está lá em cima não alcança o jogador dentro da caverna
 		var dd := Vector2(c.position.x - pp.x, c.position.z - pp.z).length()
 		var vis := dd < vd
