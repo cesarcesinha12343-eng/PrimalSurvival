@@ -165,6 +165,24 @@ static func tube(b: B, p0: Vector3, p1: Vector3, r0: float, r1: float, sides: in
 		for k in sides:
 			b.i.append_array([ci, base + sides + (k + 1) % sides, base + sides + k])
 
+## saia de galhos de pinheiro: estrela com pontas caídas (dupla face)
+static func boughs(b: B, c: Vector3, radius: float, rise: float, points: int, c_in: Color, c_tip: Color, turn: float) -> void:
+	var top := b.v.size()
+	b.v.append(c + Vector3(0, rise, 0))
+	b.n.append(Vector3.UP)
+	b.c.append(c_in)
+	var n := points * 2
+	for k in n:
+		var th := turn + TAU * float(k) / float(n)
+		var tip := k % 2 == 0
+		var r := radius * (1.0 + 0.18 * sin(float(k) * 2.3 + turn * 5.0)) if tip else radius * 0.45
+		var d := Vector3(cos(th), 0, sin(th))
+		b.v.append(c + d * r + Vector3(0, -rise * 0.35 if tip else rise * 0.12, 0))
+		b.n.append((d * 0.6 + Vector3.UP).normalized())
+		b.c.append(c_tip if tip else c_in.darkened(0.2))
+	for k in n:
+		b.i.append_array([top + 1 + k, top, top + 1 + (k + 1) % n])
+
 static func cone(b: B, base_c: Vector3, radius: float, height: float, sides: int, c_base: Color, c_tip: Color) -> void:
 	var base := b.v.size()
 	var slope := radius / maxf(height, 0.01)
@@ -251,13 +269,13 @@ static func mesh(model: String) -> Mesh:
 		m = _finish(b)
 	elif base.begins_with("tree_c"):
 		var v2 := int(base.right(1))
-		var dg := Color(0.14, 0.45, 0.25) if v2 == 0 else Color(0.2, 0.5, 0.3)
-		var th := 4.0 if v2 == 0 else 3.4
-		tube(b, Vector3(0, -0.4, 0), Vector3(0, th + 2.0, 0), 0.55, 0.22, 6, bark2, bark)
-		var layers := 5 if v2 == 0 else 4
+		var dg := Color(0.07, 0.22, 0.14) if v2 == 0 else Color(0.11, 0.27, 0.16)
+		var th := 6.0 if v2 == 0 else 5.0
+		tube(b, Vector3(0, -0.4, 0), Vector3(0, th + 2.6, 0), 0.42, 0.1, 5, bark2, bark, false)
+		var layers := 6 if lod else 9
 		for k in layers:
-			var t := float(k) / float(layers)
-			cone(b, Vector3(0, 1.8 + t * (th + 1.5), 0), 4.0 * (1.0 - t * 0.7), 3.4, 7 if lod else 10, dg.darkened(0.15), dg.lightened(0.2))
+			var t := float(k) / float(layers - 1)
+			boughs(b, Vector3(0, 1.7 + t * (th + 0.8), 0), 2.9 * (1.0 - t * 0.82), 1.5 - t * 0.4, 6 if lod else 8, dg.darkened(0.25), dg.lightened(0.22), float(k) * 0.7)
 		m = _finish(b)
 	elif base.begins_with("palm"):
 		var v3 := int(base.right(1))
@@ -277,10 +295,11 @@ static func mesh(model: String) -> Mesh:
 		var v4 := int(base.right(1))
 		var th2 := 28.0 if v4 == 0 else 24.0
 		tube(b, Vector3(0, -2.2, 0), Vector3(0, th2, 0), 2.2, 0.8, 8 if lod else 10, Color(0.36, 0.2, 0.13), Color(0.28, 0.16, 0.11))
-		var gc := Color(0.14, 0.42, 0.22)
-		for k in 4:
-			var t := float(k) / 4.0
-			cone(b, Vector3(0, th2 * (0.55 + 0.4 * t) - 3.0, 0), 6.5 * (1.0 - t * 0.6), 9.0, 8 if lod else 11, gc.darkened(0.15), gc.lightened(0.15))
+		var gc := Color(0.08, 0.25, 0.14)
+		var ls := 6 if lod else 9
+		for k in ls:
+			var t := float(k) / float(ls - 1)
+			boughs(b, Vector3(0, th2 * (0.5 + 0.52 * t) - 1.0, 0), 6.8 * (1.0 - t * 0.75), 3.4 - t, 7 if lod else 9, gc.darkened(0.25), gc.lightened(0.18), float(k) * 0.9)
 		for k in 3:
 			var a := TAU * float(k) / 3.0
 			tube(b, Vector3(0, th2 * 0.5, 0), Vector3(cos(a) * 3.0, th2 * 0.5 + 3.0, sin(a) * 3.0), 0.5, 0.2, 5, Color(0.42, 0.22, 0.14), Color(0.42, 0.22, 0.14), false)

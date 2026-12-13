@@ -879,3 +879,6 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 ## v8.8: relevo imperfeito e comparação das 32 fotos
 - `tools/map_ref/rough.py` (roda no make_map): ondulações, morrotes e paredões nos fiordes. Luz menos estourada e neblina azulada. Construções/cachoeiras só são desenhadas na ilha do jogador. Detalhes: cristais de gelo, lago congelado, cristal flutuante, ruína, torre, colunas.
 - `tools/shot_fotos.tscn -- 0 16` e `16 32` tiram as fotos comparativas. AINDA NÃO ESTÁ IGUAL: falta trocar árvores em cone por pinheiros detalhados, textura de rocha/chão e cores mais escuras.
+
+## v8.9: visual em todas as ilhas
+- Pinheiros e sequoias com galhos (no lugar de cones lisos), verdes mais escuros, menos saturação, rocha nas encostas, relevo imperfeito. `tools/shot_fotos.tscn -- 0 12 tema` e `12 24 tema` comparam The Island, Valguero e Ragnarok. FALTA: os cânions brancos da Valguero (fotos 22/29/120) não aparecem como na foto; rocha precisa de textura.

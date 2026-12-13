@@ -5,6 +5,48 @@ const V := [[2, 2215, 300, 55, 20, 9], [4, 2400, 224, 75, 25, 4], [6, "Q0", 0, 3
 	[13, 2630, 380, 25, 60, 3], [14, 1975, 900, 70, 30, 12], [23, 1985, 860, 30, -40, 4], [27, 2320, 310, 60, -30, 6], [28, 2240, 290, 60, 80, 7], [30, 1960, 930, 35, 0, 5], [36, 2290, 560, 45, 20, 12], [39, 2000, 880, 130, -30, 35],
 	[40, 2053, 312, 55, 30, 20], [46, 1985, 870, 50, 100, 8], [53, 1940, 992, 60, 25, 16], [78, 1900, 830, 55, -20, 9], [81, 1860, 300, 35, 60, 4], [86, 2545, 560, 90, 50, 12], [87, "Q1", 0, 28, 0, 5], [89, 2053, 312, 90, -40, 45],
 	[101, 1985, 870, 38, 0, 5], [103, "Q2", 0, 40, 0, 6], [111, "P", 0, 30, 0, 6], [112, 1900, 830, 40, 30, 14], [126, "Q3", 0, 45, 0, 12], [130, 2330, 420, 30, 0, 3], [1, 2440, 700, 55, -60, 6], [32, 2330, 500, 120, 0, 25]]
+## Outras ilhas: [foto, ilha (0 The Island, 2 Valguero, 3 Ragnarok), tema, giro]; o lugar é achado pelo tema.
+const T := [[19, 0, "lago", 0], [21, 0, "mata", 60], [82, 0, "vulcao", 20], [93, 0, "pantano", -40], [97, 0, "penhasco", 90], [129, 0, "neve", 30], [130, 0, "mata", -100], [83, 0, "praia", 40],
+	[22, 2, "penhasco", 0], [25, 2, "lago", 40], [120, 2, "penhasco", 120], [125, 2, "campo", 0], [29, 2, "penhasco", -90], [99, 2, "lago", -60], [124, 2, "penhasco", 200], [26, 2, "mata", 30],
+	[15, 3, "praia", 0], [16, 3, "penhasco", 40], [18, 3, "campo", 90], [20, 3, "praia", 150], [88, 3, "deserto", 0], [79, 3, "penhasco", -60], [91, 3, "neve", 0], [116, 3, "vulcao", 40]]
+const OX := [0.0, 1460.0, 0.0, 1460.0]
+const OZ := [0.0, 0.0, 1320.0, 1320.0]
+var _used: Array = []
+
+func _spot(g: WorldGen, isl: int, tema: String) -> Vector2:
+	var best := Vector2(OX[isl] + 700.0, OZ[isl] + 600.0)
+	var bs := -1e9
+	var want: Array = {"mata": [2, 8], "pantano": [3], "praia": [1], "neve": [5], "deserto": [4], "vulcao": [9, 10], "campo": [7]}.get(tema, [])
+	for x in range(int(OX[isl]) + 40, int(OX[isl]) + 1440, 28):
+		for z in range(int(OZ[isl]) + 40, int(OZ[isl]) + 1310, 28):
+			var h := g.height_at(x, z)
+			var score := 0.0
+			var land := 0
+			var lo := h
+			var hi := h
+			var hits := 0
+			for k in 8:
+				var d := Vector2.from_angle(TAU * k / 8.0) * 44.0
+				var h2 := g.height_at(x + d.x, z + d.y)
+				lo = minf(lo, h2)
+				hi = maxf(hi, h2)
+				land += int(h2 > 0.5)
+				hits += int(g.biome_at(x + d.x, z + d.y) in want)
+			if tema == "lago":
+				score = (20.0 + land) if h < -0.3 and land >= 6 else -100.0
+			elif tema == "penhasco":
+				score = (hi - maxf(lo, 0.0)) if land >= 6 else -100.0
+			else:
+				score = hits * 4.0 + (hi - lo) * 0.2 + (6.0 if g.biome_at(x, z) in want else 0.0)
+			for u in _used:
+				if u.distance_to(Vector2(x, z)) < 110.0:
+					score -= 200.0
+			if score > bs:
+				bs = score
+				best = Vector2(x, z)
+	_used.append(best)
+	return best
+
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
 	var main: Node = load("res://scenes/main.tscn").instantiate()
@@ -23,8 +65,16 @@ func _ready() -> void:
 	add_child(cam)
 	var sc: Node = w.valguero_scenery
 	var first: int = sc.waterfalls.size() - int(sc.fjordur_falls)
-	for k in range(int(a[0]), mini(int(a[1]), V.size())):
-		var v: Array = V[k]
+	var list: Array = []
+	if a.size() > 2:
+		for e in T:
+			var p := _spot(w.gen, e[1], e[2])
+			var high: bool = e[2] in ["penhasco", "lago", "vulcao"]
+			list.append([e[0], p.x, p.y, 90.0 if high else 45.0, e[3], 22.0 if high else 8.0])
+	else:
+		list = V
+	for k in range(int(a[0]), mini(int(a[1]), list.size())):
+		var v: Array = list[k]
 		var yaw := deg_to_rad(float(v[4]))
 		var dist := float(v[3])
 		var t := Vector2.ZERO

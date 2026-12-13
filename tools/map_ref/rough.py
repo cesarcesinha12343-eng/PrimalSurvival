@@ -40,7 +40,7 @@ o = 8
 # encosta muito inclinada na Fjordur vira rocha (paredão cinza, não grama)
 B = np.frombuffer(raw, np.uint8, n, 8 + 2 * n + 2 * (N + 1) ** 2).reshape(N, N).copy()
 gy, gx = np.gradient(H2, CELL)
-B[fj & land & (np.hypot(gx, gy) > 0.75) & (B != 5) & (B != 8)] = 6
+B[land & (np.hypot(gx, gy) > 0.75) & ((B == 2) | (B == 7) | (fj & (B == 4)))] = 6
 raw[8 + 2 * n + 2 * (N + 1) ** 2: 8 + 3 * n + 2 * (N + 1) ** 2] = B.tobytes()
 raw[o:o + 2 * n] = np.clip(np.round(H2 * 2), -32768, 32767).astype("<i2").tobytes(); o += 2 * n
 raw[o:o + 2 * (N + 1) ** 2] = np.clip(np.round(VH2 * 20), -32768, 32767).astype("<i2").tobytes()

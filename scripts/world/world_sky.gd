@@ -30,7 +30,7 @@ func _ready() -> void:
 	env.fog_density = 0.02
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.28
+	env.adjustment_saturation = 1.08
 	env.adjustment_contrast = 1.08
 	# v1.6: modos Médio/Alto mais bonitos (brilho suave, cores mais ricas, sombras macias)
 	var q := str(GameSession.settings.quality)
@@ -40,7 +40,7 @@ func _ready() -> void:
 		env.glow_bloom = 0.04
 		env.glow_hdr_threshold = 1.0
 		env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-		env.adjustment_saturation = 1.2
+		env.adjustment_saturation = 1.06
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
