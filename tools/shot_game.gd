@@ -18,17 +18,23 @@ func _ready() -> void:
 		await get_tree().process_frame
 		guard += 1
 	var w: World = main.world
-	if args.size() > 6 and args[4] != "boca" and args[4] != "caverna" and args[4] != "cachoeira" and args[4] != "torre" and args[4] != "ruina":
+	if args.size() > 6 and args[4] != "boca" and args[4] != "caverna" and args[4] != "cachoeira" and args[4] != "cachoeiraI" and args[4] != "torre" and args[4] != "ruina":
 		var tx := float(args[5])
 		var tz := float(args[6])
 		w.player.global_position = Vector3(tx, w.gen.height_at(tx, tz) + 2.0, tz)
 	if args.size() > 2:
 		w.player.rotation.y = deg_to_rad(float(args[2]))
 		w.player.set("yaw", deg_to_rad(float(args[2])))   # o jogo usa "yaw" (rotation.y sozinho não vale)
-	if args.size() > 4 and (args[4] == "cachoeira" or args[4] == "torre" or args[4] == "ruina"):
+	if args.size() > 4 and (args[4] == "cachoeira" or args[4] == "cachoeiraI" or args[4] == "torre" or args[4] == "ruina"):
 		var sc: ValgueroScenery = w.valguero_scenery
 		var ix := int(args[5]) if args.size() > 5 else 0
-		if args[4] == "cachoeira" and sc.waterfalls.size() > ix:
+		if args[4] == "cachoeiraI" and sc.island_waterfalls.size() > ix:
+			var it: Vector3 = sc.island_waterfalls[ix]
+			var idr: Vector2 = sc.island_dirs[ix]
+			var ic := Vector2(it.x, it.z) + idr * 40.0
+			w.player.global_position = Vector3(ic.x, w.gen.height_at(ic.x, ic.y) + 7.0, ic.y)
+			w.player.set("yaw", atan2(idr.x, idr.y))
+		elif args[4] == "cachoeira" and sc.waterfalls.size() > ix:
 			var wt: Vector3 = sc.waterfalls[ix]
 			var wd: Vector2 = sc.waterfall_dirs[ix]
 			var cp := Vector2(wt.x, wt.z) + wd * 40.0

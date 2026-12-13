@@ -13,15 +13,30 @@ var waterfalls: Array = []   # posições (topo) das cachoeiras
 var waterfall_dirs: Array = []   # direção morro abaixo de cada uma (x, z)
 var towers: Array = []
 var ruins: Array = []
-var _water_mat: StandardMaterial3D
+var _water_mat: ShaderMaterial
+var island_dirs: Array = []
+var island_waterfalls: Array = []   # cachoeiras da The Island (fotos 2, 7, 21, 93, 126 do PDF)
+
+## Água caindo: listras brancas que descem (animada, leve).
+const WATER_SHADER := """
+shader_type spatial;
+render_mode unshaded, cull_disabled;
+void fragment() {
+	float f = sin(UV.y * 3.0 - TIME * 3.5 + sin(UV.x * 9.0) * 1.5) * 0.5 + 0.5;
+	float f2 = sin(UV.y * 7.5 - TIME * 5.0 + UV.x * 5.0) * 0.5 + 0.5;
+	vec3 col = mix(vec3(0.62, 0.88, 0.98), vec3(1.0), f * 0.7 + f2 * 0.3);
+	float edge = smoothstep(0.0, 0.18, UV.x) * smoothstep(1.0, 0.82, UV.x);
+	ALBEDO = col;
+	ALPHA = (0.62 + 0.3 * f) * edge;
+}
+"""
 
 func setup(g: WorldGen) -> void:
 	gen = g
-	_water_mat = StandardMaterial3D.new()
-	_water_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_water_mat.vertex_color_use_as_albedo = true
-	_water_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_water_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var sh := Shader.new()
+	sh.code = WATER_SHADER
+	_water_mat = ShaderMaterial.new()
+	_water_mat.shader = sh
 	_build_waterfalls()
 	_build_island_falls()
 	_build_towers()
@@ -107,6 +122,7 @@ func _make_waterfall(top: Vector3, d: Vector2) -> void:
 	var side := Vector3(-d.y, 0.0, d.x)
 	var verts := PackedVector3Array()
 	var cols := PackedColorArray()
+	var uvs := PackedVector2Array()
 	var idx := PackedInt32Array()
 	for k in pts.size():
 		var t := float(k) / float(pts.size() - 1)
@@ -116,6 +132,8 @@ func _make_waterfall(top: Vector3, d: Vector2) -> void:
 		verts.append(pts[k] + side * w)
 		cols.append(c)
 		cols.append(c)
+		uvs.append(Vector2(0.0, t * float(pts.size()) * 0.5))
+		uvs.append(Vector2(1.0, t * float(pts.size()) * 0.5))
 		if k > 0:
 			var b := (k - 1) * 2
 			idx.append_array([b, b + 1, b + 2, b + 1, b + 3, b + 2])
@@ -123,6 +141,7 @@ func _make_waterfall(top: Vector3, d: Vector2) -> void:
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = verts
 	arr[Mesh.ARRAY_COLOR] = cols
+	arr[Mesh.ARRAY_TEX_UV] = uvs
 	arr[Mesh.ARRAY_INDEX] = idx
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)

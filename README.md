@@ -818,3 +818,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 
 ## v8.4 (C): acabamento da The Island
 - 8 cachoeiras na The Island; capim baixo e mais claro; areia e neve menos estouradas; tronco da sequoia mais escuro. Fotos: `tools/shot_tour.tscn`. Prompt para a próxima IA: `PROMPT_TAREFA_C.md`.
+
+## v5.8 (C, celular): cachoeiras animadas nas duas ilhas
+- `ValgueroScenery`: água caindo animada (shader leve com listras que descem) e lagoa turquesa na base. Valguero 12 cachoeiras; The Island até 8 (feitas pela outra IA da letra C em v8.4, `_build_island_falls`; eu removi minha versão duplicada).
+- `tools/shot_game.gd`: modo `cachoeiraI N` para a The Island.
