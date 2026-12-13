@@ -63,6 +63,7 @@ def auto_quad(P, frill=True):
     if frill: c['frill'] = (front - 0.1, zmax - 0.3, top(front - 0.3) + 0.03)
     return c
 
+NOJAW_BIPEDS = ['terror_bird', 'eoraptor', 'therizinosaur', 'deinocheirus']   # cabeca/bico estranhos: sem mandibula, so pescoco/cabeca mexem
 QUADS = {"woolly_rhino": False, "paraceratherium": False, "direwolf": False, "smilodon": False, "cave_bear": False, "einiosaurus": True, "kosmoceratops": True, "pachyrhinosaurus": True, "ankylosaurus": False, "nodosaurus": False}
 
 def build(name):
@@ -72,6 +73,7 @@ def build(name):
         os.makedirs(os.path.dirname(src), exist_ok=True); shutil.copy(dst, src)
     P, N, UV, I, j, b = load_mesh(src)
     c = CFG.get(name) or (auto_quad(P, QUADS[name]) if name in QUADS else auto_cfg(P))
+    if name in NOJAW_BIPEDS: c = dict(c, nojaw=True)
     print(name, c)
     S = -float(P[:, 1].min()) / 0.66   # escala vertical em relacao ao tarbosaurus
     Hz, Hy = c['hinge']; Tz, Ty = c['tip']

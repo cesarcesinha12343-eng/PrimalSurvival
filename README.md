@@ -825,3 +825,10 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 
 ## v8.5: otimização geral
 - Sombra desligada no Médio; teto de 90 FPS; céu/luz atualiza 4x por segundo; menos nuvens; caixas longe não são desenhadas; resolução automática mira 55 FPS. Medido no Médio (3 pontos): cerca de 25% menos triângulos e 10-16% menos desenhos. FPS no celular NÃO foi testado. Medidor: `tools/perf.tscn -- medio x z`.
+
+## v7.17 (IA A) — esqueleto em TODOS os modelos que faltavam
+- Novo `tools/autorig2.py` (auto-rig geral): acha a coluna (s0..s9, cauda→cabeça) caminhando pela malha, põe asas `wing_*`, nadadeiras `flip_*` e pernas `leg_*` (3 ossos cada), pesos por distância. Original em `tools/orig/`.
+- Animações por código: `ProcAnim.add_free` (proc_walk/run/idle/attack): pescoçudos andam com 4 pernas, aquáticos ondulam o corpo e batem as nadadeiras, voadores batem as asas; ataque = bote da cabeça.
+- Gerados: brachiosaurus, brontosaurus, diplodocus, mamenchisaurus, nigersaurus, titanosaur, basilosaurus, elasmosaurus, helicoprion, ichthyosaurus, kronosaurus, liopleurodon, mosasaurus (sem nadadeiras), plesiosaurus, shonisaurus, tylosaurus, pterodactyl, microraptor, meganeura, wyvern_ice, wyvern_poison.
+- `tools/autorig.py` agora também faz terror_bird, eoraptor, therizinosaur, deinocheirus (sem mandíbula: bico/cabeça estranhos; atacam com o pescoço).
+- NÃO feitos: wyvern_light (malha sem normais), iguanodon, megatherium, ground_sloth (esqueleto automático errou). Só visto em foto no PC, falta testar no celular.

@@ -374,7 +374,10 @@ static func _setup_skeletal(root: Node3D, m: Node3D, id: String) -> void:
 	if aps.is_empty():
 		# modelo do auto-rig (tools/autorig.py): tem ossos mas nenhuma animação; elas são feitas por código
 		var sk_r := m.find_children("*", "Skeleton3D", true, false)
-		if sk_r.is_empty() or (sk_r[0] as Skeleton3D).find_bone("jaw") < 0 or ((sk_r[0] as Skeleton3D).find_bone("upleg_L") < 0 and (sk_r[0] as Skeleton3D).find_bone("upleg_LF") < 0):
+		if sk_r.is_empty():
+			return
+		var free_rig: bool = (sk_r[0] as Skeleton3D).find_bone("s0") >= 0 and (sk_r[0] as Skeleton3D).find_bone("s5") >= 0
+		if not free_rig and ((sk_r[0] as Skeleton3D).find_bone("jaw") < 0 or ((sk_r[0] as Skeleton3D).find_bone("upleg_L") < 0 and (sk_r[0] as Skeleton3D).find_bone("upleg_LF") < 0)):
 			return
 		var apn := AnimationPlayer.new()
 		m.add_child(apn)
@@ -386,8 +389,11 @@ static func _setup_skeletal(root: Node3D, m: Node3D, id: String) -> void:
 				xf0 = (nd0 as Node3D).transform * xf0
 			nd0 = nd0.get_parent()
 		var up0 := (xf0.basis.inverse() * Vector3.UP).normalized()
-		ProcAnim.add_rigged(apn, sk_r[0] as Skeleton3D, up0)
-		ProcAnim.add_bite(apn, sk_r[0] as Skeleton3D, up0, "proc_attack", 1.3, HEADBUTT.has(id))
+		if free_rig:
+			ProcAnim.add_free(apn, sk_r[0] as Skeleton3D, up0)
+		else:
+			ProcAnim.add_rigged(apn, sk_r[0] as Skeleton3D, up0)
+			ProcAnim.add_bite(apn, sk_r[0] as Skeleton3D, up0, "proc_attack", 1.3, HEADBUTT.has(id))
 		aps = [apn]
 	var ap: AnimationPlayer = aps[0]
 	# animações feitas por código quando o modelo não traz (voar e morder): só giram ossos

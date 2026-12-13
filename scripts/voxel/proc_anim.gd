@@ -263,3 +263,120 @@ static func add_rigged(ap: AnimationPlayer, sk: Skeleton3D, up: Vector3) -> bool
 			an.rotation_track_insert_key(tn, 3.2 * float(i) / 16.0, _local(sk, nk, lat, ps * 0.025 * sin(TAU * float(i) / 16.0 - 0.8)))
 	_lib(ap).add_animation("proc_idle", an)
 	return true
+
+## Animações para modelos do auto-rig geral (tools/autorig2.py): coluna s0..sN (cauda -> cabeça), membros wing_*/flip_*/leg_* (3 ossos cada).
+## Cria proc_walk, proc_run, proc_idle e proc_attack. Só gira ossos.
+static func _chain(sk: Skeleton3D, prefix: String) -> Array:
+	var out := []
+	for i in sk.get_bone_count():
+		var n := sk.get_bone_name(i)
+		if n.begins_with(prefix) and n.ends_with("_1"):
+			var b2 := sk.find_bone(n.trim_suffix("_1") + "_2")
+			var b3 := sk.find_bone(n.trim_suffix("_1") + "_3")
+			if b2 >= 0 and b3 >= 0:
+				out.append([i, b2, b3, n])
+	return out
+
+static func add_free(ap: AnimationPlayer, sk: Skeleton3D, up: Vector3) -> bool:
+	BASE = make_base(sk, ap)
+	var sp := []
+	while sk.find_bone("s%d" % sp.size()) >= 0:
+		sp.append(sk.find_bone("s%d" % sp.size()))
+	if sp.size() < 4:
+		return false
+	var ns: int = sp.size()
+	var fwd: Vector3 = _pos(sk, sp[ns - 1]) - _pos(sk, sp[0])
+	fwd = (fwd - up * fwd.dot(up)).normalized()
+	var lat := up.cross(fwd).normalized()
+	var wings := _chain(sk, "wing_")
+	var flips := _chain(sk, "flip_")
+	var legs := _chain(sk, "leg_")
+	var swimmer := wings.is_empty() and legs.is_empty()
+	# sinal: girar em volta de lat com este sinal faz a ponta da cabeça descer
+	var hv: Vector3 = _pos(sk, sp[ns - 1]) - _pos(sk, sp[ns - 3])
+	var dsgn := 1.0 if (Quaternion(lat, 0.2) * hv).dot(up) < hv.dot(up) else -1.0
+	var steps := 16
+	var cfgs := {
+		"walk": {"dur": 1.4, "sw": 0.10, "fl": 0.45, "leg": 0.35},
+		"run": {"dur": 0.8, "sw": 0.16, "fl": 0.7, "leg": 0.5},
+		"idle": {"dur": 2.6, "sw": 0.04, "fl": 0.18, "leg": 0.0},
+	}
+	for nm in cfgs:
+		var c: Dictionary = cfgs[nm]
+		var an := Animation.new()
+		an.length = float(c.dur)
+		an.loop_mode = Animation.LOOP_LINEAR
+		var tr_sp := []
+		for b in sp:
+			tr_sp.append(_track(an, ap, sk, b))
+		var tr_w := []
+		for ch in wings + flips:
+			var arr := []
+			for k in 3:
+				arr.append(_track(an, ap, sk, ch[k]))
+			tr_w.append(arr)
+		var tr_l := []
+		for ch in legs:
+			var arr := []
+			for k in 3:
+				arr.append(_track(an, ap, sk, ch[k]))
+			tr_l.append(arr)
+		for i in steps + 1:
+			var ph := TAU * float(i) / steps
+			var t: float = float(c.dur) * float(i) / steps
+			# coluna: onda lateral (nadar) ou balanço leve; pescoço/cabeça sobem e descem de leve
+			for k in ns:
+				var f := float(k) / float(ns - 1)
+				var amp: float = float(c.sw) * (1.0 + (1.0 - f) * 1.5) if swimmer else float(c.sw) * 0.5
+				var yaw := amp * sin(ph - 0.7 * k)
+				var pitch := 0.0
+				if not swimmer and f > 0.55:
+					pitch = 0.05 * sin(ph + 0.5 * k) * (1.0 if nm != "idle" else 0.6)
+				if not swimmer and wings.size() > 0:
+					pitch += 0.05 * sin(ph) * (1.0 - f)
+				var q := _local(sk, sp[k], up, yaw)
+				if pitch != 0.0:
+					q = _local(sk, sp[k], lat, dsgn * pitch) * (BASE.q[sp[k]] as Quaternion).inverse() * q
+				an.rotation_track_insert_key(tr_sp[k], t, q)
+			var wi := 0
+			for ch in wings + flips:
+				var v: Vector3 = _pos(sk, ch[2]) - _pos(sk, ch[0])
+				var sgn := 1.0 if (Quaternion(fwd, 0.2) * v).dot(up) > v.dot(up) else -1.0
+				var is_wing := wi < wings.size()
+				var amps: Array = [0.62, 0.42, 0.30] if is_wing else [0.40, 0.30, 0.20]
+				var lags := [0.0, 0.7, 1.3]
+				var scale: float = (float(c.fl) / 0.45) if is_wing else (float(c.fl) / 0.45)
+				for k in 3:
+					var a: float = sgn * float(amps[k]) * scale * (sin(ph - float(lags[k])) + 0.18 * sin(2.0 * (ph - float(lags[k]))))
+					an.rotation_track_insert_key(tr_w[wi][k], t, _local(sk, ch[k], fwd, a))
+				wi += 1
+			var li := 0
+			for ch in legs:
+				var nme: String = ch[3]
+				var diag := 0.0 if (nme.find("LF") >= 0 or nme.find("RH") >= 0) else PI
+				var v2: Vector3 = _pos(sk, ch[2]) - _pos(sk, ch[0])
+				var sg := 1.0 if (Quaternion(lat, 0.2) * v2).dot(fwd) > v2.dot(fwd) else -1.0
+				var a0: float = sg * float(c.leg) * sin(ph + diag)
+				var lift: float = maxf(0.0, sin(ph + diag + 1.2))
+				an.rotation_track_insert_key(tr_l[li][0], t, _local(sk, ch[0], lat, a0))
+				an.rotation_track_insert_key(tr_l[li][1], t, _local(sk, ch[1], lat, -sg * float(c.leg) * 0.7 * lift - a0 * 0.3))
+				an.rotation_track_insert_key(tr_l[li][2], t, _local(sk, ch[2], lat, -a0 * 0.3 + sg * float(c.leg) * 0.2 * lift))
+				li += 1
+		_lib(ap).add_animation("proc_" + nm, an)
+	# ataque: recua a cabeça, bote para frente/baixo, volta
+	var at := Animation.new()
+	at.length = 1.3
+	at.loop_mode = Animation.LOOP_NONE
+	var heads := [sp[ns - 1], sp[ns - 2], sp[ns - 3], sp[ns - 4]]
+	var keys := [[0.0, 0.0], [0.35, -0.35], [0.55, 0.85], [0.85, 0.25], [1.3, 0.0]]
+	for hb in heads:
+		var tr := _track(at, ap, sk, hb)
+		for kv in keys:
+			at.rotation_track_insert_key(tr, float(kv[0]), _local(sk, hb, lat, dsgn * float(kv[1]) * 0.35))
+	if swimmer:
+		for k in range(0, ns - 4):
+			var tr := _track(at, ap, sk, sp[k])
+			for kv in keys:
+				at.rotation_track_insert_key(tr, float(kv[0]), _local(sk, sp[k], up, 0.12 * float(kv[1])))
+	_lib(ap).add_animation("proc_attack", at)
+	return true
