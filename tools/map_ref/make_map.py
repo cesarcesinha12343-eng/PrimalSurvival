@@ -442,3 +442,8 @@ def main(src, outdir):
 
 if __name__ == "__main__":
     main(sys.argv[1], sys.argv[2])
+
+# A Fjordur é desenhada à parte (fjordur.py). Roda sempre aqui para ninguém apagar sem querer.
+if __name__ == "__main__":
+    import subprocess
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "fjordur.py"), sys.argv[2]], check=True)

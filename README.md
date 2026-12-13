@@ -845,3 +845,10 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Medi as 4 ilhas (Médio): The Island, Fjordur, Valguero e Ragnarok ficam iguais (~10,8 mil nós, ~195 MB de RAM, 100–130 MB de vídeo), porque o mundo todo é uma cena só; o peso vem quase todo do `resource_field` (árvores/pedras/mato).
 - Pedras agora agrupam em blocos de 64 m e mato/samambaia em 96 m (árvores seguem 48 m por causa do LOD): nós 10,9 mil → 9,3 mil, objetos 23,5 mil → 20,2 mil. Visual igual (só muda o agrupamento).
 - `tools/mem.gd` também imprime quantos grupos cada tamanho daria.
+
+
+## v8.7: Fjordur com castelos (fotos aprovadas pelo dono)
+- Dono confirmou que são da Fjordur: fotos 2,4,6,7,8,9,10,12,13,14,23,27,28,30,36,39,40,46,53,78,81,86,87,89,101,103,111,112,126,130,1,32.
+- `fjordur_scenery.gd`: 3 castelos, ponte em arcos, forte, vila; cerejeiras no lago; 9 cachoeiras.
+- ATENÇÃO: a regeração do mapa tinha apagado a Fjordur desenhada; agora `make_map.py` roda `fjordur.py` sozinho.
+- Falta: gelo turquesa (112), cristais de gelo (101), cristal flutuante (86/32), ruína dourada no desfiladeiro (36).

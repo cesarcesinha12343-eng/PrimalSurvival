@@ -49,6 +49,7 @@ var build_why := ""
 var showcase := false
 var obelisk_pos := Vector3.ZERO
 var valguero_scenery: ValgueroScenery
+var fjordur_scenery: Node3D
 var obelisks: Array = []   # [ilha, cor, posição] dos 12 obeliscos (3 por ilha)
 var focus := Vector3.ZERO
 var spy_on := false
@@ -204,7 +205,10 @@ func _place_landmarks() -> void:
 		_arch("cave_tek", Vector3(c.x, 0, c.y))
 	valguero_scenery = ValgueroScenery.new()
 	add_child(valguero_scenery)
-	valguero_scenery.setup(gen)   # cachoeiras, torres e ruínas da Valguero
+	valguero_scenery.setup(gen)
+	fjordur_scenery = preload("res://scripts/world/fjordur_scenery.gd").new()
+	add_child(fjordur_scenery)
+	fjordur_scenery.setup(gen)   # castelos, ponte, forte e vila   # cachoeiras, torres e ruínas da Valguero
 
 func _arch(model: String, p: Vector3) -> void:
 	p.y = gen.height_at(p.x, p.z)

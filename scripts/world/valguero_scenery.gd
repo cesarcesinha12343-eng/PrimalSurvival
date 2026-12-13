@@ -39,6 +39,7 @@ func setup(g: WorldGen) -> void:
 	_water_mat.shader = sh
 	_build_waterfalls()
 	_build_island_falls()
+	_build_fjordur_falls()
 	_build_towers()
 	_build_ruins()
 
@@ -103,6 +104,35 @@ func _build_island_falls() -> void:
 			_make_waterfall(c[1], c[2])
 			if get_child_count() > n:
 				island_falls += 1
+				waterfalls.append(c[1])
+				waterfall_dirs.append(c[2])
+
+## Fjordur: cachoeiras nos fiordes e montanhas (fotos 6, 36, 103, 126).
+var fjordur_falls := 0
+func _build_fjordur_falls() -> void:
+	var cands: Array = []
+	var x := 1760.0
+	while x < 2740.0:
+		var z := 160.0
+		while z < 1140.0:
+			var h := gen.height_at(x, z)
+			if h > 8.0 and h < 32.0 and gen.biome_at(x, z) != WorldGen.Biome.SNOW:
+				var g := _grad(x, z)
+				if g.length() > 0.45:
+					var d := -g.normalized()
+					if h - gen.height_at(x + d.x * 14.0, z + d.y * 14.0) > 5.0:
+						cands.append([Util.hash2(int(x), int(z), 8), Vector3(x, h, z), d])
+			z += 12.0
+		x += 12.0
+	cands.sort_custom(func(a, b): return a[0] < b[0])
+	for c in cands:
+		if fjordur_falls >= 9:
+			break
+		if _far_enough(waterfalls, c[1], 90.0):
+			var n := get_child_count()
+			_make_waterfall(c[1], c[2])
+			if get_child_count() > n:
+				fjordur_falls += 1
 				waterfalls.append(c[1])
 				waterfall_dirs.append(c[2])
 
