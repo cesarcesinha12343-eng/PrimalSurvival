@@ -21,7 +21,18 @@ var _grid := {}
 var _near := []
 var _far := []
 var _stump := []
+var _gkey := []
+var _gk := []
+var _stump_groups := {}
+var _near_d := 50.0
+var _stump_mesh: Mesh
 var _shapes := []
+var _cyl_t: CylinderShape3D
+var _cyl_r: CylinderShape3D
+var _col_body: StaticBody3D
+var _active := {}   # índice -> CollisionShape3D (só os que estão perto de alguém)
+var _col_t := 0.0
+const COL_R := 70.0
 var _flat := PackedFloat32Array()
 
 func model_name(t: int, v: int) -> String:
@@ -136,22 +147,33 @@ func build() -> void:
 	_near.resize(count)
 	_far.resize(count)
 	_stump.resize(count)
+	_gkey.resize(count)
+	_gk.resize(count)
+	_stump_groups.clear()
 	_shapes.resize(count)
 	var near_d: float = float(GameSession.settings.view_dist) * 0.3
+	var stump_mesh := VoxelModel.single_mesh("stump")
 	var far_d: float = float(GameSession.settings.view_dist) + 25.0
+	_near_d = near_d
+	_stump_mesh = stump_mesh
 	var groups := {}
 	for i in count:
 		var key := "%d_%d_%d_%d" % [int(rpos[i].x / GROUP), int(rpos[i].z / GROUP), rtype[i], rvar[i]]
 		if not groups.has(key):
 			groups[key] = []
 		groups[key].append(i)
-	var cyl_t := CylinderShape3D.new()
-	cyl_t.radius = 0.6
-	cyl_t.height = 4.0
-	var cyl_r := CylinderShape3D.new()
-	cyl_r.radius = 1.7
-	cyl_r.height = 2.2
-	var stump_mesh := VoxelModel.single_mesh("stump")
+	_cyl_t = CylinderShape3D.new()
+	_cyl_t.radius = 0.6
+	_cyl_t.height = 4.0
+	_cyl_r = CylinderShape3D.new()
+	_cyl_r.radius = 1.7
+	_cyl_r.height = 2.2
+	_col_body = StaticBody3D.new()   # UM corpo só; as formas existem só perto do jogador (antes eram ~28 mil nós)
+	_col_body.collision_layer = 1
+	_col_body.collision_mask = 0
+	_col_body.set_meta("solid", true)   # dinos contornam árvores e pedras
+	add_child(_col_body)
+	_active.clear()
 	for key in groups:
 		var idxs: Array = groups[key]
 		var t: int = rtype[idxs[0]]
@@ -160,22 +182,15 @@ func build() -> void:
 		var mesh := VoxelModel.single_mesh(mname)
 		if mesh == null:
 			continue
-		var body: StaticBody3D = null
-		if t <= 1:
-			body = StaticBody3D.new()
-			body.collision_layer = 1
-			body.collision_mask = 0
-			body.set_meta("solid", true)   # dinos contornam árvores e pedras
-			add_child(body)
 		var mm := _mmi(mesh, idxs.size(), 0.0, near_d if t == 0 else far_d)
 		var mm_far: MultiMesh = null
 		if t == 0:
 			var lm := VoxelModel.single_mesh(mname + "_l")
 			if lm != null:
 				mm_far = _mmi(lm, idxs.size(), near_d - 4.0, far_d)
-		var mm_st: MultiMesh = null
+		var mm_st: MultiMesh = null   # os tocos só são criados quando a primeira árvore do grupo cai (poupa milhares de nós)
 		if t == 0 and stump_mesh != null:
-			mm_st = _mmi(stump_mesh, idxs.size(), 0.0, near_d)
+			_stump_groups[key] = [null, idxs.size(), idxs]
 		for k in idxs.size():
 			var i: int = idxs[k]
 			mm.set_instance_transform(k, _xf(i))
@@ -183,16 +198,9 @@ func build() -> void:
 			if mm_far != null:
 				mm_far.set_instance_transform(k, _xf(i))
 				_far[i] = [mm_far, k]
-			if mm_st != null:
-				mm_st.set_instance_transform(k, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), rpos[i]))
-				_stump[i] = [mm_st, k]
-			if body != null:
-				var cs := CollisionShape3D.new()
-				cs.shape = cyl_t if t == 0 else cyl_r
-				cs.position = rpos[i] + Vector3(0, 2.0 if t == 0 else 0.7, 0)
-				cs.scale = Vector3(rscale[i], 1.0, rscale[i])
-				body.add_child(cs)
-				_shapes[i] = cs
+			if t == 0 and stump_mesh != null:
+				_gkey[i] = key
+				_gk[i] = k
 
 func _mmi(mesh: Mesh, n: int, rb: float, re: float) -> MultiMesh:
 	var mm := MultiMesh.new()
@@ -225,10 +233,45 @@ func set_alive(i: int, a: bool) -> void:
 		(_near[i][0] as MultiMesh).set_instance_transform(_near[i][1], _xf(i, s_mul))
 	if _far[i] != null:
 		(_far[i][0] as MultiMesh).set_instance_transform(_far[i][1], _xf(i, s_mul))
+	if _stump[i] == null and not a and _gkey[i] != null:
+		_make_stumps(i)
 	if _stump[i] != null:
 		(_stump[i][0] as MultiMesh).set_instance_transform(_stump[i][1], _xf(i, 1.0) if not a else Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), rpos[i]))
-	if _shapes[i] != null:
-		(_shapes[i] as CollisionShape3D).disabled = not a
+	if _active.has(i):
+		(_active[i] as CollisionShape3D).disabled = not a
+
+func _make_stumps(i: int) -> void:
+	var key = _gkey[i]
+	var g: Array = _stump_groups.get(key, [])
+	if g.is_empty():
+		return
+	if g[0] == null:
+		g[0] = _mmi(_stump_mesh, int(g[1]), 0.0, _near_d)
+		var mm0: MultiMesh = g[0]
+		var ids: Array = g[2]
+		for k in ids.size():
+			mm0.set_instance_transform(k, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), rpos[ids[k]]))
+	var mm: MultiMesh = g[0]
+	_stump[i] = [mm, int(_gk[i])]
+
+## Mantém colisão só das árvores e pedras perto do jogador (chame de vez em quando, com a posição dele).
+func update_colliders(p: Vector3) -> void:
+	if _col_body == null or not is_instance_valid(_col_body):
+		return
+	for i in _active.keys():
+		if rpos[i].distance_to(p) > COL_R + 15.0 or alive[i] == 0:
+			(_active[i] as CollisionShape3D).queue_free()
+			_active.erase(i)
+	for i in query_near(p, COL_R):
+		if rtype[i] > 1 or _active.has(i):
+			continue
+		var t := int(rtype[i])
+		var cs := CollisionShape3D.new()
+		cs.shape = _cyl_t if t == 0 else _cyl_r
+		cs.position = rpos[i] + Vector3(0, 2.0 if t == 0 else 0.7, 0)
+		cs.scale = Vector3(rscale[i], 1.0, rscale[i])
+		_col_body.add_child(cs)
+		_active[i] = cs
 
 func center_of(i: int) -> Vector3:
 	return rpos[i] + Vector3(0, float(Data.nodes[Data.NODE_KEYS[rtype[i]]].cy) * rscale[i], 0)

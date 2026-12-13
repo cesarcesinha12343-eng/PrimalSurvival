@@ -63,6 +63,7 @@ var _next_rid := 1
 var _creature_root: Node3D
 const FOG_CELL := 40.0
 var fog := PackedByteArray()   # neblina do mapa: 1 = quadradinho já descoberto (salvo no jogo)
+var _col_t := 0.0
 var unlocked_islands := {"The Island": true}   # ilhas já visitadas (as outras aparecem amarelas no mapa)
 var _isl_t := 0.0
 var _struct_root: Node3D
@@ -541,6 +542,10 @@ func _process(dt: float) -> void:
 	if _sky_t > 0.25:
 		_sky_t = 0.0
 		sky.set_time(tod)
+	_col_t += dt
+	if _col_t > 0.4 and player != null:
+		_col_t = 0.0
+		field.update_colliders(player.global_position)
 	_do_weather(dt)
 	_stream_t += dt
 	if _stream_t > 0.12:

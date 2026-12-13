@@ -832,3 +832,9 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Gerados: brachiosaurus, brontosaurus, diplodocus, mamenchisaurus, nigersaurus, titanosaur, basilosaurus, elasmosaurus, helicoprion, ichthyosaurus, kronosaurus, liopleurodon, mosasaurus (sem nadadeiras), plesiosaurus, shonisaurus, tylosaurus, pterodactyl, microraptor, meganeura, wyvern_ice, wyvern_poison.
 - `tools/autorig.py` agora também faz terror_bird, eoraptor, therizinosaur, deinocheirus (sem mandíbula: bico/cabeça estranhos; atacam com o pescoço).
 - NÃO feitos: wyvern_light (malha sem normais), iguanodon, megatherium, ground_sloth (esqueleto automático errou). Só visto em foto no PC, falta testar no celular.
+
+## v7.18 (IA A) — otimização de memória/nós (crash do celular)
+- `resource_field.gd`: antes cada árvore/pedra tinha um nó de colisão (~28 mil nós) e cada grupo tinha um MultiMesh de toco. Agora: colisão só das árvores/pedras a 70 m do jogador (um corpo só, ~100 formas, atualizado a cada 0,4 s em `world.gd`), e o MultiMesh de tocos só nasce quando a primeira árvore do grupo cai.
+- Medido (desktop, Médio, The Island): nós 29.9 mil → 10.9 mil; objetos 44.9 mil → 23.5 mil; RAM 259 → 201 MB. Alto: RAM ~260 MB, vídeo ~150 MB antes disso.
+- Ferramenta nova `tools/mem.tscn -- qualidade x z [x z ...]` mede RAM, texturas, vídeo, nós e quem tem mais nós.
+- Falta: ainda ~9.8 mil MultiMeshInstance (grupos de 48 m × variante); testar no celular. `tests/test_bonk` já falhava antes ("dino ficou tonto ao bater na parede"), não é desta mudança.
