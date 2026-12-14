@@ -7,13 +7,16 @@ const V := [[2, 2215, 300, 55, 20, 9], [4, 2400, 224, 75, 25, 4], [6, "Q0", 0, 3
 	[101, 1985, 870, 38, 0, 5], [103, "Q2", 0, 40, 0, 6], [111, "P", 0, 30, 0, 6], [112, 1900, 830, 40, 30, 14], [126, "Q3", 0, 45, 0, 12], [130, 2330, 420, 30, 0, 3], [1, 2440, 700, 55, -60, 6], [32, 2330, 500, 120, 0, 25]]
 ## Outras ilhas: [foto, ilha (0 The Island, 2 Valguero, 3 Ragnarok), tema, giro]; o lugar é achado pelo tema.
 const T := [[19, 0, "lago", 0], [21, 0, "mata", 60], [82, 0, "vulcao", 20], [93, 0, "pantano", -40], [97, 0, "penhasco", 90], [129, 0, "neve", 30], [130, 0, "mata", -100], [83, 0, "praia", 40],
-	[22, 2, "penhasco", 0], [25, 2, "lago", 40], [120, 2, "penhasco", 120], [125, 2, "campo", 0], [29, 2, "penhasco", -90], [99, 2, "lago", -60], [124, 2, "penhasco", 200], [26, 2, "mata", 30],
+	[22, 2, "@300,2120", 30], [25, 2, "lago", 40], [120, 2, "@470,2300", -40], [125, 2, "@640,2420", 0], [29, 2, "@230,2250", 100], [99, 2, "lago", -60], [124, 2, "@420,2150", 200], [26, 2, "@560,2050", 30],
 	[15, 3, "praia", 0], [16, 3, "penhasco", 40], [18, 3, "campo", 90], [20, 3, "praia", 150], [88, 3, "deserto", 0], [79, 3, "penhasco", -60], [91, 3, "neve", 0], [116, 3, "vulcao", 40]]
 const OX := [0.0, 1460.0, 0.0, 1460.0]
 const OZ := [0.0, 0.0, 1320.0, 1320.0]
 var _used: Array = []
 
 func _spot(g: WorldGen, isl: int, tema: String) -> Vector2:
+	if tema.begins_with("@"):   # lugar fixo "@x,z"
+		var p := tema.substr(1).split(",")
+		return Vector2(float(p[0]), float(p[1]))
 	var best := Vector2(OX[isl] + 700.0, OZ[isl] + 600.0)
 	var bs := -1e9
 	var want: Array = {"mata": [2, 8], "pantano": [3], "praia": [1], "neve": [5], "deserto": [4], "vulcao": [9, 10], "campo": [7]}.get(tema, [])
@@ -69,8 +72,8 @@ func _ready() -> void:
 	if a.size() > 2:
 		for e in T:
 			var p := _spot(w.gen, e[1], e[2])
-			var high: bool = e[2] in ["penhasco", "lago", "vulcao"]
-			list.append([e[0], p.x, p.y, 90.0 if high else 45.0, e[3], 22.0 if high else 8.0])
+			var high: bool = e[2] in ["penhasco", "lago", "vulcao"] or str(e[2]).begins_with("@")
+			list.append([e[0], p.x, p.y, 90.0 if high else 50.0, e[3], 34.0 if high else 18.0])
 	else:
 		list = V
 	for k in range(int(a[0]), mini(int(a[1]), list.size())):
@@ -91,6 +94,20 @@ func _ready() -> void:
 			yaw = atan2(d.x, d.y)
 		else:
 			t = Vector2(v[1], v[2])
+		if a.size() > 2:
+			var ty := maxf(w.gen.height_at(t.x, t.y), 0.0) + 4.0
+			for n in 12:
+				var yw := yaw + TAU * n / 12.0
+				var eye := t + Vector2(sin(yw), cos(yw)) * dist
+				var y0 := maxf(w.gen.height_at(eye.x, eye.y), 0.0) + float(v[5])
+				var livre := true
+				for q in range(1, 10):
+					var m: Vector2 = eye.lerp(t, q / 10.0)
+					if w.gen.height_at(m.x, m.y) + 3.0 > lerpf(y0, ty, q / 10.0):
+						livre = false
+				if livre:
+					yaw = yw
+					break
 		var back := Vector2(sin(yaw), cos(yaw))
 		var e2 := t + back * dist
 		var ey := maxf(w.gen.height_at(e2.x, e2.y), 0.0) + float(v[5])

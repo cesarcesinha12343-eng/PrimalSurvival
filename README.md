@@ -882,3 +882,6 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 
 ## v8.9: visual em todas as ilhas
 - Pinheiros e sequoias com galhos (no lugar de cones lisos), verdes mais escuros, menos saturação, rocha nas encostas, relevo imperfeito. `tools/shot_fotos.tscn -- 0 12 tema` e `12 24 tema` comparam The Island, Valguero e Ragnarok. FALTA: os cânions brancos da Valguero (fotos 22/29/120) não aparecem como na foto; rocha precisa de textura.
+
+## v9.0: cânions da Valguero
+- `rough.py`: blocos de pedra em degraus (6/12/18 m) no sudoeste, mata em cima. Ainda saem pontudos e com neblina; a foto do ARK tem topos mais retos.
