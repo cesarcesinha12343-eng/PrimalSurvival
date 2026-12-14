@@ -474,11 +474,23 @@ func gen_resources() -> PackedFloat32Array:
 			var gigante := Util.hash2(gi, gj, 41) > 0.996 and b != Biome.BEACH
 			if gigante:
 				t = 1; v = int(r2 * 3.0)
+			if t == 0 and x > 140.0 and x < 840.0 and z > 1900.0 and z < 2600.0 and r2 < 0.65:
+				t = -1   # cânion da Valguero: pouca árvore, para a pedra aparecer
 			if t < 0:
 				continue
+			var margem := 0.0
+			# beira de lago/rio: pedras grandes e pinheiros (fotos 25 e 99)
+			if not gigante and h > 0.5 and h < 6.0 and b != Biome.BEACH and (height_at(x + 9.0, z) < -0.3 or height_at(x - 9.0, z) < -0.3 or height_at(x, z + 9.0) < -0.3 or height_at(x, z - 9.0) < -0.3):
+				var kk := Util.hash2(gi, gj, 57)
+				if kk < 0.3:
+					t = 1; v = int(r2 * 3.0); margem = 1.2 + 1.6 * r2
+				elif kk < 0.55:
+					t = 0; v = 3 + int(r2 * 2.0)
 			if t == 0 and mancha < 0.72 and Util.hash2(gi, gj, 11) > 0.55:
 				continue    # ~55% das árvores; bosques (mancha alta) ficam fechados
 			var s: float = 0.85 + 0.45 * Util.hash2(gi, gj, 5) if t == 0 else (0.7 + 0.9 * Util.hash2(gi, gj, 5) if t == 1 else 0.8 + 0.5 * Util.hash2(gi, gj, 5))
+			if margem > 0.0 and t == 1:
+				s = margem
 			if gigante:
 				s = 3.0 + 1.8 * r2
 			elif t == 0:

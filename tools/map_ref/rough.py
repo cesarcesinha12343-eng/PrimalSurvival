@@ -1,5 +1,5 @@
 """Relevo imperfeito em todas as ilhas: ondulações, morrotes de rocha e degraus. Roda no fim do make_map.py."""
-import sys
+import sys, json
 import numpy as np
 from scipy import ndimage as ndi
 
@@ -47,13 +47,51 @@ box = np.zeros((N, N), bool); box[950:1300, 70:420] = True          # linhas = z
 soft = ndi.gaussian_filter(box.astype(np.float32), 12)
 bloco = np.floor(np.clip(noise(7) + 0.45, 0, 2.2) * 1.7) * 6.0       # 0, 6, 12, 18 m
 bloco = np.where(land & (din > 14), bloco * np.clip((soft - 0.35) * 3.0, 0, 1), 0).astype(np.float32)
+H0 = H2.copy()
 H2 = H2 + bloco
+# topos RETOS: dentro do cânion a altura anda só em degraus de 6 m
+plano = box & land & (din > 14) & (soft > 0.6) & (B != 5)
+largo = ndi.grey_dilation(np.where(plano, H2, 0), size=9)
+alto = plano & (largo > 9.0)
+H2 = np.where(alto, np.minimum(largo, 27.0), H2).astype(np.float32)          # picos finos viram blocos largos
+degrau = np.where(plano, np.maximum(np.round((H2 - 3.0) / 6.0) * 6.0 + 3.0, 1.5) - H2, 0).astype(np.float32)
+H2 = H2 + degrau
+bloco = H2 - H0
 q = np.pad(bloco, 1, mode="edge")
 VH2 = VH2 + (q[:-1, :-1] + q[:-1, 1:] + q[1:, :-1] + q[1:, 1:]) * 0.25
 gy, gx = np.gradient(H2, CELL)
 topo = box & (bloco >= 6) & (np.hypot(gx, gy) <= 0.6) & (B != 5)
 B[topo] = 2                                                         # mata em cima
 B[box & land & (np.hypot(gx, gy) > 0.6) & (B != 5)] = 6             # paredes de pedra clara
+raw[8 + 2 * n + 2 * (N + 1) ** 2: 8 + 3 * n + 2 * (N + 1) ** 2] = B.tobytes()
+# The Island: picos mais altos com cristas, e rios de lava descendo o vulcão
+isl = np.zeros((N, N), bool); isl[:600, :700] = True
+pico = np.where(isl & land, np.clip(H2 - 14.0, 0, None) * (0.18 + 0.4 * ridge), 0).astype(np.float32)
+H2 = H2 + pico
+q = np.pad(pico, 1, mode="edge")
+VH2 = VH2 + (q[:-1, :-1] + q[:-1, 1:] + q[1:, :-1] + q[1:, 1:]) * 0.25
+meta = json.load(open(out + "/meta.json"))
+vx, vz, vr = next(i for i in meta["islands"] if i["name"] == "The Island")["volcanoes"][0]
+lava = np.zeros((N, N), bool)
+for k in range(5):
+    a = k * 1.2566 + 0.4
+    cx, cz = (vx + np.cos(a) * vr * 1.2) / CELL, (vz + np.sin(a) * vr * 1.2) / CELL
+    dx, dz = np.cos(a), np.sin(a)
+    for step in range(70):
+        i, j = int(round(cx)), int(round(cz))
+        if H2[j, i] < 3.0:
+            break
+        lava[j - 1:j + 1, i - 1:i + 1] = True
+        best = max(((-H2[int(round(cz + np.sin(b) * 3)), int(round(cx + np.cos(b) * 3))] + 4.0 * (np.cos(b) * dx + np.sin(b) * dz), b)
+                    for b in np.linspace(0, 6.283, 24, endpoint=False)))[1]
+        best += rng.uniform(-0.35, 0.35)
+        dx, dz = np.cos(best), np.sin(best)
+        cx += dx; cz += dz
+zz, xx2 = np.mgrid[0:N, 0:N]
+cone = np.hypot(xx2 * CELL - vx, zz * CELL - vz)
+B[land & (cone < vr * 3.0) & (H2 > 9.0)] = 9          # encosta vulcânica escura
+B[land & (cone < vr * 0.3)] = 10                       # lago de lava na cratera
+B[lava & land] = 10
 raw[8 + 2 * n + 2 * (N + 1) ** 2: 8 + 3 * n + 2 * (N + 1) ** 2] = B.tobytes()
 raw[o:o + 2 * n] = np.clip(np.round(H2 * 2), -32768, 32767).astype("<i2").tobytes(); o += 2 * n
 raw[o:o + 2 * (N + 1) ** 2] = np.clip(np.round(VH2 * 20), -32768, 32767).astype("<i2").tobytes()

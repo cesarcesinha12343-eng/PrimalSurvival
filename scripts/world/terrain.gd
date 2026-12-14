@@ -31,7 +31,8 @@ void fragment() {
 	vec2 uv = wp.xz * 0.2;
 	vec3 d = rk > 0.5 ? texture(tex_rock, uv).rgb / vec3(0.507, 0.471, 0.192) : texture(tex_grass, uv).rgb / vec3(0.267, 0.359, 0.158);
 	d = clamp(1.0 + (d - 1.0) * 1.1, vec3(0.5), vec3(1.6));
-	ALBEDO = base * mix(vec3(1.0), d, 0.6) * (0.88 + 0.22 * t);
+	float camada = mix(1.0, 0.86 + 0.24 * step(0.5, texture(detail, vec2((wp.x + wp.z) * 0.012, wp.y * 0.13)).r), rk);
+	ALBEDO = base * mix(vec3(1.0), d, 0.6 * (1.0 - rk)) * (0.88 + 0.22 * t) * camada;
 	ROUGHNESS = 1.0;
 }
 """
@@ -57,12 +58,16 @@ void fragment() {
 	float green = clamp((COLOR.g - max(COLOR.r, COLOR.b)) * 7.0, 0.0, 1.0);
 	float rocky = smoothstep(0.28, 0.5, slope);
 	float vcan = smoothstep(1960.0, 2060.0, wp.z) * (1.0 - smoothstep(700.0, 780.0, wp.x));
-	base = mix(base, vec3(0.45, 0.4, 0.32), smoothstep(0.42, 0.65, slope) * vcan * 0.8);   // falésias claras (calcário) do cânion da Valguero
+	base = mix(base, vec3(0.6, 0.57, 0.5), smoothstep(0.42, 0.65, slope) * vcan * 0.8);   // falésias claras (calcário) do cânion da Valguero
 	vec2 uv = wp.xz * 0.21;
 	vec3 g = texture(tex_grass, uv).rgb / vec3(0.267, 0.359, 0.158);
 	vec3 d = texture(tex_dirt, uv * 0.9 + 0.3).rgb / vec3(0.444, 0.346, 0.266);
 	vec3 r = texture(tex_rock, uv * 0.8 + 0.6).rgb / vec3(0.507, 0.471, 0.192);
 	vec3 s = texture(tex_snow, uv * 0.7).rgb / vec3(0.558, 0.537, 0.536);
+	// paredão: textura "em pé" (sem riscos esticados) e camadas de pedra
+	vec3 rw = texture(tex_rock, vec2(wp.x + wp.z, wp.y * 1.6) * 0.16).rgb / vec3(0.507, 0.471, 0.192);
+	float camada = 0.84 + 0.2 * step(0.5, texture(detail, vec2((wp.x + wp.z) * 0.012, wp.y * 0.13)).r) + 0.1 * sin(wp.y * 2.1 + t2 * 9.0);
+	r = mix(r, vec3(dot(rw, vec3(0.333))) * camada, rocky);
 	vec3 det = mix(d, g, green);
 	det = mix(det, r, rocky);
 	det = mix(det, s, snowy);
@@ -374,9 +379,11 @@ static func _vcol(gen: WorldGen, gi: int, gj: int, h: float, nrm: Vector3) -> Co
 			snow = 0.0   # mesas do cânion da Valguero são altas mas não têm neve
 		if gen.bio[gj * N + gi] == WorldGen.Biome.PLATEAU and gi >= N / 2 and gj >= N / 2:
 			snow = 0.0   # mesas do deserto da Ragnarok também
-		var vb: int = gen.bio[gj * N + gi]
-		if vb == WorldGen.Biome.VOLCANIC or vb == WorldGen.Biome.LAVA:
-			snow = 0.0   # vulcão não tem neve por altura
+		var bb: int = gen.bio[gj * N + gi]
+		if bb == WorldGen.Biome.VOLCANIC or bb == WorldGen.Biome.LAVA:
+			snow = 0.0   # vulcão é rocha escura, sem neve
+		if bb == WorldGen.Biome.LAVA:
+			c = Color(1.0, 0.36, 0.04)
 		if snow > 0.0:
 			c = c.lerp(Color(0.82, 0.86, 0.93), snow * (1.0 - steep * 0.55))
 	return Color(minf(c.r * 1.06, 1.0), minf(c.g * 1.06, 1.0), minf(c.b * 1.06, 1.0), 1.0)

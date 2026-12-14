@@ -154,7 +154,7 @@ func _apply() -> void:
 	env.ambient_light_color = Color(0.2, 0.26, 0.44).lerp(Color(0.6, 0.64, 0.72), day)
 	env.ambient_light_energy = lerpf(0.75, 0.72, day)
 	env.fog_light_color = hor.lerp(Color(0.34, 0.45, 0.58) * (0.25 + 0.75 * day), 0.65)   # neblina azulada, não branca
-	env.fog_density = (0.95 + 3.0 * _wx) / maxf(float(GameSession.settings.view_dist), 60.0)
+	env.fog_density = (0.65 + 3.0 * _wx) / maxf(float(GameSession.settings.view_dist), 60.0)
 	if _star_mat != null:
 		_star_mat.albedo_color.a = clampf(1.0 - day * 1.6, 0.0, 1.0) * (1.0 - _wx)
 

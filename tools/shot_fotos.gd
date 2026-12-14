@@ -9,6 +9,9 @@ const V := [[2, 2215, 300, 55, 20, 9], [4, 2400, 224, 75, 25, 4], [6, "Q0", 0, 3
 const T := [[19, 0, "lago", 0], [21, 0, "mata", 60], [82, 0, "vulcao", 20], [93, 0, "pantano", -40], [97, 0, "penhasco", 90], [129, 0, "neve", 30], [130, 0, "mata", -100], [83, 0, "praia", 40],
 	[22, 2, "@300,2120", 30], [25, 2, "lago", 40], [120, 2, "@470,2300", -40], [125, 2, "@640,2420", 0], [29, 2, "@230,2250", 100], [99, 2, "lago", -60], [124, 2, "@420,2150", 200], [26, 2, "@560,2050", 30],
 	[15, 3, "praia", 0], [16, 3, "penhasco", 40], [18, 3, "campo", 90], [20, 3, "praia", 150], [88, 3, "deserto", 0], [79, 3, "penhasco", -60], [91, 3, "neve", 0], [116, 3, "vulcao", 40]]
+## The Island (e o cânion da Valguero) para conferir o resultado
+const ILHA := [[901, 1048, 393, 130, 20, 75], [902, 420, 300, 120, 10, 30], [903, 500, 590, 35, 70, 10], [904, 660, 560, 45, -60, 20],
+	[905, 340, 955, 40, 0, 10], [906, 600, 600, 220, 0, 130], [907, 330, 2150, 90, 30, 34], [908, 520, 2430, 80, -40, 30]]
 const OX := [0.0, 1460.0, 0.0, 1460.0]
 const OZ := [0.0, 0.0, 1320.0, 1320.0]
 var _used: Array = []
@@ -69,7 +72,9 @@ func _ready() -> void:
 	var sc: Node = w.valguero_scenery
 	var first: int = sc.waterfalls.size() - int(sc.fjordur_falls)
 	var list: Array = []
-	if a.size() > 2:
+	if a.size() > 2 and a[2] == "ilha":
+		list = ILHA
+	elif a.size() > 2:
 		for e in T:
 			var p := _spot(w.gen, e[1], e[2])
 			var high: bool = e[2] in ["penhasco", "lago", "vulcao"] or str(e[2]).begins_with("@")
@@ -94,7 +99,7 @@ func _ready() -> void:
 			yaw = atan2(d.x, d.y)
 		else:
 			t = Vector2(v[1], v[2])
-		if a.size() > 2:
+		if a.size() > 2 and a[2] == "tema":
 			var ty := maxf(w.gen.height_at(t.x, t.y), 0.0) + 4.0
 			for n in 12:
 				var yw := yaw + TAU * n / 12.0
