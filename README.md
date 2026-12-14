@@ -885,3 +885,9 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 
 ## v9.0: cânions da Valguero
 - `rough.py`: blocos de pedra em degraus (6/12/18 m) no sudoeste, mata em cima. Ainda saem pontudos e com neblina; a foto do ARK tem topos mais retos.
+
+## v6.1 (C, celular): Ragnarok com lagos, cachoeiras e rios de lava
+- Lagos: lago da neve (lat 31 lon 78) e lago do meio do deserto (lat 52 lon 50) em `make_map.py`.
+- `ValgueroScenery`: 6 cachoeiras nas selvas da Ragnarok (WhiteDove Falls) e 5 rios de lava (fita laranja animada) saindo da cratera do vulcão.
+- Conferido: teste conta 6 cachoeiras e 5 rios de lava; lago visto em foto do jogo. Os rios de lava NÃO foram vistos em foto (o personagem morreu perto do vulcão).
+- Falta Ragnarok: ruínas nórdicas (só com foto confirmada), abismo do Wyvern, conferir no celular.

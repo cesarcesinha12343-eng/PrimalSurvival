@@ -219,7 +219,11 @@ def main(src, outdir):
             _desert = (ndi.gaussian_filter((cs == 4).astype(float), 16) > 0.33) & (_yy > 0.30 * _h) & ~ndi.binary_dilation(cs == 5, iterations=10)   # segue a borda marrom do desenho
             cs = np.where((cs == 6) & (_desert | ((_xx > 0.58 * _w) & (_yy > 0.30 * _h) & ~ndi.binary_dilation(cs == 5, iterations=10))), 4, cs).astype(np.uint8)
             _sn = ndi.binary_dilation(ndi.binary_closing(cs == 5, iterations=7), iterations=3) & (cs != 0) & (cs != 4) & (cs != 8)
-            cs = np.where(_sn, 5, cs).astype(np.uint8)    # a massa branca do norte-centro do desenho   # o marrom escuro do desenho no deserto é sombra, não rocha
+            cs = np.where(_sn, 5, cs).astype(np.uint8)
+            for _lt, _ln, _rc in ((31, 78, 24), (52, 50, 22)):      # lago da neve (lat 31) e lago do meio do deserto
+                _cy, _cx = (_lt - 8) / 84.0 * _h, (_ln - 10) / 82.0 * _w
+                cs = np.where((np.hypot(_xx - _cx, _yy - _cy) < _rc) & (cs != 0), 0, cs).astype(np.uint8)
+            #    # a massa branca do norte-centro do desenho   # o marrom escuro do desenho no deserto é sombra, não rocha
         if name == "The Island":
             Hh, Ww = cs.shape
             win = np.zeros(cs.shape, bool)

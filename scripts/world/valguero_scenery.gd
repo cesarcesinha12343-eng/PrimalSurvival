@@ -39,6 +39,8 @@ func setup(g: WorldGen) -> void:
 	_water_mat.shader = sh
 	_build_waterfalls()
 	_build_island_falls()
+	_build_ragnarok_falls()
+	_build_lava_rivers()
 	_build_fjordur_falls()
 	_build_towers()
 	_build_ruins()
@@ -79,6 +81,120 @@ func _build_waterfalls() -> void:
 			_make_waterfall(c[1], c[2])
 
 ## The Island: até 8 cachoeiras nas encostas das montanhas e do morro da Redwood (mesma água da Valguero).
+var ragnarok_falls := 0
+var lava_streams := 0
+var _lava_mat: ShaderMaterial
+
+## Lava correndo da cratera (Ragnarok): fita laranja que brilha e se move devagar.
+const LAVA_SHADER := """
+shader_type spatial;
+render_mode unshaded, cull_disabled;
+void fragment() {
+	float f = sin(UV.y * 2.5 - TIME * 0.8 + sin(UV.x * 6.0) * 1.2) * 0.5 + 0.5;
+	vec3 col = mix(vec3(0.9, 0.18, 0.02), vec3(1.0, 0.78, 0.15), f);
+	float edge = smoothstep(0.0, 0.2, UV.x) * smoothstep(1.0, 0.8, UV.x);
+	ALBEDO = col;
+	ALPHA = 0.95 * edge;
+}
+"""
+
+## Ragnarok: cachoeiras nas selvas (WhiteDove Falls) e rios de lava saindo do vulcão.
+func _build_ragnarok_falls() -> void:
+	var cands: Array = []
+	var x := 1760.0
+	while x < 2740.0:
+		var z := 1520.0
+		while z < 2520.0:
+			var h := gen.height_at(x, z)
+			var bm := gen.biome_at(x, z)
+			if h > 8.0 and h < 34.0 and (bm == WorldGen.Biome.FOREST or bm == WorldGen.Biome.MEADOW or bm == WorldGen.Biome.ROCK or bm == WorldGen.Biome.REDWOOD):
+				var g := _grad(x, z)
+				if g.length() > 0.5:
+					var d := -g.normalized()
+					if h - gen.height_at(x + d.x * 14.0, z + d.y * 14.0) > 5.5:
+						cands.append([Util.hash2(int(x), int(z), 12), Vector3(x, h, z), d])
+			z += 12.0
+		x += 12.0
+	cands.sort_custom(func(a, b): return a[0] < b[0])
+	for c in cands:
+		if ragnarok_falls >= 6:
+			break
+		if _far_enough(waterfalls, c[1], 110.0):
+			var n := get_child_count()
+			_make_waterfall(c[1], c[2])
+			if get_child_count() > n:
+				ragnarok_falls += 1
+				waterfalls.append(c[1])
+				waterfall_dirs.append(c[2])
+
+func _build_lava_rivers() -> void:
+	var sx := 0.0
+	var sz := 0.0
+	var cnt := 0
+	var x := 1760.0
+	while x < 2740.0:
+		var z := 1520.0
+		while z < 2520.0:
+			if gen.biome_at(x, z) == WorldGen.Biome.LAVA:
+				sx += x
+				sz += z
+				cnt += 1
+			z += 8.0
+		x += 8.0
+	if cnt < 4:
+		return
+	var ctr := Vector2(sx / float(cnt), sz / float(cnt))
+	var sh := Shader.new()
+	sh.code = LAVA_SHADER
+	_lava_mat = ShaderMaterial.new()
+	_lava_mat.shader = sh
+	for k in 5:
+		var a := TAU * float(k) / 5.0 + 0.5
+		var p := ctr + Vector2(cos(a), sin(a)) * 46.0
+		var pts: PackedVector3Array = []
+		for st in 46:
+			var hh := gen.height_at(p.x, p.y)
+			pts.append(Vector3(p.x, hh + 0.25, p.y))
+			if hh < 1.5:
+				break
+			var g := _grad(p.x, p.y)
+			if g.length() < 0.04:
+				break
+			p += -g.normalized() * 3.0
+		if pts.size() >= 8:
+			_make_lava(pts)
+			lava_streams += 1
+
+func _make_lava(pts: PackedVector3Array) -> void:
+	var verts := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var idx := PackedInt32Array()
+	for k in pts.size():
+		var dir := pts[mini(k + 1, pts.size() - 1)] - pts[maxi(k - 1, 0)]
+		dir.y = 0.0
+		var side := Vector3(-dir.z, 0.0, dir.x).normalized()
+		var w := 1.6 + 0.9 * float(k) / float(pts.size())
+		verts.append(pts[k] - side * w)
+		verts.append(pts[k] + side * w)
+		uvs.append(Vector2(0.0, float(k) * 0.6))
+		uvs.append(Vector2(1.0, float(k) * 0.6))
+		if k > 0:
+			var b := (k - 1) * 2
+			idx.append_array([b, b + 1, b + 2, b + 1, b + 3, b + 2])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = verts
+	arr[Mesh.ARRAY_TEX_UV] = uvs
+	arr[Mesh.ARRAY_INDEX] = idx
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var mi := MeshInstance3D.new()
+	mi.mesh = m
+	mi.material_override = _lava_mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 600.0
+	add_child(mi)
+
 var island_falls := 0
 func _build_island_falls() -> void:
 	var cands: Array = []
