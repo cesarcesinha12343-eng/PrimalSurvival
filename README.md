@@ -27,11 +27,11 @@
 | 22 | B | Mãos e braços de VERDADE em 1ª pessoa (do mesmo modelo do personagem) | 75% | v2.5: braços, mangas e mãos de verdade em 1ª pessoa (mesmo corpo do personagem), dedos fecham no cabo (`GlbHuman.build_fp`). Falta afinar o encaixe de cada ferramenta |
 | 23 | B | Ferramentas na mão do jeito certo (lâmina para frente, arco na esquerda) | 75% | v2.4: ferramenta presa no osso da mão (`GlbHuman.hold`, poses em `HAND_POSE`); falta conferir cada ferramenta no jogo |
 | 24 | C | Ilha com as 4 regiões (Island, Fjordur, Valguero, Ragnarok) como na ref_08 | 75% | v4.0: 4 ilhas + ilha central no mundo (`tools/map_ref/make_map.py`); falta mais detalhe nas 3 ilhas de fora |
-| 25 | C | Cachoeiras grandes com lago | 0% |  |
-| 26 | C | Floresta de sequoias vermelhas e bosque de árvores rosa | 0% |  |
-| 27 | C | Vulcão com lava e desfiladeiros de basalto | 50% | v4.7: vulcão do leste com cratera e lava; faltam desfiladeiros de basalto e rio de lava |
-| 28 | C | Planalto de rochas claras com cascatas e lago turquesa | 0% |  |
-| 29 | C | Deserto de pedra laranja | 0% |  |
+| 25 | C | Cachoeiras grandes com lago | 80% | v5.8-6.1: cachoeiras animadas com lagoa nas 4 ilhas (Valguero 12, The Island, Ragnarok 6). Falta: cachoeira gigante com lago grande como a foto 2 |
+| 26 | C | Floresta de sequoias vermelhas e bosque de árvores rosa | 85% | v5.2/6.4: sequoias gigantes na Redwood da The Island (marrom, no centro) e cerejeiras rosa em manchas. Falta: conferir no celular |
+| 27 | C | Vulcão com lava e desfiladeiros de basalto | 80% | v4.7/6.2/6.1: vulcão da The Island e Mount Gunners da Ragnarok com cone, cratera, lava e rios de lava, sem neve. Faltam desfiladeiros de basalto |
+| 28 | C | Planalto de rochas claras com cascatas e lago turquesa | 70% | v5.3/5.4: Valguero com mesas calcárias em degraus, cachoeiras e lagoa turquesa. Falta água de verdade nas lagoas |
+| 29 | C | Deserto de pedra laranja | 75% | v6.0/6.3: deserto laranja da Ragnarok com dunas, mesas e abismo do Wyvern (a confirmar). Falta pedra laranja esculpida |
 | 30 | C | Neve e gelo com cristais e costelas gigantes | 0% |  |
 | 31 | C | Castelos, pontes, torres de pedra e ruínas (castelo/ponte = Fjordur; torres e ruínas da Valguero feitas em v5.4, a conferir com o dono) | 10% |  |
 | 32 | C | Aldeia de casas de madeira, costas e praias (aldeia = Fjordur, não The Island) | 0% |  |
