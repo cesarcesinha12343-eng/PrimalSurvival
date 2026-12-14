@@ -41,7 +41,7 @@ func _ready() -> void:
 	_check(w.caves.inside == -1 and w.player.global_position.y > -50.0, "saiu pela escada (y=%.1f)" % w.player.global_position.y)
 	var sc: ValgueroScenery = w.valguero_scenery
 	print("  valguero: cachoeiras=", sc.waterfalls.size(), " torres=", sc.towers.size(), " ruinas=", sc.ruins.size(), " cachoeiras The Island=", sc.island_waterfalls.size())
-	print("  ragnarok: cachoeiras=", sc.ragnarok_falls, " rios de lava=", sc.lava_streams)
+	print("  ragnarok: cachoeiras=", sc.ragnarok_falls, " rios de lava=", sc.lava_streams, " ruinas=", sc.ragnarok_ruins.size())
 	_check(sc.ragnarok_falls >= 2 and sc.lava_streams >= 3, "Ragnarok tem cachoeiras e rios de lava")
 	for tp in sc.towers:
 		print("  torre em ", tp, " bioma=", w.gen.biome_at(tp.x, tp.z), " inclinacao=", w.gen.slope_at(tp.x, tp.z))

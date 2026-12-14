@@ -899,3 +899,8 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 ## v9.1: The Island e desempenho
 - Vulcão escuro com cratera e rios de lava; picos da The Island mais altos; paredões com textura em pé e camadas; pedras e pinheiros na beira d’água; neblina menor; cânion da Valguero em blocos largos com pouca árvore.
 - Pinheiros/sequoias mais leves: medido no Médio, 317k->205k e 454k->176k triângulos em dois pontos. FPS no celular NÃO testado.
+
+
+## v6.3 (C, celular): abismo do Wyvern e ruínas na Ragnarok (TESTE, a confirmar)
+- O dono disse "acho que sim" para as fotos 111/98/105 (ruínas) e 43/90/74 (abismo): feito como teste, fácil de tirar. Foto 53 é da Fjordur.
+- Abismo: vala torta de ~48 m de largura e até 24 m de fundo no deserto (`make_map.py`). Ruínas: 5 portais de pedra (`_build_ragnarok_ruins`).

@@ -87,6 +87,20 @@ def build_island(cls, rng, name_hint=""):
         stp = 10.0
         qq = np.floor(raw / stp)
         h += (qq + smoothstep(0.80, 1.0, raw / stp - qq)) * stp * land
+    trench_zone = np.zeros(cls.shape, bool)
+    if name_hint == "Ragnarok":
+        # abismo do Wyvern (Dragonmalte Trench, fotos 43/90/74 a confirmar): vala funda e torta no deserto
+        Hh_, Ww_ = cls.shape
+        tt = np.linspace(0.0, 1.0, 400)
+        px_ = (0.42 + 0.46 * tt) * Ww_
+        py_ = (0.60 + 0.28 * tt + 0.035 * np.sin(tt * 11.0) + 0.02 * np.sin(tt * 27.0)) * Hh_
+        pm = np.zeros(cls.shape, bool)
+        pm[np.clip(py_.astype(int), 0, Hh_ - 1), np.clip(px_.astype(int), 0, Ww_ - 1)] = True
+        dtr = ndi.distance_transform_edt(~pm) * CELL
+        prof = 1.0 - smoothstep(13.0, 24.0, dtr)
+        in_des = (cls == 4) & land
+        trench_zone = in_des & (prof > 0.05)
+        h = np.where(in_des & (prof > 0.0), np.maximum(h - 24.0 * prof, 2.5 + 0.0 * h), h)
     # vulcões: manchas grandes de vulcânico/lava
     volc = []
     lab, n = ndi.label((cls == 9) | (cls == 10))
@@ -166,6 +180,8 @@ def build_island(cls, rng, name_hint=""):
     snow_h = 80 if rich else 50
     bio[land & (h > snow_h) & (bio != 9) & (bio != 10)] = 5
     bio[land & (h > 30) & (h <= snow_h) & ((bio == 2) | (bio == 7) | (bio == 4))] = 6
+    if name_hint == "Ragnarok":
+        bio[trench_zone & (h < 6.0)] = 6      # chão do abismo é rocha escura
     if name_hint == "Valguero":
         bio[mesa_top & (bio != 5)] = 7      # topo das mesas verde (campo)
     if rich:

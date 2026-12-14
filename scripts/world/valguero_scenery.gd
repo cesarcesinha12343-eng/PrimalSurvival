@@ -40,6 +40,7 @@ func setup(g: WorldGen) -> void:
 	_build_waterfalls()
 	_build_island_falls()
 	_build_ragnarok_falls()
+	_build_ragnarok_ruins()
 	_build_lava_rivers()
 	_build_fjordur_falls()
 	_build_towers()
@@ -127,6 +128,16 @@ func _build_ragnarok_falls() -> void:
 				ragnarok_falls += 1
 				waterfalls.append(c[1])
 				waterfall_dirs.append(c[2])
+
+## Ruínas nórdicas da Ragnarok (fotos 111/98/105 a confirmar com o dono): portais de pedra com paredes caídas, fora do deserto liso.
+var ragnarok_ruins: Array = []
+func _build_ragnarok_ruins() -> void:
+	var need := func(x: float, z: float, h: float) -> bool:
+		var bm := gen.biome_at(x, z)
+		return h < 22.0 and (bm == WorldGen.Biome.FOREST or bm == WorldGen.Biome.MEADOW or bm == WorldGen.Biome.PLATEAU)
+	for p in _spots(5, 220.0, 91, need, 1760.0, 2740.0, 1520.0, 2520.0):
+		ragnarok_ruins.append(p)
+		_make_ruin(p, Util.hash2(int(p.x), int(p.z), 4) * TAU)
 
 func _build_lava_rivers() -> void:
 	var sx := 0.0
@@ -311,12 +322,12 @@ func _make_waterfall(top: Vector3, d: Vector2) -> void:
 	add_child(pm)
 
 # ------------------------------------------------------------------ torres e ruínas
-func _spots(count: int, spacing: float, seed_: int, need: Callable) -> Array:
+func _spots(count: int, spacing: float, seed_: int, need: Callable, rx0 := X0, rx1 := X1, rz0 := Z0, rz1 := Z1) -> Array:
 	var cands: Array = []
-	var x := X0 + 20.0
-	while x < X1 - 20.0:
-		var z := Z0 + 20.0
-		while z < Z1 - 20.0:
+	var x := rx0 + 20.0
+	while x < rx1 - 20.0:
+		var z := rz0 + 20.0
+		while z < rz1 - 20.0:
 			var h := gen.height_at(x, z)
 			if h > 1.5 and gen.slope_at(x, z) < 0.18 and need.call(x, z, h):
 				cands.append([Util.hash2(int(x), int(z), seed_), Vector3(x, h, z)])
