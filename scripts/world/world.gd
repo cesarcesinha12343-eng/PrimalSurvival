@@ -232,7 +232,10 @@ func _build_spawn_table() -> void:
 			continue
 		for z in Data.species[sid].zones:
 			if _spawn_table.has(z[0]):
-				_spawn_table[z[0]].append([sid, float(z[1])])
+				var wz := float(z[1])
+				if z[0] == "SEQUOIA" and str(Data.species[sid].get("diet", "")) == "C" and int(Data.species[sid].get("power", 9)) <= 3:
+					wz *= 2.5   # a Redwood é perigosa: mais carnívoros pequenos e médios (raptors, carnotauro...)
+				_spawn_table[z[0]].append([sid, wz])
 
 func _pick_species(zone: String) -> String:
 	var lst: Array = _spawn_table.get(zone, [])

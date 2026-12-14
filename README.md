@@ -904,3 +904,9 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 ## v6.3 (C, celular): abismo do Wyvern e ruínas na Ragnarok (TESTE, a confirmar)
 - O dono disse "acho que sim" para as fotos 111/98/105 (ruínas) e 43/90/74 (abismo): feito como teste, fácil de tirar. Foto 53 é da Fjordur.
 - Abismo: vala torta de ~48 m de largura e até 24 m de fundo no deserto (`make_map.py`). Ruínas: 5 portais de pedra (`_build_ragnarok_ruins`).
+
+## v6.4 (C, celular): Redwood da The Island separada, no centro, marrom e perigosa
+- Redwood = oval inteiro no CENTRO (lat 38-58, lon 23-53) com borda irregular; chão marrom morto (cor do bioma 8), sequoias gigantes, muita vegetação baixa (arbustos e samambaias), montanha com caverna dentro.
+- Mata escura em volta (anel, bioma 3 só aqui): árvores altas e pinheiros bem juntos; zona SEQUOIA para os bichos.
+- Mais perigo: na zona SEQUOIA os carnívoros pequenos/médios (raptor, carnotauro...) têm 2,5x de chance (`_build_spawn_table`).
+- Otimizado: The Island 4.400 objetos (limite do teste de carga), mundo abre em ~2,6 s.

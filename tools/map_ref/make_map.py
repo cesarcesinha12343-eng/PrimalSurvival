@@ -21,7 +21,7 @@ ISLANDS = [
     ("Valguero", "valguero", (), (170, 1560)),
     ("Ragnarok", "parch", (), (1750, 1500)),
 ]
-REL = np.array([0, 1.5, 9, 3.5, 20, 52, 34, 7, 13, 70, 76], float)   # relevo alvo por bioma
+REL = np.array([0, 1.5, 9, 9, 20, 52, 34, 7, 13, 70, 76], float)   # relevo alvo por bioma
 
 def smoothstep(a, b, x):
     t = np.clip((x - a) / (b - a), 0, 1)
@@ -242,11 +242,19 @@ def main(src, outdir):
             #    # a massa branca do norte-centro do desenho   # o marrom escuro do desenho no deserto é sombra, não rocha
         if name == "The Island":
             Hh, Ww = cs.shape
-            win = np.zeros(cs.shape, bool)
-            win[int(0.36 * Hh):int(0.64 * Hh), int(0.20 * Ww):int(0.58 * Ww)] = True      # lat 36-64, lon 20-58: a bacia do meio
-            basin = ndi.binary_closing((cs == 4) & win, iterations=6)                    # junta os pedaços marrons da bacia
-            ring = (ndi.distance_transform_edt(~basin) < max(6, int(0.045 * cs.shape[1]))) & ((cs == 2) | (cs == 7) | (cs == 4))
-            cs = np.where(ring, 8, cs).astype(np.uint8)    # a bacia marrom do MEIO da ilha e a mata ao redor = Redwood
+            yy_, xx_ = np.mgrid[0:Hh, 0:Ww]
+            # Redwood = oval inteira no CENTRO (lat 38-58, lon 23-53 do ARK), inclinada como a bacia do desenho
+            ex, ey = (38 - 10) / 82.0 * Ww, (49 - 8) / 84.0 * Hh
+            ca, sa = np.cos(np.deg2rad(-22)), np.sin(np.deg2rad(-22))
+            u = (xx_ - ex) * ca + (yy_ - ey) * sa
+            w_ = -(xx_ - ex) * sa + (yy_ - ey) * ca
+            _nz = fbm(cs.shape, rng, (46, 18), (1.0, 0.5))
+            _nz = _nz / (np.abs(_nz).max() + 1e-6)
+            oval = ((u / (15.5 / 82.0 * Ww)) ** 2 + (w_ / (10.5 / 84.0 * Hh)) ** 2 + 0.32 * _nz) < 1.0     # borda irregular, não oval perfeito
+            basin = oval & ((cs == 2) | (cs == 4) | (cs == 7))
+            ring = (ndi.distance_transform_edt(~oval) < max(8, int(0.05 * Ww))) & ~oval & ((cs == 2) | (cs == 7) | (cs == 4))
+            cs = np.where(basin, 8, cs).astype(np.uint8)       # chão marrom morto da Redwood (montanhas e água dentro dela ficam)
+            cs = np.where(ring, 3, cs).astype(np.uint8)        # mata escura em volta (bioma 3, só aqui)
         h, bio, volc, din, dout, m8 = build_island(cs, rng, name)
         cx0, cz0 = int(wx / CELL), int(wz / CELL)
         sl = (slice(cz0, cz0 + nh), slice(cx0, cx0 + nw))
@@ -292,7 +300,7 @@ def main(src, outdir):
     Z[land & ((B == 6) | (B == 4)) & (H > 12)] = 5
     Z[land & (B == 4) & (H <= 12)] = 2
     Z[land & M8] = 3
-    Z[land & (B == 3)] = 4
+    Z[land & (B == 3)] = 3      # mata escura em volta da Redwood = zona SEQUOIA
     Z[land & (H > 40) & (B != 5) & (B != 9) & (B != 10)] = 8
     Z[land & (B == 5)] = 6
     Z[land & ((B == 9) | (B == 10))] = 9
