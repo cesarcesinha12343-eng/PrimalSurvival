@@ -129,7 +129,7 @@ func setup(w: World, p_cid: int, p_sid: String, p_level: int, pos: Vector3, rng:
 		visual.scale = Vector3.ONE * float(def.get("scale", 1.0))
 	add_child(visual)
 	# bicho escondido pela neblina não é desenhado (cada modelo tem ~20 mil triângulos)
-	var far_end := maxf(float(GameSession.settings.view_dist), 60.0) * 1.05 + float(def.length)
+	var far_end := clampf(float(GameSession.settings.view_dist), 60.0, 110.0) + float(def.length)
 	for gm in visual.find_children("*", "GeometryInstance3D", true, false):
 		if gm.visibility_range_end <= 0.0:
 			gm.visibility_range_end = far_end

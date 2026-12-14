@@ -17,7 +17,7 @@ signal talk_request(bot_id: int)
 signal npc_speech(bot_id: int, who: String, text: String)
 
 const DAY_SECONDS := 1200.0
-const ZONE_CAP := {"LITORAL": 44, "CAMPO": 60, "SEQUOIA": 40, "PANTANO": 32, "MONTANHA": 32, "NEVE": 36, "CAVERNA": 10, "PICOS": 10, "VULCAO": 20, "CAVERNA_TEK": 6}
+const ZONE_CAP := {"LITORAL": 44, "CAMPO": 60, "SEQUOIA": 24, "PANTANO": 32, "MONTANHA": 32, "NEVE": 36, "CAVERNA": 10, "PICOS": 10, "VULCAO": 20, "CAVERNA_TEK": 6}
 var gen: WorldGen
 var terrain: Terrain
 var field: ResourceField
