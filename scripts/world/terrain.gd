@@ -374,6 +374,9 @@ static func _vcol(gen: WorldGen, gi: int, gj: int, h: float, nrm: Vector3) -> Co
 			snow = 0.0   # mesas do cânion da Valguero são altas mas não têm neve
 		if gen.bio[gj * N + gi] == WorldGen.Biome.PLATEAU and gi >= N / 2 and gj >= N / 2:
 			snow = 0.0   # mesas do deserto da Ragnarok também
+		var vb: int = gen.bio[gj * N + gi]
+		if vb == WorldGen.Biome.VOLCANIC or vb == WorldGen.Biome.LAVA:
+			snow = 0.0   # vulcão não tem neve por altura
 		if snow > 0.0:
 			c = c.lerp(Color(0.82, 0.86, 0.93), snow * (1.0 - steep * 0.55))
 	return Color(minf(c.r * 1.06, 1.0), minf(c.g * 1.06, 1.0), minf(c.b * 1.06, 1.0), 1.0)

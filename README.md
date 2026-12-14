@@ -891,3 +891,8 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - `ValgueroScenery`: 6 cachoeiras nas selvas da Ragnarok (WhiteDove Falls) e 5 rios de lava (fita laranja animada) saindo da cratera do vulcão.
 - Conferido: teste conta 6 cachoeiras e 5 rios de lava; lago visto em foto do jogo. Os rios de lava NÃO foram vistos em foto (o personagem morreu perto do vulcão).
 - Falta Ragnarok: ruínas nórdicas (só com foto confirmada), abismo do Wyvern, conferir no celular.
+
+## v6.2 (C, celular): vulcões sem neve, lava conferida em foto
+- Corrigido: as encostas dos vulcões (The Island e Ragnarok) ficavam brancas pela regra de neve por altura. Agora vulcânico/lava não tem neve.
+- Rios de lava da Ragnarok conferidos em foto do jogo (fitas laranja descendo do cone).
+- `tools/shot_game.gd`: `SEGURO=1` remove os bichos e dá vida alta na foto; modo `lava N`.

@@ -83,6 +83,7 @@ func _build_waterfalls() -> void:
 ## The Island: até 8 cachoeiras nas encostas das montanhas e do morro da Redwood (mesma água da Valguero).
 var ragnarok_falls := 0
 var lava_streams := 0
+var lava_paths: Array = []   # caminho (pontos) de cada rio de lava
 var _lava_mat: ShaderMaterial
 
 ## Lava correndo da cratera (Ragnarok): fita laranja que brilha e se move devagar.
@@ -163,6 +164,7 @@ func _build_lava_rivers() -> void:
 			p += -g.normalized() * 3.0
 		if pts.size() >= 8:
 			_make_lava(pts)
+			lava_paths.append(pts)
 			lava_streams += 1
 
 func _make_lava(pts: PackedVector3Array) -> void:

@@ -18,7 +18,7 @@ func _ready() -> void:
 		await get_tree().process_frame
 		guard += 1
 	var w: World = main.world
-	if args.size() > 6 and args[4] != "boca" and args[4] != "caverna" and args[4] != "cachoeira" and args[4] != "cachoeiraI" and args[4] != "torre" and args[4] != "ruina":
+	if args.size() > 6 and args[4] != "boca" and args[4] != "caverna" and args[4] != "cachoeira" and args[4] != "cachoeiraI" and args[4] != "lava" and args[4] != "torre" and args[4] != "ruina":
 		var tx := float(args[5])
 		var tz := float(args[6])
 		w.player.global_position = Vector3(tx, w.gen.height_at(tx, tz) + 2.0, tz)
@@ -50,6 +50,14 @@ func _ready() -> void:
 					w.player.global_position = Vector3(cx, w.gen.height_at(cx, cz) + 2.5, cz)
 					w.player.set("yaw", atan2(cx - tp.x, cz - tp.z))
 					break
+	if args.size() > 4 and args[4] == "lava" and w.valguero_scenery.lava_paths.size() > 0:
+		var lp: PackedVector3Array = w.valguero_scenery.lava_paths[int(args[5]) if args.size() > 5 else 0]
+		var mid: Vector3 = lp[mini(12, lp.size() - 1)]
+		var nxt: Vector3 = lp[mini(13, lp.size() - 1)]
+		var fl := Vector2(nxt.x - mid.x, nxt.z - mid.z).normalized()
+		var cam := Vector2(mid.x, mid.z) + Vector2(-fl.y, fl.x) * 18.0
+		w.player.global_position = Vector3(cam.x, w.gen.height_at(cam.x, cam.y) + 4.0, cam.y)
+		w.player.set("yaw", atan2(cam.x - mid.x, cam.y - mid.z))
 	if args.size() > 4 and args[4] == "boca" and w.caves.rooms.size() > 0:
 		var ce: Vector3 = w.caves.rooms[int(args[5]) if args.size() > 5 else 0].ent
 		w.player.global_position = Vector3(ce.x, ce.y + 3.0, ce.z + 17.0)
@@ -61,6 +69,12 @@ func _ready() -> void:
 		pass
 	for i in 160:
 		await get_tree().process_frame
+		if OS.get_environment("SEGURO") == "1":   # sem bichos nem dano: para fotografar perto de perigo
+			for n in w.get_children():
+				var sc_ = n.get_script()
+				if sc_ != null and str(sc_.resource_path).ends_with("creature.gd"):
+					n.queue_free()
+			w.player.set("health", 9999.0)
 	if args.size() > 4 and args[4] == "mapa":
 		main.hud.open("map")
 		print("MAPDBG tex=", main.hud.map_tex, " locked=", main.hud.locked_tex, " size=", main.hud._full_map.size, " vis=", main.hud._full_map.is_visible_in_tree())
