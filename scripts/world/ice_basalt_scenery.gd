@@ -35,7 +35,7 @@ func _build_ice(isl: String) -> void:
 		while z < bx[3] - 10.0:
 			if gen.biome_at(x, z) == WorldGen.Biome.SNOW:
 				var h := gen.height_at(x, z)
-				if h > 4.0 and h < 90.0 and _grad(x, z) < 0.3:
+				if h > 4.0 and h < 90.0 and _grad(x, z) < 0.45:   # relevo agora é imperfeito
 					cands.append([Util.hash2(int(x), int(z), 61), Vector3(x, h, z)])
 			z += 16.0
 		x += 16.0
@@ -46,7 +46,7 @@ func _build_ice(isl: String) -> void:
 	for c in cands:
 		if nc >= 7 and nr >= 3:
 			break
-		if not _far(placed, c[1], 130.0):
+		if not _far(placed, c[1], 110.0):
 			continue
 		placed.append(c[1])
 		if nr < 3 and (nc >= 7 or placed.size() % 3 == 0):
