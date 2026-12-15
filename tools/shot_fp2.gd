@@ -31,6 +31,16 @@ func _ready() -> void:
 				break
 		for i in 15:
 			await get_tree().process_frame
+	if OS.get_environment("DEMO_STATS") != "":
+		w.pd.hp = w.pd.max_hp() * 0.45
+		w.pd.stam = w.pd.max_stam() * 0.8
+		w.pd.food = w.pd.max_food() * 0.3
+		w.pd.water = w.pd.max_water() * 0.65
+		w.pd.inv.add("madeira", 60)
+		w.pd.inv.add("pedra", 40)
+		w.stats_changed.emit()
+		for i in 10:
+			await get_tree().process_frame
 	var img := get_viewport().get_texture().get_image()
 	img.save_png(OS.get_environment("SHOT") if OS.get_environment("SHOT") != "" else "/tmp/fp_rest.png")
 	print("fp node: ", w.player.fp, " visible=", w.player.fp.visible if w.player.fp else "x", " rig=", w.player.fp_rig, " armR=", w.player.fp_arms["armR"])
