@@ -382,6 +382,13 @@ static func _vcol(gen: WorldGen, gi: int, gj: int, h: float, nrm: Vector3) -> Co
 		var bb: int = gen.bio[gj * N + gi]
 		if bb == WorldGen.Biome.VOLCANIC or bb == WorldGen.Biome.LAVA:
 			snow = 0.0   # vulcão é rocha escura, sem neve
+		if bb == WorldGen.Biome.REDWOOD:   # folhas secas e terra no chão da Redwood
+			snow = 0.0
+			var fs := Util.hash2(gi / 2, gj / 2, 31)
+			if fs > 0.62:
+				c = c.lerp(Color(0.62, 0.4, 0.16), 0.55)
+			elif fs < 0.22:
+				c = c.darkened(0.28)
 		if bb == WorldGen.Biome.LAVA:
 			c = Color(1.0, 0.36, 0.04)
 		if snow > 0.0:

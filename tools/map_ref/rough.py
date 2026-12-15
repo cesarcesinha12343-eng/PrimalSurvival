@@ -93,6 +93,53 @@ B[land & (cone < vr * 3.0) & (H2 > 9.0)] = 9          # encosta vulcânica escur
 B[land & (cone < vr * 0.3)] = 10                       # lago de lava na cratera
 B[lava & land] = 10
 raw[8 + 2 * n + 2 * (N + 1) ** 2: 8 + 3 * n + 2 * (N + 1) ** 2] = B.tobytes()
+# Todas as partes MARROM escuro dos mapas viram Redwood (pedido do dono). Deserto/laranja continuam como eram.
+meta = json.load(open(out + "/meta.json"))
+B = np.frombuffer(raw, np.uint8, n, 8 + 2 * n + 2 * (N + 1) ** 2).reshape(N, N).copy()
+Z = np.frombuffer(raw, np.uint8, n, 8 + 3 * n + 2 * (N + 1) ** 2).reshape(N, N).copy()
+ty, tx = np.mgrid[0:N, 0:N]
+wx_, wz_ = tx * CELL + noise(6) * 9.0, ty * CELL + noise(6) * 9.0
+livre = land & (din > 8) & (B != 0) & (B != 5) & (B != 9) & (B != 10)
+def oval(x, z, ax, az):
+    return ((wx_ - x) / ax) ** 2 + ((wz_ - z) / az) ** 2 < 1.0
+nova = np.zeros((N, N), bool)
+g = meta["geo"]["Ragnarok"]
+for lon, lat, a, b in [(19, 21, 7, 7), (37, 21, 9, 8), (47, 33, 7, 6), (57, 18, 6, 6), (80, 39, 8, 5)]:
+    nova |= oval(g[0] + lon * g[1], g[2] + lat * g[3], a * g[1], b * g[3])
+for x, z, a, b in [(320, 1895, 130, 90), (955, 2215, 75, 55)]:      # Valguero: manchas marrom-escuras
+    nova |= oval(x, z, a, b)
+nova &= livre
+B[nova] = 8
+Z[nova] = 3
+raw[8 + 2 * n + 2 * (N + 1) ** 2: 8 + 3 * n + 2 * (N + 1) ** 2] = B.tobytes()
+raw[8 + 3 * n + 2 * (N + 1) ** 2: 8 + 4 * n + 2 * (N + 1) ** 2] = Z.tobytes()
+ys, xs = np.where(nova)
+for k in rng.permutation(len(xs)):
+    px, pz = int(xs[k] * CELL), int(ys[k] * CELL)
+    if all(np.hypot(px - p[0], pz - p[1]) > 90 for p in meta["zones"]["SEQUOIA"]):
+        meta["zones"]["SEQUOIA"].append([px, pz, 50])
+    if len(meta["zones"]["SEQUOIA"]) >= 48:
+        break
+# paredão de pedra em volta da Redwood da The Island, com passagens
+miolo = (B == 8) & (tx < 700) & (ty < 600)
+miolo = ndi.binary_opening(miolo, iterations=2)
+if miolo.sum() > 500:
+    fora = ndi.distance_transform_edt(~miolo) * CELL
+    cy, cx = np.argwhere(miolo).mean(0)
+    ang = np.arctan2(ty - cy, tx - cx)
+    passagem = np.zeros((N, N), bool)
+    for a in (0.2, 1.75, 3.35, 4.85):
+        passagem |= np.abs(np.angle(np.exp(1j * (ang - a)))) < 0.2
+    anel = np.where(livre & (B != 8) & (fora > 4) & (fora < 30) & ~passagem,
+                    np.sin(np.clip((fora - 4) / 26.0, 0, 1) * np.pi) ** 0.6 * (9.0 + noise(4) * 2.0), 0).astype(np.float32)
+    anel *= np.clip((din - 8) / 12.0, 0, 1)
+    H2 = H2 + anel
+    q = np.pad(anel, 1, mode="edge")
+    VH2 = VH2 + (q[:-1, :-1] + q[:-1, 1:] + q[1:, :-1] + q[1:, 1:]) * 0.25
+    gy, gx = np.gradient(H2, CELL)
+    B[(anel > 1.0) & (np.hypot(gx, gy) > 0.55)] = 6
+    raw[8 + 2 * n + 2 * (N + 1) ** 2: 8 + 3 * n + 2 * (N + 1) ** 2] = B.tobytes()
+json.dump(meta, open(out + "/meta.json", "w"))
 raw[o:o + 2 * n] = np.clip(np.round(H2 * 2), -32768, 32767).astype("<i2").tobytes(); o += 2 * n
 raw[o:o + 2 * (N + 1) ** 2] = np.clip(np.round(VH2 * 20), -32768, 32767).astype("<i2").tobytes()
 open(out + "/island_base.raw", "wb").write(raw)

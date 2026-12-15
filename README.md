@@ -910,3 +910,6 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Mata escura em volta (anel, bioma 3 só aqui): árvores altas e pinheiros bem juntos; zona SEQUOIA para os bichos.
 - Mais perigo: na zona SEQUOIA os carnívoros pequenos/médios (raptor, carnotauro...) têm 2,5x de chance (`_build_spawn_table`).
 - Otimizado: The Island 4.400 objetos (limite do teste de carga), mundo abre em ~2,6 s.
+
+## v9.3: Redwood em todas as ilhas
+- Pedido do dono: manchas marrom-escuras dos mapas viram Redwood (Ragnarok norte, Valguero, Fjordur nordeste); deserto e laranja continuam. Chão com folhas secas, mais galhos, mato mais escuro, paredão na The Island.

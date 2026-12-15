@@ -296,10 +296,10 @@ static func mesh(model: String) -> Mesh:
 		var th2 := 28.0 if v4 == 0 else 24.0
 		tube(b, Vector3(0, -2.2, 0), Vector3(0, th2, 0), 2.2, 0.8, 8 if lod else 10, Color(0.36, 0.2, 0.13), Color(0.28, 0.16, 0.11))
 		var gc := Color(0.08, 0.25, 0.14)
-		var ls := 4 if lod else 6
+		var ls := 5 if lod else 8
 		for k in ls:
 			var t := float(k) / float(ls - 1)
-			boughs(b, Vector3(0, th2 * (0.5 + 0.52 * t) - 1.0, 0), 6.8 * (1.0 - t * 0.75), 3.4 - t, 5 if lod else 7, gc.darkened(0.25), gc.lightened(0.18), float(k) * 0.9)
+			boughs(b, Vector3(0, th2 * (0.34 + 0.68 * t) - 1.0, 0), 6.8 * (1.0 - t * 0.75), 3.4 - t, 5 if lod else 7, gc.darkened(0.25), gc.lightened(0.18), float(k) * 0.9)
 		for k in 3:
 			var a := TAU * float(k) / 3.0
 			tube(b, Vector3(0, th2 * 0.5, 0), Vector3(cos(a) * 3.0, th2 * 0.5 + 3.0, sin(a) * 3.0), 0.5, 0.2, 5, Color(0.42, 0.22, 0.14), Color(0.42, 0.22, 0.14), false)
@@ -375,7 +375,7 @@ static func mesh(model: String) -> Mesh:
 		var n := 7 if v7 == 0 else 9
 		for k in n:
 			var a := TAU * float(k) / float(n) + 0.3
-			blade(b, Vector3(0, 0.05, 0), Vector3(cos(a), 0.9, sin(a)), 2.6 + 0.4 * float(k % 3), 0.55, 1.5, Color(0.2, 0.5, 0.15), Color(0.5, 0.8, 0.25), 3)
+			blade(b, Vector3(0, 0.05, 0), Vector3(cos(a), 0.9, sin(a)), 2.6 + 0.4 * float(k % 3), 0.55, 1.5, Color(0.1, 0.27, 0.09), Color(0.27, 0.45, 0.13), 3)
 		m = _finish(b)
 	elif base == "stump":
 		tube(b, Vector3(0, -0.5, 0), Vector3(0, 0.9, 0), 0.7, 0.55, 7, bark2, bark)
