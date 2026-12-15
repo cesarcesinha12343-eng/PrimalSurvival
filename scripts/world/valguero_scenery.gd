@@ -14,6 +14,20 @@ var waterfall_dirs: Array = []   # direção morro abaixo de cada uma (x, z)
 var towers: Array = []
 var ruins: Array = []
 var _water_mat: ShaderMaterial
+var _pool_mat: ShaderMaterial
+var waterfall_bases: Array = []   # centro da lagoa de cada cachoeira
+
+const POOL_SHADER := """
+shader_type spatial;
+render_mode unshaded;
+void fragment() {
+	float d = length(UV - vec2(0.5)) * 2.0;
+	float r = sin(d * 26.0 - TIME * 3.0) * 0.5 + 0.5;
+	vec3 col = mix(vec3(0.08, 0.55, 0.68), vec3(0.5, 0.9, 0.96), r * 0.5 + (1.0 - d) * 0.3);
+	ALBEDO = col;
+	ALPHA = 0.9 * smoothstep(1.0, 0.85, d);
+}
+"""
 var island_dirs: Array = []
 var island_waterfalls: Array = []   # cachoeiras da The Island (fotos 2, 7, 21, 93, 126 do PDF)
 
@@ -37,6 +51,10 @@ func setup(g: WorldGen) -> void:
 	sh.code = WATER_SHADER
 	_water_mat = ShaderMaterial.new()
 	_water_mat.shader = sh
+	var psh := Shader.new()
+	psh.code = POOL_SHADER
+	_pool_mat = ShaderMaterial.new()
+	_pool_mat.shader = psh
 	_build_waterfalls()
 	_build_island_falls()
 	_build_ragnarok_falls()
@@ -313,13 +331,27 @@ func _make_waterfall(top: Vector3, d: Vector2) -> void:
 	# lagoa turquesa e névoa na base
 	var base := pts[pts.size() - 1]
 	var b2 := SmoothProps.B.new()
-	SmoothProps.cone(b2, Vector3(base.x, base.y + 0.05, base.z), 5.0, 0.05, 14, Color(0.1, 0.62, 0.72), Color(0.2, 0.78, 0.85))
+	waterfall_bases.append(base)
 	SmoothProps.blob(b2, Vector3(base.x, base.y + 0.5, base.z), Vector3(1.8, 0.7, 1.8), Color(0.95, 1, 1), Color(0.8, 0.94, 1.0), 8, 4, 0.2, 3)
 	var pm := MeshInstance3D.new()
 	pm.mesh = SmoothProps._finish(b2)
 	pm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	pm.visibility_range_end = 450.0
 	add_child(pm)
+	# lagoa com ondas que se espalham (água de verdade, leve)
+	var pool := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 5.5
+	cm.bottom_radius = 5.5
+	cm.height = 0.06
+	cm.radial_segments = 20
+	cm.rings = 1
+	pool.mesh = cm
+	pool.material_override = _pool_mat
+	pool.position = Vector3(base.x, base.y + 0.14, base.z)
+	pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	pool.visibility_range_end = 450.0
+	add_child(pool)
 
 # ------------------------------------------------------------------ torres e ruínas
 func _spots(count: int, spacing: float, seed_: int, need: Callable, rx0 := X0, rx1 := X1, rz0 := Z0, rz1 := Z1) -> Array:

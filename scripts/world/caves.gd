@@ -50,6 +50,43 @@ func setup(world: World, restored: bool) -> void:
 			var q2 := _land_near(s)
 			if q2.x >= 0.0:
 				secrets.append(q2)
+	_scenic_secrets(restored)
+
+## Lugares secretos novos, escondidos nos cenários: atrás/na lagoa das cachoeiras, entre cristais, dentro de costelas gigantes e no basalto dos vulcões.
+func _scenic_secrets(restored: bool) -> void:
+	var spots: Array = []
+	if w.valguero_scenery != null:
+		var wb: Array = w.valguero_scenery.waterfall_bases
+		for k in range(0, wb.size(), 3):
+			spots.append(Vector3(wb[k].x + 6.5, wb[k].y, wb[k].z + 2.0))
+	if w.ice_basalt != null:
+		for p in w.ice_basalt.crystals:
+			if spots.size() % 2 == 0:
+				spots.append(Vector3(p.x + 4.5, p.y, p.z))
+			else:
+				spots.append(Vector3(p.x - 4.5, p.y, p.z + 3.0))
+		for p in w.ice_basalt.ribs:
+			spots.append(Vector3(p.x, p.y, p.z))
+		for p in w.ice_basalt.basalt:
+			if spots.size() % 3 == 0:
+				spots.append(Vector3(p.x + 5.0, p.y, p.z + 5.0))
+	for sp in spots:
+		var h: float = w.gen.height_at(sp.x, sp.z)
+		if h < 1.2:
+			continue
+		var q := Vector3(sp.x, h, sp.z)
+		secrets.append(q)
+		if not restored:
+			w._make_container("crate", "Tesouro escondido", q, _secret_loot_rare(), -1.0)
+
+func _secret_loot_rare() -> Dictionary:
+	var loot := {"flecha_narc": 20, "bandagem": 8, "corda": 6, "narcobaga": 14, "cantil_agua": 3, "carne_seca": 8, "tocha": 2}
+	var rare := ["luneta", "sela_simples", "peito_couro", "cap_couro", "calca_couro", "bota_couro", "arco", "lanca"]
+	var a := w.rng.randi() % rare.size()
+	var b := (a + 1 + w.rng.randi() % (rare.size() - 1)) % rare.size()
+	loot[rare[a]] = 1
+	loot[rare[b]] = 1
+	return loot
 
 func _land_near(c: Vector2) -> Vector3:
 	for r in [0.0, 12.0, 24.0, 40.0, 60.0]:

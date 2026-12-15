@@ -46,6 +46,8 @@ func _ready() -> void:
 	var ib: IceBasaltScenery = w.ice_basalt
 	print("  gelo/basalto: cristais=", ib.crystals.size(), " costelas=", ib.ribs.size(), " basalto=", ib.basalt.size())
 	_check(ib.crystals.size() >= 6 and ib.ribs.size() >= 3 and ib.basalt.size() >= 10, "cristais, costelas de gelo e basalto de vulcão")
+	print("  segredos: ", w.caves.secrets.size())
+	_check(w.caves.secrets.size() >= 25, "mais lugares secretos (os 10 antigos + os dos cenários)")
 	for tp in sc.towers:
 		print("  torre em ", tp, " bioma=", w.gen.biome_at(tp.x, tp.z), " inclinacao=", w.gen.slope_at(tp.x, tp.z))
 	_check(sc.island_falls >= 3, "cachoeiras na The Island (%d)" % sc.island_falls)

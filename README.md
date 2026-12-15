@@ -36,7 +36,7 @@
 | 31 | C | Castelos, pontes, torres de pedra e ruínas (castelo/ponte = Fjordur; torres e ruínas da Valguero feitas em v5.4, a conferir com o dono) | 10% |  |
 | 32 | C | Aldeia de casas de madeira, costas e praias (aldeia = Fjordur, não The Island) | 0% |  |
 | 33 | C | Cavernas variadas (cristal, gelo, lava, bioluminescente, labirinto, ninho de wyvern, mina) | 25% |  |
-| 34 | C | Lugares secretos (mais e melhores que os 10 atuais) | 25% |  |
+| 34 | C | Lugares secretos (mais e melhores que os 10 atuais) | 70% | v6.6: 10 antigos + 18 escondidos nos cenários (lagoas das cachoeiras, cristais, costelas de gelo, basalto de vulcão), com tesouro raro. Faltam secretos dentro de cavernas |
 | 36 | D | Modo BATATA: leve (1 GB de RAM) e ainda bonito | 75% | v2.6: menu mostra Batata 🥔 (1ª opção) e a opção de qualidade tem 5 níveis; falta medir o consumo no celular — v3.3 a v3.6 (ver seções no fim) |
 | 41 | D | Corrigido e CONFIRMADO: ver através de pedras, folhas, arbustos e árvores | 50% |  |
 | 42 | E | Chat da Lúcia funcionando no celular (ver pensamentos, escrever, mensagens prontas) CONFIRMADO | 50% |  |
@@ -917,3 +917,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 ## v6.5 (C, celular): gelo e basalto
 - Novo `scripts/world/ice_basalt_scenery.gd` (`IceBasaltScenery`): 12 aglomerados de cristais e 4 costelas gigantes na neve, e 14 aglomerados de colunas de basalto em volta dos vulcões. Gerado do relevo, com corte de distância (520 m / 480 m). Conferido em fotos do jogo.
 - `tools/shot_game.gd`: modos `cristal N`, `costela N`, `basalto N`.
+
+## v6.6 (C, celular): lagoas com ondas e mais lugares secretos
+- Lagoa de cada cachoeira agora tem água com ondas que se espalham (shader leve, só cilindro de 20 lados).
+- `Caves._scenic_secrets`: 18 tesouros escondidos nos cenários (lagoas, cristais, costelas, basalto) com loot raro (2 itens raros). Total de lugares secretos: 28.
