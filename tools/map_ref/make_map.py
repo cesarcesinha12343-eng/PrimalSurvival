@@ -501,3 +501,4 @@ if __name__ == "__main__":
     import subprocess
     subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "fjordur.py"), sys.argv[2]], check=True)
     subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "rough.py"), sys.argv[2]], check=True)
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "paisagens.py"), sys.argv[2]], check=True)

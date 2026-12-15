@@ -446,9 +446,9 @@ func gen_resources() -> PackedFloat32Array:
 					elif r < 0.22: t = 1; v = int(r2 * 3.0)
 				Biome.REDWOOD:   # chão marrom morto: sequoias gigantes e muita vegetação baixa (esconde bichos)
 					if r < 0.2: t = 0; v = 9 + int(r2 * 2.0)
-					elif r < 0.56: t = 3; v = int(r2 * 2.0)
-					elif r < 0.7: t = 2; v = int(r2 * 4.0)
-					elif r < 0.74: t = 1; v = int(r2 * 3.0)
+					elif r < 0.40: t = 3; v = int(r2 * 2.0)
+					elif r < 0.47: t = 2; v = int(r2 * 4.0)
+					elif r < 0.51: t = 1; v = int(r2 * 3.0)
 				Biome.SWAMP:   # mata escura em volta da Redwood: árvores altas bem juntas
 					if r < 0.45: t = 0; v = 20 if r2 < 0.45 else 3 + (gi + gj) % 2
 					elif r < 0.6: t = 3; v = int(r2 * 2.0)

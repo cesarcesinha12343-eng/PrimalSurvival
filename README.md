@@ -921,3 +921,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 ## v6.6 (C, celular): lagoas com ondas e mais lugares secretos
 - Lagoa de cada cachoeira agora tem água com ondas que se espalham (shader leve, só cilindro de 20 lados).
 - `Caves._scenic_secrets`: 18 tesouros escondidos nos cenários (lagoas, cristais, costelas, basalto) com loot raro (2 itens raros). Total de lugares secretos: 28.
+
+## v9.4: paisagens das fotos e desempenho
+- `tools/map_ref/paisagens.py`: fiorde fundo na Fjordur, mesas e montanha no deserto da Ragnarok, rios de lava e encosta escura no vulcão da Ragnarok, ilhotas no lago da Valguero.
+- Redwood mais leve (menos galhos e mato): no ponto medido, Médio, 300k->202k triângulos. FPS no celular NÃO testado.
