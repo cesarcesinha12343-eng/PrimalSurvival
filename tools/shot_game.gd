@@ -18,7 +18,7 @@ func _ready() -> void:
 		await get_tree().process_frame
 		guard += 1
 	var w: World = main.world
-	if args.size() > 6 and args[4] != "boca" and args[4] != "caverna" and args[4] != "cachoeira" and args[4] != "cachoeiraI" and args[4] != "lava" and args[4] != "torre" and args[4] != "ruina":
+	if args.size() > 6 and args[4] != "boca" and args[4] != "caverna" and args[4] != "cachoeira" and args[4] != "cachoeiraI" and args[4] != "cristal" and args[4] != "costela" and args[4] != "basalto" and args[4] != "lava" and args[4] != "torre" and args[4] != "ruina":
 		var tx := float(args[5])
 		var tz := float(args[6])
 		w.player.global_position = Vector3(tx, w.gen.height_at(tx, tz) + 2.0, tz)
@@ -58,6 +58,22 @@ func _ready() -> void:
 		var cam := Vector2(mid.x, mid.z) + Vector2(-fl.y, fl.x) * 18.0
 		w.player.global_position = Vector3(cam.x, w.gen.height_at(cam.x, cam.y) + 4.0, cam.y)
 		w.player.set("yaw", atan2(cam.x - mid.x, cam.y - mid.z))
+	if args.size() > 4 and (args[4] == "cristal" or args[4] == "costela" or args[4] == "basalto"):
+		var ib: IceBasaltScenery = w.ice_basalt
+		var arr: Array = ib.crystals if args[4] == "cristal" else (ib.ribs if args[4] == "costela" else ib.basalt)
+		var ij := int(args[5]) if args.size() > 5 else 0
+		if arr.size() > ij:
+			var ip: Vector3 = arr[ij]
+			for k in 24:
+				var an := TAU * float(k) / 24.0
+				var cx := ip.x + cos(an) * 17.0
+				var cz := ip.z + sin(an) * 17.0
+				var cy := w.gen.height_at(cx, cz) + 3.0
+				var my := w.gen.height_at((cx + ip.x) * 0.5, (cz + ip.z) * 0.5)
+				if w.gen.height_at(cx, cz) > 2.0 and my < cy - 0.5 and absf(w.gen.height_at(cx, cz) - ip.y) < 6.0:
+					w.player.global_position = Vector3(cx, cy, cz)
+					w.player.set("yaw", atan2(cx - ip.x, cz - ip.z))
+					break
 	if args.size() > 4 and args[4] == "boca" and w.caves.rooms.size() > 0:
 		var ce: Vector3 = w.caves.rooms[int(args[5]) if args.size() > 5 else 0].ent
 		w.player.global_position = Vector3(ce.x, ce.y + 3.0, ce.z + 17.0)

@@ -43,6 +43,9 @@ func _ready() -> void:
 	print("  valguero: cachoeiras=", sc.waterfalls.size(), " torres=", sc.towers.size(), " ruinas=", sc.ruins.size(), " cachoeiras The Island=", sc.island_waterfalls.size())
 	print("  ragnarok: cachoeiras=", sc.ragnarok_falls, " rios de lava=", sc.lava_streams, " ruinas=", sc.ragnarok_ruins.size())
 	_check(sc.ragnarok_falls >= 2 and sc.lava_streams >= 3, "Ragnarok tem cachoeiras e rios de lava")
+	var ib: IceBasaltScenery = w.ice_basalt
+	print("  gelo/basalto: cristais=", ib.crystals.size(), " costelas=", ib.ribs.size(), " basalto=", ib.basalt.size())
+	_check(ib.crystals.size() >= 6 and ib.ribs.size() >= 3 and ib.basalt.size() >= 10, "cristais, costelas de gelo e basalto de vulcão")
 	for tp in sc.towers:
 		print("  torre em ", tp, " bioma=", w.gen.biome_at(tp.x, tp.z), " inclinacao=", w.gen.slope_at(tp.x, tp.z))
 	_check(sc.island_falls >= 3, "cachoeiras na The Island (%d)" % sc.island_falls)

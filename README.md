@@ -29,10 +29,10 @@
 | 24 | C | Ilha com as 4 regiões (Island, Fjordur, Valguero, Ragnarok) como na ref_08 | 75% | v4.0: 4 ilhas + ilha central no mundo (`tools/map_ref/make_map.py`); falta mais detalhe nas 3 ilhas de fora |
 | 25 | C | Cachoeiras grandes com lago | 80% | v5.8-6.1: cachoeiras animadas com lagoa nas 4 ilhas (Valguero 12, The Island, Ragnarok 6). Falta: cachoeira gigante com lago grande como a foto 2 |
 | 26 | C | Floresta de sequoias vermelhas e bosque de árvores rosa | 85% | v5.2/6.4: sequoias gigantes na Redwood da The Island (marrom, no centro) e cerejeiras rosa em manchas. Falta: conferir no celular |
-| 27 | C | Vulcão com lava e desfiladeiros de basalto | 80% | v4.7/6.2/6.1: vulcão da The Island e Mount Gunners da Ragnarok com cone, cratera, lava e rios de lava, sem neve. Faltam desfiladeiros de basalto |
+| 27 | C | Vulcão com lava e desfiladeiros de basalto | 90% | v6.5: colunas de basalto em volta da cratera dos vulcões (The Island e Ragnarok), lava, rios de lava, sem neve |
 | 28 | C | Planalto de rochas claras com cascatas e lago turquesa | 70% | v5.3/5.4: Valguero com mesas calcárias em degraus, cachoeiras e lagoa turquesa. Falta água de verdade nas lagoas |
 | 29 | C | Deserto de pedra laranja | 75% | v6.0/6.3: deserto laranja da Ragnarok com dunas, mesas e abismo do Wyvern (a confirmar). Falta pedra laranja esculpida |
-| 30 | C | Neve e gelo com cristais e costelas gigantes | 0% |  |
+| 30 | C | Neve e gelo com cristais e costelas gigantes | 60% | v6.5: aglomerados de cristais de gelo e costelas gigantes (esqueleto enterrado) na neve da The Island, Valguero e Ragnarok. Falta: cavernas de gelo com cristais por dentro |
 | 31 | C | Castelos, pontes, torres de pedra e ruínas (castelo/ponte = Fjordur; torres e ruínas da Valguero feitas em v5.4, a conferir com o dono) | 10% |  |
 | 32 | C | Aldeia de casas de madeira, costas e praias (aldeia = Fjordur, não The Island) | 0% |  |
 | 33 | C | Cavernas variadas (cristal, gelo, lava, bioluminescente, labirinto, ninho de wyvern, mina) | 25% |  |
@@ -913,3 +913,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 
 ## v9.3: Redwood em todas as ilhas
 - Pedido do dono: manchas marrom-escuras dos mapas viram Redwood (Ragnarok norte, Valguero, Fjordur nordeste); deserto e laranja continuam. Chão com folhas secas, mais galhos, mato mais escuro, paredão na The Island.
+
+## v6.5 (C, celular): gelo e basalto
+- Novo `scripts/world/ice_basalt_scenery.gd` (`IceBasaltScenery`): 12 aglomerados de cristais e 4 costelas gigantes na neve, e 14 aglomerados de colunas de basalto em volta dos vulcões. Gerado do relevo, com corte de distância (520 m / 480 m). Conferido em fotos do jogo.
+- `tools/shot_game.gd`: modos `cristal N`, `costela N`, `basalto N`.

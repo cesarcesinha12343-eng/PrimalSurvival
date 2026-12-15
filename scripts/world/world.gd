@@ -49,6 +49,7 @@ var build_why := ""
 var showcase := false
 var obelisk_pos := Vector3.ZERO
 var valguero_scenery: ValgueroScenery
+var ice_basalt: IceBasaltScenery
 var fjordur_scenery: Node3D
 var obelisks: Array = []   # [ilha, cor, posição] dos 12 obeliscos (3 por ilha)
 var focus := Vector3.ZERO
@@ -208,6 +209,9 @@ func _place_landmarks() -> void:
 		_arch("cave_tek", Vector3(c.x, 0, c.y))
 	valguero_scenery = ValgueroScenery.new()
 	add_child(valguero_scenery)
+	ice_basalt = IceBasaltScenery.new()
+	add_child(ice_basalt)
+	ice_basalt.setup(gen)   # cristais, costelas de gelo e colunas de basalto
 	valguero_scenery.setup(gen)
 	fjordur_scenery = preload("res://scripts/world/fjordur_scenery.gd").new()
 	add_child(fjordur_scenery)
