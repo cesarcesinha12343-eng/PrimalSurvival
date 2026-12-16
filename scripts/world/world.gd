@@ -372,8 +372,10 @@ func _manage_recs() -> void:
 		var r: Dictionary = recs[rid]
 		var d := Vector2(r.pos.x - pp.x, r.pos.z - pp.z).length()
 		if r.node == null:
-			if d < ar:
+			if d < ar and GlbModel.ready_to_use(str(Data.species[r.sid].get("base_id", r.sid))):
 				cand.append([d, rid])
+			elif d < ar + 150.0:
+				GlbModel.ready_to_use(str(Data.species[r.sid].get("base_id", r.sid)))   # começa a carregar antes de chegar perto
 		elif d > ar + 40.0 and not (bool(r.tamed) and r.node.state == Creature.S.MOUNTED):
 			_deactivate(r)
 		elif bool(r.tamed) and bool(r.follow) and int(r.owner) == -1 and d > 25.0:

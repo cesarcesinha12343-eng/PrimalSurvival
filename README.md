@@ -943,3 +943,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Rodei uma simulação de 10 minutos da Lúcia (`tests/sim_lucia.tscn`): ela ficava **travada para sempre** no mesmo ponto, com o objetivo "coletar" (ou "beber") e velocidade 4,4, sem sair do lugar nem desistir.
 - Criei o **vigia anti-travamento** (`_watchdog` em `bot_manager.gd`): se um bot fica 45 s no mesmo lugar com um objetivo de movimento, desiste daquele recurso (guarda numa lista de "ruins") e tenta um caminho novo. Na simulação ela passou a andar, pegou o machado e foi beber.
 - A Lúcia "branca" do print vinha de um erro de textura que já foi corrigido na v1.7 (arquivos `T_Eye_Normal_png.png` e `T_Hair_1_Normal_png.png`).
+
+
+## v9.7: trava ao andar
+- Causa: o modelo .glb de cada dino carregava na hora em que ele aparecia (100 a 150 ms). Agora carrega em segundo plano antes (`GlbModel.ready_to_use`). Medidor: `tools/hitch.tscn -- x z dx dz`.

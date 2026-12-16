@@ -26,6 +26,17 @@ const ROT_FIX := {"triceratops": Vector3(-90, 0, 0)}
 const PITCH_FIX := {"quetzal": 0.62, "pterodactyl": 0.62}   # o modelo vem com o corpo inclinado (focinho para cima): inclina de volta (radianos)
 const CUT_BASE := {}   # (o allosaurus novo, com esqueleto, não tem base de exposição)
 
+## Carregar o .glb de um dino a primeira vez leva 100 a 150 ms (era a trava ao andar). Aqui ele carrega em segundo plano.
+static var _pf := {}
+static func ready_to_use(id: String) -> bool:
+	var path := "res://assets/modelos/%s.glb" % resolve(id)
+	if not ResourceLoader.exists(path):
+		return true
+	if not _pf.has(path):
+		_pf[path] = true
+		ResourceLoader.load_threaded_request(path)
+	return ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_LOADED
+
 static func has(id: String) -> bool:
 	id = resolve(id)
 	return ResourceLoader.exists("res://assets/modelos/%s.glb" % id) or FileAccess.file_exists("res://assets/modelos/%s.glb" % id)
