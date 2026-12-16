@@ -125,33 +125,6 @@ func _extras(g: WorldGen, mat: Material) -> void:
 		mi.visibility_range_end = 600.0 if str(e[0]) == "cristal" else 350.0
 		root.add_child(mi)
 
-## Só desenha as construções e cachoeiras da ilha em que o jogador está.
-var _quad_t := 0.0
-var _quad_now := Vector2i(-1, -1)
-func _island_of(p: Vector3) -> Vector2i:
-	return Vector2i(int(p.x > 1460.0), int(p.z > 1320.0))
-
-func _process(dt: float) -> void:
-	_quad_t -= dt
-	var cam := get_viewport().get_camera_3d()
-	if _quad_t > 0.0 or cam == null or cam.global_position.y < -100.0:
-		return
-	_quad_t = 0.5
-	var q := _island_of(cam.global_position)
-	if q == _quad_now:
-		return
-	_quad_now = q
-	var w := get_parent()
-	visible = q == Vector2i(1, 0)
-	var vs: Node3D = w.get("valguero_scenery")
-	if vs != null:
-		for c in vs.get_children():
-			if c is Node3D:
-				var at: Vector3 = c.global_position
-				if c is VisualInstance3D:
-					at = c.global_transform * c.get_aabb().get_center()
-				c.visible = _island_of(at) == q
-
 func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color) -> void:
 	for p in [a, b, c, a, c, d]:
 		_st.set_color(col)

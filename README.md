@@ -932,3 +932,7 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 - Otimização: dentro de caverna o jogo também desliga cachoeiras, lava, gelo e basalto (`Caves._surface`), além do terreno e da vegetação; tudo que adicionei tem corte de distância.
 - Se o mapa aparecer com cores antigas no seu Godot, abra o editor uma vez para reimportar `assets/map/minimap.png` (cache `.godot` velho).
 - `tools/shot_game.gd`: `REVELAR=1` mostra o mapa todo descoberto.
+
+## v9.5: só desenha a ilha do jogador + comparações de terreno
+- `island_cull.gd`: obeliscos, arcos, castelos, cachoeiras e cristais das outras ilhas ficam escondidos e desligados (teste em test_caves_obelisks). Terreno e árvores já só existem perto do jogador.
+- `tools/shot_fotos.tscn -- 0 16 fj` e `16 32 fj`: 32 fotos da Fjordur comparadas por tema (pico, cachoeira, neve, lago).

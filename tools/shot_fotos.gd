@@ -12,6 +12,11 @@ const T := [[19, 0, "lago", 0], [21, 0, "mata", 60], [82, 0, "vulcao", 20], [93,
 ## The Island (e o cânion da Valguero) para conferir o resultado
 const ILHA := [[921, 2390, 512, 110, -80, 30], [922, 2400, 2250, 170, 20, 45], [923, 2428, 1880, 130, 40, 80], [924, 640, 2130, 110, 20, 22], [901, 1048, 393, 130, 20, 75], [902, 420, 300, 120, 10, 30], [903, 500, 590, 35, 70, 10], [904, 660, 560, 45, -60, 20],
 	[905, 340, 955, 40, 0, 10], [906, 600, 600, 220, 0, 130], [907, 330, 2150, 90, 30, 34], [908, 520, 2430, 80, -40, 30]]
+## Fjordur: terreno comparado com as 32 fotos (pico = montanha mais alta; Q# = cachoeira; @x,z = lugar fixo)
+const FJ := [[2, 1, "Q0", 0], [4, 1, "@2400,224", 20], [6, 1, "Q1", 0], [7, 1, "Q2", 0], [8, 1, "@2590,372", 20], [9, 1, "praia", 60], [10, 1, "@2390,512", -80], [12, 1, "pico", 0],
+	[13, 1, "@2630,380", 60], [14, 1, "pico", 90], [23, 1, "neve", 30], [27, 1, "lago", 0], [28, 1, "@2240,290", 80], [30, 1, "neve", 120], [36, 1, "Q3", 0], [39, 1, "pico", 180],
+	[40, 1, "@2053,312", 30], [46, 1, "neve", 200], [53, 1, "@1940,992", 25], [78, 1, "pico", 270], [81, 1, "Q4", 0], [86, 1, "@2545,560", 50], [87, 1, "Q5", 0], [89, 1, "@2053,312", -40],
+	[101, 1, "@1985,870", 0], [103, 1, "Q6", 0], [111, 1, "P", 0], [112, 1, "@1900,830", 30], [126, 1, "Q7", 0], [130, 1, "@2330,420", 0], [1, 1, "@2440,700", -60], [32, 1, "pico", 330]]
 const OX := [0.0, 1460.0, 0.0, 1460.0]
 const OZ := [0.0, 0.0, 1320.0, 1320.0]
 var _used: Array = []
@@ -38,7 +43,9 @@ func _spot(g: WorldGen, isl: int, tema: String) -> Vector2:
 				hi = maxf(hi, h2)
 				land += int(h2 > 0.5)
 				hits += int(g.biome_at(x + d.x, z + d.y) in want)
-			if tema == "lago":
+			if tema == "pico":
+				score = h if land >= 6 and Vector2(x, z).distance_to(Vector2(2400, 224)) > 90.0 else -100.0
+			elif tema == "lago":
 				score = (20.0 + land) if h < -0.3 and land >= 6 else -100.0
 			elif tema == "penhasco":
 				score = (hi - maxf(lo, 0.0)) if land >= 6 else -100.0
@@ -74,6 +81,26 @@ func _ready() -> void:
 	var list: Array = []
 	if a.size() > 2 and a[2] == "ilha":
 		list = ILHA
+	elif a.size() > 2 and a[2] == "fj":
+		var fst: int = w.valguero_scenery.waterfalls.size() - int(w.valguero_scenery.fjordur_falls)
+		for e in FJ:
+			var tm: String = e[2]
+			if tm == "P":
+				var br: Array = w.fjordur_scenery.bridge_ends
+				var m: Vector2 = (br[0] + br[1]) * 0.5
+				var dd: Vector2 = (br[1] - br[0]).normalized()
+				list.append([e[0], m.x, m.y, 32.0, rad_to_deg(atan2(dd.y, -dd.x)), 7.0])
+			elif tm.begins_with("Q"):
+				var i := fst + int(tm.substr(1))
+				var p: Vector3 = w.valguero_scenery.waterfalls[i]
+				var d2: Vector2 = w.valguero_scenery.waterfall_dirs[i]
+				list.append([e[0], p.x + d2.x * 6.0, p.z + d2.y * 6.0, 45.0, rad_to_deg(atan2(d2.x, d2.y)), 12.0])
+			elif tm.begins_with("@"):
+				var p2 := tm.substr(1).split(",")
+				list.append([e[0], float(p2[0]), float(p2[1]), 60.0, e[3], 14.0])
+			else:
+				var sp := _spot(w.gen, 1, tm)
+				list.append([e[0], sp.x, sp.y, 150.0 if tm == "pico" else 55.0, e[3], 45.0 if tm == "pico" else 16.0])
 	elif a.size() > 2:
 		for e in T:
 			var p := _spot(w.gen, e[1], e[2])
@@ -99,7 +126,7 @@ func _ready() -> void:
 			yaw = atan2(d.x, d.y)
 		else:
 			t = Vector2(v[1], v[2])
-		if a.size() > 2 and a[2] == "tema":
+		if a.size() > 2 and (a[2] == "tema" or a[2] == "fj"):
 			var ty := maxf(w.gen.height_at(t.x, t.y), 0.0) + 4.0
 			for n in 12:
 				var yw := yaw + TAU * n / 12.0

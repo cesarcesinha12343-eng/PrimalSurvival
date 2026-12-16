@@ -51,6 +51,18 @@ func _ready() -> void:
 	for tp in sc.towers:
 		print("  torre em ", tp, " bioma=", w.gen.biome_at(tp.x, tp.z), " inclinacao=", w.gen.slope_at(tp.x, tp.z))
 	_check(sc.island_falls >= 3, "cachoeiras na The Island (%d)" % sc.island_falls)
+	var cull = w.get_children().filter(func(n): return n.get_script() != null and str(n.get_script().resource_path).ends_with("island_cull.gd"))[0]
+	w.player.global_position = Vector3(2400, 60, 400)   # na Fjordur: o resto some
+	cull.now = -1
+	await get_tree().create_timer(1.2).timeout
+	var vis_fora := 0
+	for c in sc.get_children():
+		var ctr: Vector3 = c.global_position
+		if c is VisualInstance3D:
+			ctr = c.global_transform * c.get_aabb().get_center()
+		if c is Node3D and c.visible and ctr.x < 1460.0:
+			vis_fora += 1
+	_check(vis_fora == 0 and not w.island_props[0].visible, "ilhas onde o jogador não está não são desenhadas")
 	_check(sc.fjordur_falls >= 4, "cachoeiras na Fjordur (%d)" % sc.fjordur_falls)
 	_check(w.fjordur_scenery.built == 5, "castelos, forte e vila na Fjordur (%d)" % w.fjordur_scenery.built)
 	_check(sc.waterfalls.size() >= 4 and sc.towers.size() == 0 and sc.ruins.size() == 0, "Valguero tem cachoeiras (sem torre e sem ruína: são da Fjordur)")

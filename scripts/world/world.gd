@@ -51,6 +51,7 @@ var obelisk_pos := Vector3.ZERO
 var valguero_scenery: ValgueroScenery
 var ice_basalt: IceBasaltScenery
 var fjordur_scenery: Node3D
+var island_props: Array = []   # obeliscos e arcos: só aparecem na ilha do jogador
 var obelisks: Array = []   # [ilha, cor, posição] dos 12 obeliscos (3 por ilha)
 var focus := Vector3.ZERO
 var spy_on := false
@@ -200,6 +201,7 @@ func _place_landmarks() -> void:
 		var on := VoxelModel.instantiate("obelisk_" + str(o[1]).to_lower(), false)
 		on.position = op - Vector3(0, 0.6, 0)
 		add_child(on)
+		island_props.append(on)
 		obelisks.append([str(o[0]), str(o[1]), op])
 		if obelisk_pos == Vector3.ZERO and str(o[0]) == "The Island":
 			obelisk_pos = op
@@ -215,7 +217,11 @@ func _place_landmarks() -> void:
 	valguero_scenery.setup(gen)
 	fjordur_scenery = preload("res://scripts/world/fjordur_scenery.gd").new()
 	add_child(fjordur_scenery)
-	fjordur_scenery.setup(gen)   # castelos, ponte, forte e vila   # cachoeiras, torres e ruínas da Valguero
+	fjordur_scenery.setup(gen)
+	var cull := preload("res://scripts/world/island_cull.gd").new()
+	cull.roots = [valguero_scenery, ice_basalt, fjordur_scenery]
+	cull.props = island_props
+	add_child(cull)   # castelos, ponte, forte e vila   # cachoeiras, torres e ruínas da Valguero
 
 func _arch(model: String, p: Vector3) -> void:
 	p.y = gen.height_at(p.x, p.z)
@@ -223,6 +229,7 @@ func _arch(model: String, p: Vector3) -> void:
 	n.position = p - Vector3(0, 0.4, 0)
 	n.rotation.y = rng.randf() * TAU
 	add_child(n)
+	island_props.append(n)
 	landmarks.append([model, p])
 
 # ------------------------------------------------------------------ registros de criaturas por zona
