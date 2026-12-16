@@ -25,6 +25,12 @@ func _ready() -> void:
 	if args.size() > 2:
 		w.player.rotation.y = deg_to_rad(float(args[2]))
 		w.player.set("yaw", deg_to_rad(float(args[2])))   # o jogo usa "yaw" (rotation.y sozinho não vale)
+	if OS.get_environment("REVELAR") == "1":   # mapa todo descoberto (para conferir as cores)
+		var fn_ := int(ceil(WorldGen.WORLD / w.FOG_CELL))
+		w.fog.resize(fn_ * fn_)
+		w.fog.fill(1)
+		for isl_ in ["Fjordur", "Valguero", "Ragnarok"]:
+			w.unlocked_islands[isl_] = true
 	if args.size() > 4 and (args[4] == "cachoeira" or args[4] == "cachoeiraI" or args[4] == "torre" or args[4] == "ruina"):
 		var sc: ValgueroScenery = w.valguero_scenery
 		var ix := int(args[5]) if args.size() > 5 else 0

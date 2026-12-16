@@ -234,7 +234,7 @@ def main(src, outdir):
             _yy, _xx = np.mgrid[0:_h, 0:_w]
             _desert = (ndi.gaussian_filter((cs == 4).astype(float), 16) > 0.33) & (_yy > 0.30 * _h) & ~ndi.binary_dilation(cs == 5, iterations=10)   # segue a borda marrom do desenho
             cs = np.where((cs == 6) & (_desert | ((_xx > 0.58 * _w) & (_yy > 0.30 * _h) & ~ndi.binary_dilation(cs == 5, iterations=10))), 4, cs).astype(np.uint8)
-            _sn = ndi.binary_dilation(ndi.binary_closing(cs == 5, iterations=7), iterations=3) & (cs != 0) & (cs != 4) & (cs != 8)
+            _sn = ndi.binary_dilation(ndi.binary_closing(cs == 5, iterations=5), iterations=1) & (cs != 0) & (cs != 4) & (cs != 8)
             cs = np.where(_sn, 5, cs).astype(np.uint8)
             for _lt, _ln, _rc in ((31, 78, 24), (52, 50, 22)):      # lago da neve (lat 31) e lago do meio do deserto
                 _cy, _cx = (_lt - 8) / 84.0 * _h, (_ln - 10) / 82.0 * _w
@@ -464,9 +464,11 @@ def main(src, outdir):
     Image.fromarray(rgb).save(os.path.join(outdir, "hgt.png"))
     json.dump(meta, open(os.path.join(outdir, "meta.json"), "w"))
     # minimapa já pronto (o jogo antes montava pixel por pixel e demorava)
-    BC = np.array([(0.18, 0.4, 0.5), (0.95, 0.85, 0.58), (0.34, 0.7, 0.24), (0.3, 0.55, 0.32), (0.76, 0.72, 0.32), (0.95, 0.97, 1.0), (0.56, 0.55, 0.58), (0.45, 0.78, 0.26), (0.22, 0.5, 0.22), (0.3, 0.27, 0.28), (1.0, 0.42, 0.1)])
+    BC = np.array([(0.18, 0.4, 0.5), (0.95, 0.85, 0.58), (0.34, 0.7, 0.24), (0.13, 0.36, 0.17), (0.78, 0.68, 0.42), (0.97, 0.98, 1.0), (0.5, 0.5, 0.52), (0.45, 0.78, 0.26), (0.46, 0.28, 0.15), (0.82, 0.3, 0.08), (1.0, 0.55, 0.08)])   # 3 mata escura, 4 planalto/deserto, 5 neve, 6 pedra CINZA, 8 REDWOOD MARROM, 9/10 vulcão LARANJA
     Hq = np.round(H * 2.0) / 2.0
     colm = BC[B]
+    _yy, _xx = np.mgrid[0:N, 0:N]
+    colm = np.where(((B == 4) & (_xx >= N // 2) & (_yy >= N // 2))[..., None], np.array([0.84, 0.5, 0.26]), colm)   # deserto laranja da Ragnarok
     shm = (0.85 + np.clip(Hq / 40.0, 0, 0.3))[..., None]
     seac = np.array([0.1, 0.32, 0.45])[None, None, :] * (1 - np.clip(-Hq / 8.0, 0, 1))[..., None] + np.array([0.03, 0.12, 0.2])[None, None, :] * np.clip(-Hq / 8.0, 0, 1)[..., None]
     colm = np.where((B == 0)[..., None], seac, colm * shm)

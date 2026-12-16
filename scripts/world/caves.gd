@@ -262,6 +262,10 @@ func _surface(on: bool) -> void:
 		w.terrain.visible = on
 	if w.field != null:
 		w.field.visible = on
+	if w.valguero_scenery != null:
+		w.valguero_scenery.visible = on   # cachoeiras, lava, ruínas: não desenha enquanto você está na caverna
+	if w.ice_basalt != null:
+		w.ice_basalt.visible = on
 
 func tick(dt: float) -> void:
 	_cd = maxf(0.0, _cd - dt)

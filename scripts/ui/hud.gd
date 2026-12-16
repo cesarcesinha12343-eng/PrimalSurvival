@@ -1673,6 +1673,19 @@ func draw_map(c: Control, full: bool) -> void:
 				var spx: Vector2 = to_px.call(sp)
 				c.draw_string(ThemeDB.fallback_font, spx + Vector2(-stw * 0.5 + 1, 21), sn, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0, 0, 0, 0.8))
 				c.draw_string(ThemeDB.fallback_font, spx + Vector2(-stw * 0.5, 20), sn, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 0.95, 0.7))
+	if full:
+		for wp in WorldGen.WHIRLPOOLS:
+			var wpos := Vector3(float(wp[1]), 0.0, float(wp[2]))
+			if world.is_fog_revealed(int(wpos.x / world.FOG_CELL), int(wpos.z / world.FOG_CELL)):
+				var wpx: Vector2 = to_px.call(wpos)
+				var spiral := PackedVector2Array()
+				var rot := float(Time.get_ticks_msec()) * 0.0012
+				for k in 42:
+					var tt := float(k) / 41.0
+					var ang := tt * TAU * 2.6 + rot
+					spiral.append(wpx + Vector2(cos(ang), sin(ang)) * (2.5 + tt * 13.0))
+				c.draw_polyline(spiral, Color(0.85, 0.94, 1.0), 2.0)
+				c.draw_string(ThemeDB.fallback_font, wpx + Vector2(-20, 29), str(wp[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 0.95, 0.7))
 	var mk := world.get_map_markers()
 	for p in mk.tamed:
 		c.draw_circle(to_px.call(p), 4.0, Color(0.4, 1.0, 0.4))

@@ -925,3 +925,10 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 ## v9.4: paisagens das fotos e desempenho
 - `tools/map_ref/paisagens.py`: fiorde fundo na Fjordur, mesas e montanha no deserto da Ragnarok, rios de lava e encosta escura no vulcão da Ragnarok, ilhotas no lago da Valguero.
 - Redwood mais leve (menos galhos e mato): no ponto medido, Médio, 300k->202k triângulos. FPS no celular NÃO testado.
+
+## v6.7 (C, celular): cores do mapa, redemoinho e menos desenho escondido
+- Mapa (minimapa): Redwood MARROM, mata escura em volta verde-escuro, pedra CINZA, vulcão e lava LARANJA, neve branca, deserto da Ragnarok laranja. Redemoinho de Asgard (Fjordur, ilha pequena do sudeste) desenhado girando no mapa quando a área é descoberta (`WorldGen.WHIRLPOOLS`).
+- A neve da Ragnarok no desenho estava grande demais; reduzida.
+- Otimização: dentro de caverna o jogo também desliga cachoeiras, lava, gelo e basalto (`Caves._surface`), além do terreno e da vegetação; tudo que adicionei tem corte de distância.
+- Se o mapa aparecer com cores antigas no seu Godot, abra o editor uma vez para reimportar `assets/map/minimap.png` (cache `.godot` velho).
+- `tools/shot_game.gd`: `REVELAR=1` mostra o mapa todo descoberto.
