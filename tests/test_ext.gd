@@ -411,5 +411,7 @@ func _ready() -> void:
 	h._set_bar("hp", w.pd.hp, w.pd.max_hp())
 	_check(absf(h._bars["hp"].bar.value - 25.0) < 0.5, "vida do jogador controla o símbolo da vida")
 	ifl.queue_free()
+	h._open_inv("inv")
+	_check(PlayerData.HOT == 10, "barra de acesso frequente tem 10 slots (5 x 2)")
 	print("RESULTADO: ", "OK" if fails == 0 else "%d falha(s)" % fails)
 	get_tree().quit()

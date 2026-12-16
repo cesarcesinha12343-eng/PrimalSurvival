@@ -965,10 +965,12 @@ func _tab_inventory() -> void:
 	left.add_child(_scroll(g))
 	_apply_inv_filter()
 	left.add_child(UIKit.label("Barra de atalhos — arraste os itens ou use Mover. Toque no slot 1 etc. para trocar." if _moving < 0 else "Toque no slot de DESTINO para trocar de lugar (ou no mesmo slot para cancelar).", 16, UIKit.C_GOOD if _moving >= 0 else UIKit.C_DIM))
-	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 6)
-	for i in 6:
-		var hb_i := UIKit.slot_button(pd.inv.slots[i], 74, i == sel_slot or i == pd.sel or i == _moving, func(): _slot_clicked(i))
+	var hb := GridContainer.new()   # barra de acesso frequente 5 x 2, como no ARK
+	hb.columns = 5
+	hb.add_theme_constant_override("h_separation", 6)
+	hb.add_theme_constant_override("v_separation", 6)
+	for i in PlayerData.HOT:
+		var hb_i := UIKit.slot_button(pd.inv.slots[i], 62, i == sel_slot or i == pd.sel or i == _moving, func(): _slot_clicked(i))
 		_dnd(hb_i, i)
 		hb.add_child(hb_i)
 	left.add_child(hb)
