@@ -271,6 +271,10 @@ func _build_fjordur_falls() -> void:
 						cands.append([Util.hash2(int(x), int(z), 8), Vector3(x, h, z), d])
 			z += 12.0
 		x += 12.0
+	for c in cands:   # cachoeira no meio da mata verde primeiro (fotos 6, 7 e 126)
+		var bt: int = gen.biome_at(c[1].x, c[1].z)
+		if bt == WorldGen.Biome.FOREST or bt == WorldGen.Biome.MEADOW:
+			c[0] -= 1.0
 	cands.sort_custom(func(a, b): return a[0] < b[0])
 	for c in cands:
 		if fjordur_falls >= 9:

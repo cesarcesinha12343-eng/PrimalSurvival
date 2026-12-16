@@ -64,7 +64,7 @@ func _ready() -> void:
 			vis_fora += 1
 	_check(vis_fora == 0 and not w.island_props[0].visible, "ilhas onde o jogador não está não são desenhadas")
 	_check(sc.fjordur_falls >= 4, "cachoeiras na Fjordur (%d)" % sc.fjordur_falls)
-	_check(w.fjordur_scenery.built == 5, "castelos, forte e vila na Fjordur (%d)" % w.fjordur_scenery.built)
+	_check(w.fjordur_scenery.built == 6, "castelos, forte e vilas na Fjordur (%d)" % w.fjordur_scenery.built)
 	_check(sc.waterfalls.size() >= 4 and sc.towers.size() == 0 and sc.ruins.size() == 0, "Valguero tem cachoeiras (sem torre e sem ruína: são da Fjordur)")
 	# fauna: cada ilha com os bichos dela (os da outra ilha aparecem bem menos)
 	var cnt := {"I_na_I": 0, "I_na_V": 0, "V_na_V": 0, "V_na_I": 0}

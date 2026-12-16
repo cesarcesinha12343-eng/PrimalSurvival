@@ -2,7 +2,7 @@ extends Node3D
 ## Construções da Fjordur (fotos 4, 40, 53, 89, 111): castelos, ponte de pedra em arcos, forte e vila.
 ## Cada uma é UMA malha só (1 desenho), com colisão de caixas e sumindo ao longe.
 ## [tipo, x, z, giro] - posições também usadas pelo world_gen para não nascer árvore dentro.
-const SITES := [["ponte", 2436.0, 644.0, 2.356], ["castelo", 2400.0, 224.0, 0.0], ["castelo", 2404.0, 400.0, 1.2], ["forte", 1940.0, 992.0, 0.0], ["vila", 2053.0, 312.0, 0.0]]
+const SITES := [["ponte", 2436.0, 644.0, 2.356], ["castelo", 2400.0, 224.0, 0.0], ["castelo", 2404.0, 400.0, 1.2], ["forte", 2600.0, 600.0, 0.0], ["vila", 2053.0, 312.0, 0.0], ["vila", 2560.0, 690.0, 0.6]]
 const STONE := Color(0.46, 0.43, 0.38)
 const DARK := Color(0.32, 0.3, 0.27)
 const WOOD := Color(0.42, 0.27, 0.15)
@@ -71,7 +71,7 @@ func _spike(c: Vector3, r: float, h: float, lean: Vector3, col: Color) -> void:
 func _extras(g: WorldGen, mat: Material) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 101
-	for e in [["gelo", 1985.0, 870.0], ["lago_gelado", 1900.0, 830.0], ["cristal", 2330.0, 500.0], ["ruina", 2290.0, 560.0], ["torre", 2545.0, 560.0], ["colunas", 2180.0, 260.0]]:
+	for e in [["gelo", 1985.0, 870.0], ["lago_gelado", 1900.0, 830.0], ["cristal", 2450.0, 250.0], ["ruina", 2290.0, 560.0], ["torre", 2545.0, 560.0], ["colunas", 2180.0, 260.0]]:
 		var p := _flat(g, e[1], e[2])
 		var root := Node3D.new()
 		root.position = p

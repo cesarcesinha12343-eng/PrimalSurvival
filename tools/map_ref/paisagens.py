@@ -90,6 +90,12 @@ for k in rng.permutation(len(xs)):
     if len(ilhas) >= 12:
         break
 
+# 5) Castelo da foto 4: sobre um penhasco de rocha, acima da mata de pinheiros
+dist = np.hypot(wx - 2400, wz - 224)
+H = np.where((dist < 46) & (H > 0.6), H + 24.0 * np.clip(1 - dist / 46.0, 0, 1) ** 0.28, H).astype(np.float32)
+B[(dist < 46) & (dist > 26) & (H > 8)] = 6
+B[(dist <= 26) & (H > 8)] = 2
+
 dif = H - H0
 q = np.pad(dif, 1, mode="edge")
 VH = VH + (q[:-1, :-1] + q[:-1, 1:] + q[1:, :-1] + q[1:, 1:]) * 0.25

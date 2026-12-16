@@ -936,3 +936,6 @@ Ao exportar APK, em Exportar > Recursos > "Filtros para exportar arquivos não-r
 ## v9.5: só desenha a ilha do jogador + comparações de terreno
 - `island_cull.gd`: obeliscos, arcos, castelos, cachoeiras e cristais das outras ilhas ficam escondidos e desligados (teste em test_caves_obelisks). Terreno e árvores já só existem perto do jogador.
 - `tools/shot_fotos.tscn -- 0 16 fj` e `16 32 fj`: 32 fotos da Fjordur comparadas por tema (pico, cachoeira, neve, lago).
+
+## v9.6: fotos corrigidas da Fjordur
+- Castelo do penhasco (foto 4), forte na mata (53), vilas, cristal no pico, cachoeiras na mata. `tools/shot_fotos.tscn -- 0 32 fj`. Ainda diferentes: 4, 7, 12, 30, 36, 112 (falta penhasco alto, cachoeira atrás das cerejeiras, vale com lago, plataforma de neve).
