@@ -530,6 +530,7 @@ func tick(dt: float) -> void:
 		if b.acc >= step:
 			_step(b, b.acc, w.tod, false)
 			b.acc = 0.0
+		_watchdog(b, dt)
 		if near and b.actor == null and actors < 5:
 			_make_actor(b)
 		elif (not near or d > 125.0) and b.actor != null:
@@ -542,6 +543,36 @@ func tick(dt: float) -> void:
 	if _soc_t > 2.0:
 		_soc_t = 0.0
 		_social(false)
+
+## Vigia anti-travamento: se o bot fica mais de 45 s no mesmo lugar tentando ir/coletar/beber, desiste desse alvo e tenta outro caminho.
+func _watchdog(b: Dictionary, dt: float) -> void:
+	if float(b.respawn_in) >= 0.0 or bool(b.sleeping):
+		return
+	if not (str(b.goal) in ["gather", "drink", "eat", "explore", "hunt", "seek", "deliver", "flee"]):
+		b["wd_t"] = 0.0
+		b["wd_pos"] = b.pos
+		return
+	var wp: Vector3 = b.get("wd_pos", b.pos)
+	if (b.pos as Vector3).distance_to(wp) > 1.5:
+		b["wd_pos"] = b.pos
+		b["wd_t"] = 0.0
+		return
+	b["wd_t"] = float(b.get("wd_t", 0.0)) + dt
+	if float(b["wd_t"]) < 45.0:
+		return
+	b["wd_t"] = 0.0
+	b["wd_pos"] = b.pos
+	if int(b.tres) >= 0:
+		var bad: Array = b.get("bad", [])
+		bad.append(int(b.tres))
+		if bad.size() > 40:
+			bad.pop_front()
+		b["bad"] = bad
+	b.tres = -1
+	b.goal = "idle"
+	var a := _rng.randf() * TAU
+	b.tpos = Vector3(clampf(float(b.pos.x) + cos(a) * 40.0, 8.0, WorldGen.WORLD - 8.0), 0.0, clampf(float(b.pos.z) + sin(a) * 40.0, 8.0, WorldGen.WORLD - 8.0))
+	b.detour = 6.0
 
 func _step(b: Dictionary, dt: float, tod: float, sim: bool) -> void:
 	if float(b.respawn_in) >= 0.0:
@@ -887,7 +918,7 @@ func _gather(b: Dictionary, item: String) -> void:
 	var bd := 1e9
 	for rr in [70.0, 140.0, 240.0]:
 		for i in w.field.query_near(b.pos, rr):
-			if types.has(int(w.field.rtype[i])):
+			if types.has(int(w.field.rtype[i])) and not (b.get("bad", []) as Array).has(i):
 				var d: float = w.field.rpos[i].distance_to(b.pos)
 				if d < bd:
 					bd = d
