@@ -8,6 +8,7 @@ const STAT_ORDER := ["hp", "stam", "o2", "food", "water", "weight", "melee", "sp
 var pname := "Sobrevivente"
 var inv := Inventory.new(30, 150.0)
 var hp := 100.0
+const HOT := 10   # slots da barra de acesso frequente (5 x 2, como no ARK)
 var stam := 100.0
 var food := 100.0
 var water := 100.0
@@ -46,7 +47,7 @@ func _sync_weight() -> void:
 	inv.max_weight = weight_cap()
 
 func held_id() -> String:
-	var s: Dictionary = inv.slots[clampi(sel, 0, 5)]
+	var s: Dictionary = inv.slots[clampi(sel, 0, HOT - 1)]
 	return "" if s.is_empty() else str(s.id)
 
 func encumbered() -> bool:

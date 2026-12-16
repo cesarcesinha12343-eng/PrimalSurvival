@@ -30,8 +30,8 @@ func _ready() -> void:
 	w.bots.on_player_emote(w.player.global_position, "emote_oi")
 	_check(int(w.bots.bots[0].love) == l0 + 1, "sobrevivente por perto reage ao emote")
 	# busca e filtro do inventario
-	w.pd.inv.slots[8] = {"id": "fruta", "n": 3, "d": 0}
-	w.pd.inv.slots[9] = {"id": "madeira", "n": 5, "d": 0}
+	w.pd.inv.slots[12] = {"id": "fruta", "n": 3, "d": 0}
+	w.pd.inv.slots[13] = {"id": "madeira", "n": 5, "d": 0}
 	h._open_inv("inv")
 	h._inv_q = "fruta"
 	h._apply_inv_filter()

@@ -41,6 +41,11 @@ func _ready() -> void:
 		w.stats_changed.emit()
 		for i in 10:
 			await get_tree().process_frame
+	if OS.get_environment("DBGHUD") != "":
+		print("hotbar pos=", h._hotbar.global_position, " size=", h._hotbar.size, " child0=", h._hotbar.get_child(0).size, " root=", h.root.size, " scale=", h.root.scale, " winsize=", get_viewport().get_visible_rect().size)
+		for ci in h._hotbar.get_child_count():
+			var cc := h._hotbar.get_child(ci) as Control
+			print("  slot ", ci, " rect=", cc.get_global_rect(), " min=", cc.get_combined_minimum_size(), " qdel=", cc.is_queued_for_deletion())
 	var img := get_viewport().get_texture().get_image()
 	img.save_png(OS.get_environment("SHOT") if OS.get_environment("SHOT") != "" else "/tmp/fp_rest.png")
 	print("fp node: ", w.player.fp, " visible=", w.player.fp.visible if w.player.fp else "x", " rig=", w.player.fp_rig, " armR=", w.player.fp_arms["armR"])

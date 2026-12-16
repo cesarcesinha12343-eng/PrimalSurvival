@@ -51,7 +51,7 @@ func _centers() -> Dictionary:
 	var W := size.x
 	var H := size.y
 	# todos À DIREITA e ACIMA da barra de itens (que fica embaixo no centro): nada cobre os slots
-	var c := {"atk": Vector2(W - 125, H - 130), "jump": Vector2(W - 118, H - 305), "use": Vector2(W - 275, H - 300), "crouch": Vector2(W - 60, H - 405), "ammo": Vector2(W - 235, H - 420)}
+	var c := {"atk": Vector2(W - 110, H - 270), "jump": Vector2(W - 110, H - 410), "use": Vector2(W - 270, H - 280), "crouch": Vector2(W - 62, H - 515), "ammo": Vector2(W - 250, H - 380)}
 	for k in c:
 		c[k] += _off(k)
 	return c
@@ -188,6 +188,13 @@ func _draw() -> void:
 		var b: Dictionary = _btn[k]
 		var on: bool = b.id >= 0 or (b.toggle and b.on)
 		var rr := _rad(k)
+		if (k == "atk" or k == "jump") and not edit_mode:
+			# ARK mobile: o ataque é um PUNHO e o pulo são TRÊS SETAS (sem caixa)
+			var tex := UIKit.icon_tex("ui_fist" if k == "atk" else "ui_chevrons")
+			if tex != null:
+				var sz := rr * 1.75
+				draw_texture_rect(tex, Rect2(c[k] - Vector2(sz, sz) * 0.5, Vector2(sz, sz)), false, Color(1, 1, 1, 1.0 if on else 0.82))
+				continue
 		# ARK mobile: botões em retângulo arredondado (não redondos)
 		var sb := StyleBoxFlat.new()
 		var dim := 0.45 if (k == "use" and not use_visible) else 1.0   # USAR sempre aparece; apagado quando não há nada para usar

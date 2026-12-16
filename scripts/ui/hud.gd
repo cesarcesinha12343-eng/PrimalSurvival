@@ -40,7 +40,7 @@ var _temp_label: Label
 var _fps_label: Label
 var _prompt: Label
 var _toast_box: VBoxContainer
-var _hotbar: HBoxContainer
+var _hotbar: Container
 var _build_bar: HBoxContainer
 var _tp: PanelContainer
 var _t_name: Label
@@ -128,6 +128,7 @@ func setup(w: World) -> void:
 	_build_panels()
 	ext = HudExt.new()
 	ext.setup(self)
+	_build_drawer()
 	touch = TouchControls.new()
 	root.add_child(touch)
 	touch.setup(w)
@@ -184,59 +185,82 @@ func _make_map_texture() -> void:
 	map_tex = ImageTexture.create_from_image(img)
 
 func _build_status() -> void:
-	var p := UIKit.panel(Color(0.02, 0.08, 0.12, 0.45))
-	# estilo ARK: SÍMBOLOS grandes que vão se esvaziando (sem barrinhas), no canto superior direito
-	p.anchor_left = 1.0
-	p.anchor_right = 1.0
-	p.offset_left = -400
-	p.offset_right = -10
-	p.offset_top = 86
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_status_panel = p
-	root.add_child(p)
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 3)
-	p.add_child(vb)
-	var top := HBoxContainer.new()
-	top.alignment = BoxContainer.ALIGNMENT_END
-	_lvl_label = UIKit.label("Nv 1", 18, UIKit.C_ACC)
-	top.add_child(_lvl_label)
-	_hint_label = UIKit.label("", 14, UIKit.C_GOOD)
-	top.add_child(_hint_label)
-	vb.add_child(top)
-	_xp_bar = UIKit.bar(Color(0.95, 0.8, 0.25), Vector2(380, 6))
-	vb.add_child(_xp_bar)
+	# estilo ARK: só SÍMBOLOS pequenos no centro de baixo, que vão esvaziando (sem painel, sem barra, sem número)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	row.alignment = BoxContainer.ALIGNMENT_END
-	vb.add_child(row)
-	for r in [["hp", "Vida"], ["stam", "Estamina"], ["food", "Comida"], ["water", "Água"], ["weight", "Peso"], ["o2", "Fôlego"]]:
+	row.add_theme_constant_override("separation", 12)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.anchor_left = 0.5
+	row.anchor_right = 0.5
+	row.anchor_top = 1.0
+	row.anchor_bottom = 1.0
+	row.offset_left = -240
+	row.offset_right = 240
+	row.offset_top = -62
+	row.offset_bottom = -8
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_status_panel = row
+	root.add_child(row)
+	# rótulos que o código antigo ainda atualiza (ficam fora da tela)
+	_lvl_label = UIKit.label("Nv 1", 18, UIKit.C_ACC)
+	_hint_label = UIKit.label("", 14, UIKit.C_GOOD)
+	_xp_bar = UIKit.bar(Color(0.95, 0.8, 0.25), Vector2(380, 6))
+	for r in [["stam", "Estamina"], ["weight", "Peso"], ["hp", "Vida"], ["o2", "Fôlego"], ["food", "Comida"], ["water", "Água"]]:
 		var cell := VBoxContainer.new()
-		cell.add_theme_constant_override("separation", 0)
 		cell.alignment = BoxContainer.ALIGNMENT_CENTER
-		var fillc := IconFill.new().setup(UIKit.icon_tex("st_%s" % str(r[0])), 62.0)
+		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var fillc := IconFill.new().setup(UIKit.icon_tex("st_%s" % str(r[0])), 50.0)
 		cell.add_child(fillc)
-		var val := UIKit.label("", 13)   # sem número na tela (como no ARK); o rótulo existe só para o código antigo não quebrar
+		var val := UIKit.label("", 13)
 		val.visible = false
 		cell.add_child(val)
 		row.add_child(cell)
 		_bars[r[0]] = {"bar": fillc, "val": val, "row": cell}
 
+var _drawer_btn: Button
+var _drawer_open := false
+
+func _build_drawer() -> void:
+	_drawer_btn = Button.new()
+	_drawer_btn.text = "›"
+	_drawer_btn.focus_mode = Control.FOCUS_NONE
+	_drawer_btn.position = Vector2(0, 250)
+	_drawer_btn.custom_minimum_size = Vector2(34, 74)
+	_drawer_btn.add_theme_font_size_override("font_size", 40)
+	_drawer_btn.add_theme_color_override("font_color", UIKit.C_ACC)
+	for st in ["normal", "hover", "pressed"]:
+		_drawer_btn.add_theme_stylebox_override(st, UIKit.sb(Color(0.04, 0.16, 0.24, 0.55), 10, Color(0.45, 0.88, 1.0, 0.5), 2))
+	_drawer_btn.pressed.connect(func():
+		_drawer_open = not _drawer_open
+		_apply_drawer())
+	root.add_child(_drawer_btn)
+	_apply_drawer()
+
+## Gaveta lateral (como o ">" do ARK): Chat, Câmera, Mapa, Tribo, Emotes e Opções ficam escondidos até você abrir.
+func _apply_drawer() -> void:
+	for n in [_chat_btn, _cam_btn]:
+		if n != null:
+			n.visible = _drawer_open
+	if ext != null and ext._icons != null:
+		ext._icons.visible = _drawer_open
+		ext._icons.position = Vector2(14, 168)
+	_drawer_btn.text = "‹" if _drawer_open else "›"
+	_drawer_btn.position = Vector2(386 if _drawer_open else 0, 250)
+
 func _build_top() -> void:
 	_bag_btn = Button.new()
-	_bag_btn.custom_minimum_size = Vector2(88, 88)
-	_bag_btn.position = Vector2(14, 12)
+	_bag_btn.custom_minimum_size = Vector2(66, 66)
+	_bag_btn.position = Vector2(14, 10)
 	_bag_btn.focus_mode = Control.FOCUS_NONE
 	_bag_btn.add_theme_stylebox_override("normal", UIKit.sb(Color(0.04, 0.16, 0.24, 0.85), 16, UIKit.C_ACC, 3))
 	_bag_btn.add_theme_stylebox_override("hover", UIKit.sb(Color(0.08, 0.24, 0.34, 0.9), 16, UIKit.C_ACC, 3))
 	_bag_btn.add_theme_stylebox_override("pressed", UIKit.sb(Color(0.1, 0.3, 0.42, 0.95), 16, UIKit.C_ACC, 3))
-	var ic := UIKit.icon_rect("ui_bag", 74)
-	ic.position = Vector2(7, 7)
+	var ic := UIKit.icon_rect("ui_pack", 56)
+	ic.position = Vector2(5, 5)
 	_bag_btn.add_child(ic)
 	_bag_btn.pressed.connect(func(): _toggle_inv())
 	root.add_child(_bag_btn)
 	_chat_btn = UIKit.button("Chat", func(): open("log") if cur_panel != "log" else close(), Vector2(92, 88), 20)
-	_chat_btn.position = Vector2(112, 12)
+	_chat_btn.position = Vector2(14, 90)
 	_chat_btn.add_theme_stylebox_override("normal", UIKit.sb(Color(0.04, 0.16, 0.24, 0.85), 16, UIKit.C_ACC, 3))
 	root.add_child(_chat_btn)
 	_ticker = UIKit.panel(Color(0.04, 0.03, 0.1, 0.62))
@@ -251,7 +275,7 @@ func _build_top() -> void:
 	_ticker.add_child(_ticker_lbl)
 	root.add_child(_ticker)
 	_cam_btn = UIKit.button("Câmera", func(): world.player.toggle_view(), Vector2(92, 88), 17)
-	_cam_btn.position = Vector2(210, 12)
+	_cam_btn.position = Vector2(112, 90)
 	_cam_btn.add_theme_stylebox_override("normal", UIKit.sb(Color(0.04, 0.16, 0.24, 0.85), 16, UIKit.C_ACC, 3))
 	root.add_child(_cam_btn)
 	_compass = UIKit.label("N 000", 22, UIKit.C_TXT, HORIZONTAL_ALIGNMENT_CENTER)
@@ -260,20 +284,20 @@ func _build_top() -> void:
 	_compass.custom_minimum_size = Vector2(200, 0)
 	root.add_child(_compass)
 	var tr := VBoxContainer.new()
-	tr.anchor_left = 1.0
-	tr.anchor_right = 1.0
-	tr.offset_left = -300
-	tr.offset_right = -12
-	tr.offset_top = 10
+	tr.anchor_left = 0.5
+	tr.anchor_right = 0.5
+	tr.offset_left = -150
+	tr.offset_right = 150
+	tr.offset_top = 36
 	tr.add_theme_constant_override("separation", 2)
 	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_info_box = tr
 	root.add_child(tr)
-	_time_label = UIKit.label("Dia 1  07:00", 20, UIKit.C_TXT, HORIZONTAL_ALIGNMENT_RIGHT)
+	_time_label = UIKit.label("Dia 1  07:00", 18, UIKit.C_TXT, HORIZONTAL_ALIGNMENT_CENTER)
 	tr.add_child(_time_label)
-	_temp_label = UIKit.label("37.0 °C", 18, UIKit.C_TXT, HORIZONTAL_ALIGNMENT_RIGHT)
+	_temp_label = UIKit.label("37.0 °C", 16, UIKit.C_TXT, HORIZONTAL_ALIGNMENT_CENTER)
 	tr.add_child(_temp_label)
-	_fps_label = UIKit.label("", 14, UIKit.C_DIM, HORIZONTAL_ALIGNMENT_RIGHT)
+	_fps_label = UIKit.label("", 13, UIKit.C_DIM, HORIZONTAL_ALIGNMENT_CENTER)
 	tr.add_child(_fps_label)
 
 # ------------------------------------------------------------------ personalização do HUD
@@ -420,16 +444,20 @@ func _toggle_inv() -> void:
 		_open_inv(inv_tab)
 
 func _build_hotbar() -> void:
-	_hotbar = HBoxContainer.new()
-	_hotbar.add_theme_constant_override("separation", 6)
-	_hotbar.anchor_left = 0.5
-	_hotbar.anchor_right = 0.5
-	_hotbar.anchor_top = 1.0
-	_hotbar.anchor_bottom = 1.0
-	_hotbar.offset_left = -250
-	_hotbar.offset_right = 250
-	_hotbar.offset_top = -90
-	_hotbar.offset_bottom = -10
+	# estilo ARK: grade 5 x 2 no canto inferior direito
+	var g := GridContainer.new()
+	g.columns = 5
+	g.add_theme_constant_override("h_separation", 2)
+	g.add_theme_constant_override("v_separation", 2)
+	g.anchor_left = 1.0
+	g.anchor_right = 1.0
+	g.anchor_top = 1.0
+	g.anchor_bottom = 1.0
+	g.offset_left = -296
+	g.offset_right = -6
+	g.offset_top = -126
+	g.offset_bottom = -6
+	_hotbar = g
 	root.add_child(_hotbar)
 	_prompt = UIKit.label("", 24, UIKit.C_ACC, HORIZONTAL_ALIGNMENT_CENTER)
 	_prompt.anchor_left = 0.5
@@ -506,10 +534,13 @@ func _build_target() -> void:
 
 func _build_toasts() -> void:
 	_toast_box = VBoxContainer.new()
+	_toast_box.anchor_left = 1.0
+	_toast_box.anchor_right = 1.0
 	_toast_box.anchor_top = 0.0
-	_toast_box.offset_left = 14  # avisos à esquerda, como no ARK
-	_toast_box.offset_top = 150
-	_toast_box.offset_right = 420
+	_toast_box.offset_left = -400   # avisos no canto direito, como no ARK
+	_toast_box.offset_right = -10
+	_toast_box.offset_top = 10
+	_toast_box.alignment = BoxContainer.ALIGNMENT_BEGIN
 	_toast_box.add_theme_constant_override("separation", 4)
 	_toast_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_toast_box)
@@ -926,7 +957,7 @@ func _tab_inventory() -> void:
 	_inv_btns.clear()
 	_build_inv_filter(left)
 	var g := _grid(6)
-	for i in range(6, pd.inv.size):
+	for i in range(PlayerData.HOT, pd.inv.size):
 		var sb_i := UIKit.slot_button(pd.inv.slots[i], 74, i == sel_slot or i == _moving, func(): _slot_clicked(i))
 		_dnd(sb_i, i)
 		g.add_child(sb_i)
@@ -1029,7 +1060,7 @@ func _tab_inventory() -> void:
 			world.select_slot(pd.sel)
 			sel_slot = pd.sel
 			_refresh_inv(), Vector2(0, 52), 20))
-	elif sel_slot < 6:
+	elif sel_slot < PlayerData.HOT:
 		ab2.add_child(UIKit.button("Equipar na mão", func():
 			world.select_slot(sel_slot)
 			close(), Vector2(0, 52), 20))
@@ -1541,7 +1572,8 @@ func _on_toast(text: String, kind: String) -> void:
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var l := UIKit.label(text, 18, col)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(440, 0)
+	l.custom_minimum_size = Vector2(370, 0)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	p.add_child(l)
 	_toast_box.add_child(p)
 	while _toast_box.get_child_count() > 7:
@@ -1587,9 +1619,9 @@ func _on_inventory() -> void:
 		return
 	for c in _hotbar.get_children():
 		c.queue_free()
-	for i in 6:
+	for i in PlayerData.HOT:
 		var s: Dictionary = pd.inv.slots[i]
-		var b := UIKit.slot_button(s, 76, i == pd.sel, func():
+		var b := UIKit.slot_button(s, 56, i == pd.sel, func():
 			if i == pd.sel and not pd.inv.slots[i].is_empty() and Data.items[pd.inv.slots[i].id].has("food"):
 				world.use_item(i)
 			else:
@@ -1874,6 +1906,6 @@ func _unhandled_input(ev: InputEvent) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		elif world.build_type != "":
 			world.confirm_build()
-	for i in 6:
+	for i in 6:   # teclas 1 a 6 (os slots 7 a 10 só pelo toque)
 		if ev.is_action_pressed("hotbar_%d" % (i + 1)):
 			world.select_slot(i)

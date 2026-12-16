@@ -1306,13 +1306,13 @@ func _tracer(a: Vector3, b: Vector3) -> void:
 	tw.tween_callback(mi.queue_free)
 
 func _wear_tool() -> void:
-	var s: Dictionary = pd.inv.slots[clampi(pd.sel, 0, 5)]
+	var s: Dictionary = pd.inv.slots[clampi(pd.sel, 0, PlayerData.HOT - 1)]
 	if s.is_empty() or not Data.items[s.id].has("dur"):
 		return
 	s.d = int(s.d) - 1
 	if int(s.d) <= 0:
 		toast.emit("%s quebrou!" % Data.items[s.id].name, "bad")
-		pd.inv.slots[clampi(pd.sel, 0, 5)] = {}
+		pd.inv.slots[clampi(pd.sel, 0, PlayerData.HOT - 1)] = {}
 		_refresh_hand()
 	inventory_changed.emit()
 
@@ -1328,7 +1328,7 @@ func _refresh_hand() -> void:
 		cancel_build()
 
 func select_slot(i: int) -> void:
-	pd.sel = clampi(i, 0, 5)
+	pd.sel = clampi(i, 0, PlayerData.HOT - 1)
 	_refresh_hand()
 	inventory_changed.emit()
 
@@ -1496,7 +1496,7 @@ func use_item(slot_i: int) -> void:
 	elif d.has("armor"):
 		equip(slot_i)
 	elif d.cat == "ferramenta" or d.cat == "arma" or d.cat == "estrutura":
-		if slot_i < 6:
+		if slot_i < PlayerData.HOT:
 			select_slot(slot_i)
 	elif str(s.id).begins_with("sela_"):
 		toast.emit("Mire no bicho certo, domado, e use para equipar a sela.", "info")

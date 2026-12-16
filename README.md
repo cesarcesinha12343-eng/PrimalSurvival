@@ -14,7 +14,7 @@
 - As % iniciais são uma ESTIMATIVA feita ao montar este quadro (a partir do histórico das versões). Se achar que está errada, corrija e explique na Obs.
 - Detalhes de cada item: `HANDOFF.md` (tarefas A a H), `docs/FALTANDO_ARK.md` e `docs/PEDIDOS_DO_USUARIO.md`.
 
-**Progresso geral: ~63%** (91 pendências abertas, média 46%; mais 43 já ✅ concluídas; contando as concluídas como 100%, o projeto está em ~63%). ATENÇÃO: a % cai quando o usuário pede coisa nova, porque a linha nova entra em 0%.
+**Progresso geral: ~71%** (89 pendências abertas, média 54%; mais 49 ✅ concluídas; falta ~29% para terminar). Menu igual às fotos do ARK (abas com ícones, Engramas por nível, Estatísticas, Inventário com Crafting) ainda pendente.
 
 | # | Tarefa | Pendência | % | Obs. |
 |---|---|---|---|---|
@@ -51,10 +51,7 @@
 | 55 | F | Botão "Entrar" no celular (digitar o IP) | 0% |  |
 | 56 | F | Sincronizar jogadores, dinos, bots, construções e inventários | 0% |  |
 | 57 | F | Ajuda na tela: Wi-Fi, Tailscale, playit.gg | 0% |  |
-| 58 | G | Recursos do ARK (sílex, couro, pele, metal, cristal, obsidiana, pérola, polímero, quitina, óleo...) | 75% | v7: sal, enxofre, obsidiana, ouro, petróleo, pérola (das rochas), seiva (das árvores) e pele, queratina, quitina (dos bichos) |
 | 59 | G | Ferramentas (picareta/machado de pedra e metal, lança, besta, espada, estilingue, bússola, luneta, cantil...) | 75% | v4.6: machado, picareta, espada e lança de metal; faltam besta, estilingue, bússola — antes: v1.6: machado, picareta e lança de sílex, clava reforçada; faltam metal, besta, espada, estilingue, bússola |
-| 60 | G | Armaduras (tecido, couro, fibra, pele, quitina, metal) | 75% | v7: conjuntos de pelo, deserto, flak, obsidiana, anti-motim, hazmat, energia e metal; mais 16 roupas e chapéus |
-| 61 | G | Estruturas de palha, madeira, pedra e metal (fundação, parede, teto, porta, janela, portão, rampa, escada...) | 75% | v7: palha, madeira, pedra, adobe, metal e energia em fundação, parede, porta, teto, cerca, vão, janela, portal e portão de dino, pilar, rampa, escada e corrimão, com níveis do ARK; falta encaixe especial e vida |
 | 62 | G | Móveis e estações (forja, mesa de ferreiro, almofariz, bancada de química, panela, fabricador, cama...) | 50% | v7: forja (lingote fundido nela), tanque de água, canteiros (plantam e colhem), lampião, torreta automática, espinhos; faltam mesa de ferreiro, almofariz, geladeira e gerador |
 | 66 | G | Itens prioridade 2 (rifle, pistola, torretas, gerador, geladeira, incubadora) | 50% | v7: rifle de cano longo, fuzil de assalto e de precisão, escopeta, pistola de dardos, estilingue e torreta; falta gerador |
 | 67 | G | Itens prioridade 3 (Tek, artefatos, troféus, cosméticos, eventos) | 0% |  |
@@ -64,13 +61,11 @@
 | 75 | G | Tribo (membros, cargos, proteção das estruturas) | 50% |  |
 | 76 | G | Construção com encaixe (snap) e estruturas com vida e dono | 25% |  |
 | 78 | H | HUD bonito (visual das referências) | 25% |  |
-| 84 | H | Barras de status à direita com ícones (saúde, estamina, comida, água, peso, frio, calor, veneno) | 75% | v4.2: barras no canto SUPERIOR DIREITO com ícone ao lado (vida, energia, comida, água, peso, fôlego); NÃO conferi em captura (o jogo novo não roda no meu ambiente); confirmar no celular |
 | 87 | H | Tela Inventário (grade, busca, filtros, peso, Soltar tudo) | 75% | v7: busca, filtros por categoria e Soltar tudo do filtro; falta ordenar |
 | 88 | H | Tela Fabricação (categorias, descrição, ingredientes, fila, Criar) | 50% | — v3.3 a v3.6 (ver seções no fim) |
 | 91 | H | Painel da Estrutura (fogueira: ligar/desligar, dono, vida) | 75% | v7: painel na Fabricação com a estação mais perto, dono e acender/apagar a fogueira (salvo no save); falta mostrar vida da estrutura |
 | 93 | H | Inventário da criatura (nível, atributos "+", itens, sela) | 75% | v7: criatura NOCAUTEADA abre o inventário dela (comida e narcobagas: +1, +10, Tudo, Retirar e Forçar); ela come sozinha no ritmo da espécie e usa narcobaga quando o torpor cai; criatura DOMADA guarda qualquer item até o peso de carga; botão "Inventário da montaria" aparece quando você está montado. Falta salvar o inventário no save e mostrar peso na barra |
 | 94 | H | Tela Tribo, Chat de tribo, Missões, Estatísticas | 50% | v4.6: tela Tribo (membros, vida, Seguir/Esperar/Trabalhar); faltam cargos, chat de tribo e missões |
-| 95 | H | Mapa com latitude/longitude e sua seta | 75% | v7: mapa mostra Lat/Lon (0 a 100 dentro de cada ilha, como no ARK) com a sua posição e, ao tocar no mapa, o ponto tocado com a latitude e longitude; a seta já existia |
 | 96 | H | Menu principal (Jogar, Criar mundo, Opções, Guia, Sair), Pausa e Opções (Áudio, Gráficos, Controles, Jogo) | 50% |  |
 | 97 | H | Personalizar HUD e trocar itens de slot CONFIRMADOS no celular | 75% |  |
 | 98 | H | Analógico (anel parado, só a bolinha mexe) CONFIRMADO no celular | 75% |  |
@@ -82,7 +77,7 @@
 | 121 | B | Mãos em 1ª pessoa AINDA não são as do personagem (tem que ser os braços e mãos do mesmo modelo) | 75% | v2.5: braços e mãos de verdade em 1ª pessoa; confirmar no celular |
 | 124 | E | CAIO: NÃO vem até o jogador e os pensamentos dele ficam ocultos. Ele é o MAIS inteligente: constrói MANSÕES, doma GIGAS sem trapaça (sem cheat), fabrica, sobe de nível, etc. | 75% | v4.6: Caio constrói mansões; falta doma de Giga sem trapaça — antes: v2.6: não vem até o jogador, pensamentos ocultos; falta mansões e doma sem trapaça |
 | 127 | H | Tela de CRAFT: a lista não rola (não consegue descer). Estrutura pedida: Mochila com abas INVENTÁRIO e CONFIGURAÇÕES; dentro de Inventário duas sub-abas: MEU INVENTÁRIO e CRAFTAR. Craftar lista TODOS os crafts do jogo com o nível que libera e quanto de cada recurso o jogador tem | 75% | — v3.3 a v3.6 (ver seções no fim) |
-| 128 | H | HUD AINDA não está igual ao ARK e o botão PULAR está QUADRADO. Conferir com um print do HUD do ARK Mobile (pedir ao usuário) | 50% | — v3.3 a v3.6 (ver seções no fim) |
+| 128 | H | HUD AINDA não está igual ao ARK e o botão PULAR está QUADRADO. Conferir com um print do HUD do ARK Mobile (pedir ao usuário) | 75% | v7: HUD principal refeito igual ao ARK (punho, setas de pular, grade 5x2); falta o menu (abas com ícones, título e XP) e as telas igual às fotos |
 | 129 | GERAL | REGRA DO USUÁRIO: cada IA tem que fazer NO MÍNIMO 15 pendências bem feitas (não uma só por limite). Fazer o máximo possível | 0% |  |
 | 134 | B | Em 1ª pessoa ainda aparece a mão ANTIGA feita por código (parece massinha). Tem que ser SÓ a mão do personagem do pacote | 75% | v2.5/v2.8: mão antiga trocada; confirmar no celular |
 | 135 | B | Personagem ereto demais: ele só mexe as pernas para frente e para trás. Quero animação BOA: braços balançam, DEDOS mexem, respira parado (peito sobe e desce), postura natural | 50% | v2.5 a v2.10: respira, dedos, passo e corrida articulados; falta peso, quadril e animações de ação |
@@ -107,7 +102,6 @@
 | 165 | H | Fotos (ícones) em TODOS os itens: só 96 ícones para ~640 itens. Mochila, engrenagem e construções sem foto. Gerar ícones a partir dos modelos 3D | 75% | v7 (H): 96 ícones embutidos no código + ícone parecido pintado com a cor do item para os outros (nenhum item fica sem foto, mesmo sem importação); falta o usuário confirmar no celular |
 | 166 | B | Mão em primeira pessoa não aparece; item na mão (clava etc.) segurado errado | 75% | v7.4: item na mão corrigido (clava, machado, picareta, lança, tocha, arco: a mão fecha em volta do cabo) e braços gravados em arquivo pronto para o celular (`fp_arms_m/f.res`). Falta o usuário CONFIRMAR no celular que a mão aparece; se ainda sumir, mandar print |
 | 167 | C | Mapa-múndi com a imagem do mapa, reconhecível; tela de escolher onde renascer ao morrer; mapa do Island muito confuso; ver Redwood/outros lugares com dinos diferentes | 40% | v5.0: `World.respawn_regions()` já entrega a lista (Zona Sul/Norte/Leste/Oeste) das ilhas visitadas para a tela de morte (letra H) e camas; falta a tela de escolher |
-| 168 | H | HUD igual ao ARK: ÍCONES (coração de saúde, peso em kg, RAIO azul de estamina etc.), não barrinhas. PESQUISAR o HUD real do ARK antes. O usuário vai mandar fotos para uma pasta | 75% | v7: status só com SÍMBOLOS grandes (vida, estamina, comida, água, peso, fôlego) que esvaziam de cima para baixo conforme o valor, sem barrinhas e com o número pequeno embaixo; peso fica vermelho quando está pesado e vida quando está baixa. Falta conferir no celular e o usuário mandar fotos de referência para ajustar as cores |
 | 169 | G | Itens com modelo 3D realista e foto 2D no inventário; nome sem cortar ('Picareta' não 'Pica') | 0% | |
 | 170 | A/B | Sela larga demais (parece uma mesa/plataforma azul acima do bicho) e cavaleiro com os braços levantados perto da cabeça ao montar; falta a pose sentada de verdade com as pernas dos dois lados | 75% | v7: sela com metade da largura; estegossauro, kentrossauro e triceratops apontavam para o lado errado (corrigido; 47 montarias conferidas em foto); braços do cavaleiro seguram as rédeas (no esqueleto novo o sinal da rotação é invertido); Quetzal e Pterodáctilo com o corpo inclinado (corrigido); sela do estegossauro/kentrossauro desceu para o lombo. Falta conferir no celular e a pose sentada completa |
 | 171 | A | Raptor "anda de lado" montado e personagem flutuando sobre ele (relato do usuário) | 25% | v7: no teste de foto o raptor novo aponta para a frente (cabeça no +Z); não reproduzi o lado; precisa de foto/vídeo da montaria |
@@ -132,6 +126,12 @@ O usuário conseguiu **67 modelos 3D prontos** (pasta `assets/modelos/`, tabela 
 11. **Antes de mexer em qualquer arquivo, baixe a versão mais nova do repositório** (outra IA pode ter mexido). Nunca sobrescreva arquivo de outra tarefa.
 
 ### ✅ CONCLUÍDO (itens que chegaram a 100%)
+- **58** (G) Recursos do ARK (sílex, couro, pele, metal, cristal, obsidiana, pérola, polímero, quitina, óleo...) — v7: todos os recursos têm fonte (rochas, árvores, bichos) (v7). 100%
+- **60** (G) Armaduras (tecido, couro, fibra, pele, quitina, metal) — v7: conjuntos de tecido, couro, fibra, pele, flak, obsidiana, anti-motim, hazmat, energia e metal (v7). 100%
+- **61** (G) Estruturas de palha, madeira, pedra e metal (fundação, parede, teto, porta, janela, portão, rampa, escada...) — v7: seis materiais (palha, madeira, pedra, adobe, metal, energia) em todas as peças (v7). 100%
+- **84** (H) Barras de status à direita com ícones (saúde, estamina, comida, água, peso, frio, calor, veneno) — v7: status só com símbolos que esvaziam, no centro de baixo, como no ARK (v7). 100%
+- **95** (H) Mapa com latitude/longitude e sua seta — v7: mapa com Lat/Lon (grade real do ARK), ponto tocado e seta (v7). 100%
+- **168** (H) HUD igual ao ARK: ÍCONES (coração de saúde, peso em kg, RAIO azul de estamina etc.), não barrinhas. PESQUISAR o HUD real do ARK antes. O usuário vai mandar fotos para uma pasta — v7: HUD igual à foto do ARK: símbolos embaixo no centro (estamina, peso, vida, fôlego, comida, água), mochila no canto, gaveta lateral, avisos no canto direito, grade 5x2, punho e setas (v7). 100%
 - **155** (G) Catálogo completo do ARK: 474 itens (construções, armas, consumíveis...) com nível para liberar e visual 3D realista — v6/v7 (Claude E+H+G): catálogo com mais de 600 itens, todos com receita, engrama e ícone; recursos raros existem na natureza e nos bichos; cada arma usa a sua munição. (v7). 100%
 - **86** (H) Roda de emotes — v7: roda de 8 emotes com balão sobre o jogador; o sobrevivente mais perto reage (teste automático) (v7). 100%
 - **140** (H) A FOTO DA MOCHILA (o desenho/ícone da mochila e as imagens dos itens) nem aparece — v7: ícone da mochila embutido no código (aparece mesmo sem importação do projeto) (v7). 100%

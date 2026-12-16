@@ -170,8 +170,8 @@ static func slot_button(s: Dictionary, size: float, selected: bool, cb: Callable
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(size, size)
 	b.focus_mode = Control.FOCUS_NONE
-	var col := Color(0.04, 0.13, 0.19, 0.92)
-	var border := C_ACC if selected else Color(0.35, 0.82, 1.0, 0.28)
+	var col := Color(0.03, 0.27, 0.36, 0.62)   # azul-turquesa translúcido como os slots do ARK
+	var border := C_ACC if selected else Color(0.35, 0.82, 1.0, 0.35)
 	b.add_theme_stylebox_override("normal", sb(col, 8, border, 3 if selected else 2))
 	b.add_theme_stylebox_override("hover", sb(col.lightened(0.1), 8, C_ACC, 3))
 	b.add_theme_stylebox_override("pressed", sb(col.lightened(0.2), 8, C_ACC, 3))
